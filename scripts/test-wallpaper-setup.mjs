@@ -12,6 +12,7 @@ import { windowsShortcutPlan, desktopLnkPathApprox } from '../src/host/setup.mjs
 
 const root = mkdtempSync(join(tmpdir(), 'zcodepro-wpsetup-test-'));
 process.env.HOME = join(root, 'fake-home');
+process.env.USERPROFILE = process.env.HOME; // os.homedir() 在 Windows 上走 USERPROFILE，测试沙箱要一并指过去
 mkdirSync(process.env.HOME, { recursive: true });
 
 let failed = 0;

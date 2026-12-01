@@ -278,9 +278,19 @@ function itemContent(id, L) {
       if (dom) {
         const pct = Math.round((dom.used / dom.size) * 1000) / 10;
         const tone = pct >= 95 ? 'danger' : pct >= 80 ? 'warn' : '';
+        // 悬停补充构成：工具定义的估算体积与占比（后端从 model-io 末条请求量出来的
+        // 字符折算值，标 ≈）。占比按“已用”算：工具定义是这次请求真实带上的内容，
+        // 除窗口总量会把“占 79%”显示成“占 25%”，看不出问题在哪
+        const cs = (lastStats && statsSid === selectedSessionId()) ? lastStats.ctxShape : null;
+        const sep = isCjkLocale() ? '，' : ', ';
+        const shapeTip = cs && cs.toolsTokens > 0
+          ? sep + `${L.sbTipTools} ≈${fmtNum(cs.toolsTokens)}${isCjkLocale() ? '（' : ' ('}${cs.toolCount}${L.sbTipToolCount}`
+            + (dom.used ? sep + (isCjkLocale() ? '占已用 ' : 'of used ') + (Math.round((cs.toolsTokens / dom.used) * 1000) / 10) + '%' : '')
+            + `${isCjkLocale() ? '）' : ')'}`
+          : '';
         return {
           html: sbIcon('ctx') + label(L.sbLabelCtx) + `<b>${fmtNum(dom.used)}/${fmtNum(dom.size)}${isCjkLocale() ? '（' : '('}${pct}%${isCjkLocale() ? '）' : ')'}</b>`,
-          title: `${L.sbItemCtx}${isCjkLocale() ? '：' : ': '}${dom.used.toLocaleString()} / ${dom.size.toLocaleString()}`,
+          title: `${L.sbItemCtx}${isCjkLocale() ? '：' : ': '}${dom.used.toLocaleString()} / ${dom.size.toLocaleString()}${shapeTip}`,
           tone,
         };
       }
@@ -453,14 +463,15 @@ async function tick() {
   // 全局项优先取官方快照（5 分钟一更）：就绪后不再每 2 秒拉本地聚合——
   // helper 侧聚合每次都要遍历全部 rollout 记录（稳态实测约 13ms/次），
   // 官方不可用（刚启动/接口失败）时才回退本地轮询。
-  // 例外：tokRate 项的速率要每 2 秒更新，启用时官方就绪也继续拉取；
-  // 带 session 让速率只算本会话（今日/累计仍是全局，不受影响），
-  // tokRate 关闭时不带 session，helper 免掉分钟桶聚合
+  // 例外：tokRate 项的速率与 ctx 项的构成提示都是会话级数据，要每 2 秒更新，
+  // 启用时官方就绪也继续拉取；带 session 让速率只算本会话（今日/累计仍是全局，
+  // 不受影响），两项都关时不带 session，helper 免掉会话级查询
   const wantRate = items.some((it) => it.on && it.id === 'tokRate');
+  const wantSession = wantRate || items.some((it) => it.on && it.id === 'ctx');
   // 取数用严格选中行的会话 id（无选中就不取）：新建会话视图不白算，
   // 也保证 lastStats 与 itemContent 的隐藏判定同口径
-  const sid = wantRate ? selectedSessionId() : '';
-  if (!official || (wantRate && sid)) {
+  const sid = wantSession ? selectedSessionId() : '';
+  if (!official || (wantSession && sid)) {
     // 切换会话即作废缓存与估算：不顶着“本会话”显示上一个会话的速率
     if (sid !== lastSid) { lastSid = sid; lastStats = null; streamSample = null; streamEst = null; streamGrowth = []; }
     sampleStream(); // 2 秒一次采样流式文本增长（估算与真实数据互补）

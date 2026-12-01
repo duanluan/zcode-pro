@@ -6,8 +6,9 @@
 //   2. 已装插件的清单（插件缓存里的 .mcp.json 与 .zcode-plugin/plugin.json）；
 //   3. ZCode 安装目录的源包清单（packages/<插件>/.mcp.json 等，插件安装时从这里生成缓存）。
 // ZCode 升级、插件更新会把键名改回长名，所以 helper 每次启动都对一次；设置页按钮可手动跑。
-import { copyFileSync, existsSync, readFileSync, readdirSync, renameSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { createHash } from 'node:crypto';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from 'node:fs';
+import { basename, join } from 'node:path';
 
 function readJson(file) {
   try {
@@ -18,12 +19,32 @@ function readJson(file) {
   }
 }
 
-// 原子写 + 覆盖前留 .zcodepro-backup（与同步导入、headroom 开关同款做法）
-function writeJsonWithBackup(file, obj) {
-  try { copyFileSync(file, file + '.zcodepro-backup'); } catch { /* 备份失败不阻塞 */ }
-  const tmp = `${file}.${process.pid}.${Date.now().toString(36)}.tmp`; // 防多写者共用同一 .tmp 撕裂
-  writeFileSync(tmp, JSON.stringify(obj, null, 2) + '\n', { encoding: 'utf8', mode: 0o600 });
-  renameSync(tmp, file);
+// 写 JSON：覆盖前留备份，再“临时文件 + 改名”原子写。临时文件建不出来时
+//（EACCES/EPERM：目录属于 root、建不了新文件——ZCode 自带插件在 /opt 下就是这种，
+// 但文件本身往往开放写）改成直接覆盖写目标文件；直接写也不行（文件本身只读）才抛错，
+// 由调用方记成“写不了的文件”。直接覆盖写不保证原子（崩溃可能留半截文件），所以备份
+// 先留住：同目录建不了（同样因为目录只读）就写到数据根的 tool-name-backups/ 下
+function writeJsonWithBackup(file, obj, dataRoot) {
+  const text = JSON.stringify(obj, null, 2) + '\n';
+  let backed = false;
+  try { copyFileSync(file, file + '.zcodepro-backup'); backed = true; } catch { /* 同目录建不了备份：换地方 */ }
+  if (!backed && dataRoot) {
+    try {
+      const dir = join(dataRoot, 'tool-name-backups');
+      mkdirSync(dir, { recursive: true });
+      copyFileSync(file, join(dir, `${createHash('sha1').update(file).digest('hex').slice(0, 8)}-${basename(file)}`));
+    } catch { /* 两处都留不下备份不阻塞：改写内容可由映射表反推 */ }
+  }
+  try {
+    const tmp = `${file}.${process.pid}.${Date.now().toString(36)}.tmp`; // 防多写者共用同一 .tmp 撕裂
+    writeFileSync(tmp, text, { encoding: 'utf8', mode: 0o600 });
+    renameSync(tmp, file);
+    return;
+  } catch (err) {
+    // 目录不可写导致临时文件建不出来才走直接写；其他错误（磁盘满等）直接抛
+    if (!err || !['EACCES', 'EPERM'].includes(err.code)) throw err;
+  }
+  writeFileSync(file, text, { encoding: 'utf8' }); // 目标文件本身开放写（如 666）时能写成功
 }
 
 // 把 servers 表里的长键名换成短名：目标短名已被占用就不动（不覆盖别人的服务器），
@@ -72,12 +93,15 @@ function collectManifestFiles({ dataRoot, sourcePackagesDir }) {
   return files.filter((f) => existsSync(f));
 }
 
-// 跑一轮检查：返回 { scanned, changed: [文件 + from/to], warnings }。
+// 跑一轮检查：返回 { scanned, changed: [文件 + from/to], warnings, unwritable }。
+// unwritable 是想改但写不进去的文件（典型：ZCode 自带插件在安装目录下，目录属于 root）：
+// 跳过它继续处理别的文件，由调用方决定怎么提示。
 // dryRun=true 只看不改（设置页“检查”用）。
 export function applyToolNameMaps({ dataRoot, zcodeConfigFile, maps, sourcePackagesDir = '', dryRun = false } = {}) {
   const scanned = [];
   const changed = [];
   const warnings = [];
+  const unwritable = [];
   const table = (maps && typeof maps === 'object' && !Array.isArray(maps)) ? maps : {};
   // 映射为空也照样扫一遍：报告“扫了 N 个文件、无需改动”，而不是给个 0 让用户以为没查到
   if (!Object.keys(table).length) warnings.push('没有配置工具名映射，只扫描未改动');
@@ -97,7 +121,10 @@ export function applyToolNameMaps({ dataRoot, zcodeConfigFile, maps, sourcePacka
           if (!dryRun) {
             mcp.servers = servers;
             cfg.mcp = mcp;
-            try { writeJsonWithBackup(zcodeConfigFile, cfg); } catch (err) { warnings.push(`${zcodeConfigFile} 写入失败（${err?.message || err}）`); }
+            try { writeJsonWithBackup(zcodeConfigFile, cfg, dataRoot); } catch (err) {
+              warnings.push(`${zcodeConfigFile} 写入失败（${err?.message || err}）`);
+              unwritable.push({ file: zcodeConfigFile, error: String(err?.message || err), renames: hits });
+            }
           }
           for (const h of hits) changed.push({ file: zcodeConfigFile, ...h });
         }
@@ -116,11 +143,15 @@ export function applyToolNameMaps({ dataRoot, zcodeConfigFile, maps, sourcePacka
     if (!hits.length) continue;
     if (!dryRun) {
       doc.mcpServers = servers;
-      try { writeJsonWithBackup(file, doc); } catch (err) { warnings.push(`${file} 写入失败（${err?.message || err}）`); continue; }
+      try { writeJsonWithBackup(file, doc, dataRoot); } catch (err) {
+        warnings.push(`${file} 写入失败（${err?.message || err}）`);
+        unwritable.push({ file, error: String(err?.message || err), renames: hits });
+        continue;
+      }
     }
     for (const h of hits) changed.push({ file, ...h });
   }
-  return { scanned: scanned.length, changed, warnings };
+  return { scanned: scanned.length, changed, warnings, unwritable };
 }
 
 // 一行结果文案（设置页按钮下方显示）

@@ -12,6 +12,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const bridgePath = join(root, 'src', 'host', 'mcp-bridge.mjs');
 const sandbox = mkdtempSync(join(tmpdir(), 'zcodepro-bridge-test-'));
 process.env.HOME = join(sandbox, 'fake-home');
+process.env.USERPROFILE = process.env.HOME; // os.homedir() 在 Windows 上走 USERPROFILE，测试沙箱要一并指过去
 mkdirSync(process.env.HOME, { recursive: true });
 for (const p of ['projA', 'projB', 'projC', 'projD']) mkdirSync(join(sandbox, p));
 
@@ -138,7 +139,7 @@ await sleep(300);
 const e1 = startClient(join(sandbox, 'projC'));
 await rpc(e1, 'initialize');
 await sleep(2500); // 被踢的守护方走优雅关闭
-const sockDir = join(tmpdir(), 'zcode-mcp-bridge-' + process.getuid());
+const sockDir = join(tmpdir(), 'zcode-mcp-bridge-' + (process.getuid ? process.getuid() : 'win'));
 const socks = existsSync(sockDir) ? readdirSync(sockDir).filter((n) => n.endsWith('.sock')) : [];
 assert(socks.length <= 2, `保温上限 2 份（当前套接字 ${socks.length} 个）`);
 

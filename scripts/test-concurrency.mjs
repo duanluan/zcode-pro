@@ -10,6 +10,7 @@ import { startHelper } from '../src/host/helper.mjs';
 
 const root = mkdtempSync(join(tmpdir(), 'zcodepro-conc-test-'));
 process.env.HOME = join(root, 'fake-home');
+process.env.USERPROFILE = process.env.HOME; // os.homedir() 在 Windows 上走 USERPROFILE，测试沙箱要一并指过去
 mkdirSync(process.env.HOME, { recursive: true });
 
 let failed = 0;
@@ -20,7 +21,7 @@ const assert = (cond, msg) => {
 
 const port = 47903;
 const token = 'conc-token';
-startHelper({ port, token, dataRoot: root, state: {}, agentsFile: join(root, 'AGENTS.md'), visionFile: join(root, 'v.json'), listenTries: 5 });
+const helperServer = await startHelper({ port, token, dataRoot: root, state: {}, agentsFile: join(root, 'AGENTS.md'), visionFile: join(root, 'v.json'), listenTries: 5 });
 const base = `http://127.0.0.1:${port}`;
 for (let i = 0; i < 30; i++) {
   try { await fetch(base + '/health', { headers: { 'X-ZCodePro-Token': token } }); break; } catch { await new Promise((r) => setTimeout(r, 100)); }
@@ -62,4 +63,8 @@ assert(h.status === 200, '增删竞态后服务健康');
 
 rmSync(root, { recursive: true, force: true });
 console.log(failed ? 'FAILED' : 'all ok');
-process.exit(failed);
+// Windows 上带着未关完的 keep-alive 连接直接 process.exit 会触发 libuv 断言崩溃：
+// 先关服务与存量连接、让事件循环排空自然退出，5 秒兜底强退
+process.exitCode = failed;
+try { helperServer?.close?.(); helperServer?.closeAllConnections?.(); } catch { /* ignore */ }
+setTimeout(() => process.exit(failed), 5000);

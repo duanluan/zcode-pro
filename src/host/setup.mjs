@@ -16,7 +16,7 @@
 // - 仓库内 PowerShell 脚本（install.ps1 等）必须保存为带 BOM 的 UTF-8。
 import { execFileSync } from 'node:child_process';
 import { accessSync, chmodSync, constants as fsConstants, copyFileSync, existsSync, lstatSync, mkdirSync, readFileSync, readlinkSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
-import { basename, dirname, join, sep } from 'node:path';
+import { basename, delimiter, dirname, join, sep } from 'node:path';
 import { homedir, platform } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { resolveZcodeExecutable } from './paths.mjs';
@@ -29,7 +29,10 @@ const SUPPORTED = ['linux', 'win32', 'darwin'];
 // —— PATH 中的 zcode-pro 命令 ——
 
 function commandInPath(plat) {
-  const pathSep = plat === 'win32' ? ';' : ':';
+  // process.env.PATH 是宿主机的环境变量，分隔符跟着宿主机走（Linux/':'、Windows/';'），
+  // 只有“找哪个文件名”跟目标平台走。按目标平台的分隔符切宿主机的 PATH，
+  // Windows 上模拟 Linux 流程时会被盘符里的冒号切碎（C:\… 切成 'C' 和 '\…'）
+  const pathSep = delimiter;
   // Windows 上 npm 会生成 zcode-pro.cmd / zcode-pro.ps1，pip 生成 zcode-pro.exe，
   // 只有 .cmd / .exe 能被 wscript 的 sh.Run 直接运行
   const names = plat === 'win32' ? ['zcode-pro.cmd', 'zcode-pro.exe'] : ['zcode-pro'];
@@ -100,11 +103,22 @@ function windowsPaths() {
 }
 
 // 经 Base64(UTF-16LE) 的 -EncodedCommand 执行 PowerShell：中文不经过命令行与
-// 文件编码，任何系统代码页下都安全。返回 stdout；非零退出码抛错
-function runPowerShell(script) {
+// 文件编码，任何系统代码页下都安全。返回 stdout；非零退出码抛错，报错附上
+// stdout/stderr——PowerShell 的错误记录会序列化成 CLIXML 走这两路输出，
+// 丢掉它们就只剩一个退出码，排查无从下手（导出仅供测试）
+export function runPowerShell(script) {
   const b64 = Buffer.from(script, 'utf16le').toString('base64');
-  return execFileSync('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', b64],
-    { stdio: ['ignore', 'pipe', 'ignore'], encoding: 'utf8' });
+  try {
+    return execFileSync('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', b64],
+      { stdio: ['ignore', 'pipe', 'pipe'], encoding: 'utf8' });
+  } catch (err) {
+    const tail = (t) => (t.length > 2000 ? t.slice(0, 2000) + '…' : t);
+    const out = String(err.stdout || '').trim();
+    const errOut = String(err.stderr || '').trim();
+    throw new Error(String(err.message || err)
+      + (out ? `\nstdout: ${tail(out)}` : '')
+      + (errOut ? `\nstderr: ${tail(errOut)}` : ''));
+  }
 }
 
 // WSH 是否可用：复现 vbs 的启动调用（WScript.Shell.Run 隐藏窗口执行）。
@@ -212,7 +226,10 @@ export function windowsShortcutPlan(cmd, desktop = false, wshOk = true, menuLnk 
       '$lnk.Save()',
     ] : []),
     ...(desktop ? [
-      "$desk = Join-Path ([Environment]::GetFolderPath('Desktop')) 'ZCode Pro.lnk'",
+      "$deskBase = [Environment]::GetFolderPath('Desktop')",
+      "# 桌面目录解析不出来（目录不存在等）时不能把快捷方式写进工作目录：跳过桌面快捷方式",
+      "if (-not $deskBase) { Write-Output 'DESKTOP_UNRESOLVED'; exit 0 }",
+      "$desk = Join-Path $deskBase 'ZCode Pro.lnk'",
       '$dl = $wsh.CreateShortcut($desk)',
       '# 已存在且非本功能创建（Arguments 无归属标记）时不覆盖',
       `if (-not (Test-Path $desk) -or (${ownsExpr('$dl')})) {`,
@@ -391,7 +408,7 @@ const shortcutItem = {
       mkdirSync(plan.vbsDir, { recursive: true });
       writeFileSync(plan.vbsPath, plan.vbsContent);
     }
-    runPowerShell(plan.psScript);
+    const psOut = runPowerShell(plan.psScript);
     const how = wshOk
       ? `silent launch via ${plan.vbsPath}`
       : 'WSH unavailable on this machine; minimized cmd launch (console flashes briefly on start)';
@@ -399,7 +416,11 @@ const shortcutItem = {
     parts.push(menuForeign
       ? `start menu ${plan.lnkPath} exists (created elsewhere), not overwritten`
       : `created ${plan.lnkPath}`);
-    if (opts.desktop) parts.push(deskForeign ? `desktop ${deskPath} exists (created elsewhere), not overwritten` : 'desktop shortcut created');
+    if (opts.desktop) parts.push(deskForeign
+      ? `desktop ${deskPath} exists (created elsewhere), not overwritten`
+      : String(psOut).includes('DESKTOP_UNRESOLVED')
+        ? 'desktop skipped (desktop folder not resolvable)'
+        : 'desktop shortcut created');
     return { detail: `${parts.join('; ')} (${how})` };
   },
 
@@ -496,11 +517,15 @@ const shortcutItem = {
         '$wsh = New-Object -ComObject WScript.Shell',
         `$lnk = $wsh.CreateShortcut('${psQuote(paths.lnkPath)}')`,
         `if (${ownsExpr('$lnk')}) { Remove-Item -LiteralPath '${psQuote(paths.lnkPath)}' -Force }`,
-        // setup --desktop 建的桌面 .lnk 一并清理（归属校验同开始菜单）
-        "$desk = Join-Path ([Environment]::GetFolderPath('Desktop')) 'ZCode Pro.lnk'",
-        'if (Test-Path $desk) {',
-        '  $dl = $wsh.CreateShortcut($desk)',
-        `  if (${ownsExpr('$dl')}) { Remove-Item -LiteralPath $desk -Force }`,
+        // setup --desktop 建的桌面 .lnk 一并清理（归属校验同开始菜单）。
+        // 桌面目录解析不出来时跳过这一段，不能让整个卸载脚本报错（.lnk 会被误留）
+        "$deskBase = [Environment]::GetFolderPath('Desktop')",
+        'if ($deskBase) {',
+        "  $desk = Join-Path $deskBase 'ZCode Pro.lnk'",
+        '  if (Test-Path $desk) {',
+        '    $dl = $wsh.CreateShortcut($desk)',
+        `    if (${ownsExpr('$dl')}) { Remove-Item -LiteralPath $desk -Force }`,
+        '  }',
         '}',
       ].join('\r\n'));
       verified = true;

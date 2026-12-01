@@ -23,8 +23,34 @@ function stripHopHeaders(headers) {
   return o;
 }
 
-function parseProxyUrl(raw) {
-  const text = String(raw || '').trim();
+// 拼上游路径：把上游地址里的路径前缀（如 /provider/v1）接到客户端请求路径前面。
+// 关键是不能拼出重复段——ZCode 把 baseUrl 指到本机转发地址（127.0.0.1:8787）后，
+// 以为上游是裸地址，会在请求里自己补 /v1/chat/completions；而上游真身
+// （https://api.commandcode.ai/provider/v1）本身已含 /v1，直接相加会得到
+// /provider/v1/v1/chat/completions，上游 404。
+// 规则：请求路径的开头如果已经等于前缀的末尾若干段，就把那部分去掉再拼。
+// 例：prefix=/provider/v1, req=/v1/chat/completions → /provider/v1/chat/completions
+export function joinUpstreamPath(prefix, reqPath) {
+  const p = String(prefix || '').replace(/\/+$/, '');
+  const r = String(reqPath || '/');
+  if (!p) return r;
+  const ps = p.split('/').filter(Boolean);
+  const rs = r.split('/').filter(Boolean);
+  // 从最长可能的重叠开始试：请求开头有几个段与前缀末尾相同
+  for (let n = Math.min(ps.length, rs.length); n > 0; n--) {
+    const tail = ps.slice(ps.length - n).join('/');
+    const head = rs.slice(0, n).join('/');
+    if (tail === head) {
+      const rest = rs.slice(n).join('/');
+      // 请求正好用完整条前缀时不要多出末尾斜杠
+      return rest ? p + '/' + rest : p;
+    }
+  }
+  // 没重叠：正常拼接
+  return p + (r.startsWith('/') ? r : '/' + r);
+}
+
+function parseProxyUrl(raw) {  const text = String(raw || '').trim();
   if (!text) return null;
   try {
     const u = new URL(text);
@@ -48,50 +74,33 @@ function proxyAuthHeaders(proxy) {
   return { 'Proxy-Authorization': `Basic ${basic}` };
 }
 
-// 经上游代理建 CONNECT 隧道；secure=true 时隧道 ESTABLISHED 后再把同一
-// socket 包装成 TLS（SNI 为上游主机名）。
-function proxyConnect(proxy, host, port, { secure = false } = {}) {
+// 在一条已建立的 socket（可能是直连，也可能已经过若干层 CONNECT 隧道）上，
+// 让当前代理建一条通往 host:port 的 CONNECT 隧道。成功后 resolve 同一个 socket，
+// 后续的 CONNECT 或最终请求都从它读写。多级串联靠这个逐层叠加。
+function connectThrough(socket, proxy, host, port) {
   return new Promise((resolve, reject) => {
-    const useTls = proxy.protocol === 'https:';
-    const connectOpts = { host: proxy.hostname, port: proxy.port, timeout: 15000 };
-    const socket = useTls
-      ? tls.connect({ ...connectOpts, servername: proxy.hostname, rejectUnauthorized: false })
-      : net.connect(connectOpts);
     let settled = false;
+    const cleanup = () => {
+      try { socket.removeListener('data', onData); } catch { /* ignore */ }
+      try { socket.removeListener('error', onError); } catch { /* ignore */ }
+      try { socket.removeListener('close', onClose); } catch { /* ignore */ }
+    };
     const fail = (err) => {
       if (settled) return;
       settled = true;
-      try { socket.removeListener('data', onData); } catch { /* ignore */ }
+      cleanup();
       try { socket.destroy(); } catch { /* ignore */ }
       reject(err);
     };
     const succeed = () => {
       if (settled) return;
       settled = true;
-      if (secure) {
-        const secureSocket = tls.connect({ socket, servername: host, rejectUnauthorized: false });
-        secureSocket.once('secureConnect', () => resolve(secureSocket));
-        secureSocket.once('error', (err) => {
-          try { socket.destroy(); } catch { /* ignore */ }
-          reject(err);
-        });
-      } else {
-        resolve(socket);
-      }
+      cleanup();
+      resolve(socket);
     };
-    const sendConnect = () => {
-      socket.write([
-        `CONNECT ${host}:${port} HTTP/1.1`,
-        `Host: ${host}:${port}`,
-        'User-Agent: zcode-pro-provider-proxy',
-        ...Object.entries(proxyAuthHeaders(proxy)).map(([k, v]) => `${k}: ${v}`),
-        '',
-        '',
-      ].join('\r\n'));
-    };
-    if (useTls) socket.once('secureConnect', sendConnect);
-    else socket.once('connect', sendConnect);
-    socket.once('error', fail);
+    const onError = (err) => fail(err);
+    const onClose = () => fail(new Error('代理连接在握手前关闭'));
+    // CONNECT 响应头可能和后续数据粘在同一个 chunk 里：把多出来的字节 unshift 回 socket
     let buf = Buffer.alloc(0);
     const onData = (chunk) => {
       try {
@@ -99,24 +108,79 @@ function proxyConnect(proxy, host, port, { secure = false } = {}) {
         const idx = buf.indexOf('\r\n\r\n');
         if (idx === -1) return;
         const head = buf.slice(0, idx + 4).toString('latin1');
+        const code = Number((/^HTTP\/\d+\.?\d*\s+(\d+)/.exec(head) || [])[1]) || 0;
+        if (code < 200 || code >= 300) { fail(new Error(`代理 CONNECT ${host}:${port} 返回 ${code || '空'}`)); return; }
         const rest = buf.slice(idx + 4);
-        const m = /^HTTP\/\d+\.?\d*\s+(\d+)/.exec(head);
-        const code = m ? Number(m[1]) : 0;
-        if (code < 200 || code >= 300) {
-          fail(new Error(`代理 CONNECT 返回 ${code || '空'}`));
-          return;
-        }
-        try { socket.removeListener('data', onData); } catch { /* ignore */ }
-        if (rest && rest.length) {
-          queueMicrotask(() => socket.unshift(rest));
-        }
+        if (rest.length) queueMicrotask(() => socket.unshift(rest));
         succeed();
-      } catch (err) {
-        fail(err);
-      }
+      } catch (err) { fail(err); }
     };
+    socket.once('error', onError);
+    socket.once('close', onClose);
     socket.on('data', onData);
+    socket.write([
+      `CONNECT ${host}:${port} HTTP/1.1`,
+      `Host: ${host}:${port}`,
+      'User-Agent: zcode-pro-provider-proxy',
+      ...Object.entries(proxyAuthHeaders(proxy)).map(([k, v]) => `${k}: ${v}`),
+      '',
+      '',
+    ].join('\r\n'));
   });
+}
+
+// 直连到第一个代理（不是到目标）：https 代理要先做 TLS。
+function connectToProxy(proxy) {
+  const useTls = proxy.protocol === 'https:';
+  return new Promise((resolve, reject) => {
+    const opts = { host: proxy.hostname, port: proxy.port, timeout: 15000 };
+    const socket = useTls
+      ? tls.connect({ ...opts, servername: proxy.hostname, rejectUnauthorized: false })
+      : net.connect(opts);
+    const onReady = 'secureConnect';
+    const finish = () => {
+      socket.removeListener('error', onErr);
+      socket.setTimeout(0); // 已连上，交回上层管理超时
+      resolve(socket);
+    };
+    const onErr = (err) => reject(err);
+    // net/tls 的 timeout 只是事件不自动断开：不接这个事件，黑洞地址（丢包不回
+    // RST）会挂到 OS 层超时为止，而且此时 socket 还没进 conns 表，stop() 清不掉
+    socket.once('timeout', () => {
+      socket.destroy();
+      onErr(new Error(`connect ${proxy.hostname}:${proxy.port} timeout`));
+    });
+    socket.once('error', onErr);
+    if (useTls) socket.once(onReady, finish);
+    else socket.once('connect', finish);
+  });
+}
+
+// 多级代理串联：依次穿过 chain 里的每个代理，最后到达 host:port。
+// 每一层都让当前代理对下一跳建 CONNECT 隧道，于是最终 socket 已经从多层隧道里出来。
+// secure=true 时最后再把 socket 包成 TLS（SNI 为目标主机）。
+async function proxyChainConnect(chain, host, port, { secure = false } = {}) {
+  let socket = await connectToProxy(chain[0]);
+  try {
+    for (let i = 1; i < chain.length; i++) {
+      socket = await connectThrough(socket, chain[i - 1], chain[i].hostname, chain[i].port);
+    }
+    socket = await connectThrough(socket, chain[chain.length - 1], host, port);
+  } catch (err) {
+    try { socket.destroy(); } catch { /* ignore */ }
+    throw err;
+  }
+  if (!secure) return socket;
+  return new Promise((resolve, reject) => {
+    const s = tls.connect({ socket, servername: host, rejectUnauthorized: false });
+    s.once('secureConnect', () => resolve(s));
+    s.once('error', (err) => { try { socket.destroy(); } catch { /* ignore */ } reject(err); });
+  });
+}
+
+// 单级代理：保留原入口，内部走统一实现
+function proxyConnect(proxy, host, port, { secure = false } = {}) {
+  return proxyChainConnect([proxy], host, port, { secure });
 }
 
 function pipePair(a, b) {
@@ -133,20 +197,78 @@ function pipePair(a, b) {
 }
 
 // 单个供应商的转发器：一个监听端口；入口请求按上游转。
+// —— OpenCode Go 兼容 ——
+// OpenCode Go 套餐的端点（https://opencode.ai/zen/go/v1）要求请求带 x-opencode-session
+// 头。ZCode 只在供应商地址正好是这个网址时才加（zcode.cjs 的 isOpenCodeGoBaseUrl），
+// 值就是会话 id——同一个值它每个请求都放在 x-session-id 头里。供应商地址一旦是本机的
+// 链入口（8787），ZCode 就不加了，端点回 400。所以由转发器在最后一跳补上。
+// 判定与 ZCode 内部保持一致：主机是 opencode.ai（或其子域），路径正好是 /zen/go/v1
+export function isOpenCodeGoUrl(url) {
+  let u;
+  try { u = new URL(String(url || '').trim()); } catch { return false; }
+  if (u.protocol !== 'https:' && u.protocol !== 'http:') return false;
+  const host = u.hostname.toLowerCase();
+  return (host === 'opencode.ai' || host.endsWith('.opencode.ai'))
+    && u.pathname.replace(/\/+$/, '').toLowerCase() === '/zen/go/v1';
+}
+
+// 要补的请求头。enabled=false 或目标不是 Go 端点时什么都不加；请求里已经带了也不动。
+// 值取 x-session-id（ZCode 每个会话请求都带，headroom 压缩时会原样传下来）；
+// 没有会话 id 的请求（比如标题生成）给一个固定值，否则端点直接拒绝
+export function opencodeGoHeaders(incoming, upstream, enabled) {
+  if (!enabled || !isOpenCodeGoUrl(upstream)) return {};
+  const get = (name) => {
+    const v = incoming && incoming[name];
+    const t = Array.isArray(v) ? v[0] : v;
+    return typeof t === 'string' ? t.trim() : '';
+  };
+  if (get('x-opencode-session')) return {};
+  const sid = get('x-session-id') || 'zcodepro';
+  return { 'x-opencode-session': sid };
+}
+
 class ProviderForwarder {
-  constructor({ upstream, proxyUrl }) {
+  constructor({ upstream, proxyUrls }) {
     this.upstream = String(upstream || '').trim();
-    this.proxyUrl = String(proxyUrl || '').trim();
+    // 有序代理链（每项形如 http://host:port）；空数组 = 直连
+    this.proxyUrls = Array.isArray(proxyUrls) ? proxyUrls.map((u) => String(u || '').trim()).filter(Boolean) : [];
+    // 兼容旧调用点：单值形态暴露成 proxyUrl（取第一个）
+    this.proxyUrl = this.proxyUrls[0] || '';
     this.server = null;
     this.conns = new Set();
     // 提示词注入钩子：({ url, headers, rawBody }) => { buffer, changed }。
     // 未设置时保持原来的纯流式转发（req.pipe）。
     this.injector = null;
+    // 动态上游解析（代理链“压缩后再注入”用）：给了就每请求求值一次
+    this.upstreamResolver = null;
+    // OpenCode Go 兼容：目标是 Go 端点时补 x-opencode-session（见 opencodeGoHeaders）。
+    // 算头用的函数挂在实例上，测试可以换掉（真实 Go 端点连不进沙箱）
+    this.opencodeGoCompat = false;
+    this.compatHeaders = opencodeGoHeaders;
   }
 
   setUpstream(url) { this.upstream = String(url || '').trim(); }
-  setProxyUrl(v) { this.proxyUrl = String(v || '').trim(); }
+  // 动态上游：每请求调用一次，按请求头里的 API key 返回真实上游地址。
+  // 供代理链的“压缩后再注入”使用——headroom 压缩完把请求发到这里，
+  // 这里要按 key 认出是哪个供应商、再发往它真正的厂商地址。
+  setUpstreamResolver(fn) { this.upstreamResolver = typeof fn === 'function' ? fn : null; }
+  resolveUpstream(req) {
+    if (this.upstreamResolver) {
+      try {
+        const u = this.upstreamResolver(req);
+        if (typeof u === 'string' && u.trim()) return u.trim();
+      } catch { /* 解析失败退回固定上游 */ }
+    }
+    return this.upstream;
+  }
+  setProxyUrls(list) {
+    this.proxyUrls = Array.isArray(list) ? list.map((u) => String(u || '').trim()).filter(Boolean) : [];
+    this.proxyUrl = this.proxyUrls[0] || '';
+  }
+  setProxyUrl(v) { this.setProxyUrls([v]); }
   setInjector(fn) { this.injector = typeof fn === 'function' ? fn : null; }
+  setLoopbackProxy(v) { this.loopbackProxy = v === true; }
+  setOpencodeGoCompat(v) { this.opencodeGoCompat = v === true; }
 
   async start(port) {
     if (this.server) await this.stop();
@@ -191,13 +313,21 @@ class ProviderForwarder {
   }
 
   async openUpstream(host, port, secureFirst) {
-    // 本机回环不上代理：供应商走 headroom（8787）又开供应商代理时，
-    // 转发器连 headroom 是本机流量，经 clash 发反而到不了。
+    // 本机回环默认不上代理：供应商走 headroom（8787）又开供应商代理时，
+    // 转发器连 headroom 是本机流量，用普通代理（如 clash）发出反而到不了。
+    // 例外：loopbackProxy=true——链上自定义代理排在 headroom 之前（如破盾框架
+    // 必须先过），由调用方明确要求连本机也走代理
     const loopback = host === '127.0.0.1' || host === 'localhost' || host === '::1';
-    const proxy = loopback ? null : parseProxyUrl(this.proxyUrl);
-    if (proxy) {
-      // 有代理统一走 CONNECT 隧道建连
-      return proxyConnect(proxy, host, port, { secure: secureFirst });
+    const skipProxy = loopback && !this.loopbackProxy;
+    // 多级串联：proxyUrls 是有序代理列表，逐个解析后交给 proxyChainConnect
+    const chain = skipProxy
+      ? []
+      : (this.proxyUrls || []).map(parseProxyUrl).filter(Boolean);
+    if (chain.length > 1) {
+      return proxyChainConnect(chain, host, port, { secure: secureFirst });
+    }
+    if (chain.length === 1) {
+      return proxyConnect(chain[0], host, port, { secure: secureFirst });
     }
     if (secureFirst) {
       return new Promise((resolve, reject) => {
@@ -214,7 +344,8 @@ class ProviderForwarder {
   }
 
   async handle(req, res) {
-    const upstreamRaw = String(this.upstream || '').trim();
+    // 上游可能是固定的，也可能按请求里的 API key 动态决定（代理链压缩后的分流）
+    const upstreamRaw = String(this.resolveUpstream(req) || '').trim();
     if (!upstreamRaw) {
       res.writeHead(500, { 'content-type': 'text/plain; charset=utf-8' });
       res.end('未配置上游地址');
@@ -234,7 +365,6 @@ class ProviderForwarder {
     // 上游带路径前缀（如 https://host/v1）时拼到每个请求前面：
     // 转发地址本身不带路径，客户端发的是裸路径。
     const upstreamPrefix = parsed.pathname && parsed.pathname !== '/' ? parsed.pathname.replace(/\/+$/, '') : '';
-
     let tunnel;
     try {
       tunnel = await this.openUpstream(targetHost, targetPort, secureFirst);
@@ -249,6 +379,8 @@ class ProviderForwarder {
     // 转发请求头（去掉 hop-by-hop 与 host，host 换成上游的）
     const headers = stripHopHeaders(req.headers);
     delete headers.host;
+    // OpenCode Go 兼容：目标是 Go 端点时补上会话请求头
+    try { Object.assign(headers, this.compatHeaders(req.headers, upstreamRaw, this.opencodeGoCompat)); } catch { /* 补不上就原样发 */ }
 
     // 提示词注入：先读全请求体再决定发什么。有钩子且真的改了内容，才换成新体、
     // 去掉编码相关头；否则原样把读到的字节发出去。
@@ -291,7 +423,7 @@ class ProviderForwarder {
       delete headers['content-encoding'];
       delete headers['transfer-encoding'];
     }
-    const path = upstreamPrefix + (req.url || '/');
+    const path = joinUpstreamPath(upstreamPrefix, req.url || '/');
     const client = secureFirst ? https : http;
     const agent = new client.Agent({ keepAlive: false });
     agent.createConnection = () => tunnel;
@@ -327,27 +459,55 @@ export class ProviderProxyManager {
     this.injector = null; // 注入钩子：ensure 没显式传时沿用它
   }
 
-  async ensure({ upstream, port, proxyUrl = '', injector }) {
+  async ensure({ upstream, port, proxyUrls, injector, upstreamResolver, loopbackProxy, opencodeGoCompat = false }) {
     upstream = String(upstream || '').trim();
-    proxyUrl = String(proxyUrl || '').trim();
-    if (!upstream) throw new Error('未配置上游地址');
+    const urls = Array.isArray(proxyUrls)
+      ? proxyUrls.map((u) => String(u || '').trim()).filter(Boolean)
+      : [];
+    const key = urls.join('>');
+    // 端口必须在转发器段内：0 会让 Node 分配随机端口（listen(0)），但我们的调用方
+    // 会把传入值当作已分配端口写回配置，于是配置里出现 port: 0、转发器却监听在
+    // 别的端口，界面上永远显示“—”。这里直接拒绝，让调用方回落到默认段。
+    if (!Number.isFinite(Number(port)) || Number(port) < 1024 || Number(port) > 65535) {
+      throw new Error(`端口不合法：${port}`);
+    }
+    // 有动态解析时，固定的 upstream 只作兜底，可以为空
+    if (!upstream && !upstreamResolver) throw new Error('未配置上游地址');
     // 没显式传 injector 就沿用管理器当前的钩子：ensure 会被反复调用（配置变化、
     // 启动兜底、文件监听都会触发），不能因为某次没传就把已挂的注入清掉。
-    const hook = injector === undefined ? this.injector : injector;
-    // 按端口复用：同端口的上游/代理都没变就直接用；变了原地重启（不留双实例）。
+    // 显式传过 injector 的转发器（链转发器：有 inject 节点给钩子、没有给 null）
+    // 要记住这一声明：manager.setInjector 广播时不能覆盖它，否则任何一轮
+    // 供应商代理对齐都会把全局注入铺到「链上没有 inject 节点」的转发器里
+    const explicitInjector = injector !== undefined;
+    const hook = explicitInjector ? injector : this.injector;
+    // 按端口复用：同端口的上游/代理链都没变就直接用；变了原地重启（不留双实例）。
     // 不按上游找——两个供应商可能共用一个上游地址，按上游找会互抢。
     const existing = this.forwarders.get(port);
     if (existing) {
+      existing.injectorFixed = explicitInjector;
       existing.setInjector(hook);
-      if (existing.upstream === upstream && existing.proxyUrl === proxyUrl && existing.alive()) return port;
+      existing.setLoopbackProxy(loopbackProxy === true);
+      existing.setOpencodeGoCompat(opencodeGoCompat); // 只是一个开关，不用重启
+      const sameResolver = !!existing.upstreamResolver === !!upstreamResolver;
+      const sameLoopback = existing.loopbackProxy === (loopbackProxy === true);
+      if (existing.upstream === upstream && (existing.proxyUrls || []).join('>') === key && sameResolver && sameLoopback && existing.alive()) {
+        existing.setUpstreamResolver(upstreamResolver || null);
+        return port;
+      }
       existing.setUpstream(upstream);
-      existing.setProxyUrl(proxyUrl);
+      existing.setProxyUrls(urls);
+      existing.setUpstreamResolver(upstreamResolver || null);
+      existing.setLoopbackProxy(loopbackProxy === true);
       await existing.stop();
       await existing.start(port);
       return port;
     }
-    const fw = new ProviderForwarder({ upstream, proxyUrl });
+    const fw = new ProviderForwarder({ upstream, proxyUrls: urls });
+    fw.injectorFixed = explicitInjector;
     fw.setInjector(hook);
+    fw.setUpstreamResolver(upstreamResolver || null);
+    fw.setLoopbackProxy(loopbackProxy === true);
+    fw.setOpencodeGoCompat(opencodeGoCompat);
     await fw.start(port);
     this.forwarders.set(port, fw);
     return port;
@@ -361,11 +521,14 @@ export class ProviderProxyManager {
     return true;
   }
 
-  // 给所有在跑的转发器换注入钩子（提示词注入开关变化时立即生效，不用重启转发器）；
+  // 给所有在跑的转发器换注入钩子（注入正文或“也注入子代理”变化时立即生效，不用重启转发器）；
   // 同时记在管理器上，后续新拉起的转发器也自带这个钩子
   setInjector(fn) {
     this.injector = typeof fn === 'function' ? fn : null;
-    for (const fw of this.forwarders.values()) fw.setInjector(this.injector);
+    for (const fw of this.forwarders.values()) {
+      if (fw.injectorFixed) continue; // 链转发器的声明（null=这条链不注入）不许被广播覆盖
+      fw.setInjector(this.injector);
+    }
   }
 
   async freePort(preferred) {
@@ -391,7 +554,7 @@ export class ProviderProxyManager {
 
   status() {
     return [...this.forwarders.entries()].map(([port, fw]) => ({
-      port, upstream: fw.upstream, proxyUrl: fw.proxyUrl, listening: fw.alive(),
+      port, upstream: fw.upstream, proxyUrl: fw.proxyUrl, proxyUrls: fw.proxyUrls, listening: fw.alive(),
     }));
   }
 }

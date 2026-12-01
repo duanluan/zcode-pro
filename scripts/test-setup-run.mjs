@@ -5,15 +5,24 @@
 //（Windows 计划另有 test-wallpaper-setup 覆盖）。
 import { mkdirSync, mkdtempSync, rmSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { runSetup } from '../src/host/setup.mjs';
+import { delimiter, dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { desktopLnkPathApprox, runPowerShell, runSetup } from '../src/host/setup.mjs';
 import { installWallpaperDocs, removeWallpaperDocs } from '../src/host/wallpaper.mjs';
 
 const root = mkdtempSync(join(tmpdir(), 'zcodepro-setuprun-test-'));
 process.env.HOME = join(root, 'fake-home');
+process.env.USERPROFILE = process.env.HOME; // os.homedir() 在 Windows 上走 USERPROFILE，测试沙箱要一并指过去
 process.env.XDG_DATA_HOME = join(root, 'xdg-data');
 mkdirSync(process.env.HOME, { recursive: true });
 mkdirSync(process.env.XDG_DATA_HOME, { recursive: true });
+// 桌面目录先建出来：desktopDir() 与 PowerShell 的 GetFolderPath('Desktop') 都按
+// “目录存在与否”解析（不存在时前者回退“桌面”、后者返回空），先建才确定性
+mkdirSync(join(process.env.HOME, 'Desktop'), { recursive: true });
+
+// 快捷方式只认“本安装的” zcode-pro（sameInstall 校验，防指向旧版本）：
+// 把仓库自己的 bin/ 挂进 PATH（Windows 找 zcode-pro.cmd、Linux 找 zcode-pro）
+process.env.PATH = fileURLToPath(new URL('../bin', import.meta.url)) + delimiter + process.env.PATH;
 
 let failed = 0;
 const assert = (cond, msg) => {
@@ -73,6 +82,36 @@ assert(readFileSync(join(appDir, 'Contents', 'MacOS', 'zcode-pro'), 'utf8').star
 await run({ platform: 'darwin', uninstall: true });
 assert(!existsSync(appDir), 'macOS 应用包卸干净');
 assert(!existsSync(join(process.env.HOME, '.zcode', 'headroom.json')), '不写真实 HOME');
+
+// —— Windows 快捷方式流程（仅真机 Windows 上真跑；创建经 PowerShell/WSH）——
+if (process.platform === 'win32') {
+  const startMenuLnk = join(process.env.APPDATA, 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'ZCode Pro.lnk');
+  const desktopLnk = desktopLnkPathApprox(); // 与产品同一条路径规则（OneDrive 重定向等）
+  await run({ platform: 'win32', desktop: true });
+  assert(existsSync(startMenuLnk), 'Windows 开始菜单快捷方式落盘');
+  assert(existsSync(desktopLnk), 'Windows 桌面快捷方式落盘');
+  await run({ platform: 'win32', uninstall: true, desktop: true });
+  assert(!existsSync(startMenuLnk) && !existsSync(desktopLnk), 'Windows 快捷方式卸干净');
+  // 边界：桌面目录不存在（GetFolderPath 解析不出）→ 跳过桌面快捷方式、
+  // 不报错、不把 .lnk 写进工作目录，卸载同样不因此失败
+  const noDeskHome = join(root, 'no-desktop-home');
+  mkdirSync(noDeskHome, { recursive: true });
+  process.env.USERPROFILE = noDeskHome;
+  await run({ platform: 'win32', desktop: true });
+  assert(existsSync(startMenuLnk), '无桌面目录：开始菜单快捷方式照常落盘');
+  assert(!existsSync(join(process.cwd(), 'ZCode Pro.lnk')) && !existsSync(join(noDeskHome, 'Desktop', 'ZCode Pro.lnk')),
+    '无桌面目录：桌面快捷方式跳过且不写进工作目录');
+  await run({ platform: 'win32', uninstall: true, desktop: true });
+  assert(!existsSync(startMenuLnk), '无桌面目录：卸载照常干净');
+  // 报错要附带输出（PowerShell 的错误记录走 stderr，丢掉就只剩退出码）
+  let psErr = '';
+  try { runPowerShell('Write-Output "out-marker"; [Console]::Error.WriteLine("err-marker"); exit 3'); } catch (e) { psErr = String(e.message || e); }
+  assert(psErr.includes('out-marker') && psErr.includes('err-marker'),
+    'PowerShell 失败报错附带 stdout/stderr（' + psErr.split('\n')[0].slice(0, 60) + '…）');
+  process.env.USERPROFILE = process.env.HOME;
+} else {
+  console.log('跳过 Windows 快捷方式流程（仅真机 Windows 可跑）');
+}
 
 rmSync(root, { recursive: true, force: true });
 assert(setupFailed.length === 0, `runSetup 全程无失败退出码（实际 ${setupFailed.join('; ') || '无'}）`);

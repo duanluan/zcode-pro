@@ -50,10 +50,11 @@ const continueTextFor = (value) => {
 const DEFAULTS = {
   enabled: true,
   continueText: '',
-  maxRetries: 8,
-  cooldownBaseSec: 10,
-  cooldownFactor: 2,
-  cooldownMaxSec: 60,
+  maxRetries: 10,
+  continueDelaySec: 120,
+  // 连续失败时继续延迟每次乘以这个倍数（1.3 → 2 分钟、2.6 分钟、3.4 分钟…）；
+  // 1 = 不递增。连续次数按 30 分钟窗口统计，隔久了重新从基础延迟算
+  continueDelayFactor: 1.3,
   stuckAfterMin: 30,
   failedAfterMin: 3,
   truncationContinueText: '',
@@ -142,15 +143,11 @@ function trailingBanner() {
 }
 
 // 自动继续时间戳（页面存活期内）：30 分钟窗口计总数（防故障反复时无限继续），
-// 2 分钟窗口计密集程度（只对密集失败退避，单次失败不等待）
+// 也是继续延迟递增的计数依据
 let continueTimes = [];
 function pruneTimes() {
   const cutoff = Date.now() - 30 * 60 * 1000;
   continueTimes = continueTimes.filter((t) => t >= cutoff);
-}
-function recentWithin(ms) {
-  const cutoff = Date.now() - ms;
-  return continueTimes.filter((t) => t >= cutoff).length;
 }
 
 function sleep(ms) {
@@ -205,12 +202,13 @@ async function clickSend() {
   return false;
 }
 
-// 单次失败不等待（任务等着接上，只留 3 秒界面稳定时间）；2 分钟内已继续过
-// 则视为密集失败，按 2 倍递增退避
+// 继续前先等 continueDelaySec（默认 2 分钟，让临时故障自己过去）；30 分钟窗口内
+// 第 n 次连续失败等待 基础延迟 × 倍数^(n-1)（倍数 1 = 不递增）
 function delayFor(dense, cfg) {
-  if (dense <= 1) return 3000;
-  const secs = Math.min(cfg.cooldownBaseSec * Math.pow(cfg.cooldownFactor || 2, dense - 2), cfg.cooldownMaxSec);
-  return Math.round(secs * 1000);
+  const base = Math.max(0, cfg.continueDelaySec ?? DEFAULTS.continueDelaySec);
+  const factor = Math.max(1, cfg.continueDelayFactor ?? DEFAULTS.continueDelayFactor);
+  const times = Math.max(1, dense);
+  return Math.round(base * Math.pow(factor, times - 1) * 1000);
 }
 
 // 回合正常结束但收尾内容坏了（原插件 Stop 钩子角色的 DOM 版）：最后一行是长回复且
@@ -280,7 +278,7 @@ async function tick() {
       return;
     }
     el.dataset.zcodeproAc = 'pending';
-    await sleep(delayFor(recentWithin(2 * 60 * 1000), cfg));
+    await sleep(delayFor(continueTimes.length + 1, cfg));
     // 等待期间状态可能变化（用户手动继续、切走会话、目标行消失），重新校验后再发
     if (!el.isConnected || document.querySelector(STOP_SEL)) {
       el.dataset.zcodeproAc = 'skip';
@@ -461,6 +459,10 @@ function showNextStuckCard() {
   const more = stuckQueue.length > 1;
   const card = document.createElement('div');
   card.style.cssText = 'position:fixed;right:16px;bottom:16px;z-index:2147483000;max-width:360px;padding:12px;border-radius:12px;border:1px solid var(--color-border, #666);background:var(--color-surface, #222);color:var(--color-foreground, #eee);font-size:13px;line-height:1.5;box-shadow:0 4px 24px rgba(0,0,0,.4)';
+  // 与 showCornerCard 共用同一组标记：其他功能（headroom 提示等）据此判断右下角
+  // 是否已被占用，避免两张卡片叠在同一角落互相覆盖
+  card.className = 'zcodepro-corner-card';
+  card.setAttribute('data-zcodepro-corner', 'br');
   const title = document.createElement('div');
   title.style.cssText = 'font-weight:600;margin-bottom:4px';
   title.textContent = (task.failedMsg

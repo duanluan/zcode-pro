@@ -14,6 +14,7 @@ import { sweepDeferredBg, scanBackgroundBash } from '../src/host/helper.mjs';
 
 const root = mkdtempSync(join(tmpdir(), 'zcodepro-taskindex-test-'));
 process.env.HOME = join(root, 'fake-home'); // 真实 HOME 进沙箱，防写穿
+process.env.USERPROFILE = process.env.HOME; // os.homedir() 在 Windows 上走 USERPROFILE，测试沙箱要一并指过去
 mkdirSync(process.env.HOME, { recursive: true });
 
 let failed = 0;
