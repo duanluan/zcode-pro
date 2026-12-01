@@ -53,8 +53,9 @@ export function showToast(text, kind = 'info') {
 const cornerCards = new Map();
 
 // 位置表：bf=左下、br=右下、tl=左上、tr=右上
-// 不用动态堆叠算高度——对方卡片可能晚出现、换文案后变高，算不准；直接用不同角落
-// 天然不冲突（自动继续卡占右下，headroom 提示用左下）。
+// 同一位置只保留一张卡片（新的替换旧的）。自动继续、headroom 提示、代理链迁移说明
+// 都用 br；调用方在弹之前先用 .zcodepro-corner-card[data-zcodepro-corner="br"] 判断
+// 有没有别的卡片占着，有就等它关掉，别叠在一起互相覆盖。
 const CORNER_POS = {
   bl: 'left:16px;bottom:16px;',
   br: 'right:16px;bottom:16px;',
@@ -103,6 +104,76 @@ export function showCornerCard({ position = 'br', title, desc, actions = [], kin
   document.body.append(card);
   cornerCards.set(position, card);
   return { close: () => closeCornerCard(position) };
+}
+
+// 确认小弹窗：贴在触发按钮下方、带尖角指向按钮（视觉与划词翻译面板同款）。
+// confirmTip(anchorEl, { title, desc, confirmLabel, onConfirm })
+//   返回 close 函数；确认/取消/点击外部/按 Esc 都会关掉。
+// 一次只开一个：再调时先关上一个（连点不同按钮不会叠一堆卡片）
+let tipEl = null;
+export function confirmTip(anchorEl, { title, desc = '', confirmLabel, onConfirm, buttons } = {}) {
+  closeConfirmTip();
+  if (!anchorEl || !anchorEl.isConnected) return () => {};
+  ensureStyle();
+  const el = h('div', { class: 'zcodepro-confirm-tip', role: 'dialog' },
+    h('div', { class: 'zcodepro-tip-arrow', 'aria-hidden': 'true' }));
+  const body = h('div', { style: 'padding:10px 12px;min-width:200px;max-width:300px;' });
+  if (title) body.append(h('div', { style: 'font-weight:600;margin-bottom:2px;' }, String(title)));
+  if (desc) body.append(h('div', { style: 'opacity:.85;white-space:pre-wrap;margin-bottom:8px;' }, String(desc)));
+  const row = h('div', { style: 'display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;' });
+  const mkBtn = (label, primary, onClick) => h('button', {
+    type: 'button',
+    style: primary
+      ? 'cursor:pointer;border:none;border-radius:8px;padding:4px 10px;background:var(--color-brand, #4a7cf7);color:#fff;font-size:12px;'
+      : 'cursor:pointer;border-radius:8px;padding:4px 10px;background:transparent;border:1px solid var(--color-border, #666);color:inherit;font-size:12px;',
+    onclick: () => { closeConfirmTip(); onClick && onClick(); },
+  }, String(label));
+  // buttons 传入时完全替代默认的「取消/确认」：双选择场景（比如还原到链地址还是直连）
+  // 每个按钮点击后同样关掉弹窗，取消路径由调用方自己给一个按钮
+  if (Array.isArray(buttons) && buttons.length) {
+    for (const b of buttons) {
+      if (b && typeof b.label === 'string') row.append(mkBtn(b.label, !!b.primary, b.onClick));
+    }
+  } else {
+    row.append(mkBtn('取消', false, null), mkBtn(confirmLabel || '确认', true, onConfirm));
+  }
+  body.append(row);
+  el.append(body);
+  document.body.append(el);
+  tipEl = el;
+  // 落位：按钮下方，水平对准按钮中心并夹取到视口；尖角按实际左边距反算
+  const r = anchorEl.getBoundingClientRect();
+  const w = el.offsetWidth;
+  let left = r.left + r.width / 2 - w / 2;
+  left = Math.max(8, Math.min(left, window.innerWidth - w - 8));
+  el.style.left = `${Math.round(left)}px`;
+  el.style.top = `${Math.round(r.bottom + 8)}px`;
+  el.style.setProperty('--tip-arrow-x', `${Math.round(Math.min(Math.max(r.left + r.width / 2 - left, 10), w - 10))}px`);
+  // 点外部 / Esc 关闭（mousedown 而非 click：点确认/取消时这里先跑，别把刚开的弹窗当场关了）
+  const onDown = (e) => { if (tipEl && !tipEl.contains(e.target)) closeConfirmTip(); };
+  const onKey = (e) => { if (e.key === 'Escape') closeConfirmTip(); };
+  // 设置弹窗自己也有 Esc 栈：按 Esc 时它的 handler 先跑（关掉整个设置弹窗），
+  // 这里的 keydown 收不到——靠 settings-closed 事件兜住，弹窗关时 tip 不留孤儿
+  // （translate-panel 用的是同一个事件）
+  const onSettingsClosed = () => closeConfirmTip();
+  setTimeout(() => {
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('keydown', onKey);
+    window.addEventListener('zcodepro:settings-closed', onSettingsClosed);
+  }, 0);
+  tipEl.__cleanup = () => {
+    document.removeEventListener('mousedown', onDown);
+    document.removeEventListener('keydown', onKey);
+    window.removeEventListener('zcodepro:settings-closed', onSettingsClosed);
+  };
+  return closeConfirmTip;
+}
+
+export function closeConfirmTip() {
+  if (!tipEl) return;
+  try { tipEl.__cleanup && tipEl.__cleanup(); } catch { /* ignore */ }
+  tipEl.remove();
+  tipEl = null;
 }
 
 export function closeCornerCard(position = 'br') {
@@ -956,12 +1027,15 @@ export function ensureStyle() {
       opacity: 0.3;
       margin: 0 2px;
     }
-    /* 每项内部用 flex 对齐：图标、标签、数值垂直居中，间距统一 */
+    /* 每项内部用 flex 对齐：图标、标签、数值垂直居中，间距统一。
+       pointer-events 必须显式恢复：容器设 none 是为了不挡住输入框区域的点击，
+       但 none 会被子项继承，原生 title 提示就永远弹不出来（所有项的悬停说明都失效） */
     .zcodepro-statusbar span[title] {
       display: inline-flex;
       align-items: center;
       gap: 3px;
       white-space: nowrap;
+      pointer-events: auto;
     }
     .zcodepro-sb-icon {
       width: 12px;
@@ -1130,6 +1204,42 @@ export function ensureStyle() {
     .zcodepro-pin-collapsed > :is(ul, div):has(li[data-task-item-key]) { display: none !important; }
     /* 折叠后去掉标题自带的底部留白，与下一分区的间隔和其他分区节奏一致 */
     .zcodepro-pin-collapsed .zcodepro-pin-head { padding-bottom: 0; }
+    /* 确认小弹窗（实例行「还原」等危险操作用）：与划词翻译面板同一套视觉
+       （popover 配色/圆角/阴影/尖角），贴在触发按钮下方 */
+    .zcodepro-confirm-tip {
+      position: fixed;
+      z-index: 2147483000;
+      background: var(--color-popover, #fff);
+      color: var(--color-foreground, #222);
+      border: 1px solid var(--color-border, rgba(0, 0, 0, 0.12));
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+      font-size: 13px;
+      line-height: 1.6;
+      animation: zcodepro-fade-in .12s ease;
+    }
+    /* 尖角贴顶边朝上，指向触发按钮：--tip-arrow-x 由定位函数按按钮中心反算 */
+    .zcodepro-confirm-tip .zcodepro-tip-arrow {
+      position: absolute;
+      top: -8px;
+      width: 0;
+      height: 0;
+      left: var(--tip-arrow-x, 50%);
+      transform: translateX(-50%);
+      pointer-events: none;
+      border-left: 8px solid transparent;
+      border-right: 8px solid transparent;
+      border-bottom: 8px solid var(--color-border, rgba(0, 0, 0, 0.12));
+    }
+    .zcodepro-confirm-tip .zcodepro-tip-arrow::after {
+      content: '';
+      position: absolute;
+      left: -7px;
+      top: 1px;
+      border-left: 7px solid transparent;
+      border-right: 7px solid transparent;
+      border-bottom: 7px solid var(--color-popover, #fff);
+    }
     /* 划词翻译面板：fixed 浮层（右键菜单同级的最高层），配色全走主题变量 */
     .zcodepro-translate-panel {
       position: fixed;

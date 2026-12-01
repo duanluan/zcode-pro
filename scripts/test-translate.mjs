@@ -19,7 +19,8 @@ import { applyThinking } from '../src/host/translate-lib.mjs';
 const root = mkdtempSync(join(tmpdir(), 'zcodepro-translate-test-'));
 const fakeHome = join(root, 'fake-home');
 mkdirSync(join(fakeHome, '.zcode', 'v2'), { recursive: true });
-process.env.HOME = fakeHome; // os.homedir() 跟着走，供应商表从 fakeHome/.zcode/v2 读
+process.env.HOME = fakeHome; // os.homedir() 在 POSIX 上跟着走，供应商表从 fakeHome/.zcode/v2 读
+process.env.USERPROFILE = process.env.HOME; // os.homedir() 在 Windows 上走 USERPROFILE，测试沙箱要一并指过去
 
 let failed = 0;
 const assert = (cond, msg) => {
@@ -110,7 +111,8 @@ const cfgFile = join(root, 't.json');
   writeTranslateConfig(cfgFile, { targetLang: 'en', customKey: '保留' });
   const cfg = readTranslateConfig(cfgFile);
   assert(cfg.targetLang === 'en' && cfg.customKey === '保留', '合并写保留未知键');
-  assert((statSync(cfgFile).mode & 0o777) === 0o600, '配置文件权限 0600');
+  if (process.platform === 'win32') console.log('ok: 跳过 配置文件权限 0600（Windows 无 POSIX 权限位）');
+  else assert((statSync(cfgFile).mode & 0o777) === 0o600, '配置文件权限 0600');
   writeTranslateConfig(cfgFile, { targetLang: 'zh' });
   assert(readTranslateConfig(cfgFile).customKey === '保留', '再次合并写仍保留未知键');
 }

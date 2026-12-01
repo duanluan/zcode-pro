@@ -1,5 +1,5 @@
 // 每轮回答的 token 用量：在回答末尾操作按钮（复制/赞/踩/分叉/钩子）行的时间
-// 后面追加“竖线 + 输入/输出/TPS/缓存”标注（段顺序与显隐可在设置里调）。
+// 后面追加“竖线 + 输入/输出/TPS/缓存/首字/思考”标注（段顺序与显隐可在设置里调）。
 // 数据来自官方 model_usage（Token 调试同源，含首 token 时机），按“本条提问到
 // 下一条提问”的区间归属到回答行；只统计主轮请求，辅助小调用不计。
 import { t, rpc, getConfig, isZhLocale, isCjkLocale, uiLocale } from '../core.js';
@@ -8,12 +8,14 @@ let enabled = true;
 let rounds = []; // 官方主轮请求 [{idx, at, in, out, cacheRead, genMs, tps…}] 按完成时间升序
 let liveRounds = []; // 最后一条已完成轮次之后的请求，挂到最新回答上做实时用量
 let scanTimer = 0;
-// 四段（输入/输出/TPS/缓存）的显隐与顺序：设置 → 样式 → 状态栏 → 每轮统计
+// 六段（输入/输出/TPS/缓存/首字/思考）的显隐与顺序：设置 → 样式 → 状态栏 → 每轮统计
 let turnCfg = [
   { id: 'turnIn', on: true },
   { id: 'turnOut', on: true },
   { id: 'turnTps', on: true },
   { id: 'turnCache', on: true },
+  { id: 'turnTtft', on: true },
+  { id: 'turnReasoning', on: true },
 ];
 const refreshTurnItems = () => {
   void getConfig().then((cfg) => {
@@ -33,6 +35,8 @@ const ICONS = {
   // 与状态栏“输出”同款（gauge）：计数段与速度段共用
   // 墨迹在 24 格视图里垂直居中且不出框（旧字形 U 弧画到框底，描边被裁看着偏下）
   out: '<path d="m12 11 4-4"/><path d="M3.34 16a10 10 0 1 1 17.32 0"/>',
+  ttft: '<circle cx="12" cy="14" r="8"/><path d="M12 10v4l3 2"/><path d="M9 2h6"/>',
+  reasoning: '<path d="M9 18h6"/><path d="M10 22h4"/><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1.3.5 2.6 1.5 3.5.8.8 1.3 1.5 1.5 2.5"/>',
 };
 const icon = (name) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:11px;height:11px;opacity:.6">${ICONS[name]}</svg>`;
 
@@ -96,6 +100,9 @@ function injectRow(row, bucket) {
     ? (bucket.cacheRead / bucket.in * 100).toFixed(2) : '';
   // TPS = 输出 ÷ 净生成秒数（官方口径）；一轮多个请求按总输出/总净生成时长
   const tps = bucket.genMs > 0 ? bucket.tpsOut / (bucket.genMs / 1000) : null;
+  // 首字（秒，一位小数）与思考 token：缺失时对应段不渲染
+  const ttft = bucket.ttft > 0 ? Math.round(bucket.ttft / 100) / 10 : null;
+  const reasoning = bucket.reasoning > 0 ? bucket.reasoning : null;
   const group = (html) => `<span style="display:inline-flex;align-items:center;gap:2px">${html}</span>`;
   const em = (text) => `<em style="font-style:normal;opacity:.75">${text}</em>`;
   const DOT = '<span style="opacity:.45">·</span>'; // 与状态栏同款分隔
@@ -108,6 +115,9 @@ function injectRow(row, bucket) {
     else if (s.id === 'turnOut') sections.push(group(icon('out') + em(L.sbLabelOut) + fmt(bucket.out)));
     else if (s.id === 'turnTps' && tps != null) sections.push(group(icon('out') + em(L.sbLabelOut) + (Math.round(tps * 10) / 10) + ' tok/s'));
     else if (s.id === 'turnCache' && cachePct) sections.push(group(icon('cache') + em(L.sbLabelCache) + cachePct + '%'));
+    // 首字：本轮首个请求等到第一个输出 token 的秒数；思考：本轮思考 token（含在输出里）
+    else if (s.id === 'turnTtft' && ttft != null) sections.push(group(icon('ttft') + em(L.sbLabelTtft) + ttft + 's'));
+    else if (s.id === 'turnReasoning' && reasoning != null) sections.push(group(icon('reasoning') + em(L.sbLabelReasoning) + fmt(reasoning)));
   }
   const old = row.querySelector('[data-zcodepro-turn-span]');
   if (!sections.length) {
@@ -133,6 +143,8 @@ function injectRow(row, bucket) {
   el.innerHTML = html;
   el.title = `${L.turnUsageTitle}${isCjkLocale() ? '：' : ': '}${L.sbLabelIn} ${bucket.in.toLocaleString()} / ${L.sbLabelOut} ${bucket.out.toLocaleString()}`
     + (tps != null ? ` / ${L.sbLabelOut} ${Math.round(tps * 10) / 10} tok/s` : '')
+    + (reasoning != null ? ` / ${L.sbLabelReasoning} ${reasoning.toLocaleString()}` : '')
+    + (ttft != null ? ` / ${L.sbLabelTtft} ${bucket.ttft.toLocaleString()} ms` : '')
     + (bucket.cacheRead > 0 ? ` / ${L.sbLabelCache} ${bucket.cacheRead.toLocaleString()}` : '');
   row.dataset.zcodeproTurn = '1';
   row.append(el); // 追加在按钮行末尾（时间之后）
@@ -223,7 +235,7 @@ function scan() {
   // 区间归属：每条回答拥有“自己的提问时刻 ≤ 桶完成时刻 < 下一条提问时刻”
   // 的全部调用（一轮可能跨多个分钟）；最后一条收到其后所有桶（进行中的轮）。
   // 行集是虚拟列表的可见窗口，同一条回答的邻居行在场时归属稳定
-  const agg = rows.map(() => ({ in: 0, out: 0, cacheRead: 0, tpsOut: 0, genMs: 0 }));
+  const agg = rows.map(() => ({ in: 0, out: 0, cacheRead: 0, tpsOut: 0, genMs: 0, reasoning: 0, ttft: 0 }));
   // turnMode = 后端用官方 turn_usage 每轮汇总（含工具循环/重试，一轮一条）。
   // 按每轮起止分钟匹配可见回答行；匹配不到就跳过，不能像旧算法那样让最后一条
   // 可见回答吞掉后面轮次的用量——虚拟列表一滚，数值就会 1677/4665 来回跳。
@@ -246,6 +258,9 @@ function scan() {
       agg[owner].in += b.in;
       agg[owner].out += b.out;
       agg[owner].cacheRead += b.cacheRead;
+      agg[owner].reasoning += b.reasoning || 0;
+      // 首字取本轮第一个有值的请求：一轮里后续请求的首 token 更快，不代表体感
+      if (!agg[owner].ttft && b.ttft) agg[owner].ttft = b.ttft;
       if (b.genMs) { agg[owner].tpsOut += b.out; agg[owner].genMs += b.genMs; }
     }
     // 进行中的轮次还没有 turn_usage 行：live 是最后一条已完成轮次之后的
@@ -260,6 +275,8 @@ function scan() {
           agg[owner].in += b.in;
           agg[owner].out += b.out;
           agg[owner].cacheRead += b.cacheRead;
+          agg[owner].reasoning += b.reasoning || 0;
+          if (!agg[owner].ttft && b.ttft) agg[owner].ttft = b.ttft;
           if (b.genMs) { agg[owner].tpsOut += b.out; agg[owner].genMs += b.genMs; }
         }
       }
@@ -279,6 +296,8 @@ function scan() {
       agg[owner].in += b.in;
       agg[owner].out += b.out;
       agg[owner].cacheRead += b.cacheRead;
+      agg[owner].reasoning += b.reasoning || 0;
+      if (!agg[owner].ttft && b.ttft) agg[owner].ttft = b.ttft;
       if (b.genMs) { agg[owner].tpsOut += b.out; agg[owner].genMs += b.genMs; }
     }
   }

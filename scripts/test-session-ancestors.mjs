@@ -74,7 +74,8 @@ const run = async (driver) => {
   assert(await act('/w/b') === 0, `${driver} 只有 interactive 会话不算子代理活动`);
 };
 
-for (const driver of ['node', 'cli']) await run(driver);
+for (const driver of (process.platform === 'win32' ? ['node'] : ['node', 'cli'])) await run(driver);
+if (process.platform === 'win32') console.log('跳过 cli（sqlite3 命令行）驱动：Windows 无 sqlite3 可执行');
 
 delete process.env.ZCODEPRO_SQLITE_DRIVER;
 

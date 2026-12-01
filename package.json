@@ -1,6 +1,6 @@
 {
   "name": "zcode-pro",
-  "version": "1.11.0",
+  "version": "1.12.0",
   "description": "ZCode Pro 是 ZCode 桌面版的增强包：壁纸引擎（图片/视频/网页）、皮肤主题、会话快捷切换、状态栏统计等三十余项界面与功能增强。不修改客户端文件，用 ZCode Pro 快捷方式或终端命令 zcode-pro 启动即可生效，从原 ZCode 入口启动就是不带增强的原版。",
   "type": "module",
   "bin": {
@@ -8,7 +8,7 @@
   },
   "scripts": {
     "build": "esbuild src/inject/index.js --bundle --format=iife --target=chrome120 --outfile=dist/inject.js",
-    "test": "node scripts/test-usage-stats.mjs && node scripts/test-session-link.mjs && node scripts/test-err-codes.mjs && node scripts/test-sync-docs.mjs && node scripts/test-config.mjs && node scripts/test-task-order.mjs && node scripts/test-inject-logic.mjs && node scripts/test-locales.mjs && node scripts/test-task-index.mjs && node scripts/test-webdav.mjs && node scripts/test-wallpaper-setup.mjs && node scripts/test-headroom.mjs && node scripts/test-concurrency.mjs && node scripts/test-plugin-install.mjs && node scripts/test-plugin-autoupdate.mjs && node scripts/test-session-import.mjs && node scripts/test-idle-busy.mjs && node scripts/test-session-ancestors.mjs && node scripts/test-setup-run.mjs && node scripts/test-translate.mjs && node scripts/test-prompt-inject.mjs && node scripts/test-prompt-inject-e2e.mjs",
+    "test": "node scripts/test-usage-stats.mjs && node scripts/test-session-link.mjs && node scripts/test-err-codes.mjs && node scripts/test-sync-docs.mjs && node scripts/test-config.mjs && node scripts/test-task-order.mjs && node scripts/test-inject-logic.mjs && node scripts/test-locales.mjs && node scripts/test-task-index.mjs && node scripts/test-webdav.mjs && node scripts/test-wallpaper-setup.mjs && node scripts/test-headroom.mjs && node scripts/test-concurrency.mjs && node scripts/test-plugin-install.mjs && node scripts/test-plugin-autoupdate.mjs && node scripts/test-session-import.mjs && node scripts/test-idle-busy.mjs && node scripts/test-session-ancestors.mjs && node scripts/test-setup-run.mjs && node scripts/test-translate.mjs && node scripts/test-prompt-inject.mjs && node scripts/test-prompt-inject-e2e.mjs && node scripts/test-proxy-chain.mjs && node scripts/test-proxy-chain-e2e.mjs && node scripts/test-chains.mjs && node scripts/test-ensure-isolation.mjs && node scripts/test-chain-entry.mjs && node scripts/test-upstream-path.mjs && node scripts/test-chain-vm.mjs && node scripts/test-hot-swap.mjs && node scripts/test-provider-precedence.mjs && node scripts/test-chain-only.mjs && node scripts/test-notices.mjs",
     "prepack": "npm run build",
     "start": "./bin/zcode-pro"
   },

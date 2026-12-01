@@ -3,6 +3,7 @@
 // 仅绑定 127.0.0.1，并通过每次启动随机生成的 token 鉴权。
 
 import { createServer } from 'node:http';
+import { connect as netConnect } from 'node:net';
 import { execFile, spawn, spawnSync } from 'node:child_process';
 import { createDecipheriv, createHash, randomBytes } from 'node:crypto';
 import { appendFileSync, chmodSync, closeSync, copyFileSync, createReadStream, createWriteStream, existsSync, mkdirSync, openSync, readdirSync, readFileSync, readlinkSync, readSync, realpathSync, renameSync, rmSync, statSync, unlinkSync, watch, writeFileSync } from 'node:fs';
@@ -19,6 +20,7 @@ import { resolveZcodeExecutable, resolveDataRootDir } from './paths.mjs';
 import { skillStats, DEFAULT_METADATA_BUDGET } from './skill-stats.mjs';
 import { listImportSessions, runImport } from './session-import/index.mjs';
 import { ProviderProxyManager } from './provider-proxy.mjs';
+import { normalizeChains, chainForProvider, resolveCustomProxies, chainNeedsInject, chainEntryType } from './proxy-chain.mjs';
 import { rewriteRequest } from './prompt-inject.mjs';
 import { applyToolNameMaps, toolNameCheckSummary } from './tool-name-check.mjs';
 import { defaultTranslateFile, readTranslateConfig, writeTranslateConfig, validateTranslateConfig, translateServicesStatus, translateMt, translateJson, streamTranslateText, isWordText, targetLangFor, renderTranslatePrompt, TRANSLATE_MAX_TEXT, isValidThinking, applyThinking, readTranslateHistory, appendTranslateHistory } from './translate-lib.mjs';
@@ -412,20 +414,38 @@ export function defaultConfig() {
     // 软件（headroom 与 rtk）的安装、检查更新与升级；sync = WebDAV 同步。同步默认
     // 关闭——坚果云等国内网盘通常直连即可，代理停了同步会跟着失败
     proxyScopes: { plugins: true, deps: true, sync: false },
-    // 供应商代理（设置页“代理 → 供应商代理”二级）：供应商 id → { enabled, proxy,
-    // port, upstream }。enabled=true 时该供应商的模型请求走本机转发
-    // （zcode-pro 起的 127.0.0.1 转发进程再用指定的上游 HTTP 代理发出）。
+    // 供应商代理（设置页“代理 → 供应商代理”二级）：供应商 id →
+    // { enabled, port, upstream, nodes }。enabled=true 时该供应商的模型请求走本机
+    // 转发进程（127.0.0.1），再按 nodes 里的自定义代理逐级发出。
+    // nodes 是有序的代理链，目前只支持一个 { type:'custom', proxy } 生效；
+    // 更多节点先存着、界面标“暂不生效”（多级 CONNECT 在下一阶段做）。
     // 不动 ZCode 自身的全局代理，也不走 headroom 路由——只改 baseUrl 指向转发地址。
     providerProxies: {},
+    // 代理链（设置页“代理 → 代理链”）：独立实体，可关联多个供应商。
+    // { id, name, providers: [供应商 id], nodes: [{type:'headroom'|'inject'|'custom', ...}],
+    //   port, enabled }。nodes 顺序即执行顺序：headroom 在前就先压缩再注入，
+    // 反之则注入先于压缩。一条链共用一套节点配置（想差异化就建两条链）。
+    proxyChains: [],
+    // 代理链总开关（设置页“代理 → 代理链”顶部）：关=链配置保留但不生效，
+    // 对齐不接管任何供应商地址（已有接管会被撤销）；开=勾在链上的供应商
+    // 地址由链接管。默认关：升级装上代理链的用户地址不被自动动，想用再打开
+    proxyChainEnabled: false,
+    // OpenCode Go 兼容（设置页“代理 → 代理链”，默认开）：经链转发到 OpenCode Go 端点
+    // 的请求由转发器补上会话请求头。关掉后这类供应商经链会被端点拒绝，只能直连
+    opencodeGoCompat: true,
+    // 共享代理：在供应商代理页顶部定义一次、供下面各供应商选用的代理地址。
+    // 引用存储的是 id（nodes 里的 proxyId），改这里的地址会连带影响所有引用方。
+    sharedProxies: [],
     // 提示词注入（设置页“行为 → 全局提示词”下半块）：转发前把 text 追加到请求体
-    // 已有的 system 内容末尾。只对开了供应商代理的供应商生效。
+    // 已有的 system 内容末尾。只对在代理链里勾选、且链上有注入节点的供应商生效——
+    // 勾选就是唯一开关，注入功能本身没有启停设置（以前有 enabled，已去掉）。
     // subagents=true 时子代理的请求也带（默认只给主对话）。
     // 默认正文只放一个标题行：让用户看出“这是分节的写法”，往标题下面接着写规则即可。
-    promptInjection: { enabled: false, text: DEFAULT_INJECT_TEXT, subagents: false },
+    promptInjection: { text: DEFAULT_INJECT_TEXT, subagents: false },
     // headroom 上游代理：headroom 插件拉起实例时带 HEADROOM_HTTP_PROXY，
     // 实例连上游（BigModel/MiMo/Command Code 等）走它。空 = 不走代理（旧行为）。
     headroomProxy: '',
-    // 工具名合规检查（设置页“代理 → 供应商代理”二级底行）：服务器键名 → 短键名。
+    // 工具名合规检查（设置页“行为 → 运行时”底行）：服务器键名 → 短键名。
     // 有的模型服务（如 Meta）对 MCP 工具名长度限 64 字符，超长会整包 400。
     // 这里持久化贴壳后的短名：ZCode 升级/插件更新会改回长名，启动时自动重打。
     toolNameMaps: { 'android-emulator': 'ae', 'tencent-docs': 'td' },
@@ -526,6 +546,10 @@ export function loadConfig(configFile) {
       theme: mergeThemeConfig(saved.theme),
       proxyScopes: mergeProxyScopes(saved.proxyScopes),
       providerProxies: mergeProviderProxies(saved.providerProxies),
+      proxyChainEnabled: saved.proxyChainEnabled === true,
+      opencodeGoCompat: saved.opencodeGoCompat !== false,
+      proxyChains: normalizeChains(saved.proxyChains, mergeSharedProxies(saved.sharedProxies)),
+      sharedProxies: mergeSharedProxies(saved.sharedProxies),
       promptInjection: mergePromptInjection(saved.promptInjection),
       headroomProxy: typeof saved.headroomProxy === 'string' ? saved.headroomProxy.trim().slice(0, 300) : '',
       toolNameMaps: mergeToolNameMaps(saved.toolNameMaps),
@@ -709,7 +733,13 @@ let systemProxyCache = { url: '', at: 0 };
 let activeHeadroomProxy = '';
 // 提示词注入的运行时快照：每次请求转发时读这里，所以保存后下一次请求就生效，
 // 不用重启转发器。
-let activePromptInjection = { enabled: false, text: '', subagents: false };
+// 本模块实例的身份：模块每重新求值一次（开发模式热替换）就是一个新的 Symbol。
+// 挂在 state 上的“只做一次”标志都按它判断——同一个实例不重复做；换了实例（新代码）
+// 就重做一遍。否则热替换后新代码里的启动对齐、文件监听永远不执行，仍是旧实例的行为
+const HELPER_INSTANCE = Symbol('zcodepro-helper-instance');
+// 本实例注册的配置文件监听：dispose 时关掉（回调闭包指向的是本实例的代码）
+let providerProxyWatchers = [];
+let activePromptInjection = { text: '', subagents: false };
 // 供应商代理转发器单例：正常挂 state（跨热替换实例共享——helper 热替换后旧转发器
 // 继续跑，端口不变、供应商地址不用重写）；单测直调不传 state 时退回模块级一份。
 let providerProxyManager = null;
@@ -743,6 +773,12 @@ function providerProxyOwnUrl(url, port) {
   return p >= PROVIDER_PROXY_PORT_MIN && p <= PROVIDER_PROXY_PORT_MAX;
 }
 
+// 某地址是不是本机回环地址（127.0.0.1 / localhost / ::1）：链端口、headroom 路由、
+// 旧转发端口都是。还原成“真实上游”时这类地址不能用
+function isLocalBaseUrl(url) {
+  return /^https?:\/\/(127\.0\.0\.1|localhost|\[::1\])(:|\/|$)/i.test(String(url || '').trim());
+}
+
 // 从 provider_config.json 文档里取某供应商的 api.baseUrl（地址）
 function providerProxyRuleBaseUrl(pc, id) {
   const rules = pc?.config?.providerConfigRules?.providerRules;
@@ -752,13 +788,18 @@ function providerProxyRuleBaseUrl(pc, id) {
   return typeof u === 'string' ? u.trim() : '';
 }
 
-// 某供应商当前在用的地址（v2/config.json 的 provider 表优先：桌面实际在用的为准）
+// 某供应商当前在用的地址：以 provider_config.json 的规则为准，规则里没有才回退到
+// v2/config.json 的 provider 表。
+// 曾经是 config.json 优先（当时桌面确实读它）。现在 ZCode 的个人供应商配置仓库就是
+// provider_config.json，config.json 只作为旧格式被一次性导入（zcode.cjs 里建仓库时
+// 传的是 importLegacy）。两份不一致时先看 config.json 会误判成“已对齐”：
+// 规则里已是真实上游，对齐却因为 config.json 里还是转发地址而什么都不改
 function providerProxyCurrentBaseUrl(dataRoot, id) {
+  const fromRule = providerProxyRuleBaseUrl(readJsonFile(join(dataRoot, 'v2', 'provider_config.json')), id);
+  if (fromRule) return fromRule;
   const v2 = readJsonFile(join(dataRoot, 'v2', 'config.json'));
   const p = v2?.provider?.[id];
-  const fromV2 = (p && typeof p === 'object' && typeof p.options?.baseURL === 'string') ? p.options.baseURL.trim() : '';
-  if (fromV2) return fromV2;
-  return providerProxyRuleBaseUrl(readJsonFile(join(dataRoot, 'v2', 'provider_config.json')), id);
+  return (p && typeof p === 'object' && typeof p.options?.baseURL === 'string') ? p.options.baseURL.trim() : '';
 }
 
 // 从备份文件里找某供应商的地址（当前地址已是转发地址、配置里又没记上游时兜底）
@@ -770,18 +811,23 @@ function providerProxyBackupBaseUrl(dataRoot, id) {
   return providerProxyRuleBaseUrl(readJsonFile(join(dataRoot, 'v2', 'provider_config.json.zcodepro-backup')), id);
 }
 
+// 改 v2 配置前的备份与原子写入：多处共用（供应商代理、代理链入口地址）。
+// 备份失败不阻塞（原子写本身安全）；临时文件名带 pid+时间防多写者撕裂
+function backupV2File(p) {
+  try { if (existsSync(p)) copyFileSync(p, p + '.zcodepro-backup'); } catch { /* 备份失败不阻塞 */ }
+}
+function atomicWriteJson(p, obj) {
+  const tmp = `${p}.${process.pid}.${Date.now().toString(36)}.tmp`;
+  writeFileSync(tmp, JSON.stringify(obj, null, 2) + '\n', { encoding: 'utf8', mode: 0o600 });
+  renameSync(tmp, p);
+}
+
 // 把某供应商在两张 v2 表里的地址改成 target，返回改了几处（target 非空字符串才动）
 function providerProxyRewriteBaseUrl(dataRoot, id, target) {
   if (typeof target !== 'string' || !target) return 0;
   if (id === '__proto__' || id === 'constructor' || id === 'prototype') return 0;
-  const backupFile = (p) => {
-    try { if (existsSync(p)) copyFileSync(p, p + '.zcodepro-backup'); } catch { /* 备份失败不阻塞 */ }
-  };
-  const atomicWrite = (p, obj) => {
-    const tmp = `${p}.${process.pid}.${Date.now().toString(36)}.tmp`; // 防多写者共用同一 .tmp 撕裂
-    writeFileSync(tmp, JSON.stringify(obj, null, 2) + '\n', { encoding: 'utf8', mode: 0o600 });
-    renameSync(tmp, p);
-  };
+  const backupFile = backupV2File;
+  const atomicWrite = atomicWriteJson;
   let changed = 0;
   const v2File = join(dataRoot, 'v2', 'config.json');
   const v2 = readJsonFile(v2File);
@@ -809,141 +855,1248 @@ function providerProxyRewriteBaseUrl(dataRoot, id, target) {
   return changed;
 }
 
-// 按 zcodepro.json 的 providerProxies 把转发器与供应商地址对齐：开的拉起转发并改
-// 地址指过去，关的改回上游并停端口。幂等；单条失败只记 errors 不中断整体。
-// 结果顺手存 state.providerProxyLastRun，供 /provider-proxies/status 查询。导出以便测试。
-export async function ensureProviderProxies({ dataRoot, configFile, state = {}, reason = '' } = {}) {
+// 绝对不允许改写地址的供应商。留空 = 没有例外，所有供应商都按代理链统一处理。
+// 曾经把 Command Code 2 与 BigModel-Max1 放在这里：它们的 baseUrl 不会被改写，
+// 后果是拿不到 chainTarget、请求不经过链转发器，所以既不走链上代理也没有提示词注入。
+// 用户确认代理链已经可用后要求“正常走代理链”，因此清空。
+export const PROVIDER_PROXY_PROTECTED_IDS = new Set([]);
+
+// 旧入口名，保留给既有的调用方和测试。“逐家转发”并入代理链之后，供应商地址与
+// 转发器只有一个对齐入口（ensureProxyChains）：迁移旧条目 → 停旧转发器 → 按链对齐。
+// 以前两套对齐各改各的地址，互相覆盖：这边刚还原成直连，那边 1.5 秒后又改回本机端口
+export function ensureProviderProxies(options = {}) {
+  return ensureProxyChains(options);
+}
+
+// —— 代理链运行时 ——
+// 每条链一个转发器（端口独立），链上的代理节点按顺序逐层串联。
+// 「注入在压缩之后」这种顺序靠 headroom 的 chainTarget 实现：把 headroom 实例的
+// 出口指向链转发器，headroom 压缩完把请求发过来，注入在转发器里做。
+// 真实上游由转发器按请求里的 API key 查 headroom.json 的 keyHash 映射决定——
+// 因为 headroom 的 upstream 字段保存的是真实厂商地址，正好可以复用。
+
+// 从请求头取 API key（anthropic 用 x-api-key，openai 用 Authorization: Bearer）
+function apiKeyOfRequest(req) {
+  const k = String(req.headers['x-api-key'] || '').trim();
+  if (k) return k;
+  const auth = String(req.headers.authorization || '');
+  return auth.toLowerCase().startsWith('bearer ') ? auth.slice(7).trim() : '';
+}
+
+// 构造"按 key 查真实上游"的解析器。两个来源，按优先级：
+//   1. 链自己的 upstreams（providerId → 真实上游）：链首不是 headroom 时唯一来源，
+//      此时完全不需要 headroom.json
+//   2. headroom.json 的 providers（keyHash → upstream）：链上有 headroom 节点时用，
+//      因为 headroom 已经按 key 登记过上游
+// 拿不到就返回空串，转发器据此回 500「未配置上游地址」
+function makeChainUpstreamResolver(dataRoot, chain) {
+  const own = (chain && chain.upstreams && typeof chain.upstreams === 'object') ? chain.upstreams : {};
+  const ownKeys = Object.keys(own);
+  // keyHash → upstream 缓存：每次请求重算要读两个配置文件，太浪费；
+  // 但用户可能中途在界面改了 key，所以按文件 mtime 失效（≈100ms 内的改动会晚一拍生效）
+  let cache = { at: 0, map: null };
+  const buildOwn = () => {
+    const pcFile = join(dataRoot, 'v2', 'provider_config.json');
+    const v2File = join(dataRoot, 'v2', 'config.json');
+    let at = 0;
+    try { at = Math.max(statSync(pcFile).mtimeMs, statSync(v2File).mtimeMs); } catch { /* 读不到就当没变 */ }
+    if (cache.map && at && at === cache.at) return cache.map;
+    const pc = readJsonFile(pcFile);
+    const rules = pc?.config?.providerConfigRules?.providerRules;
+    const cfgV2 = readJsonFile(v2File);
+    const providersMap = (cfgV2 && typeof cfgV2 === 'object' && cfgV2.provider && typeof cfgV2.provider === 'object')
+      ? cfgV2.provider : {};
+    // providerId → apiKey：providerRules 优先，config.json 的 options 回退
+    const keyOf = new Map();
+    if (Array.isArray(rules)) {
+      for (const r of rules) {
+        if (!r || typeof r.providerId !== 'string') continue;
+        const k = String(r?.config?.access?.apiKey || '').trim();
+        if (k) keyOf.set(r.providerId, k);
+      }
+    }
+    for (const [pid, prov] of Object.entries(providersMap)) {
+      if (keyOf.has(pid)) continue;
+      const k = String(prov?.options?.apiKey || '').trim();
+      if (k) keyOf.set(pid, k);
+    }
+    const map = new Map();
+    for (const pid of ownKeys) {
+      const k = keyOf.get(pid);
+      if (!k) continue;
+      map.set(createHash('sha256').update(k).digest('hex'), own[pid]);
+    }
+    cache = { at, map };
+    return map;
+  };
+  return (req) => {
+    const key = apiKeyOfRequest(req);
+    if (!key) return '';
+    const hash = createHash('sha256').update(key).digest('hex');
+    // 先查链自己的映射（不依赖 headroom.json，这是链自己当入口时的唯一来源）
+    if (ownKeys.length) {
+      const u = buildOwn().get(hash);
+      if (u && /^https?:\/\/\S+$/i.test(u)) return u;
+    }
+    // 再查 headroom 登记（链上有 headroom 节点时用得上）
+    const hr = readJsonFile(join(dataRoot, 'headroom.json'));
+    const hit = Array.isArray(hr?.providers) ? hr.providers.find((p) => p && p.keyHash === hash) : null;
+    const up = hit && typeof hit.upstream === 'string' ? hit.upstream.trim() : '';
+    return /^https?:\/\/\S+$/.test(up) ? up : '';
+  };
+}
+
+// 把链上 headroom 的 chainTarget 写进 headroom.json 的供应商登记。
+// 只改 chainTarget，不动 upstream（面板仍显示真实厂商地址）。
+function applyChainTargets({ dataRoot, chains, portOf }) {
+  const file = join(dataRoot, 'headroom.json');
+  const doc = readJsonFile(file);
+  if (!doc || !Array.isArray(doc.providers)) return { changed: 0 };
+  // providerId → 期望的 chainTarget（空串表示清掉）。
+  // 两种拓扑都经 chainTarget 把压缩结果交给我们：
+  //   链首 headroom：chainTarget = 该链转发器（压缩后注入/出网）
+  //   注入优先（链首转发器 + headroom 在后）：chainTarget = 回程转发器
+  //     （headroom 之后那截的执行器，custom 多级串联出网）；headroom 之后
+  //     没有节点时为空——实例直连真实上游
+  const want = new Map();
+  for (const c of chains) {
+    if (!c || c.enabled === false) continue;
+    // 受保护的供应商不参与，避免误动它们的 headroom 登记
+    const ids = (c.providers || []).filter((pid) => !PROVIDER_PROXY_PROTECTED_IDS.has(pid));
+    if (!ids.length) continue;
+    const hasHeadroom = Array.isArray(c.nodes) && c.nodes.some((n) => n.type === 'headroom');
+    const hrIndex = (c.nodes || []).findIndex((n) => n.type === 'headroom');
+    const afterHr = hrIndex >= 0 && hrIndex < c.nodes.length - 1;
+    // 转发器没起来（portOf 给不出有效端口）就清 chainTarget：写个错误端口会把
+    // 请求发进死口；注入优先拓扑下旧代码兜底到入口端口，入口的上游是 8787，
+    // 会形成「入口转发器 ↔ 8787」循环且每圈多注入一次。清掉则实例直连真实
+    // 上游——压缩可用、注入/出网暂缺，属于安全降级
+    let target = '';
+    if (hasHeadroom && afterHr) {
+      const port = Number(portOf(c));
+      if (Number.isFinite(port) && port >= 1024) target = `http://127.0.0.1:${Math.round(port)}`;
+    }
+    for (const pid of ids) want.set(pid, target);
+  }
+  let changed = 0;
+  for (const p of doc.providers) {
+    if (!p || typeof p.id !== 'string') continue;
+    // 受保护的供应商：不写也不清 chainTarget，完全不动它的登记
+    if (PROVIDER_PROXY_PROTECTED_IDS.has(p.id)) continue;
+    const next = want.get(p.id) || '';
+    const cur = typeof p.chainTarget === 'string' ? p.chainTarget.trim() : '';
+    if (cur === next) continue;
+    if (next) p.chainTarget = next;
+    else delete p.chainTarget;
+    changed += 1;
+  }
+  if (changed) {
+    try { writeJsonAtomic(file, doc); } catch { return { changed: 0, error: 'headroom.json 写入失败' }; }
+  }
+  return { changed };
+}
+
+// 把链上供应商的 baseUrl 指到链入口。链首是 headroom 时入口是 8787（现有行为，
+// 由 headroom 的 /hr-join 负责写，这里不碰）；链首不是 headroom 时，ZCode 必须
+// 直连链自己的转发器，否则请求进不来、注入和自定义代理都没机会执行。
+//
+// 只动这些供应商自己的 baseUrl，不改别人；受保护的两个供应商整条跳过。
+// 还原时（链被关掉/供应商被移出）按链里记的 upstreams 写回真实上游——
+// 这是链首不是 headroom 时唯一可靠的上游来源，所以进入时先记下来。
+function applyChainEntryAddresses({ dataRoot, chains, portOf, providerProxies, state }) {
+  const pcFile = join(dataRoot, 'v2', 'provider_config.json');
+  const pc = readJsonFile(pcFile);
+  const rules = pc?.config?.providerConfigRules?.providerRules;
+  if (!Array.isArray(rules)) return { changed: 0 };
+  const stuckIds = []; // 指着链端口但还原不了来源的供应商
+  const errorParts = [];
+  // providerId → 期望的 baseUrl（链入口，空串表示不动）。
+  // 完整规则：baseUrl 永远指向链拓扑要求的入口——链首是 headroom 时是 8787
+  //（不再依赖 /hr-join 当时的写入，手改、半配置、同步残留都会被收回），
+  // 链首是其他节点时是链自己的转发端口
+  const want = new Map();
+  for (const c of chains) {
+    if (!c || c.enabled === false) continue;
+    const entry = chainEntryType(c);
+    let url = '';
+    if (entry === 'headroom') {
+      url = `http://127.0.0.1:${headroomRouterPort(dataRoot)}`;
+    } else {
+      const port = portOf(c);
+      if (!Number.isFinite(Number(port)) || Number(port) < 1024) continue;
+      url = `http://127.0.0.1:${Math.round(Number(port))}`;
+    }
+    for (const pid of c.providers || []) {
+      if (PROVIDER_PROXY_PROTECTED_IDS.has(pid)) continue;
+      want.set(pid, url);
+    }
+  }
+  let changed = 0;
+  for (const r of rules) {
+    if (!r || typeof r.providerId !== 'string') continue;
+    const cur = r.config && r.config.api && typeof r.config.api.baseUrl === 'string'
+      ? r.config.api.baseUrl.trim() : '';
+    const next = want.get(r.providerId);
+    if (next) {
+      // 记下“这家供应商的地址现在是链写的”。之后它要是变成了别的真实网址，
+      // 就是用户在 ZCode 里手动改的（见 uncheckManuallyChanged）
+      try { if (state && typeof state === 'object') (state.chainAddressWritten ||= {})[r.providerId] = next; } catch { /* state 不可写不影响 */ }
+      if (cur === next) continue;
+      if (!r.config || typeof r.config !== 'object') r.config = {};
+      if (!r.config.api || typeof r.config.api !== 'object') r.config.api = {};
+      r.config.api.baseUrl = next;
+      changed += 1;
+      continue;
+    }
+    // 不在任何"转发器入口"链上：如果它的地址正指着某个链转发器（我们写的），
+    // 说明这条链被删了或供应商被移出了，得把地址还原成链里记的真实上游。
+    // 不是我们写的地址（比如用户自己改成 8787 或真实厂商地址）一律不碰
+    const m = /^http:\/\/127\.0\.0\.1:(\d{4,5})\/?$/i.exec(cur);
+    if (!m) continue;
+    const port = Number(m[1]);
+    if (port < PROVIDER_PROXY_PORT_MIN) continue;
+    // 能被“已启用的供应商代理条目（同端口）”解释的地址是供应商代理写的，不是链
+    // 写的（比如刚移出某条链、但自己开着供应商代理的供应商）：不还原，
+    // 否则会把转发地址改成真实上游，下一轮供应商代理对齐再把它改回来
+    const pp = providerProxies && providerProxies[r.providerId];
+    if (pp && pp.enabled === true && Number(pp.port) === port) continue;
+    const restore = chainUpstreamForProvider(chains, r.providerId) || registryRealUpstream(dataRoot, r.providerId);
+    if (!restore) { stuckIds.push(r.providerId); continue; }
+    r.config.api.baseUrl = restore;
+    changed += 1;
+  }
+  if (stuckIds.length) {
+    // 静默跳过等于把死端口问题藏起来：这里至少要在对齐结果里报出来，
+    // 设置弹窗的状态行会显示
+    errorParts.push(`供应商 ${stuckIds.join('、')}：地址指向链端口但找不到还原来源（链里没记 upstreams），请手动改回真实地址或重新勾选链`);
+  }
+  if (changed) {
+    try {
+      backupV2File(pcFile);
+      atomicWriteJson(pcFile, pc);
+    } catch { return { changed: 0, error: 'provider_config.json 写入失败' + (errorParts.length ? '；' + errorParts.join('；') : '') }; }
+  }
+  return { changed, ...(errorParts.length ? { error: errorParts.join('；') } : {}) };
+}
+
+// 还原一批供应商为直连（headroom tab 的「还原」按钮）。
+// 三件事：headroom 登记删条目、从所有链移出、baseUrl 写回真实上游。
+// 恢复基准（Q1）：ZCode 配置里已是真实地址 → 不动；否则按
+// 链 upstreams → 登记 origBaseURL 的顺序取第一个可用的。
+// 幂等：不在登记/不在链上的 id 也接受（等于 no-op），方便界面批量调用
+export function restoreProviders({ dataRoot, configFile, ids }) {
+  const pcFile = join(dataRoot, 'v2', 'provider_config.json');
+  const pc = readJsonFile(pcFile);
+  const rules = Array.isArray(pc?.config?.providerConfigRules?.providerRules)
+    ? pc.config.providerConfigRules.providerRules : null;
+  if (!rules) return { error: 'provider_config.json 读取失败' };
+  const ruleById = new Map();
+  for (const r of rules) if (r && typeof r.providerId === 'string') ruleById.set(r.providerId, r);
+  // 链：内存里修剪，落盘一次
+  const cfg = loadConfig(configFile);
+  const chains = Array.isArray(cfg.proxyChains) ? cfg.proxyChains : [];
+  let chainChanged = 0;
+  for (const c of chains) {
+    if (!c || !Array.isArray(c.providers)) continue;
+    const before = c.providers.length;
+    const keep = c.providers.filter((pid) => !ids.includes(pid));
+    if (keep.length !== before) { c.providers = keep; chainChanged += before - keep.length; }
+  }
+  // 登记删除 + 上游还原基准
+  const hrFile = join(dataRoot, 'headroom.json');
+  const hr = readJsonFile(hrFile);
+  const kept = Array.isArray(hr?.providers) ? hr.providers : [];
+  const removed = kept.filter((p) => p && ids.includes(p.id));
+  let urlChanged = 0;
+  for (const id of ids) {
+    const r = ruleById.get(id);
+    if (!r || !r.config?.api) continue;
+    const cur = typeof r.config.api.baseUrl === 'string' ? r.config.api.baseUrl.trim() : '';
+    // 已是真实地址就不动（最新事实优先于历史快照）
+    if (cur && /^https?:\/\//i.test(cur) && !/^https?:\/\/(127\.0\.0\.1|localhost)(:|\/|$)/i.test(cur)) continue;
+    // 链 upstreams → origBaseURL 顺序取
+    let up = chainUpstreamForProvider(chains, id);
+    if (!up) {
+      const rec = removed.find((p) => p.id === id);
+      const ob = typeof rec?.origBaseURL === 'string' ? rec.origBaseURL.trim() : '';
+      if (ob && /^https?:\/\/\S+$/.test(ob) && !/^https?:\/\/(127\.0\.0\.1|localhost)(:|\/|$)/i.test(ob)) up = ob;
+    }
+    if (!up) continue;
+    r.config.api.baseUrl = up;
+    urlChanged += 1;
+  }
+  try {
+    if (chainChanged > 0) {
+      // 锁内重读再修剪：拿锁外的旧 chains 整表覆盖会把锁内期间别人的修改吞掉
+      withConfigLockSync(configFile, () => {
+        const fresh = loadConfig(configFile);
+        if (configUnreadable) return;
+        const list = Array.isArray(fresh.proxyChains) ? fresh.proxyChains : [];
+        for (const c of list) {
+          if (c && Array.isArray(c.providers)) {
+            c.providers = c.providers.filter((pid) => !ids.includes(pid));
+          }
+        }
+        saveConfig(configFile, fresh);
+      });
+    }
+    if (removed.length && Array.isArray(hr?.providers)) {
+      const doc = { ...hr, providers: kept.filter((p) => p && !ids.includes(p.id)) };
+      atomicWriteJson(hrFile, doc);
+    }
+    if (urlChanged > 0) { backupV2File(pcFile); atomicWriteJson(pcFile, pc); }
+  } catch (err) {
+    return { error: String(err?.message || err) };
+  }
+  return { restored: ids.length, chainRemoved: chainChanged, urlRestored: urlChanged, registeredRemoved: removed.length };
+}
+
+// 归一化上游地址：剥掉常见端点尾巴。ZCode 配置里的 baseUrl 有时填的是完整端点
+//（如 https://host/v1/chat/completions），而 headroom 登记的 upstream 语义是
+// base 地址，实例会在其上拼端点路径；不剥的话路径会重复（上游 404）
+const UPSTREAM_TAIL_RE = /\/(chat\/completions|completions|v1\/messages|messages|responses|v1\/responses|embeddings|v1\/embeddings|count_tokens)\/?$/i;
+function normalizeUpstreamUrl(raw) {
+  let u = String(raw || '').trim();
+  if (!/^https?:\/\/\S+$/i.test(u)) return '';
+  for (let i = 0; i < 3; i++) { // 连续尾巴（/v1/chat/completions 只剥一层，别把 /v1 也带走）
+    const next = u.replace(UPSTREAM_TAIL_RE, '');
+    if (next === u) break;
+    u = next;
+  }
+  return u.replace(/\/+$/, '');
+}
+
+// 链上有 headroom 节点 + 供应商未在 headroom 登记时，自动补登记。
+// 数据全部现成：key 取 ZCode 配置、真实上游取该供应商当前 baseUrl（直连状态）
+// 或链的 upstreams 记录、格式按 api.type 推断。没有 key 或拿不到上游就跳过
+//（沿用对账的 pending 提示，不在这里报错——这是尽力而为的便利，不是硬保证）。
+// 归一化在写入前做（剥端点尾巴）。
+export function autoRegisterChainProviders({ dataRoot, chains, config }) {
+  const hrFile = join(dataRoot, 'headroom.json');
+  // 文件不存在＝还没接入过 headroom：按空登记起步（自动登记正是入口）。
+  // 存在但读坏＝拒绝写（不能拿空对象覆盖），直接放弃
+  let hr;
+  if (!existsSync(hrFile)) hr = { providers: [] };
+  else {
+    const raw = readJsonFile(hrFile);
+    if (!raw || typeof raw !== 'object') return { changed: 0 };
+    hr = raw;
+    if (!Array.isArray(hr.providers)) hr.providers = [];
+  }
+  const registered = new Set(hr.providers.map((p) => p && typeof p.id === 'string' ? p.id : ''));
+  // ZCode 供应商全集：providerRules 优先，config.json 的 provider 回退
+  const pc = readJsonFile(join(dataRoot, 'v2', 'provider_config.json'));
+  const cfgV2 = readJsonFile(join(dataRoot, 'v2', 'config.json'));
+  const rules = pc?.config?.providerConfigRules?.providerRules;
+  const providersMap = (cfgV2 && typeof cfgV2 === 'object' && cfgV2.provider && typeof cfgV2.provider === 'object')
+    ? cfgV2.provider : {};
+  const zcodeById = new Map();
+  if (Array.isArray(rules)) {
+    for (const r of rules) {
+      if (!r || typeof r.providerId !== 'string') continue;
+      const apiKey = String(r?.config?.access?.apiKey || '').trim();
+      const baseUrl = String(r?.config?.api?.baseUrl || '').trim();
+      const apiType = String(r?.config?.api?.type || '');
+      const name = String(r?.providerName || r.providerId);
+      if (apiKey && baseUrl) zcodeById.set(r.providerId, { apiKey, baseUrl, apiType, name });
+    }
+  }
+  for (const [pid, prov] of Object.entries(providersMap)) {
+    if (zcodeById.has(pid)) continue;
+    const apiKey = String(prov?.options?.apiKey || '').trim();
+    const baseUrl = String(prov?.options?.baseURL || '').trim();
+    if (apiKey && baseUrl) zcodeById.set(pid, { apiKey, baseUrl, apiType: '', name: String(prov?.name || pid) });
+  }
+  const added = [];
+  const updated = [];
+  const byId = new Map(hr.providers.filter((p) => p && typeof p.id === 'string').map((p) => [p.id, p]));
+  for (const c of chains) {
+    if (!c || c.enabled === false) continue;
+    // 链上没有 headroom 节点就不需要登记（请求不经 8787）
+    if (!Array.isArray(c.nodes) || !c.nodes.some((n) => n.type === 'headroom')) continue;
+    for (const pid of c.providers || []) {
+      if (registered.has(pid)) {
+        // 已登记：链里记着这家供应商的真实地址时，登记里的上游跟着它走，格式按供应商
+        // 现在的协议。供应商地址被改过（比如换成 OpenCode Go 端点、协议也换了）之后
+        // 再勾回链上，登记还停在老地址老格式，请求会被 headroom 发去错的端点
+        const rec = byId.get(pid);
+        const zNow = zcodeById.get(pid);
+        const recUp = (c.upstreams && typeof c.upstreams[pid] === 'string') ? normalizeUpstreamUrl(c.upstreams[pid]) : '';
+        if (!rec || !zNow || !recUp || isLocalBaseUrl(recUp)) continue;
+        const tNow = zNow.apiType.toLowerCase();
+        const fmtNow = tNow.includes('anthropic') ? 'anthropic'
+          : ((tNow.includes('openai') || tNow.includes('responses')) ? 'openai' : '');
+        const nextUp = recUp;
+        const nextFmt = fmtNow || rec.format;
+        if (rec.upstream === nextUp && rec.format === nextFmt) continue;
+        rec.upstream = nextUp;
+        if (nextFmt) rec.format = nextFmt;
+        rec.origBaseURL = nextUp;
+        updated.push(rec);
+        continue;
+      }
+      const z = zcodeById.get(pid);
+      if (!z) continue;
+      // 真实上游：优先链里记的，其次当前 baseUrl（须是真实地址，本机端口不算）
+      let up = (c.upstreams && typeof c.upstreams[pid] === 'string') ? c.upstreams[pid].trim() : '';
+      if (!up || /^https?:\/\/(127\.0\.0\.1|localhost)(:|\/|$)/i.test(up)) {
+        up = /^https?:\/\/.*/i.test(z.baseUrl) && !/^https?:\/\/(127\.0\.0\.1|localhost)(:|\/|$)/i.test(z.baseUrl)
+          ? z.baseUrl : '';
+      }
+      up = normalizeUpstreamUrl(up);
+      if (!up) continue;
+      const t = z.apiType.toLowerCase();
+      const format = t.includes('anthropic') ? 'anthropic'
+        : (t.includes('openai') || t.includes('responses') ? 'openai'
+          : (/anthropic/i.test(up) ? 'anthropic' : 'openai'));
+      const keyHash = createHash('sha256').update(z.apiKey).digest('hex');
+      const entry = { id: pid, name: z.name, upstream: up, format, keyHash, origBaseURL: up };
+      hr.providers.push(entry);
+      registered.add(pid);
+      added.push(entry);
+    }
+  }
+  if (added.length || updated.length) {
+    try { atomicWriteJson(hrFile, hr); } catch { return { changed: 0, added: [], updated: [], error: 'headroom.json 写入失败' }; }
+  }
+  return { changed: added.length, added, updated };
+}
+
+// 在链里找某供应商记录的真实上游（用于把 baseUrl 还原）。
+// 已停用/已删除的链也算——宁可还原成它记录的上游，也别把地址留在本机端口上
+// 还原用的真实上游。记录是供应商接入链时的地址原样，可能带端点尾巴
+//（…/v1/chat/completions）：经转发器时路径由转发器拼接，带着尾巴也能通；直接写回
+// ZCode 就不通了——ZCode 自己会在地址后拼 /chat/completions，变成两层，上游回 404。
+// 所以这里剥掉尾巴再给出去（normalizeUpstreamUrl 只剥端点路径，不动 /v1 这类前缀）
+function chainUpstreamForProvider(chains, providerId) {
+  for (const c of chains) {
+    if (!c || !c.upstreams || typeof c.upstreams !== 'object') continue;
+    const u = c.upstreams[providerId];
+    if (typeof u !== 'string' || !/^https?:\/\/\S+$/i.test(u.trim())) continue;
+    if (isLocalBaseUrl(u)) continue; // 本机地址（比如 8787）不是真实上游，还原时不能用
+    const normalized = normalizeUpstreamUrl(u);
+    if (normalized) return normalized;
+  }
+  return '';
+}
+
+// 把"现在还是真实上游"的供应商地址记进链的 upstreams。
+// 时机很关键：这一步必须在改 baseUrl 之前做，否则改完就查不到真实上游了。
+// 已经是本机端口（8787 路由或别链转发器）的地址不记——那不是真实上游。
+// 供应商当前就是真实地址时以它为准（覆盖旧记录）：那是用户最新设置的地址。
+// 返回 { map, changed }：map 是更新后的 upstreams，changed 表示改动了几项
+function captureChainUpstreams({ dataRoot, chain }) {
+  const cur = (chain && chain.upstreams && typeof chain.upstreams === 'object') ? { ...chain.upstreams } : {};
+  if (!chain || !Array.isArray(chain.providers) || !chain.providers.length) return { map: cur, changed: 0 };
+  const pcFile = join(dataRoot, 'v2', 'provider_config.json');
+  const pc = readJsonFile(pcFile);
+  const rules = pc?.config?.providerConfigRules?.providerRules;
+  if (!Array.isArray(rules)) return { map: cur, changed: 0 };
+  const byId = new Map();
+  for (const r of rules) if (r && typeof r.providerId === 'string') byId.set(r.providerId, r);
+  // 备份文件里可能还留着改写前的真实地址：当前地址已经是本机端口时用它兜底，
+  // 否则「先改地址后捕获」的场景永远抓不到上游
+  const bakRules = (() => {
+    const bak = readJsonFile(pcFile + '.zcodepro-backup');
+    const list = bak?.config?.providerConfigRules?.providerRules;
+    if (!Array.isArray(list)) return new Map();
+    const m = new Map();
+    for (const r of list) if (r && typeof r.providerId === 'string') m.set(r.providerId, r);
+    return m;
+  })();
+  const realUrl = (v) => {
+    if (typeof v !== 'string') return '';
+    const t = v.trim();
+    if (!/^https?:\/\//i.test(t)) return '';
+    if (/^https?:\/\/(127\.0\.0\.1|localhost)(:|\/|$)/i.test(t)) return ''; // 本机端口不是真实上游
+    return t;
+  };
+  let changed = 0;
+  for (const pid of chain.providers) {
+    const t = realUrl(byId.get(pid)?.config?.api?.baseUrl);
+    if (t) {
+      // 供应商当前就是真实地址：以它为准，旧记录跟着改。用户在 ZCode 里改过供应商地址、
+      // 或者别的设备同步来了新地址，链都要用新的那个——不然再勾上还是发往旧端点
+      if (cur[pid] !== t) { cur[pid] = t; changed += 1; }
+      continue;
+    }
+    // 当前是本机地址（已被接管）：已有记录保留，缺的才从备份里补
+    if (cur[pid]) continue;
+    const b = realUrl(bakRules.get(pid)?.config?.api?.baseUrl);
+    if (!b) continue;
+    cur[pid] = b;
+    changed += 1;
+  }
+  return { map: cur, changed };
+}
+
+// 提示词注入实际能生效的供应商数量（设置页那行汇总用）。
+// 计入条件：勾在启用中的链上，且（下面两条任一满足）：
+//   1. 链上有 inject 节点、链的转发器在监听、且链不经过 headroom
+//   2. 同上，但链经过 headroom：供应商还得在 headroom 路由注册过，
+//      否则 8787 会直接 502，注入根本没机会发生
+// 只数 enabledIds 里的（用户在 ZCode 里启用的），排掉已停用/已删除的。
+// 旧的逐家转发（providerProxies）已并入代理链，不再单独计入
+export function countInjectableProviders({ config, enabledIds, livePorts, headroomProviderIds, protectedIds }) {
+  const enabled = enabledIds instanceof Set ? enabledIds : new Set();
+  const live = livePorts instanceof Set ? livePorts : new Set();
+  const hrIds = headroomProviderIds instanceof Set ? headroomProviderIds : new Set();
+  const prot = protectedIds instanceof Set ? protectedIds : new Set();
+  const ok = new Set();
+  // 代理链总开关关闭：链上的注入全部不发生，只统计供应商代理那部分
+  //（供应商代理是独立功能，有自己的开关，不受链总开关影响）
+  const chainOn = (config && config.proxyChainEnabled) === true;
+  for (const ch of (Array.isArray(config && config.proxyChains) ? config.proxyChains : [])) {
+    if (!chainOn) break;
+    if (!ch || ch.enabled === false) continue;
+    if (!Array.isArray(ch.nodes) || !ch.nodes.some((n) => n.type === 'inject')) continue;
+    if (!live.has(Number(ch.port))) continue; // 转发器没在跑，注入不会发生
+    const viaHeadroom = ch.nodes.some((n) => n.type === 'headroom');
+    for (const pid of ch.providers || []) {
+      // 受保护的供应商拿不到 chainTarget，请求不经过链转发器，注入不会发生——
+      // 即使它在界面上被勾进了链里（跳过它们的逻辑在 applyChainTargets）
+      if (prot.has(pid)) continue;
+      if (viaHeadroom && !hrIds.has(pid)) continue;
+      ok.add(pid);
+    }
+  }
+  let n = 0;
+  for (const id of enabled) if (ok.has(id)) n += 1;
+  return n;
+}
+
+// 迁移出来的链叫什么：按节点组成起名，和界面上手动新建的链一个说法
+function migrationChainName(viaHeadroom, customCount) {
+  if (!customCount) return viaHeadroom ? '压缩' : '提示词注入';
+  return [viaHeadroom ? '压缩' : '', '自定义代理'].filter(Boolean).join(' + ');
+}
+
+// —— 逐家转发并入代理链 ——
+// “供应商是否经过 zcode-po”只由“代理 → 代理链”里的勾选决定。旧版本另有一套按供应商
+// 维度的转发（providerProxies：提示词注入一保存就替所有供应商打开），它不经过勾选、
+// 界面上也关不掉，还会把取消勾选后刚还原的地址再改回本机端口。这里把仍在开着的
+// 旧条目转成链里的勾选，之后 providerProxies 不再有任何作用。
+//
+// 怎么转（节点相同的供应商并成一条链）：
+//   旧条目的上游是 headroom 路由（8787）→ 链首放 headroom：压缩 → 注入 → 出网代理
+//   上游是真实地址 → 链里只有注入与自定义代理，真实地址记进链的 upstreams
+// 和旧行为相比只有一处不同：压缩从“注入之后”变成“注入之前”（链首 headroom 是
+// 既定顺序）。界面上的效果是这些供应商出现在一条可见的链里、处于勾选状态。
+//
+// 已在某条链里的供应商不重复勾选，只去掉旧条目。转进链的供应商只要有，就把总开关
+// 打开——它们本来就在转发，不该因为升级变成直连。每次对齐都会调用（同步拉取可能
+// 又带回旧条目），没有开着的旧条目时什么也不做。只算计划，不动磁盘；导出以便测试
+export function planProviderProxiesMigration({ dataRoot, config }) {
+  const table = (config && config.providerProxies && typeof config.providerProxies === 'object')
+    ? config.providerProxies : {};
+  const chains = (config && Array.isArray(config.proxyChains)) ? config.proxyChains : [];
+  const pc = readJsonFile(join(dataRoot, 'v2', 'provider_config.json'));
+  const rules = pc?.config?.providerConfigRules?.providerRules;
+  const ruleById = new Map();
+  if (Array.isArray(rules)) {
+    for (const r of rules) if (r && typeof r.providerId === 'string') ruleById.set(r.providerId, r);
+  }
+  const regById = new Map();
+  for (const p of (readJsonFile(join(dataRoot, 'headroom.json'))?.providers || [])) {
+    if (p && typeof p.id === 'string') regById.set(p.id, p);
+  }
+  // 真实地址：http(s) 且不是本机回环；顺手剥掉端点尾巴
+  const realOf = (v) => {
+    if (typeof v !== 'string') return '';
+    const t = v.trim();
+    if (!/^https?:\/\/\S+$/i.test(t) || isLocalBaseUrl(t)) return '';
+    return normalizeUpstreamUrl(t);
+  };
+  const groups = new Map(); // 节点序列（JSON）→ { nodes, name, providers, upstreams, legacyPorts }
+  const attach = [];        // { chainId, ports }：已在别的链里的供应商，旧端口挂到那条链上
+  const migratedIds = [];   // 处理完、要从 providerProxies 里删掉的条目
+  const legacyPorts = [];   // 旧转发器端口（对齐时先按旧转发器停掉，再作为兼容端口重新起）
+  const restored = [];      // { id, url }：地址还指着旧转发端口的，迁移时就要改走
+  const skipped = [];       // 没法转的（找不到真实上游，也不经过 headroom）
+  for (const [id, entry] of Object.entries(table)) {
+    if (!entry || typeof entry !== 'object' || entry.enabled !== true) continue; // 关着的不动
+    if (id === '__proto__' || id === 'constructor' || id === 'prototype') continue;
+    if (PROVIDER_PROXY_PROTECTED_IDS.has(id)) continue;
+    if (Number.isFinite(Number(entry.port))) legacyPorts.push(Number(entry.port));
+    const cur = providerProxyRuleBaseUrl(pc, id);
+    const reg = regById.get(id);
+    // 供应商已被删除：条目直接丢
+    if (Array.isArray(rules) && !ruleById.has(id)) { migratedIds.push(id); continue; }
+    const custom = mergeProxyNodes(entry.nodes, entry.proxy).filter((n) => n && n.type === 'custom');
+    const upstream = (typeof entry.upstream === 'string' && entry.upstream.trim()) ? entry.upstream.trim() : '';
+    const viaHeadroom = isHeadroomUrl(upstream, dataRoot);
+    // 真实上游：条目记的优先；记的是本机地址或没记时，从供应商当前地址、备份、
+    // headroom 登记里找（先被接管过的话当前地址已是本机端口，要往后找）
+    const real = realOf(upstream) || realOf(cur)
+      || realOf(providerProxyBackupBaseUrl(dataRoot, id))
+      || realOf(reg?.upstream) || realOf(reg?.origBaseURL);
+    if (!viaHeadroom && !real) {
+      skipped.push({ id, reason: '没有可用的真实上游' });
+      continue;
+    }
+    const portNum = Math.round(Number(entry.port));
+    const owner = chains.find((c) => c && Array.isArray(c.providers) && c.providers.includes(id));
+    if (!owner) {
+      const nodes = [...(viaHeadroom ? [{ type: 'headroom' }] : []), ...custom, { type: 'inject' }];
+      const key = JSON.stringify(nodes);
+      if (!groups.has(key)) {
+        groups.set(key, {
+          nodes, providers: [], upstreams: {}, legacyPorts: [],
+          name: migrationChainName(viaHeadroom, custom.length),
+        });
+      }
+      const g = groups.get(key);
+      if (!g.providers.includes(id)) g.providers.push(id);
+      // 记下真实上游：取消勾选、关总开关时靠它还原地址
+      if (real) g.upstreams[id] = real;
+      // 旧的转发端口留给这条链当兼容端口
+      if (Number.isFinite(portNum) && portNum >= 1024 && portNum <= 65535 && !g.legacyPorts.includes(portNum)) g.legacyPorts.push(portNum);
+    } else if (Number.isFinite(portNum) && portNum >= 1024 && portNum <= 65535 && owner.id) {
+      const hit = attach.find((x) => x.chainId === owner.id);
+      if (hit) { if (!hit.ports.includes(portNum)) hit.ports.push(portNum); } else attach.push({ chainId: owner.id, ports: [portNum] });
+    }
+    migratedIds.push(id);
+    // 地址还指着旧转发端口：先改走。链对齐随后会把链上供应商改到链入口；链被跳过时
+    //（比如插件不支持）供应商停在真实地址或 headroom，不会停在已经不听的端口上
+    if (cur && providerProxyOwnUrl(cur, entry.port)) {
+      restored.push({ id, url: real || `http://127.0.0.1:${headroomRouterPort(dataRoot)}` });
+    }
+  }
+  return { groups: [...groups.values()], attach, migratedIds, legacyPorts, restored, skipped };
+}
+
+// 迁移出来的链自己的转发端口：转发段里还没被占的端口（兼容端口、已有链的端口、
+// 前面几条新链已分的都算占了——主转发器不能和兼容端口撞车）。
+// 段里全占满就不设，交给对齐去找空闲端口。返回 fn()，每调一次给下一个
+function migrationChainPortPicker(legacyPorts, chains) {
+  const taken = new Set(legacyPorts);
+  for (const c of chains) if (c && Number.isFinite(Number(c.port))) taken.add(Math.round(Number(c.port)));
+  return () => {
+    for (let p = PROVIDER_PROXY_PORT_MIN; p <= PROVIDER_PROXY_PORT_MAX; p += 1) {
+      if (taken.has(p)) continue;
+      taken.add(p);
+      return p;
+    }
+    return null;
+  };
+}
+
+// 执行迁移：锁内重读配置、按计划建链并删掉旧条目，一次写盘；落盘之后才改供应商地址
+//（中途崩溃最坏是地址停在旧端口，下一次对齐或还原会处理）。没有可转的返回 null
+async function migrateProviderProxiesToChains({ dataRoot, configFile }) {
+  if (!dataRoot || !configFile) return null;
+  let plan = null;
+  try {
+    await withConfigLock(configFile, () => {
+      const fresh = loadConfig(configFile);
+      if (configUnreadable) return;
+      const p = planProviderProxiesMigration({ dataRoot, config: fresh });
+      if (!p.migratedIds.length) return;
+      const list = Array.isArray(fresh.proxyChains) ? fresh.proxyChains.map((c) => ({ ...c })) : [];
+      const stamp = Date.now().toString(36);
+      const nextPort = migrationChainPortPicker(p.legacyPorts, list);
+      p.groups.forEach((g, i) => {
+        const port = nextPort();
+        list.push({
+          id: `chain${stamp}${i}`, name: g.name, providers: g.providers,
+          nodes: g.nodes, upstreams: g.upstreams, enabled: true,
+          ...(port ? { port } : {}),
+          ...(g.legacyPorts.length ? { legacyPorts: g.legacyPorts } : {}),
+        });
+      });
+      // 已在别的链里的供应商：旧端口挂到那条链上
+      for (const a of p.attach) {
+        const c = list.find((x) => x && x.id === a.chainId);
+        if (!c) continue;
+        c.legacyPorts = [...new Set([...(Array.isArray(c.legacyPorts) ? c.legacyPorts : []), ...a.ports])];
+      }
+      fresh.proxyChains = list;
+      const table = { ...(fresh.providerProxies || {}) };
+      for (const id of p.migratedIds) delete table[id];
+      fresh.providerProxies = table;
+      if (p.groups.some((g) => g.providers.length)) fresh.proxyChainEnabled = true;
+      if (!saveConfig(configFile, fresh)) return;
+      plan = p;
+    });
+    for (const r of (plan ? plan.restored : [])) {
+      try { providerProxyRewriteBaseUrl(dataRoot, r.id, r.url); } catch { /* 尽力而为 */ }
+    }
+  } catch { /* 拿不到锁或写失败：下一轮对齐再试 */ }
+  return plan;
+}
+
+// headroom 登记里记的真实地址：先看 upstream，再看 origBaseURL（接入时的原地址）。
+// 本机地址不算。导出以便测试
+export function registryRealUpstream(dataRoot, providerId) {
+  const list = readJsonFile(join(dataRoot, 'headroom.json'))?.providers;
+  const reg = (Array.isArray(list) ? list : []).find((p) => p && p.id === providerId);
+  for (const v of [reg?.upstream, reg?.origBaseURL]) {
+    if (typeof v !== 'string') continue;
+    const t = v.trim();
+    if (!/^https?:\/\/\S+$/i.test(t) || isLocalBaseUrl(t)) continue;
+    return normalizeUpstreamUrl(t);
+  }
+  return '';
+}
+
+// 把链上供应商的本机地址（链端口、8787）还原成真实上游。来源顺序：链里记的真实地址
+// → headroom 登记的 upstream → 登记的 origBaseURL。
+// 只动勾在链上的供应商；只是接入了 headroom、从没进过链的供应商不碰。
+// forwardPorts=true 时（命令行还原用），不在链上但地址还指着 zcode-pro 转发端口
+//（1873x 段）的供应商也一并还原——那些端口只在 zcode-pro 运行时才有人听。
+// 返回 { restored, stuck }，stuck 是地址在本机端口但找不到真实上游的供应商
+export function restoreChainMembersToReal({ dataRoot, chains, forwardPorts = false }) {
+  const pcFile = join(dataRoot, 'v2', 'provider_config.json');
+  const pc = readJsonFile(pcFile);
+  const rules = pc?.config?.providerConfigRules?.providerRules;
+  if (!Array.isArray(rules)) return { restored: 0, stuck: [] };
+  const list = Array.isArray(chains) ? chains : [];
+  const members = new Set();
+  for (const c of list) {
+    for (const pid of (c && Array.isArray(c.providers)) ? c.providers : []) members.add(pid);
+  }
+  const regById = new Map();
+  for (const p of (readJsonFile(join(dataRoot, 'headroom.json'))?.providers || [])) {
+    if (p && typeof p.id === 'string') regById.set(p.id, p);
+  }
+  const realOf = (v) => {
+    if (typeof v !== 'string') return '';
+    const t = v.trim();
+    if (!/^https?:\/\/\S+$/i.test(t) || isLocalBaseUrl(t)) return '';
+    return normalizeUpstreamUrl(t);
+  };
+  let restored = 0;
+  const stuck = [];
+  for (const r of rules) {
+    if (!r || typeof r.providerId !== 'string') continue;
+    const cur = String(r.config?.api?.baseUrl || '').trim();
+    const inChain = members.has(r.providerId);
+    // 不在链上的：只有明确要求、且地址指着 zcode-pro 转发端口时才动
+    if (!inChain && !(forwardPorts && providerProxyOwnUrl(cur))) continue;
+    if (PROVIDER_PROXY_PROTECTED_IDS.has(r.providerId)) continue;
+    if (!r.config || typeof r.config !== 'object') r.config = {};
+    if (!r.config.api || typeof r.config.api !== 'object') r.config.api = {};
+    if (!isLocalBaseUrl(cur)) continue; // 已经是真实地址的不动
+    const reg = regById.get(r.providerId);
+    const real = chainUpstreamForProvider(list, r.providerId)
+      || realOf(reg?.upstream) || realOf(reg?.origBaseURL);
+    if (!real) { stuck.push(r.providerId); continue; }
+    r.config.api.baseUrl = real;
+    restored += 1;
+  }
+  if (!restored) return { restored: 0, stuck };
+  try {
+    backupV2File(pcFile);
+    atomicWriteJson(pcFile, pc);
+  } catch {
+    return { restored: 0, stuck: [...new Set([...stuck, ...members])] };
+  }
+  return { restored, stuck };
+}
+
+// 地址变了 = 退出链（手动改的、别的设备同步来的，一视同仁）。
+// 勾选期间供应商的地址由链管理：对齐时写成链入口，并在 state.chainAddressWritten 里
+// 记下“这是链写的”。之后地址变成了别的值，就是有人改了它——用户在 ZCode 的模型
+// 设置里改的，或者 WebDAV 同步从另一台设备带来的。这时不把地址改回去，而是把这家
+// 供应商从链里移出、保持改后的地址；右下角弹卡片告知（见写提示文件的那一段）。
+// 改后的地址如果指着 zcode-pro 自己的转发端口（比如另一台机器的链端口），在这里
+// 没人听，随后对齐地址那一步会把它还原成真实上游。
+// 记录只存在内存里、只在同一个进程内有效：进程重启、退出清理、关总开关之后地址本来
+// 就不是链入口，那是 zcode-pro 自己还原的，重新接管即可，不能当成别人改的。
+// 返回退出链的明细；没有则返回空数组
+async function uncheckManuallyChanged({ dataRoot, configFile, chains, activeChains, ports, state, result }) {
+  const optedOut = [];
+  try {
+    const written = (state && typeof state === 'object' && state.chainAddressWritten) ? state.chainAddressWritten : null;
+    if (!written) return optedOut;
+    const pc = readJsonFile(join(dataRoot, 'v2', 'provider_config.json'));
+    const rules = pc?.config?.providerConfigRules?.providerRules;
+    if (!Array.isArray(rules)) return optedOut;
+    const curById = new Map();
+    const nameById = new Map();
+    for (const r of rules) {
+      if (!r || typeof r.providerId !== 'string') continue;
+      curById.set(r.providerId, String(r.config?.api?.baseUrl || '').trim());
+      nameById.set(r.providerId, String(r.providerName || r.providerId));
+    }
+    // 比较时去掉末尾斜杠：同一个地址有没有斜杠不算变化
+    const norm = (u) => String(u || '').trim().replace(/\/+$/, '');
+    const opted = [];
+    for (const c of activeChains) {
+      if (!c || !Array.isArray(c.providers)) continue;
+      for (const pid of c.providers) {
+        if (PROVIDER_PROXY_PROTECTED_IDS.has(pid) || !written[pid]) continue;
+        const cur = curById.get(pid);
+        if (cur === undefined || !cur) continue; // 供应商已删另有清理
+        const entry = chainEntryType(c) === 'headroom'
+          ? `http://127.0.0.1:${headroomRouterPort(dataRoot)}`
+          : (() => {
+            const p = ports.get(c.id) || c.port;
+            return Number.isFinite(Number(p)) && Number(p) >= 1024 ? `http://127.0.0.1:${Math.round(Number(p))}` : '';
+          })();
+        if (!entry) continue;
+        if (norm(cur) === norm(entry) || norm(cur) === norm(written[pid])) continue; // 没变，或只是链入口自己变了（会重新接管）
+        opted.push({ id: pid, chainId: c.id, chain: String(c.name || c.id), name: nameById.get(pid) || pid, url: cur });
+      }
+    }
+    if (!opted.length) return optedOut;
+    const gone = new Set(opted.map((o) => o.id));
+    await withConfigLock(configFile, () => {
+      const fresh = loadConfig(configFile);
+      if (configUnreadable) return;
+      const list = Array.isArray(fresh.proxyChains) ? fresh.proxyChains : [];
+      for (const c of list) {
+        if (!c) continue;
+        if (Array.isArray(c.providers)) c.providers = c.providers.filter((pid) => !gone.has(pid));
+        // 改成真实网址的，把它记进这条链：下次再勾上时转发就用新地址
+        for (const o of opted) {
+          if (o.chainId !== c.id || isLocalBaseUrl(o.url)) continue;
+          c.upstreams = { ...(c.upstreams && typeof c.upstreams === 'object' ? c.upstreams : {}), [o.id]: normalizeUpstreamUrl(o.url) };
+        }
+      }
+      saveConfig(configFile, fresh);
+    });
+    // 内存里的链对象同步改掉：后面写 chainTarget、对齐地址时按“不在链上”处理
+    for (const c of chains) {
+      if (!c) continue;
+      if (Array.isArray(c.providers)) c.providers = c.providers.filter((pid) => !gone.has(pid));
+      for (const o of opted) {
+        if (o.chainId !== c.id || isLocalBaseUrl(o.url)) continue;
+        c.upstreams = { ...(c.upstreams && typeof c.upstreams === 'object' ? c.upstreams : {}), [o.id]: normalizeUpstreamUrl(o.url) };
+      }
+    }
+    for (const o of opted) delete written[o.id];
+    result.autoUnchecked = opted.map((o) => ({ id: o.id, name: o.name, chain: o.chain, url: o.url }));
+    console.log(`[zcodepro] ${opted.map((o) => o.name).join('、')}：地址变了，已自动退出代理链`);
+    optedOut.push(...opted);
+  } catch { /* 读不了配置就这一轮不处理 */ }
+  return optedOut;
+}
+
+// 串行队列：保存配置、启动 4 秒、同步拉取、restore 端点都会触发对齐且多为
+// fire-and-forget，两轮并发会互相复活接管（旧轮尾部把 chainTarget/baseUrl 写回，
+// 总开关已关也拦不住）或把地址写向对方刚停的端口。排队执行：后一轮看到的是
+// 前一轮完成后的状态，快照式停止逻辑也只在串行下才成立
+let proxyChainEnsureTail = Promise.resolve();
+export function ensureProxyChains(options = {}) {
+  const run = proxyChainEnsureTail.then(async () => {
+    const st = options && options.state;
+    try {
+      return await runProxyChainAlignment(options);
+    } finally {
+      // 对齐结束（正常或抛错）都复位，巡检恢复工作
+      try { if (st && typeof st === 'object') st.proxyChainAligning = false; } catch { /* state 不可写不影响 */ }
+    }
+  });
+  proxyChainEnsureTail = run.then(() => undefined, () => undefined);
+  return run;
+}
+
+async function runProxyChainAlignment({ dataRoot, configFile, state = {}, reason = '' } = {}) {
   const startedAt = Date.now();
   const errors = [];
-  const result = { at: startedAt, reason, started: [], restored: [], stopped: [], errors };
+  const result = { at: startedAt, reason, started: [], stopped: [], errors };
+  // 对齐进行中：转发器巡检看到这个标志就跳过（对齐中途转发器会短暂不在监听）
+  try { state.proxyChainAligning = true; } catch { /* state 不可写不影响 */ }
   try {
-    if (!dataRoot || !configFile) {
-      errors.push('缺少数据目录');
-      return result;
+    if (!dataRoot || !configFile) { errors.push('缺少数据目录'); return result; }
+    // 第一步：旧的逐家转发并入代理链（见 migrateProviderProxiesToChains）。
+    // 必须排在最前面：它要用旧条目里的节点和上游来建链，别的步骤不能先把条目弄丢
+    const migration = await migrateProviderProxiesToChains({ dataRoot, configFile });
+    if (migration) {
+      result.migrated = migration.migratedIds.length;
+      if (migration.groups.length) {
+        const names = migration.groups.map((g) => `《${g.name}》${g.providers.length} 家`).join('、');
+        console.log(`[zcodepro] 逐家转发已并入代理链：${names}`);
+      }
+      for (const sk of migration.skipped) errors.push(`供应商 ${sk.id}：旧的转发配置无法并入代理链（${sk.reason}），已按不再转发处理`);
     }
     const config = loadConfig(configFile);
-    const proxies = (config.providerProxies && typeof config.providerProxies === 'object') ? config.providerProxies : {};
-    const ids = Object.keys(proxies).filter((id) => id !== '__proto__' && id !== 'constructor' && id !== 'prototype');
+    const chains = Array.isArray(config.proxyChains) ? config.proxyChains : [];
     const manager = getProviderProxyManager(state);
-    // 提示词注入钩子：只有开着注入时才挂，关着时请求体保持原样的流式转发
-    manager.setInjector(promptInjector(state));
-    // 已开启条目声明的端口：关条目停端口时跳过这些，避免把在用的转发器掐掉
-    const enabledPorts = new Set();
-    for (const id of ids) {
-      const e = proxies[id];
-      if (e && typeof e === 'object' && e.enabled === true && Number.isFinite(Number(e.port))) enabledPorts.add(Number(e.port));
+    const goCompat = config.opencodeGoCompat !== false; // OpenCode Go 兼容，下发给链转发器
+    // 与 ensureProviderProxies 同理：只清理上一轮由本函数占用的端口，
+    // 供应商代理的转发器不在其中，互不误停
+    const ownedPorts = new Set(
+      state && Array.isArray(state.proxyChainOwnedPorts) ? state.proxyChainOwnedPorts : [],
+    );
+    // 旧的逐家转发不再保留：它的转发器一律停掉（迁移记下的端口 + 上一轮旧对齐
+    // 占用的端口）。代理链自己的端口在 ownedPorts 里，不在此列
+    const legacyPorts = new Set([
+      ...((state && Array.isArray(state.providerProxyOwnedPorts)) ? state.providerProxyOwnedPorts : []),
+      ...((migration && Array.isArray(migration.legacyPorts)) ? migration.legacyPorts : []),
+    ]);
+    for (const port of legacyPorts) {
+      if (ownedPorts.has(port)) continue;
+      try { if (await manager.stopPort(port)) result.stopped.push(port); } catch { /* 下次再停 */ }
     }
-    const wantedPorts = new Set(); // 本轮实际在用的转发端口（收尾时清理其余实例用）
-    const persist = {}; // id → { port?, upstream? }：需要写回配置的（补上的上游、换过的端口）
-    for (const id of ids) {
-      const entry = proxies[id];
-      if (!entry || typeof entry !== 'object') continue;
-      // 有效代理：条目自填优先，留空跟随全局（软件代理）
-      const proxyUrl = (typeof entry.proxy === 'string' && entry.proxy.trim()) ? entry.proxy.trim() : effectiveProxyUrl();
-      // 真实上游：配置里记的优先；没记（新机器同步来的 null）就从当前地址取
-      // （转发地址除外），再没有翻备份文件
-      let upstream = (typeof entry.upstream === 'string' && entry.upstream.trim()) ? entry.upstream.trim() : '';
-      if (upstream && !/^https?:\/\/\S+$/.test(upstream)) upstream = '';
-      const current = providerProxyCurrentBaseUrl(dataRoot, id);
-      if (!upstream || providerProxyOwnUrl(upstream, entry.port)) {
-        upstream = '';
-        if (current && /^https?:\/\/\S+$/.test(current) && !providerProxyOwnUrl(current, entry.port)) upstream = current;
-        else {
-          const fromBackup = providerProxyBackupBaseUrl(dataRoot, id);
-          if (fromBackup && /^https?:\/\/\S+$/.test(fromBackup) && !providerProxyOwnUrl(fromBackup, entry.port)) upstream = fromBackup;
+    if (state && typeof state === 'object') state.providerProxyOwnedPorts = [];
+    // —— 总开关关闭：撤销全部接管后直接返回（也就是“一键还原”） ——
+    // 停全部链转发器（入口+回程）、清 headroom 登记的 chainTarget、把链上供应商
+    // 的本机地址（链端口和 8787）都还原成真实上游。链配置原样保留，
+    // 重新打开总开关即恢复接管
+    if (config.proxyChainEnabled !== true) {
+      const stopped = [];
+      for (const fw of manager.status()) {
+        if (ownedPorts.has(fw.port)) {
+          try { if (await manager.stopPort(fw.port)) stopped.push(fw.port); } catch { /* 下次再停 */ }
         }
-        if (upstream && upstream !== entry.upstream) persist[id] = { ...persist[id], upstream };
       }
-      if (entry.enabled !== true) {
-        // 关：当前是自家转发地址才改回上游；停掉该条目的端口（被开启条目占用时跳过）
-        if (upstream && current && providerProxyOwnUrl(current, entry.port)) {
-          try {
-            if (providerProxyRewriteBaseUrl(dataRoot, id, upstream)) result.restored.push(id);
-          } catch (err) { errors.push(`${id}：恢复地址失败（${err?.message || err}）`); }
-        }
-        const port = Number(entry.port);
-        if (Number.isFinite(port) && !enabledPorts.has(port)) {
-          try { if (await manager.stopPort(port)) result.stopped.push(port); } catch { /* 停失败下次清理 */ }
-        }
+      if (state && typeof state === 'object') {
+        state.proxyChainOwnedPorts = [];
+        state.proxyChainReturnPorts = {};
+        // 地址都已还原，不再是链写的：记录作废，重新打开时按首次接管处理
+        state.chainAddressWritten = {};
+      }
+      // headroom 登记清 chainTarget + 链端口地址还原：与 shutdown 同一套
+      let shutdown = null;
+      try { shutdown = shutdownProxyChainRouting({ dataRoot, configFile }); } catch { /* 尽力而为 */ }
+      // 指向 8787 的链上供应商也还原成真实上游：总开关关掉就是全部直连，
+      // 不再经过压缩。找不到真实地址的报出来，不能让地址停在本机端口上还不吭声
+      let members = { restored: 0, stuck: [] };
+      try { members = restoreChainMembersToReal({ dataRoot, chains: config.proxyChains }); } catch { /* 尽力而为 */ }
+      for (const id of members.stuck) {
+        errors.push(`供应商 ${id}：地址指向本机端口但找不到真实上游，没能还原（请手动改回真实地址，或重新打开总开关）`);
+      }
+      result.restored = (shutdown && shutdown.baseUrls || 0) + members.restored;
+      // 清掉的 chainTarget 会改实例分组键（chain:目标 → 直连键），必须触发
+      // headroom 重新分组，否则路由按旧键查不到实例，经 8787 的请求全部 502
+      if (shutdown && shutdown.chainTargets > 0 && !state.noHeadroomHook) {
+        runHeadroomHook(['ensure'], 60000).then((r) => {
+          if (!r.ok) console.error(`[zcodepro] 代理链总开关关闭：headroom 分组刷新失败（${r.error || r.code}）`);
+        }).catch(() => { /* 尽力而为 */ });
+      }
+      result.stopped = stopped;
+      result.masterOff = true;
+      result.ms = Date.now() - startedAt;
+      try { state.proxyChainLastRun = result; } catch { /* state 不可写不影响 */ }
+      return result;
+    }
+    manager.setInjector(promptInjector(state));
+    // 「默认压缩链」：装了 headroom 且 join 过供应商、但用户从没用过代理链时，
+    // 自动建一条 headroom>注入 的链把已登记供应商全勾上。这样压缩状态在链 tab
+    // 里有唯一表达：勾=压缩，取消勾=退出（取消时前端会调 restore 删登记）。
+    // 已有任何链（含停用的）就不建——用户自己在管链，别替他做主
+    if (!chains.length) {
+      const hr = readJsonFile(join(dataRoot, 'headroom.json'));
+      const registered = (Array.isArray(hr?.providers) ? hr.providers : [])
+        .map((p) => p && typeof p.id === 'string' ? p.id : '')
+        .filter(Boolean);
+      if (registered.length && headroomSupportsChainTarget()) {
+        const c = {
+          id: `chain${Date.now().toString(36)}`,
+          name: '压缩',
+          providers: registered,
+          nodes: [{ type: 'headroom' }, { type: 'inject' }],
+          enabled: true,
+        };
+        chains.push(c);
+        try {
+          await withConfigLock(configFile, () => {
+            const fresh = loadConfig(configFile);
+            if (configUnreadable) return;
+            if (!Array.isArray(fresh.proxyChains) || !fresh.proxyChains.length) {
+              fresh.proxyChains = [c];
+              saveConfig(configFile, fresh);
+            }
+          });
+          result.defaultChainCreated = 1;
+        } catch { /* 写回失败当没建过，下轮再试 */ }
+      }
+    }
+
+    const ports = new Map(); // chainId → 实际端口
+    const returnPorts = new Map(); // chainId → 回程转发器端口（注入优先拓扑专用）
+    const shimPorts = new Set(); // 兼容端口上起的转发器（迁移来的链带着的旧转发端口）
+    const gatedChains = new Set(); // 插件能力不足被跳过的链（后续登记/写标/对齐都不碰）
+
+    for (const c of chains) {
+      if (!c || c.enabled === false || !Array.isArray(c.nodes) || !c.nodes.length) continue;
+      const hasInject = chainNeedsInject(c, config.promptInjection);
+      // 代理按段拆：headroom 之前的归入口转发器（连 8787 也走——排在压缩前的
+      // 自定义代理是用户明确要求先过的，比如破盾框架），之后的归回程转发器
+      const hrIdx0 = (c.nodes || []).findIndex((n) => n.type === 'headroom');
+      // 含 headroom 的链依赖插件的 chainTarget 分组（压缩结果交给下一跳）。
+      // 插件不支持时整条链跳过：不起转发器、不写 chainTarget、不动 baseUrl，
+      // 供应商保持直连，报错提示更新插件。没有 headroom 的链不依赖插件，照常
+      if (hrIdx0 >= 0 && !headroomSupportsChainTarget()) {
+        gatedChains.add(c.id);
+        // 没装插件和插件过旧分开说：没装的用户要的是“去装”，不是“去更新”
+        const hrHook = findMarketplaceHook('headroom', join('hooks', 'hr-multi.mjs'));
+        errors.push(`链 ${c.name || c.id}：` + (hrHook
+          ? 'headroom 插件版本过旧（不支持链转发），请更新插件后再启用含 headroom 的链'
+          : '未安装 headroom 插件，含 headroom 的链暂不生效；到插件市场安装，或删掉链里的 headroom 节点'));
         continue;
       }
-      if (!upstream) {
-        errors.push(`${id}：没找到真实上游地址（供应商可能已被删除），跳过`);
-        continue;
+      const entryProxyUrls = hrIdx0 > 0
+        ? resolveCustomProxies((c.nodes || []).slice(0, hrIdx0), config.sharedProxies)
+        : resolveCustomProxies(c.nodes, config.sharedProxies);
+      const proxyUrls = entryProxyUrls; // 无 headroom 或链首 headroom：入口就是全部
+      const entryNeedsLoopbackProxy = hrIdx0 > 0 && entryProxyUrls.length > 0;
+      // 先把"现在还是真实上游"的地址记进链里（改地址之前做，否则就查不到了）。
+      // 只补缺的项，已有记录不覆盖
+      const cap = captureChainUpstreams({ dataRoot, chain: c });
+      if (cap.changed) {
+        c.upstreams = cap.map;
+        try {
+          await withConfigLock(configFile, () => {
+            const fresh = loadConfig(configFile);
+            const list = Array.isArray(fresh.proxyChains) ? fresh.proxyChains : [];
+            const hit = list.find((x) => x && x.id === c.id);
+            if (hit) { hit.upstreams = cap.map; saveConfig(configFile, fresh); }
+          });
+          result.upstreamsCaptured = (result.upstreamsCaptured || 0) + cap.changed;
+        } catch { /* 写回失败下次再补 */ }
       }
-      let port = Number.isFinite(Number(entry.port)) ? Math.min(65535, Math.max(1024, Math.round(Number(entry.port)))) : PROVIDER_PROXY_PORT_MIN;
-      // 同端口被本轮别的条目先占了就换段内空闲端口（两个供应商不能互抢同一端口）
-      if (wantedPorts.has(port)) {
-        const free = await providerProxyFreePort();
-        if (free === null) { errors.push(`${id}：端口 ${port} 被占用且段内无空闲端口`); continue; }
-        port = free;
-      }
+      const hrIndex = c.nodes.findIndex((n) => n.type === 'headroom');
+      const injectIndex = c.nodes.findIndex((n) => n.type === 'inject');
+      // 注入优先拓扑（链首转发器 + headroom 在后）：起两个转发器。
+      //   入口：注入在这里做，上游固定指向 headroom 路由器（本机直连，不走代理）
+      //   回程：执行 headroom 之后的那截链（custom 多级串联出网），上游按 key
+      //         查真实上游——headroom 实例经 chainTarget 把压缩结果发过来。
+//         本链 upstreams 查不到时回落 headroom.json 全局登记：同 key 多半是
+//         同一供应商，功能上无害（注释曾声称只用本链记录，与实现不符，已改口）
+      //         headroom 的 --http-proxy 是单值，多级串联只能由回程转发器做；
+      //   headroom 之后没有节点时不起回程，实例直连真实上游（chainTarget 空）
+      // 链首转发器（inject 或 custom 在前）且链上有 headroom：入口的出口都是
+      // headroom 路由器，先过链首段（注入/自定义代理）再进压缩
+      const entryToHeadroom = hrIndex > 0;
+      const injectFirst = entryToHeadroom && injectIndex >= 0 && injectIndex < hrIndex;
+      const tailNodes = entryToHeadroom ? (c.nodes || []).slice(hrIndex + 1) : null;
+      const needsReturn = !!(tailNodes && tailNodes.some((n) => n.type === 'custom'));
+      // 每条链一份解析器：链首不是 headroom 时，真实上游只从这条链自己的
+      // upstreams 来，不能拿别的链或 headroom 登记瞎猜
+      const resolver = entryToHeadroom
+        ? () => `http://127.0.0.1:${headroomRouterPort(dataRoot)}`
+        : makeChainUpstreamResolver(dataRoot, c);
+      // 链首是 headroom 时 ZCode 直连 8787，我们的转发器只能挂在 headroom 之后。
+      // 这种拓扑下把 inject 放在 headroom 前面是做不到的（请求不经过我们），
+      // 记一条明确错误，别让用户以为配好了。
+      // 链首是 headroom 时注入不可能排在压缩前：injectIndex < hrIndex=0 意味着
+      // inject 节点不存在（findIndex 找不到返回 -1）。数组顺序天然保证，
+      // 无需运行时校验
+      // 只在 headroom 之后还有节点时才需要转发器；纯 headroom 链交给 headroom 自己
+      const needsForwarder = c.nodes.some((n) => n.type !== 'headroom');
+      if (!needsForwarder) continue;
+      // 端口：null/0/非法一律回落到段内起始端口（注意 Number(null) === 0 不是 NaN，
+      // 只用 isFinite 判断会把 null 当成合法端口 0，导致转发器起不来又不报错）
+      const portNum = Number(c.port);
+      let port = Number.isFinite(portNum) && portNum >= 1024 && portNum <= 65535
+        ? Math.round(portNum) : PROVIDER_PROXY_PORT_MIN;
       let actual = 0;
       try {
-        actual = await manager.ensure({ upstream, port, proxyUrl });
+        actual = await manager.ensure({
+          upstream: '', // 由 resolver 决定
+          port,
+          proxyUrls,
+          injector: hasInject ? promptInjector(state) : null,
+          upstreamResolver: resolver,
+          loopbackProxy: entryNeedsLoopbackProxy,
+          opencodeGoCompat: goCompat,
+        });
       } catch (err) {
-        // 端口被别的程序占了就换段内空闲端口再试一次
         const busy = err && /EADDRINUSE/.test(String(err.code || '') + ' ' + String(err.message || ''));
         const free = busy ? await providerProxyFreePort() : null;
         if (free !== null && free !== port) {
-          port = free;
-          try { actual = await manager.ensure({ upstream, port, proxyUrl }); }
-          catch (err2) { errors.push(`${id}：转发器启动失败（${err2?.message || err2}）`); continue; }
+          try {
+            actual = await manager.ensure({ upstream: '', port: free, proxyUrls, injector: hasInject ? promptInjector(state) : null, upstreamResolver: resolver, loopbackProxy: entryNeedsLoopbackProxy, opencodeGoCompat: goCompat });
+          } catch (err2) { errors.push(`链 ${c.id}：转发器启动失败（${err2?.message || err2}）`); continue; }
         } else {
-          errors.push(busy ? `${id}：端口 ${port} 被占用且段内无空闲端口` : `${id}：转发器启动失败（${err?.message || err}）`);
+          errors.push(`链 ${c.id}：转发器启动失败（${err?.message || err}）`);
           continue;
         }
       }
-      wantedPorts.add(actual);
-      if (actual !== entry.port) persist[id] = { ...persist[id], port: actual };
-      const forwardUrl = `http://127.0.0.1:${actual}`;
-      if (current !== forwardUrl && current !== forwardUrl + '/') {
+      ports.set(c.id, actual);
+      result.started.push({ id: c.id, port: actual });
+      // 兼容端口：这条链由“逐家转发”迁移而来时带着原来的转发端口。各起一个“原样转到
+      // 链入口”的转发器——ZCode 不会立刻采用改写后的地址（实测可以晚十几分钟），
+      // 还在用旧地址的会话照常能连上。这里不注入：注入已经在链转发器里做过，再做一次
+      // 正文会重复
+      for (const lp of (Array.isArray(c.legacyPorts) ? c.legacyPorts : [])) {
+        if (lp === actual || shimPorts.has(lp)) continue;
+        const entryUrl = hrIndex === 0
+          ? `http://127.0.0.1:${headroomRouterPort(dataRoot)}`
+          : `http://127.0.0.1:${actual}`;
         try {
-          providerProxyRewriteBaseUrl(dataRoot, id, forwardUrl);
-        } catch (err) { errors.push(`${id}：改写地址失败（${err?.message || err}）`); continue; }
+          const sp = await manager.ensure({ upstream: entryUrl, port: lp, proxyUrls: [], injector: null });
+          shimPorts.add(sp);
+          result.started.push({ id: c.id + ':compat', port: sp });
+        } catch (err3) {
+          errors.push(`链 ${c.name || c.id}：兼容端口 ${lp} 起不来，还在用旧地址的会话连不上（${err3?.message || err3}）`);
+        }
       }
-      result.started.push({ id, port: actual });
+      // 回程转发器：注入优先且 headroom 之后有 custom 节点。和入口共用
+      // keyResolver（都按 key 查），但没有注入（注入在入口已做）、带 custom
+      // 串联代理。端口不进链配置——chainTarget 写进 headroom 登记就是它的
+      // 持久化记录，重启后对齐重新分配并重写
+      if (needsReturn) {
+        const tailProxyUrls = resolveCustomProxies(tailNodes, config.sharedProxies);
+        let rPort = 0;
+        // 优先复用上一轮的回程端口：每轮都找新空闲口会起第二个实例、
+        // 旧的没人收（chainTarget 是它的唯一持久化记录，换口就要重写一遍）
+        const prevReturn = state && typeof state === 'object' && state.proxyChainReturnPorts
+          ? state.proxyChainReturnPorts[c.id] : undefined;
+        const rPortWanted = Number.isFinite(Number(prevReturn)) && Number(prevReturn) >= 1024
+          ? Math.round(Number(prevReturn)) : await providerProxyFreePort();
+        try {
+          rPort = await manager.ensure({
+            upstream: '',
+            port: rPortWanted,
+            proxyUrls: tailProxyUrls,
+            injector: null,
+            upstreamResolver: makeChainUpstreamResolver(dataRoot, c),
+            opencodeGoCompat: goCompat, // 回程转发器才是真正连厂商的那一跳
+          });
+        } catch (err2) {
+          errors.push(`链 ${c.id}：回程转发器启动失败（${err2?.message || err2}）`);
+        }
+        if (rPort) {
+          returnPorts.set(c.id, rPort);
+          result.started.push({ id: c.id + ':return', port: rPort });
+        }
+      }
+      // 端口变了要写回配置
+      if (actual !== c.port) {
+        try {
+          await withConfigLock(configFile, () => {
+            const fresh = loadConfig(configFile);
+            if (configUnreadable) return;
+            const list = Array.isArray(fresh.proxyChains) ? fresh.proxyChains : [];
+            const hit = list.find((x) => x && x.id === c.id);
+            if (hit) { hit.port = actual; saveConfig(configFile, fresh); }
+          });
+        } catch { /* 写回失败下次再补 */ }
+      }
     }
-    // 收掉不再需要的转发端口（条目删了、关了、或换了端口后的旧实例）
+
+    // 收掉上一轮由本函数起、这轮已经不要的端口（含回程转发器——链上 headroom
+    // 之后的 custom 被删时，旧回程就没人用了）；供应商代理的端口不在 ownedPorts 里，不动
+    const wanted = new Set([...ports.values(), ...returnPorts.values(), ...shimPorts]);
     try {
       for (const fw of manager.status()) {
-        if (!wantedPorts.has(fw.port)) {
+        if (ownedPorts.has(fw.port) && !wanted.has(fw.port)) {
           try { if (await manager.stopPort(fw.port)) result.stopped.push(fw.port); } catch { /* 下次再收 */ }
         }
       }
     } catch { /* 状态查询失败不影响 */ }
-    // 配置写回（补上的上游、换过的端口）：锁内重读，只改这几个字段。
-    // 顺带清理孤儿条目：供应商已被用户在界面里删掉（不在 providerRules 里）时，
-    // 它那条转发记录没有任何用处，留着只会在状态里一直报错。
-    const persistIds = Object.keys(persist);
-    const knownIds = knownProviderIdSet(dataRoot);
     try {
-      await withConfigLock(configFile, () => {
-        const fresh = loadConfig(configFile);
-        if (configUnreadable) return;
-        const table = { ...(fresh.providerProxies || {}) };
-        let dirty = false;
-        for (const id of persistIds) {
-          if (!table[id] || typeof table[id] !== 'object') continue;
-          table[id] = { ...table[id], ...persist[id] };
-          dirty = true;
+      if (state && typeof state === 'object') {
+        state.proxyChainOwnedPorts = [...wanted];
+        // 回程端口单独记一份：下一轮 ensure 复用，避免每轮换口起停
+        state.proxyChainReturnPorts = Object.fromEntries(returnPorts);
+      }
+    } catch { /* state 不可写不影响 */ }
+
+    // 供应商已被删除（不在 providerRules 里）→ 从所有链移出。
+    // 登记的删除由 hr-reconcile 做（那里有完整的全集对照）；链是 zcodepro.json 的
+    // 范畴，这里做。不移的话链会继续给已不存在的 id 写 chainTarget / 改地址，
+    // 界面上也永远勾着一个幽灵
+    const known = knownProviderIdSet(dataRoot);
+    if (known) {
+      let removedFromChains = 0;
+      for (const c of chains) {
+        if (!c || !Array.isArray(c.providers)) continue;
+        const keep = c.providers.filter((pid) => known.has(pid));
+        if (keep.length !== c.providers.length) {
+          removedFromChains += c.providers.length - keep.length;
+          c.providers = keep;
         }
-        if (knownIds) {
-          for (const id of Object.keys(table)) {
-            if (!knownIds.has(id)) { delete table[id]; dirty = true; }
-          }
-        }
-        if (!dirty) return;
-        fresh.providerProxies = table;
-        saveConfig(configFile, fresh);
-      });
-    } catch (err) { errors.push(`配置写回失败（${err?.message || err}）`); }
+      }
+      if (removedFromChains > 0) {
+        try {
+          await withConfigLock(configFile, () => {
+            const fresh = loadConfig(configFile);
+            if (configUnreadable) return;
+            const list = Array.isArray(fresh.proxyChains) ? fresh.proxyChains : [];
+            for (const c of chains) {
+              const hit = list.find((x) => x && x.id === c.id);
+              if (hit && Array.isArray(hit.providers)) hit.providers = c.providers;
+            }
+            saveConfig(configFile, fresh);
+          });
+          result.prunedFromChains = removedFromChains;
+        } catch { /* 写回失败下次再清 */ }
+      }
+    }
+
+    // 链上有 headroom 节点 + 供应商没登记：自动补登记（key/上游都现成）。
+    // 必须在写 chainTarget 和 baseUrl 之前做，否则 8787 会拒绝未登记的请求
+    const activeChains = chains.filter((c) => c && !gatedChains.has(c.id));
+    // 手动改地址 = 退出链（见 uncheckManuallyChanged）。排在写 chainTarget 之前：
+    // 退出的供应商这一轮就按“不在链上”处理，它的 chainTarget 会被清掉
+    const optedOut = await uncheckManuallyChanged({ dataRoot, configFile, chains, activeChains, ports, state, result });
+    // “链写的地址”记录只保留给仍在启用中的链上的供应商：移出链、链被停用或被跳过的，
+    // 地址已经不是链在管，记录留着下次会被误判成手动改过
+    try {
+      if (state && typeof state === 'object' && state.chainAddressWritten) {
+        const still = new Set();
+        for (const c of activeChains) for (const pid of (c && c.providers) || []) still.add(pid);
+        for (const pid of Object.keys(state.chainAddressWritten)) if (!still.has(pid)) delete state.chainAddressWritten[pid];
+      }
+    } catch { /* 尽力而为 */ }
+    const ar = autoRegisterChainProviders({ dataRoot, chains: activeChains, config });
+    if (ar.error) errors.push(ar.error);
+    result.autoRegistered = ar.changed;
+    result.registrationsUpdated = (ar.updated || []).length;
+
+    // 把 chainTarget 写进 headroom 的供应商登记（headroom 之后的节点才需要）
+    // chainTarget 指向：注入优先链给回程转发器（headroom 之后那截的执行器），
+    // 其余给链转发器；都没有就回落到配置端口（写个能连上的，别留死值）
+    // 端口按拓扑给：链首 headroom 用链转发器；headroom 在后用回程转发器。
+    // 都没有就返回空（applyChainTargets 会清 chainTarget、入口对齐会跳过），
+    // 绝不兜底 c.port——那可能是没起来的配置值或别人的端口
+    const ct = applyChainTargets({ dataRoot, chains: activeChains, portOf: (c) => {
+      const nodes = Array.isArray(c?.nodes) ? c.nodes : [];
+      const hri = nodes.findIndex((n) => n.type === 'headroom');
+      if (hri === 0) return ports.get(c.id) || '';
+      if (hri > 0) return returnPorts.get(c.id) || '';
+      return '';
+    } });
+    if (ct.error) errors.push(ct.error);
+    result.chainTargets = ct.changed;
+
+    // 链首不是 headroom 时，把供应商的 baseUrl 指到链转发器（ZCode 直连链）。
+    // 这一步失败不影响转发器本身，只是请求进不来，所以记一条错误而不是整体失败
+    const ea = applyChainEntryAddresses({ dataRoot, chains: activeChains, portOf: (c) => ports.get(c.id) || c.port, providerProxies: config.providerProxies, state });
+    if (ea.error) errors.push(ea.error);
+    result.chainEntries = ea.changed;
+
+    // 有供应商退出了链：写提示文件，页面轮询到之后在右下角弹卡片（写文件 + 轮询是
+    // 仓库里既有的做法，helper 的 token 不落盘，页面之外调不了接口）。
+    // 地址以对齐之后的最终值为准：指着 zcode-pro 自己转发端口的已经被还原成真实上游
+    if (optedOut.length) {
+      try {
+        const rulesNow = readJsonFile(join(dataRoot, 'v2', 'provider_config.json'))?.config?.providerConfigRules?.providerRules;
+        const finalUrl = (id) => {
+          const r = (Array.isArray(rulesNow) ? rulesNow : []).find((x) => x && x.providerId === id);
+          return r ? String(r.config?.api?.baseUrl || '').trim() : '';
+        };
+        writeJsonAtomic(join(dataRoot, 'proxy-chain-notice.json'), {
+          at: new Date().toISOString(),
+          kind: 'auto-unchecked',
+          items: optedOut.map((o) => ({ id: o.id, name: o.name, chain: o.chain, url: finalUrl(o.id) || o.url })),
+        });
+      } catch { /* 写不了提示不影响退出链本身 */ }
+    }
+
+    // 写了 chainTarget 就要触发 headroom 重新分组。headroom 的实例按
+    // 「格式|chain:目标」分组，我们改了 chainTarget 之后实例映射不会自己变：
+    // 路由器按新键查不到实例 → 所有经 8787 的请求 502。典型触发场景是
+    // headroom 实例被单独重启过（按直连分组）而我们随后写入 chainTarget。
+    // ensure 是幂等的（在跑的实例跳过），所以每次对齐都触发一次也没问题
+    // chainTarget 变了，或者登记的上游/格式变了（实例分组键跟着变）→ 让 headroom 重新分组
+    if ((ct.changed > 0 || (ar.updated || []).length > 0) && !state.noHeadroomHook) {
+      runHeadroomHook(['ensure'], 60000).then((r) => {
+        if (!r.ok) console.error(`[zcodepro] 代理链：headroom 分组刷新失败（${r.error || r.code}）`);
+      }).catch(() => { /* 失败下次对齐再试 */ });
+      result.headroomRegroup = true;
+    }
   } catch (err) {
     errors.push(String(err?.message || err));
   }
   result.ms = Date.now() - startedAt;
-  try { state.providerProxyLastRun = result; } catch { /* state 不可写不影响 */ }
-  for (const e of errors) console.error(`[zcodepro] 供应商代理：${e}`);
+  try { state.proxyChainLastRun = result; } catch { /* state 不可写不影响 */ }
+  for (const e of errors) console.error(`[zcodepro] 代理链：${e}`);
   return result;
 }
 
@@ -952,7 +2105,7 @@ export async function ensureProviderProxies({ dataRoot, configFile, state = {}, 
 function promptInjector(state) {
   return ({ url, headers, rawBody }) => {
     const pi = activePromptInjection;
-    if (!pi || pi.enabled !== true || !pi.text || !pi.text.trim()) return { buffer: rawBody, changed: false };
+    if (!pi || !pi.text || !pi.text.trim()) return { buffer: rawBody, changed: false };
     const r = rewriteRequest({ url, headers, rawBody, text: pi.text, includeSubagents: pi.subagents === true });
     if (r.changed) {
       try {
@@ -1006,75 +2159,314 @@ function enabledProviderIds(dataRoot) {
   return ids;
 }
 
-// 打开提示词注入时为全部已启用供应商开转发：用户随时可能切模型，只给当前供应商开
-// 会造成“切一下就不生效”。已有的条目保留原来的代理与端口设置，只把 enabled 置真。
-async function enableProxiesForInjection({ dataRoot, configFile, state }) {
-  const ids = enabledProviderIds(dataRoot);
-  if (!ids.size) return;
+
+// 把代理链解析成有序地址列表：手填的直接用，引用共享代理的按 id 查表；
+// 解析不到（引用的共享代理被删）的节点跳过，不阻断整条链。
+// 运行时用它给转发器传动整条链（多级串联逐层建 CONNECT 隧道）。
+function resolveProxyChainUrls(nodes, sharedProxies) {
+  const list = Array.isArray(nodes) ? nodes : [];
+  const out = [];
+  for (const node of list) {
+    if (!node || node.type !== 'custom') continue;
+    let url = '';
+    if (typeof node.proxy === 'string' && node.proxy) url = node.proxy;
+    else if (typeof node.proxyId === 'string' && node.proxyId) {
+      const hit = (Array.isArray(sharedProxies) ? sharedProxies : []).find((e) => e && e.id === node.proxyId);
+      url = hit && typeof hit.url === 'string' ? hit.url : '';
+    }
+    if (url) out.push(url);
+  }
+  return out;
+}
+
+// 代理链改造的一次性迁移：旧配置是 { enabled, proxy, port, upstream }（单级），
+// 新结构是 { enabled, port, upstream, nodes }。buildProxyChainMigration 只算“要改成
+// 什么”，不动磁盘；由调用方（helper 启动 / 设置页首次打开）执行并打标记。
+// 参数 rebuildIds 是要按旧数据重建的供应商 id 白名单——为空表示全部重建。
+export function buildProxyChainMigration({ config, rebuildIds = null }) {
+  if (config && config.migrations && config.migrations.proxyChainV2 === true) return null;
+  const table = (config && config.providerProxies) || {};
+  const ids = Object.keys(table);
+  if (!ids.length) return { providerProxies: {}, cleared: [], rebuilt: [] };
+  const keep = rebuildIds ? new Set(rebuildIds) : null;
+  const next = {};
+  const cleared = [];
+  const rebuilt = [];
+  for (const id of ids) {
+    const e = table[id];
+    if (!e || typeof e !== 'object') continue;
+    if (keep && !keep.has(id)) { cleared.push(id); continue; }
+    // 旧 proxy 字段转成链上的第一个节点；本来就是 nodes 的直接保留
+    const nodes = mergeProxyNodes(e.nodes, e.proxy);
+    next[id] = {
+      enabled: e.enabled === true,
+      port: Number.isFinite(Number(e.port)) ? Math.round(Number(e.port)) : 18731,
+      upstream: typeof e.upstream === 'string' && e.upstream ? e.upstream : null,
+      nodes,
+    };
+    rebuilt.push(id);
+  }
+  return { providerProxies: next, cleared, rebuilt };
+}
+
+// 执行迁移：清掉不在白名单里的条目对应的供应商地址（还原到上游），
+// 白名单里的按新结构保留。返回迁移结果，供界面提示用。
+export async function runProxyChainMigration({ dataRoot, configFile, state, rebuildIds = null }) {
+  const config = loadConfig(configFile);
+  const plan = buildProxyChainMigration({ config, rebuildIds });
+  if (!plan) return null;
+  // 被清掉的条目：把 baseURL 还原到上游（有 upstream 就用它，没有就翻备份）
+  for (const id of plan.cleared) {
+    try {
+      const entry = (config.providerProxies || {})[id] || {};
+      const current = providerProxyCurrentBaseUrl(dataRoot, id);
+      if (!current || !providerProxyOwnUrl(current, entry.port)) continue;
+      let target = (typeof entry.upstream === 'string' && entry.upstream)
+        ? entry.upstream
+        : providerProxyBackupBaseUrl(dataRoot, id);
+      if (!target || providerProxyOwnUrl(target, entry.port)) continue;
+      providerProxyRewriteBaseUrl(dataRoot, id, target);
+    } catch { /* 单条失败不影响整体迁移 */ }
+  }
   await withConfigLock(configFile, () => {
     const fresh = loadConfig(configFile);
     if (configUnreadable) return;
-    const table = { ...(fresh.providerProxies || {}) };
-    let changed = false;
-    let port = PROVIDER_PROXY_PORT_MIN;
-    for (const id of ids) {
-      const prev = table[id];
-      if (prev && prev.enabled === true) continue;
-      // 新条目分配段内第一个空闲端口（已有的端口集合先占住）
-      while (Object.values(table).some((e) => e && Number(e.port) === port)) port += 1;
-      table[id] = {
-        enabled: true,
-        proxy: (prev && typeof prev.proxy === 'string') ? prev.proxy : '',
-        port: (prev && Number.isFinite(Number(prev.port))) ? Number(prev.port) : port,
-        upstream: (prev && typeof prev.upstream === 'string' && prev.upstream) ? prev.upstream : null,
-      };
-      changed = true;
-    }
-    if (!changed) return;
-    fresh.providerProxies = table;
+    fresh.providerProxies = plan.providerProxies;
+    fresh.migrations = { ...(fresh.migrations || {}), proxyChainV2: true };
     saveConfig(configFile, fresh);
   });
-  await ensureProviderProxies({ dataRoot, configFile, state, reason: 'prompt-injection' });
+  await ensureProviderProxies({ dataRoot, configFile, state, reason: 'proxy-chain-migration' });
+  // 留一份说明给界面：写标记文件，页面轮询后弹右下角卡片（helper 的 token 不落盘，
+  // 页面之外无法直接调接口，写文件 + 轮询是仓库里既有的做法）
+  try {
+    writeJsonAtomic(join(dataRoot, 'proxy-chain-notice.json'), {
+      at: new Date().toISOString(),
+      cleared: plan.cleared,
+      rebuilt: plan.rebuilt,
+    });
+  } catch { /* 写不了提示不影响迁移本身 */ }
+  return plan;
 }
 
-// 启动兜底：helper 就绪后延迟几秒对齐一次（避开启动高峰）；标志挂 state，
-// 热替换不重复排队。失败一律静默——没配供应商代理的环境不能打扰启动。
-function ensureProviderProxiesAtStartup(state = {}, ctx = {}) {
+// —— 转发器巡检 ——
+// 每 30 秒看一眼在跑的转发器还听不听：查的是进程内的标志位（server.listening），
+// 不联网、不读盘。转发器异常停掉时不用等下一次配置变化或重启，自动重新对齐
+// 把它拉起来。走链的 headroom 实例也在这轮里顺带探一下（见下）。按模块实例注册
+//（热替换后新实例重新起定时器），dispose 时清掉
+const FORWARDER_HEALTH_MS = 30_000;
+let forwarderHealthTimer = null;
+
+// 不在监听的转发器个数（导出以便测试）
+export function countForwardersDown(state) {
+  try {
+    return getProviderProxyManager(state).status().filter((fw) => !fw.listening).length;
+  } catch { return 0; }
+}
+
+// —— 走链的 headroom 端点（实例 + 路由器）也在巡检范围 ——
+// 压缩实例没了（被停掉、崩溃），经 8787 的请求会在路由器那一层 502，而转发器本身
+// 一切正常，上面按标志位的检查发现不了。实例只在“会话启动”和“链变动”时由 headroom
+// 插件检查并补起，中间掉了要等到下一次链变动才有人管。这里每轮顺带探两样：
+//   1. 实例：headroom.json 的 instances 表里键带“|chain:”的分组（走链的实例）；
+//   2. 路由器（默认 8787）：勾了链的供应商入口就是它，有供应商登记就说明有人指着它。
+//      “实例都在、只有路由器没了”是最容易漏的情形——路由器是独立进程，它挂了实例
+//      还活着，只看实例看不出来，而勾了链的供应商会全部连不上。
+// 两者都不在监听就让插件跑一次 ensure。ensure 是幂等的：在跑的跳过、启动中的不干预、
+// 没了的补起。开销：每轮读一次 headroom.json（几 KB），每个端口连一次本机
+// 返回 [{ key, port, type }]，type：headroom（实例）| router（路由器）（导出以便测试）
+export async function headroomEndpointsDown(dataRoot) {
+  const doc = readJsonFile(join(dataRoot, 'headroom.json'));
+  if (!doc || typeof doc !== 'object') return [];
+  const out = [];
+  const inst = doc.instances;
+  if (inst && typeof inst === 'object') {
+    for (const [key, port] of Object.entries(inst)) {
+      if (!key.includes('|chain:') || !Number.isInteger(port) || port < 1024 || port > 65535) continue;
+      if (!(await portListening(port))) out.push({ key, port, type: 'headroom' }); // eslint-disable-line no-await-in-loop
+    }
+  }
+  // 有供应商登记就有人指着路由器（勾进链的入口、hr-join 的直连都是 8787）
+  const registered = Array.isArray(doc.providers)
+    ? doc.providers.filter((p) => p && typeof p.id === 'string') : [];
+  if (registered.length) {
+    const routerPort = (Number(doc.router && doc.router.port) || 8787);
+    if (routerPort >= 1024 && routerPort <= 65535 && !(await portListening(routerPort))) {
+      out.push({ key: 'router', port: routerPort, type: 'router' });
+    }
+  }
+  return out;
+}
+
+// 端口上有没有进程在听：连一次本机，1.5 秒内连不上算没有
+function portListening(port) {
+  return new Promise((resolvePort) => {
+    const sock = netConnect({ host: '127.0.0.1', port });
+    const done = (ok) => { sock.destroy(); resolvePort(ok); };
+    sock.setTimeout(1500);
+    sock.once('connect', () => done(true));
+    sock.once('timeout', () => done(false));
+    sock.once('error', () => done(false));
+  });
+}
+
+// 巡检发现问题时写一份提示，页面轮询读到后在右下角弹卡片（见 proxy-chain-notice.js）。
+// 同一个问题（类型 + 端口集合 + 处理结果）连续几轮都出现时只写第一次，不每 30 秒刷一张卡；
+// 处理结果变了（比如先是让 headroom 补起、后来补起失败）算新的情况，会再提示一次。
+// 巡检恢复正常时由巡检把 state.healthNoticeKey 清掉，下次再出问题会重新提示。
+// 文件与链的提示（proxy-chain-notice.json）分开，免得互相覆盖。
+// 返回这次有没有写（导出以便测试）
+export function writeHealthNotice(dataRoot, state, itemOrItems) {
+  const raw = (Array.isArray(itemOrItems) ? itemOrItems : [itemOrItems])
+    .filter((it) => it && typeof it === 'object' && it.type);
+  if (!dataRoot || !raw.length) return false;
+  const items = raw.map((item) => ({
+    type: String(item.type),
+    ports: [...new Set((Array.isArray(item.ports) ? item.ports : []).map(Number)
+      .filter((p) => Number.isInteger(p) && p > 0))].sort((a, b) => a - b),
+    ...(item.stillDown ? { stillDown: true } : {}),
+    ...(item.failed ? { failed: true, error: String(item.error || '') } : {}),
+  })).filter((it) => it.ports.length);
+  if (!items.length) return false;
+  const key = items.map((it) => `${it.type}:${it.ports.join(',')}|${it.stillDown ? 'down' : ''}${it.failed ? 'failed' : ''}`).join(';');
+  try { if (state && typeof state === 'object' && state.healthNoticeKey === key) return false; } catch { /* state 不可读就当没提示过 */ }
+  try {
+    writeJsonAtomic(join(dataRoot, 'proxy-health-notice.json'), {
+      at: new Date().toISOString(),
+      kind: 'health',
+      items,
+    });
+    // “已提示”的记录只在写成功后记：写失败时记了，下一轮会当成提示过而不再写，
+    // 用户就永远看不到这张卡
+    try { if (state && typeof state === 'object') state.healthNoticeKey = key; } catch { /* state 不可写不影响提示 */ }
+    return true;
+  } catch { return false; }
+}
+
+// 巡检一次：有转发器不在监听就重新对齐；转发器都在、但走链的 headroom 实例没了，
+// 就让 headroom 插件补起。两种情况都在右下角提示。返回这次发现几个转发器不在监听
+//（实例不并入这个数）。ctx.headroomHook 可传入替身（测试用），默认跑真正的 headroom 钩子
+export async function runForwarderHealthCheck(state = {}, ctx = {}) {
+  if (!state || typeof state !== 'object' || state.proxyChainAligning) return 0;
+  const downPorts = () => {
+    try { return getProviderProxyManager(state).status().filter((fw) => !fw.listening).map((fw) => fw.port); } catch { return []; }
+  };
+  const down = countForwardersDown(state);
+  if (down) {
+    const ports = downPorts();
+    console.log(`[zcodepro] 转发器巡检：${down} 个转发器不在监听，重新对齐`);
+    await ensureProxyChains({ ...ctx, state, reason: 'health' }).catch(() => { /* 下次再看 */ });
+    writeHealthNotice(ctx.dataRoot, state, { type: 'forwarder', ports, stillDown: countForwardersDown(state) > 0 });
+    return down;
+  }
+  // 重新对齐时该触发的 headroom 重新分组已经触发过，只在上面的分支没走时单独查实例和路由器。
+  // noHeadroomHook 是测试时的隔离开关（不跑真正的插件）；传了替身就可以照常走
+  if (!ctx.dataRoot) return 0;
+  if (state.noHeadroomHook && typeof ctx.headroomHook !== 'function') return 0;
+  const hrDown = await headroomEndpointsDown(ctx.dataRoot).catch(() => []);
+  if (!hrDown.length) {
+    // 都正常：清掉“上次提示过的问题”，下次再出问题会重新提示
+    try { if (typeof state === 'object') state.healthNoticeKey = null; } catch { /* state 不可写不影响 */ }
+    return 0;
+  }
+  console.log(`[zcodepro] 转发器巡检：headroom 有端口不在监听（${hrDown.map((x) => `127.0.0.1:${x.port}`).join('、')}），让 headroom 补起`);
+  const hook = typeof ctx.headroomHook === 'function' ? ctx.headroomHook : runHeadroomHook;
+  const r = await hook(['ensure'], 60000).catch((err) => ({ ok: false, error: String(err?.message || err) }));
+  if (r && r.ok === false) console.error(`[zcodepro] 转发器巡检：headroom 补起失败（${r.error || r.code || '未知错误'}）`);
+  const failed = !r || r.ok === false;
+  writeHealthNotice(ctx.dataRoot, state, hrDown.map((x) => ({
+    type: x.type === 'router' ? 'router' : 'headroom',
+    ports: [x.port],
+    failed,
+    error: (r && (r.error || r.code)) || '',
+  })));
+  return 0;
+}
+
+export function startForwarderHealthCheck(state = {}, ctx = {}) {
   if (!state || typeof state !== 'object') return;
-  if (state.providerProxyEnsureFired) return;
-  state.providerProxyEnsureFired = true;
-  const timer = setTimeout(() => {
-    ensureProviderProxies({ ...ctx, state, reason: 'startup' }).catch(() => { /* 兜底失败不影响启动 */ });
-  }, 3000);
-  timer.unref?.();
+  if (state.forwarderHealthBy === HELPER_INSTANCE) return;
+  state.forwarderHealthBy = HELPER_INSTANCE;
+  forwarderHealthTimer = setInterval(() => { void runForwarderHealthCheck(state, ctx); }, FORWARDER_HEALTH_MS);
+  forwarderHealthTimer.unref?.();
+}
+
+export function stopForwarderHealthCheck() {
+  if (forwarderHealthTimer) { try { clearInterval(forwarderHealthTimer); } catch { /* 已清 */ } }
+  forwarderHealthTimer = null;
+}
+
+// 命令行还原（zcode-pro restore）：zcode-pro 整个挂了、设置界面里点不到总开关时用。
+// 做四件事：
+//   1. 总开关关掉并落盘——还在跑的 helper（如果有）下一轮对齐就不会再接管
+//   2. 链上供应商的本机地址（链端口、8787）还原成真实上游；不在链上但地址还指着
+//      zcode-pro 转发端口的一并还原
+//   3. 清 headroom 登记里的 chainTarget（否则实例会把压缩结果发给已经不听的转发器）
+//   4. 让 headroom 按直连重新分组（实例重启要十几秒，期间经 8787 的请求会失败）
+// 不停转发器：它们在 helper 进程里，这里够不着；总开关关掉后 helper 的下一轮对齐会停。
+// 只是接入了 headroom、没进过链的供应商不动。
+// 返回退出码：0 全部还原，1 有供应商找不到真实上游
+export async function restoreProvidersCli({
+  dataRoot = resolveDataRootDir(), configFile = join(resolveDataRootDir(), 'zcodepro.json'), hook = true,
+} = {}) {
+  let chains = [];
+  let switchOff = false;
+  try {
+    withConfigLockSync(configFile, () => {
+      const fresh = loadConfig(configFile);
+      if (configUnreadable) return;
+      chains = Array.isArray(fresh.proxyChains) ? fresh.proxyChains : [];
+      fresh.proxyChainEnabled = false;
+      switchOff = saveConfig(configFile, fresh);
+    });
+  } catch { /* 锁拿不到也继续还原地址 */ }
+  const members = restoreChainMembersToReal({ dataRoot, chains, forwardPorts: true });
+  const cleared = shutdownProxyChainRouting({ dataRoot, configFile });
+  let headroom = 'skipped';
+  if (hook && (cleared.chainTargets > 0 || members.restored > 0)) {
+    const r = await runHeadroomHook(['ensure'], 60000).catch((err) => ({ ok: false, error: String(err?.message || err) }));
+    headroom = r.ok ? 'ok' : `failed（${r.error || r.code || '未知错误'}）`;
+  }
+  console.log('[zcodepro] 供应商地址还原：'
+    + `总开关${switchOff ? '已关' : '未能写入（配置文件读不了）'}，`
+    + `chainTarget 清掉 ${cleared.chainTargets} 个，`
+    + `地址还原 ${members.restored + cleared.baseUrls} 个`
+    + (members.stuck.length ? `，${members.stuck.length} 个找不到真实上游：${members.stuck.join('、')}` : '')
+    + `；headroom 重新分组 ${headroom}`);
+  if (members.stuck.length) console.error('[zcodepro] 以上供应商的地址还指着本机端口，请手动改回真实地址');
+  return members.stuck.length ? 1 : 0;
 }
 
 // 盯住两个官方供应商配置文件：用户在 ZCode 界面里新增/删除/改地址（或切换模型）
 // 时重新对齐转发器。fs.watch 每个文件只占一个 inotify watch；官方写这两个文件很
 // 频繁（切模型也会写），所以必须防抖，否则一次操作会触发多轮对齐。
-// 我们自己的写入也会触发，但 ensureProviderProxies 幂等：没有实际变化就不写盘，
-// 不会自己刷自己。
+// 我们自己的写入也会触发，但链对齐幂等：没有实际变化就不写盘，不会自己刷自己。
 function watchProviderConfigs({ dataRoot, configFile, state }) {
-  if (!state || typeof state !== 'object' || state.providerProxyWatchStarted) return;
-  state.providerProxyWatchStarted = true;
+  // 同一个模块实例只注册一次；热替换后的新实例重新注册（旧实例的在 dispose 里关）
+  if (!state || typeof state !== 'object' || state.providerProxyWatchBy === HELPER_INSTANCE) return;
+  state.providerProxyWatchBy = HELPER_INSTANCE;
   let timer = null;
   const schedule = () => {
     if (timer) clearTimeout(timer);
     timer = setTimeout(() => {
       timer = null;
-      ensureProviderProxies({ dataRoot, configFile, state, reason: 'watch' }).catch(() => { /* 尽力而为 */ });
+      ensureProxyChains({ dataRoot, configFile, state, reason: 'watch' }).catch(() => { /* 尽力而为 */ });
     }, 1500);
     timer.unref?.();
   };
-  for (const name of [join('v2', 'config.json'), join('v2', 'provider_config.json')]) {
-    const file = join(dataRoot, name);
-    try {
-      const w = watch(file, { persistent: false }, schedule);
-      w.on('error', () => { /* 文件被删/目录变化时停止监听，下次启动再挂 */ });
-      state.providerProxyWatchers = state.providerProxyWatchers || [];
-      state.providerProxyWatchers.push(w);
-    } catch { /* 文件还不存在：等它出现后下次启动再挂 */ }
-  }
+  // 盯 v2 目录而不是盯这两个文件：对齐自己写它们用的是“临时文件 + 改名”，
+  // 挂在被替换掉的旧文件上的监听只收到一次事件就永久失效了——ZCode 自己保存时
+  // 也是改名写法，所以以前这个监听在第一次改写之后其实一直是死的。
+  // 目录监听不受文件替换影响，按文件名过滤
+  try {
+    const w = watch(join(dataRoot, 'v2'), { persistent: false }, (_ev, filename) => {
+      const name = String(filename || '');
+      if (name && name !== 'config.json' && name !== 'provider_config.json') return;
+      schedule();
+    });
+    w.on('error', () => { /* 目录被删时停止监听，下次启动再挂 */ });
+    providerProxyWatchers.push(w);
+    state.providerProxyWatchers = providerProxyWatchers;
+  } catch { /* 目录还不存在：等它出现后下次启动再挂 */ }
 }
 
 // ProxyServer 的值有两种写法：host:port，或 http=host:port;https=host:port。
@@ -1143,6 +2535,54 @@ function proxyUrlFor(scope) {
 // 智能起名诊断日志：追加到 <dataRoot>/zcodepro.log（与启动诊断同文件），超 512KB
 // 轮转 .old。起名过程注入侧静默（失败不打扰用户），出问题时靠这里回查
 let titleGenLogRotated = false;
+// 任务名生成失败的右下角提示（页面轮询到后弹卡片，见 proxy-chain-notice.js）。
+// 同一个失败（供应商 + 模型 + 报错）24 小时内只写一次，之后还在失败就再提醒一次。
+// 返回这次有没有写（导出以便测试）
+export function noteTitleGenFailure(state, dataRoot, { providerId = '', providerName = '', model = '', error = '' } = {}) {
+  const errText = titleGenErrorText(String(error || ''));
+  const key = `${String(providerId || '')}|${String(model || '')}|${errText.slice(0, 200)}`;
+  if (!dataRoot) return false;
+  const file = join(dataRoot, 'title-gen-notice.json');
+  if (recentNotice(file, key).repeat) return false;
+  try {
+    writeJsonAtomic(file, {
+      at: new Date().toISOString(),
+      kind: 'title-gen',
+      key,
+      providerId: String(providerId || ''),
+      providerName: String(providerName || ''),
+      model: String(model || ''),
+      error: errText.slice(0, 400),
+    });
+    return true;
+  } catch { return false; }
+}
+
+// 报错原文形如“HTTP 400 [model=x]: {"error":{"message":"…"}}”：状态那一段留着，
+// 再把服务端返回的 message 取出来接在后面，卡片上一眼能看出原因。不是 JSON 就原样返回
+export function titleGenErrorText(msg) {
+  const s = String(msg || '');
+  const i = s.indexOf('{');
+  if (i > 0) {
+    try {
+      const j = JSON.parse(s.slice(i));
+      const m = (j && j.error && typeof j.error === 'object' && j.error.message) || (j && j.message) || (j && typeof j.error === 'string' ? j.error : '');
+      if (typeof m === 'string' && m.trim()) return `${s.slice(0, i).trim()} ${m.trim()}`;
+    } catch { /* 不是 JSON */ }
+  }
+  return s;
+}
+
+// 任务名用的供应商在界面上的名字。跟随会话时返回空串（卡片上换成“会话用的供应商”）
+function titleGenProviderName(providerId) {
+  const id = String(providerId || '').trim();
+  if (!id || id === 'session') return '';
+  try {
+    const hit = listTitleGenProviders().find((p) => p.id === id);
+    return String((hit && hit.name) || id);
+  } catch { return id; }
+}
+
 function titleGenLog(dataRoot, line) {
   try {
     const file = join(dataRoot, 'zcodepro.log');
@@ -1398,8 +2838,31 @@ export function startHelper({ port, token, dataRoot, state, agentsFile = default
             }
             activeProxyScopes = { ...current.proxyScopes };
           }
-          // 供应商代理开关（每个供应商一项即时保存）：单条提交，只改自己那条；
-          // enabled=true 时由远端改 baseUrl 指向本机转发 + 拉起转发进程
+          // providerProxies（旧的逐家转发，界面已不再提交）：单条提交，只改自己那条。
+          // 开着的条目不会再拉起转发，对齐时会被转成“代理 → 代理链”里的勾选
+          // 共享代理列表：整表覆盖（界面里增删改都提交全量），按 mergeSharedProxies 校验
+          if (body && typeof body === 'object' && Array.isArray(body.sharedProxies)) {
+            const before = current.sharedProxies || [];
+            const after = mergeSharedProxies(body.sharedProxies);
+            if (after.length !== body.sharedProxies.length) {
+              json(res, 400, { ok: false, code: 'shared-proxy-invalid', error: '共享代理有无效项：名称不能为空，地址需形如 http://127.0.0.1:7890，id 不能重复' });
+              return;
+            }
+            current.sharedProxies = after;
+            // 删掉的共享代理要被各处引用一并清掉，否则转发器解析不到地址
+            const alive = new Set(after.map((e) => e.id));
+            const gone = before.map((e) => e.id).filter((id) => !alive.has(id));
+            if (gone.length) {
+              const table = { ...(current.providerProxies || {}) };
+              let touched = false;
+              for (const [pid, entry] of Object.entries(table)) {
+                if (!entry || !Array.isArray(entry.nodes)) continue;
+                const kept = entry.nodes.filter((n) => !(n && n.proxyId && gone.includes(n.proxyId)));
+                if (kept.length !== entry.nodes.length) { table[pid] = { ...entry, nodes: kept }; touched = true; }
+              }
+              if (touched) current.providerProxies = table;
+            }
+          }
           if (body && typeof body === 'object' && body.providerProxies && typeof body.providerProxies === 'object') {
             const next = { ...(current.providerProxies || {}) };
             let bad = null;
@@ -1409,14 +2872,18 @@ export function startHelper({ port, token, dataRoot, state, agentsFile = default
               // remove: true = 移除该供应商的代理设置（界面“×”按钮）：整条删掉，
               // 后面的对齐会把地址改回真实上游并停掉转发
               if (v.remove === true) { delete next[id]; continue; }
-              const proxy = typeof v.proxy === 'string' ? v.proxy.trim().slice(0, 300) : '';
-              if (proxy && !/^https?:\/\/\S+:\d+$/.test(proxy)) { bad = { id, error: '代理地址需形如 http://127.0.0.1:7890，或留空跟随全局代理' }; break; }
               const port = Number.isFinite(Number(v.port)) && Number(v.port) >= 1024 && Number(v.port) <= 65535
                 ? Math.round(Number(v.port)) : (next[id]?.port || 18731);
               const upstream = typeof v.upstream === 'string' ? v.upstream.trim().slice(0, 500)
                 : (v.upstream === null ? null : (next[id]?.upstream ?? null));
               if (upstream !== null && upstream !== '' && !/^https?:\/\/\S+$/.test(upstream)) { bad = { id, error: '上游地址需为 http(s) 网址，或留空' }; break; }
-              next[id] = { enabled: v.enabled === true, proxy, port, upstream };
+              // nodes 是整条链：传了就整体替换，没传则沿用已有的（避免只改开关时把链清空）
+              const nodes = Array.isArray(v.nodes) ? v.nodes : (v.proxy !== undefined
+                ? mergeProxyNodes(null, v.proxy)
+                : (next[id]?.nodes || []));
+              const clean = mergeProxyNodes(nodes, null);
+              if (clean.length !== nodes.length) { bad = { id, error: '代理节点有无效项：地址需形如 http://127.0.0.1:7890' }; break; }
+              next[id] = { enabled: v.enabled === true, port, upstream, nodes: clean };
             }
             if (bad) {
               json(res, 400, { ok: false, code: 'provider-proxy-invalid', error: `供应商 ${bad.id}：${bad.error}` });
@@ -1435,13 +2902,12 @@ export function startHelper({ port, token, dataRoot, state, agentsFile = default
             activeHeadroomProxy = v;
           }
           // 提示词注入（设置页“行为 → 全局提示词”下半块）：正文只在传了 text 时覆盖，
-          // 开关与“也注入子代理”各自独立提交。正文不设长度上限——截断会造成“保存成功
-          // 但注入不全”，比报错难查得多
+          // “也注入子代理”单独提交。正文不设长度上限——截断会造成“保存成功但注入不全”，
+          // 比报错难查得多。注入功能没有启停开关，在代理链里勾选就是唯一开关
           if (body && typeof body === 'object' && body.promptInjection && typeof body.promptInjection === 'object') {
             const pi = body.promptInjection;
-            const next = { ...(current.promptInjection || { enabled: false, text: DEFAULT_INJECT_TEXT, subagents: false }) };
+            const next = { ...(current.promptInjection || { text: DEFAULT_INJECT_TEXT, subagents: false }) };
             if (typeof pi.text === 'string') next.text = pi.text;
-            if (typeof pi.enabled === 'boolean') next.enabled = pi.enabled;
             if (typeof pi.subagents === 'boolean') next.subagents = pi.subagents;
             current.promptInjection = next;
             activePromptInjection = mergePromptInjection(next);
@@ -1552,6 +3018,38 @@ export function startHelper({ port, token, dataRoot, state, agentsFile = default
           if (body && typeof body === 'object' && body.titleGen && typeof body.titleGen === 'object') {
             current.titleGen = mergeTitleGenConfig({ ...current.titleGen, ...body.titleGen });
           }
+          // 代理链总开关：关=链配置保留但不生效，对齐不接管任何供应商地址
+          // （已有接管会被撤销）；开=勾在链上的供应商地址由链接管。独立提交，
+          // 不用跟着链整表走
+          if (body && typeof body === 'object' && typeof body.proxyChainEnabled === 'boolean') {
+            current.proxyChainEnabled = body.proxyChainEnabled;
+          }
+          // OpenCode Go 兼容：独立提交，改了要对齐一次（把开关下发到链转发器）
+          if (body && typeof body === 'object' && typeof body.opencodeGoCompat === 'boolean') {
+            current.opencodeGoCompat = body.opencodeGoCompat;
+          }
+          // 代理链：整表提交（界面里增删改都发全量），按 normalizeChains 校验并归一。
+          // 关联到同一条链的多个供应商共用一份节点配置与一个转发器。
+          if (body && typeof body === 'object' && Array.isArray(body.proxyChains)) {
+            const before = Array.isArray(current.proxyChains) ? current.proxyChains : [];
+            const after = normalizeChains(body.proxyChains, current.sharedProxies);
+            if (after.length !== body.proxyChains.length) {
+              json(res, 400, { ok: false, code: 'proxy-chain-invalid', error: '代理链有无效项：每条链需要 id，节点类型只能是 headroom / inject / 自定义代理，自定义代理地址需形如 http://127.0.0.1:7890' });
+              return;
+            }
+            // 一个供应商只能属于一条链：后出现的链把它从前面的链里摘掉
+            const owner = new Map();
+            for (const c of after) {
+              for (const pid of c.providers) {
+                if (owner.has(pid)) {
+                  c.providers = c.providers.filter((x) => x !== pid);
+                } else {
+                  owner.set(pid, c.id);
+                }
+              }
+            }
+            current.proxyChains = after;
+          }
           // 一次性迁移标记（如别名迁移弹窗的“暂不迁移”）：按项合并，只接受布尔值
           if (body && typeof body === 'object' && body.migrations && typeof body.migrations === 'object') {
             const patch = {};
@@ -1564,19 +3062,24 @@ export function startHelper({ port, token, dataRoot, state, agentsFile = default
             json(res, 500, { ok: false, code: 'config-unreadable', error: 'zcodepro.json 读取失败或已损坏，保存中止（请先修好配置文件）' });
             return;
           }
-          // 供应商代理/全局代理变了就对齐转发器：发完不管，不拖慢保存响应；
-          // 结果进 state.providerProxyLastRun，状态端点可查。
-          // 提示词注入只对走转发的供应商生效：打开注入时顺带为全部供应商开转发
+          // providerProxies（旧的逐家转发）还有提交时也走一遍对齐：开着的旧条目会在
+          // 对齐入口被转成链里的勾选，之后不再生效。发完不管，不拖慢保存响应
+          if (body && typeof body === 'object' && body.providerProxies !== undefined) {
+            ensureProxyChains({ dataRoot, configFile, state, reason: 'config' }).catch(() => {});
+          }
+          // 代理链变了：重新对齐链转发器 + 把 chainTarget 写进 headroom 登记。
+          // 只动 headroom.json 的 chainTarget 字段，绝不改供应商 baseURL。
           if (body && typeof body === 'object'
-              && (body.providerProxies !== undefined || typeof body.proxy === 'string')) {
-            ensureProviderProxies({ dataRoot, configFile, state, reason: 'config' }).catch(() => {});
+              && (Array.isArray(body.proxyChains) || typeof body.proxyChainEnabled === 'boolean'
+                  || typeof body.opencodeGoCompat === 'boolean')) {
+            ensureProxyChains({ dataRoot, configFile, state, reason: 'config' }).catch(() => {});
           }
           if (body && typeof body === 'object' && body.promptInjection && typeof body.promptInjection === 'object') {
-            // 注入钩子立即换新的（不用重启转发器）；关掉时钩子返回原样
+            // 注入钩子立即换新的（不用重启转发器）；正文为空时钩子原样返回
             try { getProviderProxyManager(state).setInjector(promptInjector(state)); } catch { /* 单例异常不影响保存 */ }
-            if (current.promptInjection.enabled === true) {
-              enableProxiesForInjection({ dataRoot, configFile, state }).catch(() => { /* 尽力而为 */ });
-            }
+            // 哪些供应商经过注入由“代理 → 代理链”里的勾选决定，这里不替供应商开转发。
+            // 链转发器的注入钩子要跟着正文换（有注入节点的链才带钩子），重新对齐一次
+            ensureProxyChains({ dataRoot, configFile, state, reason: 'config' }).catch(() => { /* 尽力而为 */ });
           }
           json(res, 200, { ok: true, config: current });
         });
@@ -1589,13 +3092,19 @@ export function startHelper({ port, token, dataRoot, state, agentsFile = default
         const enabledIds = enabledProviderIds(dataRoot);
         let running = [];
         try { running = getProviderProxyManager(state).status(); } catch { /* 单例异常按空表 */ }
-        // 能生效的供应商：既在已启用清单里、又真的开着转发（转发器在跑）
-        const proxied = new Set(Object.entries(cfg.providerProxies || {})
-          .filter(([, e]) => e && e.enabled === true).map(([id]) => id));
-        const activeCount = [...enabledIds].filter((id) => proxied.has(id)).length;
+        const activeCount = countInjectableProviders({
+          config: cfg,
+          enabledIds,
+          livePorts: new Set(running.filter((f) => f.listening).map((f) => f.port)),
+          headroomProviderIds: new Set(
+            (readJsonFile(join(dataRoot, 'headroom.json'))?.providers || [])
+              .map((p) => (p && typeof p.id === 'string' ? p.id : ''))
+              .filter(Boolean),
+          ),
+          protectedIds: PROVIDER_PROXY_PROTECTED_IDS,
+        });
         json(res, 200, {
           ok: true,
-          enabled: pi.enabled === true,
           chars: (pi.text || '').length,
           subagents: pi.subagents === true,
           providers: enabledIds.size, // 已启用的供应商总数
@@ -1605,19 +3114,42 @@ export function startHelper({ port, token, dataRoot, state, agentsFile = default
         });
         return;
       }
+      // —— 右下角提示：代理链的（地址变了自动退出链、旧的迁移说明）、巡检的、
+      // 任务名生成失败的、工具名检查有文件改不了的，一次请求一起返回，
+      // 页面那边不用为每种提示各轮询一次 ——
+      if (req.method === 'GET' && url.pathname === '/provider-proxies/migration-notice') {
+        json(res, 200, {
+          ok: true,
+          notice: readJsonFile(join(dataRoot, 'proxy-chain-notice.json')) || null,
+          health: readJsonFile(join(dataRoot, 'proxy-health-notice.json')) || null,
+          titleGen: readJsonFile(join(dataRoot, 'title-gen-notice.json')) || null,
+          toolName: readJsonFile(join(dataRoot, 'tool-name-notice.json')) || null,
+        });
+        return;
+      }
       // —— 供应商代理状态（设置页“代理 → 供应商代理”二级）：转发器实例 + 上次对齐结果 ——
       if (req.method === 'GET' && url.pathname === '/provider-proxies/status') {
         let forwarders = [];
         try { forwarders = getProviderProxyManager(state).status(); } catch { /* 单例异常按空表 */ }
-        json(res, 200, { ok: true, forwarders, lastRun: state.providerProxyLastRun || null });
+        json(res, 200, {
+          ok: true,
+          forwarders,
+          lastRun: state.providerProxyLastRun || null,
+          // 代理链的对齐结果单独一份：界面「转发端口」读的是这一条，
+          // 和上面按供应商维度的 lastRun 不是同一批数据
+          chainLastRun: state.proxyChainLastRun || null,
+          headroomPort: headroomRouterPort(dataRoot), // 供界面判断上游是否走 headroom
+          // headroom 支持每实例代理时，链首代理才会真正生效（否则界面标"暂不生效"）
+          headroomPerProviderProxy: headroomSupportsPerProviderProxy(),
+        });
         return;
       }
-      // —— 工具名合规检查（设置页“代理 → 供应商代理”底行按钮）：扫描并重写服务器键名 ——
+      // —— 工具名合规检查（设置页“行为 → 运行时”的按钮）：扫描并重写服务器键名 ——
       if (req.method === 'POST' && url.pathname === '/tool-names/check') {
         const body = await readBody(req);
         const dryRun = body?.dryRun === true;
         try {
-          const r = runToolNameCheck({ dataRoot, configFile, dryRun });
+          const r = runToolNameCheck({ dataRoot, configFile, dryRun, state });
           state.toolNameLastRun = r;
           json(res, 200, { ok: true, dryRun, scanned: r.scanned, changed: r.changed, warnings: r.warnings, summary: r.summary });
         } catch (err) {
@@ -2192,6 +3724,13 @@ export function startHelper({ port, token, dataRoot, state, agentsFile = default
           title = await generateTitleWith(cfg, text, dataRoot, sessId, loc);
         } catch (err) {
           titleGenLog(dataRoot, `generate-failed sess=${sessId.slice(0, 13)} err=${err?.message || err}`);
+          // 设置面板的“测试”按钮失败不弹卡片（面板自己会显示报错）；自动起名失败才弹
+          if (body?.test !== true) {
+            noteTitleGenFailure(state, dataRoot, {
+              providerId: cfg.provider, model: cfg.model,
+              providerName: titleGenProviderName(cfg.provider), error: String(err?.message || err),
+            });
+          }
           throw err; // 交给外层统一 500
         }
         let written = false;
@@ -2479,10 +4018,13 @@ export function startHelper({ port, token, dataRoot, state, agentsFile = default
         const out = {};
         if (typeof raw.enabled === 'boolean') out.enabled = raw.enabled;
         if (typeof raw.continueText === 'string') out.continueText = raw.continueText.slice(0, 2000);
-        if (raw.maxRetries !== undefined) out.maxRetries = clampInt(raw.maxRetries, 1, 50, 8);
-        if (raw.cooldownBaseSec !== undefined) out.cooldownBaseSec = clampInt(raw.cooldownBaseSec, 0, 600, 10);
-        if (raw.cooldownFactor !== undefined) out.cooldownFactor = clampInt(raw.cooldownFactor, 1, 10, 2);
-        if (raw.cooldownMaxSec !== undefined) out.cooldownMaxSec = clampInt(raw.cooldownMaxSec, 1, 600, 60);
+        if (raw.maxRetries !== undefined) out.maxRetries = clampInt(raw.maxRetries, 1, 50, 10);
+        // 递增倍数允许小数（1.3），不允许小于 1：1 = 不递增
+        if (raw.continueDelayFactor !== undefined) {
+          const f = typeof raw.continueDelayFactor === 'number' ? raw.continueDelayFactor : Number(raw.continueDelayFactor);
+          out.continueDelayFactor = Number.isFinite(f) ? Math.min(10, Math.max(1, Math.round(f * 100) / 100)) : 1.3;
+        }
+        if (raw.continueDelaySec !== undefined) out.continueDelaySec = clampInt(raw.continueDelaySec, 0, 3600, 120);
         if (raw.stuckAfterMin !== undefined) out.stuckAfterMin = clampInt(raw.stuckAfterMin, 5, 720, 30);
         if (raw.failedAfterMin !== undefined) out.failedAfterMin = clampInt(raw.failedAfterMin, 1, 60, 3);
         if (typeof raw.failedAutoFix === 'boolean') out.failedAutoFix = raw.failedAutoFix;
@@ -2890,6 +4432,39 @@ export function startHelper({ port, token, dataRoot, state, agentsFile = default
         });
         return;
       }
+      // —— 还原供应商地址（headroom tab 实例行按钮）：把指定供应商改回直连 ——
+      // 动作：headroom 登记删条目（含 chainTarget）、从所有链移出、baseUrl 写回
+      // 能用的最新真实地址（Q1 恢复基准：ZCode 配置已是真实地址就不动，
+      // 否则取链 upstreams / 登记的 origBaseURL 中可用的）
+      if (req.method === 'POST' && url.pathname === '/headroom/restore') {
+        const body = await readBody(req);
+        const ids = Array.isArray(body?.ids) ? body.ids.filter((x) => typeof x === 'string') : [];
+        if (!ids.length || ids.length > 64) {
+          json(res, 400, { ok: false, code: 'headroom-restore', error: 'ids 必须是 1~64 个供应商 id' });
+          return;
+        }
+        // mode：direct=退链+删登记+直连真实地址（默认）；chain=保留在链上，
+        // 只把 baseUrl 拨回链拓扑要求的入口（登记不动——删了 8787 会拒绝它）
+        const mode = body?.mode === 'chain' ? 'chain' : 'direct';
+        try {
+          if (mode === 'chain') {
+            // 地址归位：走一轮链对齐，applyChainEntryAddresses 会把在链供应商的
+            // baseUrl 纠正到链入口（8787 或链端口，按链拓扑）
+            const r = await ensureProxyChains({ dataRoot, configFile, state, reason: 'restore-chain' });
+            json(res, 200, { ok: true, mode, aligned: r.started.length });
+            return;
+          }
+          const r = restoreProviders({ dataRoot, configFile, ids });
+          if (r.error) { json(res, 500, { ok: false, code: 'headroom-restore', error: r.error }); return; }
+          // 地址与登记都变了：链对齐（会停没人用的转发器）+ headroom 分组刷新
+          ensureProxyChains({ dataRoot, configFile, state, reason: 'restore' }).catch(() => { /* 尽力而为 */ });
+          runHeadroomHook(['ensure'], 30000).catch(() => { /* 尽力而为 */ });
+          json(res, 200, { ok: true, ...r });
+        } catch (err) {
+          json(res, 500, { ok: false, code: 'headroom-restore', error: String(err?.message || err) });
+        }
+        return;
+      }
       if (req.method === 'POST' && url.pathname === '/headroom') {
         const body = await readBody(req);
         const file = defaultHeadroomFile();
@@ -3030,6 +4605,10 @@ export function startHelper({ port, token, dataRoot, state, agentsFile = default
             child.unref();
           } catch { /* 拉不起来就只能等下次手动重启 */ }
           setTimeout(() => {
+            // 转发器随本进程死掉：先清 chainTarget / 还原链端口 baseUrl，
+            // 否则交接窗口（新进程启动 + 4 秒后才对齐）里链上请求全部 502，
+            // 新进程起不来就一直断到下一次会话启动钩子
+            try { shutdownProxyChainRouting({ dataRoot, configFile }); } catch { /* 尽力而为 */ }
             try { dispose(); } catch { /* ignore */ } // 收掉残留 ffmpeg 子进程，防孤儿与新实例抢写缓存
             process.exit(0);
           }, 250);
@@ -3149,7 +4728,7 @@ export function startHelper({ port, token, dataRoot, state, agentsFile = default
         // 不同 direction 串行排队
         const r = await enqueueSyncRun(direction, async () => {
           const cfg = loadConfig(configFile);
-          return runSettingsSync({ direction, dataRoot, configFile, config: cfg, proxyUrl: proxyUrlFor('sync') });
+          return runSettingsSync({ direction, dataRoot, configFile, config: cfg, proxyUrl: proxyUrlFor('sync'), state });
         });
         if (r.error) {
           json(res, r.status || 500, { ok: false, code: r.code || 'sync-run', error: r.error });
@@ -3232,7 +4811,7 @@ export function startHelper({ port, token, dataRoot, state, agentsFile = default
           }
           const kind = file.startsWith('model') ? 'model' : 'zcodepro';
           sync.lastPullAt = Date.now();
-          const r = applySyncDocs({ docs: { [kind]: remote.doc.data }, dataRoot, configFile, config, sync });
+          const r = applySyncDocs({ docs: { [kind]: remote.doc.data }, dataRoot, configFile, config, sync, state });
           if (r && r.error) {
             json(res, r.status || 500, { ok: false, code: r.code, error: r.error });
             return;
@@ -3316,7 +4895,9 @@ export function startHelper({ port, token, dataRoot, state, agentsFile = default
           tasksCountCache = await countTasks(dataRoot);
         }
         global.tasks = tasksCountCache;
-        json(res, 200, { ok: true, global, recentTurns, ...(mu ? { sessionSummary: mu.summary } : {}) });
+        // 上下文构成：会话项“上下文”的悬停提示显示工具定义占了多少（约值）
+        const ctxShape = sessionId ? sessionCtxShape(dataRoot, sessionId) : null;
+        json(res, 200, { ok: true, global, recentTurns, ...(mu ? { sessionSummary: mu.summary } : {}), ...(ctxShape ? { ctxShape } : {}) });
         return;
       }
       // —— 每轮用量（turn-usage.js）：优先官方 turn_usage 每轮汇总，没有这张表时
@@ -3405,8 +4986,16 @@ export function startHelper({ port, token, dataRoot, state, agentsFile = default
       // 服务就绪即安排 headroom 代理兜底（内部延迟 5 秒执行，避开启动高峰）
       server.listen(port, '127.0.0.1', () => {
         ensureHeadroomAtStartup(state);
-        ensureProviderProxiesAtStartup(state, { dataRoot, configFile });
         ensureToolNamesAtStartup(state, { dataRoot, configFile });
+        // 启动后对齐一次（延迟 4 秒，避开启动高峰）。这是唯一的对齐入口：
+        // 旧的逐家转发并入代理链也在这一步完成
+        {
+          const t = setTimeout(() => {
+            ensureProxyChains({ dataRoot, configFile, state, reason: 'startup' }).catch(() => { /* 失败不影响启动 */ });
+          }, 4000);
+          t.unref?.();
+        }
+        startForwarderHealthCheck(state, { dataRoot, configFile });
         watchProviderConfigs({ dataRoot, configFile, state });
         resolveStarted(server);
       });
@@ -3445,6 +5034,13 @@ let rolloutRecsCache = null;
 let statsResultCache = { sig: '', key: '', result: null };
 // 供启动器热替换前调用：旧模块实例被 ESM 模块表永久持有，清掉大块缓存省内存
 export function dispose() {
+  // 本实例注册的配置文件监听先关：回调闭包指向的是本实例的代码，不关的话热替换后
+  // 配置文件一变仍会跑旧代码（新实例在 startHelper 里注册自己的监听）
+  for (const w of providerProxyWatchers) {
+    try { w.close(); } catch { /* 已失效 */ }
+  }
+  providerProxyWatchers = [];
+  stopForwarderHealthCheck(); // 本实例的转发器巡检定时器
   usageFileCache.clear();
   rolloutRecsCache = null; // 合并后的全量记录数组（可达十万级），不留
   rolloutSig = '';
@@ -3458,6 +5054,86 @@ export function dispose() {
   // 注意：供应商代理转发器不在这里停——单例挂在跨热替换共享的 state 上，
   // 热替换后新实例继续用同一批转发器（端口不变、不断线）；进程退出时它们
   // 随进程一起结束，不留孤儿。
+}
+
+// 真正退出前清理代理链路由（启动器的 SIGINT/SIGTERM/“ZCode 已退出”路径调用，
+// 不是 dispose：dispose 在热替换时也会被调，那时转发器还活着、不该清）。
+// 必须同步：调用点在 process.exit(0) 前面，异步写会来不及落盘。
+//
+// 清两样：
+//   1. headroom.json 里全部 chainTarget——转发器随本进程死掉，登记若还指着
+//      那个端口，headroom 实例会把请求发到死端口上，所有经 8787 的供应商全部 502
+//      （用户切原生 ZCode 也一样断，原生进程里没有我们的转发器）
+//   2. provider_config.json 里 baseUrl 指着链端口的供应商——还原成链里记录的
+//      真实上游，否则同样指着死端口
+// 下次启动 ZCode Pro 时 ensureProxyChains 会按链配置重新写入，不影响功能。
+export function shutdownProxyChainRouting({ dataRoot, configFile } = {}) {
+  try {
+    if (!dataRoot) return { chainTargets: 0, baseUrls: 0 };
+    // 链端口与上游还原表：从 zcodepro.json 读
+    const cfg = configFile ? (() => { try { return JSON.parse(readFileSync(configFile, 'utf8')); } catch { return null; } })() : null;
+    const chains = Array.isArray(cfg?.proxyChains) ? cfg.proxyChains : [];
+    const providerProxies = (cfg && cfg.providerProxies && typeof cfg.providerProxies === 'object') ? cfg.providerProxies : {};
+    const chainPorts = new Set();
+    const upstreamOf = new Map(); // providerId → 真实上游
+    for (const c of chains) {
+      const p = Number(c?.port);
+      if (Number.isFinite(p) && p >= 1024 && p <= 65535) chainPorts.add(Math.round(p));
+      if (c?.upstreams && typeof c.upstreams === 'object') {
+        for (const [pid, u] of Object.entries(c.upstreams)) {
+          if (typeof u !== 'string' || !/^https?:\/\/\S+$/i.test(u.trim())) continue;
+          // 剥掉端点尾巴（理由同 chainUpstreamForProvider）：带着尾巴直接写回 ZCode 会 404
+          const normalized = normalizeUpstreamUrl(u);
+          if (normalized) upstreamOf.set(pid, normalized);
+        }
+      }
+    }
+    let ct = 0;
+    let bu = 0;
+    // 1) 清 headroom.json 的 chainTarget
+    const hrFile = join(dataRoot, 'headroom.json');
+    try {
+      const doc = JSON.parse(readFileSync(hrFile, 'utf8'));
+      if (Array.isArray(doc?.providers)) {
+        for (const p of doc.providers) {
+          if (p && typeof p.chainTarget === 'string') { delete p.chainTarget; ct += 1; }
+        }
+        if (ct) atomicWriteJson(hrFile, doc);
+      }
+    } catch { /* 读不到/写不进：退出路径上尽力而为 */ }
+    // 2) 还原指向链端口的 baseUrl
+    try {
+      const pcFile = join(dataRoot, 'v2', 'provider_config.json');
+      const pc = JSON.parse(readFileSync(pcFile, 'utf8'));
+      const rules = pc?.config?.providerConfigRules?.providerRules;
+      if (Array.isArray(rules)) {
+        for (const r of rules) {
+          if (!r || typeof r.providerId !== 'string') continue;
+          const cur = r.config?.api?.baseUrl;
+          const m = typeof cur === 'string' ? /^http:\/\/127\.0\.0\.1:(\d{4,5})\/?$/i.exec(cur.trim()) : null;
+          if (!m || !chainPorts.has(Number(m[1]))) continue;
+          const up = upstreamOf.get(r.providerId);
+          if (!up) continue; // 没记录还原不了：宁可留着（下次启动对齐会处理）
+          // 链记录的端口可能正好是某家供应商代理的转发端口（停用的链留着旧端口，
+          // 数值落在同一段里）。这家供应商不在该链成员里时，这个地址是供应商代理
+          // 写的，不是链写的：还原它等于让这家绕过转发器（不压缩、不注入）。
+          // 链成员不豁免——退出后转发器会死，成员地址必须离开链端口
+          const port = Number(m[1]);
+          const pp = providerProxies[r.providerId];
+          const explainedByProxy = !!(pp && pp.enabled === true && Number(pp.port) === port);
+          const memberOfChain = chains.some((c) => Math.round(Number(c?.port)) === port
+            && Array.isArray(c?.providers) && c.providers.includes(r.providerId));
+          if (explainedByProxy && !memberOfChain) continue;
+          r.config.api.baseUrl = up;
+          bu += 1;
+        }
+        if (bu) { backupV2File(pcFile); atomicWriteJson(pcFile, pc); }
+      }
+    } catch { /* 同上 */ }
+    return { chainTargets: ct, baseUrls: bu };
+  } catch {
+    return { chainTargets: 0, baseUrls: 0 };
+  }
 }
 // 解析一段 rollout 文本为记录；completeBytes = 已完整解析的整行字节数
 //（末行若是不完整 JSON（写入中途）不计入，调用方据此决定偏移推进量）
@@ -3715,6 +5391,73 @@ function readJsonFile(p) {
   }
 }
 
+// —— 上下文构成估算（状态栏“上下文”项的悬停提示） ————
+// 官方 composition 接口只在插件里有，注入侧拿不到；这里从该会话的 model-io
+// 记录里量“请求一共多大”，拆出工具定义部分。记录每行一次模型调用，request.body.tools
+// 是这次请求带的全部工具定义（几十万字符），request.messages 只记尾部窗口。
+// 用法：读末条记录的 tools 与 messages 字符量，按中日韩 1 字符/token、其它
+// 2.6 字符/token 折算（对本机 29 条真实记录校准过，中位数与官方 inputTokens 偏差
+// 约 33% 偏低——没算进系统提示词与 MCP 之外的部分，所以只按“约占”展示）。
+const CTX_CJK_RE = /[\u3000-\u303f\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af\uff00-\uffef]/g;
+function estTokensFromChars(text) {
+  const cjk = (text.match(CTX_CJK_RE) || []).length;
+  return Math.round(cjk / 1 + (text.length - cjk) / 2.6);
+}
+// model-io 文件名由会话 id 归一：非字母数字下划线连字符换成 -（官方同款规则）
+function modelIoPath(dir, sessionId) {
+  const seg = String(sessionId).replace(/[^a-zA-Z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80);
+  return seg ? join(dir, `model-io-${seg}.jsonl`) : '';
+}
+// 只读文件末尾一段找最后一条完整记录：整文件可有几 MB、几十条记录，
+// 每条 1 MB 上下，读尾部 4 MB 足够覆盖末条；缓存在文件签名（mtime+size）上
+const ctxShapeCache = new Map(); // path -> { sig, shape }
+const CTX_TAIL_BYTES = 4 * 1024 * 1024;
+function readCtxShape(path) {
+  let st;
+  try { st = statSync(path); } catch { return null; }
+  const sig = `${st.mtimeMs}:${st.size}`;
+  const hit = ctxShapeCache.get(path);
+  if (hit && hit.sig === sig) return hit.shape;
+  let shape = null;
+  try {
+    const start = Math.max(0, st.size - CTX_TAIL_BYTES);
+    const len = st.size - start;
+    const buf = Buffer.alloc(len);
+    const fd = openSync(path, 'r');
+    let read = 0;
+    try { read = readSync(fd, buf, 0, len, start); } finally { closeSync(fd); }
+    const text = buf.subarray(0, read).toString('utf8');
+    // 从尾部往前找能解析的行：末行可能正在写入（半行），最多试 5 条
+    const lines = text.split('\n').filter((l) => l.trim());
+    for (let i = lines.length - 1, tries = 0; i >= 0 && tries < 5; i--, tries++) {
+      let d;
+      try { d = JSON.parse(lines[i]); } catch { continue; }
+      const body = (d.request && d.request.body) || {};
+      const tools = JSON.stringify(body.tools || []);
+      const msgs = JSON.stringify((d.request && d.request.messages) || []);
+      if (!tools.length && !msgs.length) continue;
+      shape = {
+        toolCount: Array.isArray(body.tools) ? body.tools.length : 0,
+        toolsTokens: tools ? estTokensFromChars(tools) : 0,
+        messagesTokens: msgs ? estTokensFromChars(msgs) : 0,
+        model: (d.model && d.model.modelId) || '',
+      };
+      break;
+    }
+  } catch { shape = null; }
+  // 缓存有上限：会话多了别无限涨（每条一个路径）
+  if (ctxShapeCache.size > 200) ctxShapeCache.clear();
+  ctxShapeCache.set(path, { sig, shape });
+  return shape;
+}
+// 会话的上下文构成：model-io 文件在 rollout 目录，找不到返回 null
+function sessionCtxShape(dataRoot, sessionId) {
+  const dir = rolloutDirOverride || join(dataRoot, 'cli', 'rollout');
+  const path = modelIoPath(dir, sessionId);
+  if (!path) return null;
+  return readCtxShape(path);
+}
+
 function clampInt(v, min, max, dflt) {
   const n = typeof v === 'number' ? v : Number(v);
   if (!Number.isFinite(n)) return dflt;
@@ -3775,10 +5518,11 @@ function mergeProxyScopes(saved) {
 // 提示词注入配置归一化：没存过 text 时用默认标题行（不是空串——空串会让
 // 默认值在每次读盘时被覆盖掉）；存过空串就是用户主动清空，保持空。
 // 正文不设产品层上限（长度交给模型上下文预算），enabled/subagents 只认 true。
+// 注入功能没有启停设置：勾选（在代理链里）就是唯一开关，这里只看正文和子代理两项。
+// 旧配置里的 enabled 字段不再读，合并时丢掉，下次保存就不会再写进文件
 export function mergePromptInjection(saved) {
   const s = (saved && typeof saved === 'object' && !Array.isArray(saved)) ? saved : {};
   return {
-    enabled: s.enabled === true,
     text: typeof s.text === 'string' ? s.text : DEFAULT_INJECT_TEXT,
     subagents: s.subagents === true,
   };
@@ -3786,23 +5530,74 @@ export function mergePromptInjection(saved) {
 
 // proxy 留空 = 跟随全局代理（解析在运行时按 effectiveProxyUrl() 兜底）。
 // upstream 落盘：None 值保留为 null（新机器上 helper 重新补），空串非法丢弃。
+// nodes 是代理链：数组顺序即执行顺序。目前只有 type:'custom' 一种节点，
+// 每项要么 { type:'custom', proxy:'http://host:port' }（手填），
+// 要么 { type:'custom', proxyId:'<sharedProxies 里的 id>' }（引用共享代理，
+// 地址在共享代理那边改）。两种写法互斥，同时出现以 proxy 为准。
 export function mergeProviderProxies(saved) {
   const s = (saved && typeof saved === 'object' && !Array.isArray(saved)) ? saved : {};
   const out = {};
   for (const [id, v] of Object.entries(s)) {
     if (typeof id !== 'string' || !id.trim() || !v || typeof v !== 'object' || Array.isArray(v)) continue;
     if (id === '__proto__' || id === 'constructor' || id === 'prototype') continue;
-    const proxy = typeof v.proxy === 'string' ? v.proxy.trim().slice(0, 300) : '';
-    if (proxy && !/^https?:\/\/\S+:\d+$/.test(proxy)) continue;
     const port = Number.isFinite(Number(v.port)) ? Math.min(65535, Math.max(1024, Math.round(Number(v.port)))) : 18731;
-    const upstream = typeof v.upstream === 'string' ? v.upstream.trim().slice(0, 500)
-      : (v.upstream === null ? null : null);
+    const upstreamRaw = typeof v.upstream === 'string' ? v.upstream.trim().slice(0, 500) : null;
+    const upstream = (upstreamRaw && /^https?:\/\/\S+$/.test(upstreamRaw)) ? upstreamRaw : null;
     out[id] = {
       enabled: v.enabled === true,
-      proxy,
       port,
-      upstream: (upstream || upstream === null) ? upstream : null,
+      upstream,
+      nodes: mergeProxyNodes(v.nodes, v.proxy),
     };
+  }
+  return out;
+}
+
+// 代理链节点归一：只收合法项、按原顺序保留、整条链最多 16 项避免无限长。
+// legacyProxy 是旧版单值字段（{ proxy: 'http://...' }）：新配置读不到 nodes 时
+// 退化成只有一个节点的链，保证旧文件仍能工作。
+export function mergeProxyNodes(nodes, legacyProxy) {
+  const maxCost = /^https?:\/\/\S+:\d+$/;
+  const list = Array.isArray(nodes) ? nodes : null;
+  const out = [];
+  if (list) {
+    for (const n of list) {
+      if (out.length >= 16) break;
+      if (!n || typeof n !== 'object' || Array.isArray(n)) continue;
+      if (n.type !== 'custom') continue;
+      const proxy = typeof n.proxy === 'string' ? n.proxy.trim().slice(0, 300) : '';
+      const proxyId = typeof n.proxyId === 'string' ? n.proxyId.trim().slice(0, 64) : '';
+      // 空节点要保留：界面上点“添加代理”先插一个空位等用户填，
+      // 丢掉会让这次保存被当成“有无效项”直接报错。空节点运行时跳过。
+      if (!proxy && !proxyId) { out.push({ type: 'custom', proxy: '' }); continue; }
+      if (proxy) {
+        if (!maxCost.test(proxy)) continue; // 填了但格式不对：丢弃（前端也会拦）
+        out.push({ type: 'custom', proxy });
+        continue;
+      }
+      out.push({ type: 'custom', proxyId });
+    }
+    return out;
+  }
+  const legacy = typeof legacyProxy === 'string' ? legacyProxy.trim().slice(0, 300) : '';
+  if (legacy && maxCost.test(legacy)) out.push({ type: 'custom', proxy: legacy });
+  return out;
+}
+
+// 共享代理列表归一：id 唯一、地址合法、名称非空（缺省用地址兜底）。
+export function mergeSharedProxies(saved) {
+  const list = Array.isArray(saved) ? saved : [];
+  const seen = new Set();
+  const out = [];
+  for (const e of list) {
+    if (out.length >= 32) break;
+    if (!e || typeof e !== 'object' || Array.isArray(e)) continue;
+    const id = typeof e.id === 'string' ? e.id.trim().slice(0, 64) : '';
+    const url = typeof e.url === 'string' ? e.url.trim().slice(0, 300) : '';
+    if (!id || seen.has(id) || !/^https?:\/\/\S+:\d+$/.test(url)) continue;
+    seen.add(id);
+    const name = typeof e.name === 'string' && e.name.trim() ? e.name.trim().slice(0, 40) : url;
+    out.push({ id, name, url });
   }
   return out;
 }
@@ -4087,7 +5882,7 @@ function enqueueSyncRun(direction, fn) {
   return trackBusy(promise);
 }
 
-async function runSettingsSync({ direction, dataRoot, configFile, config, proxyUrl }) {
+async function runSettingsSync({ direction, dataRoot, configFile, config, proxyUrl, state }) {
   const sync = config.sync;
   if (!sync.url || !/^https?:\/\/\S+$/.test(sync.url)) {
     return { code: 'sync-not-configured', status: 400, error: '请先填写 WebDAV URL 并保存' };
@@ -4100,9 +5895,51 @@ async function runSettingsSync({ direction, dataRoot, configFile, config, proxyU
   }
   return direction === 'push'
     ? runSyncPush({ dataRoot, configFile, config, sync, proxyUrl })
-    : runSyncPull({ dataRoot, configFile, config, sync, proxyUrl });
+    : runSyncPull({ dataRoot, configFile, config, sync, proxyUrl, state });
 }
 
+// headroom 插件是否支持链转发：看它的 hr-multi.mjs 里有没有 chainTarget
+// （按 chainTarget 分组是链功能的插件侧实现）。与上面的代理探测同理，
+// 版本号不可靠，直接读脚本内容判断。旧插件拿到 chainTarget 会静默忽略——
+// 压缩还在、注入和出网代理全丢，用户无从发现，所以 helper 侧必须探测
+function headroomSupportsChainTarget() {
+  try {
+    const hook = findMarketplaceHook('headroom', join('hooks', 'hr-multi.mjs'));
+    if (!hook) return false;
+    return readFileSync(hook, 'utf8').includes('chainTarget');
+  } catch { return false; }
+}
+
+// headroom 插件是否支持每实例独立代理：看它的 hr-multi.mjs 里有没有 --http-proxy。
+// 插件版本号不可靠（同版本也可能没这功能），直接读脚本内容判断。
+function headroomSupportsPerProviderProxy() {
+  try {
+    const hook = findMarketplaceHook('headroom', join('hooks', 'hr-multi.mjs'));
+    if (!hook) return false;
+    return readFileSync(hook, 'utf8').includes('--http-proxy');
+  } catch { return false; }
+}
+
+// 把某供应商的代理链第一级写进 headroom.json 的 providers[].proxy。
+// headroom 在链上时，请求由 headroom 直接发往上游，我们的转发器碰不到出口，
+// 只能让 headroom 自己带代理。插件不支持该字段时不写（返回 false，界面据能力提示）。
+export function applyHeadroomProviderProxy({ dataRoot, providerId, proxyUrl }) {
+  if (!headroomSupportsPerProviderProxy()) return false;
+  const file = join(dataRoot, 'headroom.json');
+  const doc = readJsonFile(file);
+  if (!doc || !Array.isArray(doc.providers)) return false;
+  const hit = doc.providers.find((p) => p && p.id === providerId);
+  if (!hit) return false;
+  const next = typeof proxyUrl === 'string' ? proxyUrl.trim().slice(0, 300) : '';
+  const cur = typeof hit.proxy === 'string' ? hit.proxy.trim() : '';
+  if (cur === next) return true;
+  try {
+    if (next) hit.proxy = next;
+    else delete hit.proxy;
+    writeJsonAtomic(file, doc); // 有备份保护，损坏时不写
+    return true;
+  } catch { return false; }
+}
 // headroom.json 里值得同步/应用的判定：providers 每条注册都得带路由必需的
 // id/upstream/format/keyHash 才算有效——空对象、空注册或残缺条目（如只写个 id
 // 的测试夹具）不上传也不覆盖，免得把别台机器拉回无映射状态（请求 502）
@@ -4148,6 +5985,15 @@ async function runSyncPush({ dataRoot, configFile, config, sync, proxyUrl }) {
       const hr = readJsonFile(defaultHeadroomFile());
       if (validHeadroomDoc(hr)) {
         const { instances: _inst, router: _router, ...hrSync } = hr;
+        // providers 里的 chainTarget 也剥掉：它指向本机链转发端口（1873x 段），
+        // 到了别的机器就是死端口（那边会按自己的链拓扑在对齐时重新写入）
+        if (Array.isArray(hrSync.providers)) {
+          hrSync.providers = hrSync.providers.map((pr) => {
+            if (!pr || typeof pr.chainTarget !== 'string') return pr;
+            const { chainTarget: _ct, ...rest } = pr;
+            return rest;
+          });
+        }
         docs.model.headroom = hrSync;
       }
       // 注意：v2/credentials.json 不参与同步——里面是账号登录态（BigModel OAuth、
@@ -4219,7 +6065,7 @@ async function runSyncPush({ dataRoot, configFile, config, sync, proxyUrl }) {
 // 覆盖前留 .zcodepro-backup 备份；zcodepro 组覆盖功能/样式/代理，别名不受影响
 //（3.16.1 起别名已停用，且云端备份里的别名多是其他机器的路径）；sync 配置与
 // 凭据始终保留本机的
-async function runSyncPull({ dataRoot, configFile, config, sync, proxyUrl }) {
+async function runSyncPull({ dataRoot, configFile, config, sync, proxyUrl, state }) {
   // 先把勾选组的云端数据全部读到（任何一组读取失败都不动本机文件），再逐组应用
   const docs = {};
   for (const kind of ['zcodepro', 'model']) {
@@ -4232,7 +6078,7 @@ async function runSyncPull({ dataRoot, configFile, config, sync, proxyUrl }) {
     return { code: 'sync-remote-missing', status: 404, error: '云端没有同步数据，请先在其他电脑上传' };
   }
   sync.lastPullAt = Date.now();
-  const applied = await applySyncDocs({ docs, dataRoot, configFile, config, sync });
+  const applied = await applySyncDocs({ docs, dataRoot, configFile, config, sync, state });
   if (applied && applied.error) return applied;
   // 背景图库镜像下载（勾了 zcodepro 组才拉；设置文档已应用，图库失败单独报错，重试幂等）
   let bg = null;
@@ -4248,7 +6094,7 @@ async function runSyncPull({ dataRoot, configFile, config, sync, proxyUrl }) {
 // zcodepro 组覆盖功能/样式/代理（sync 配置与凭据保留本机的），别名不导入
 //（云端备份可能出自别的机器，路径在本机无效），model 组覆盖 v2/config.json 的
 // provider、provider_config.json 与 headroom.json；覆盖前都留备份。导出以便测试。
-export function applySyncDocs({ docs, dataRoot, configFile, config, sync }) {
+export function applySyncDocs({ docs, dataRoot, configFile, config, sync, state }) {
   const applied = [];
   const backupFile = (p) => {
     try { if (existsSync(p)) copyFileSync(p, p + '.zcodepro-backup'); } catch { /* 备份失败不阻塞 */ }
@@ -4262,6 +6108,7 @@ export function applySyncDocs({ docs, dataRoot, configFile, config, sync }) {
   if (docs.zcodepro) {
     const rz = docs.zcodepro;
     let providerProxiesChanged = false;
+    let chainsSynced = false;
     // 整段 zcodepro.json 读改写放进跨进程锁内同步执行（applySyncDocs 是同步
     // 调用点，用同步等锁变体），防止与别的写入方互相覆盖整份配置
     const rzErr = withConfigLockSync(configFile, () => {
@@ -4303,6 +6150,24 @@ export function applySyncDocs({ docs, dataRoot, configFile, config, sync }) {
       if (rz.promptInjection && typeof rz.promptInjection === 'object') {
         next.promptInjection = mergePromptInjection(rz.promptInjection);
       }
+      // 代理链与共享代理：云端整段为准（另一台机器上配好的链直接可用），
+      // 云端没有这两个键则保留本机（旧版备份没有链配置时不至于清空）
+      if (Array.isArray(rz.proxyChains)) {
+        const prev = next.proxyChains || [];
+        // 云端链里记录的 upstreams 到本机未必有意义（同 id 供应商才有用），原样带过来
+        next.proxyChains = normalizeChains(rz.proxyChains, rz.sharedProxies || next.sharedProxies || []);
+        chainsSynced = JSON.stringify(next.proxyChains) !== JSON.stringify(prev);
+      }
+      if (Array.isArray(rz.sharedProxies)) {
+        next.sharedProxies = mergeSharedProxies(rz.sharedProxies);
+      }
+      // 代理链总开关跟着链配置走：它是用户设置、与机器无关（上传路径随
+      // zcodepro 组原样带出）。云端没有这个键（旧备份）则保留本机值（默认关）
+      if (typeof rz.opencodeGoCompat === 'boolean') next.opencodeGoCompat = rz.opencodeGoCompat;
+      if (typeof rz.proxyChainEnabled === 'boolean') {
+        if (rz.proxyChainEnabled !== next.proxyChainEnabled) chainsSynced = true;
+        next.proxyChainEnabled = rz.proxyChainEnabled;
+      }
       next.sync = { ...next.sync, lastPullAt: sync.lastPullAt }; // 保留本机 sync 配置与凭据，只记本次拉取时间
       backupFile(configFile);
       if (!saveConfig(configFile, next)) {
@@ -4312,15 +6177,16 @@ export function applySyncDocs({ docs, dataRoot, configFile, config, sync }) {
     });
     if (rzErr) return rzErr;
     applied.push('zcodepro');
-    // 提示词注入的正文与开关跟着落进运行时快照，拉完就生效
+    // 提示词注入的正文与子代理选项跟着落进运行时快照，拉完就生效
     try {
       activePromptInjection = mergePromptInjection(loadConfig(configFile).promptInjection);
       getProviderProxyManager().setInjector(promptInjector());
     } catch { /* 尽力而为 */ }
-    // 供应商代理开关变了就对齐转发器（拉起/停掉、改写供应商地址）；
-    // 工具名映射变了就把短键名打回去。都尽力而为，失败不影响同步结果。
-    if (providerProxiesChanged) {
-      ensureProviderProxies({ dataRoot, configFile, reason: 'sync' }).catch(() => { /* 尽力而为 */ });
+    // 工具名映射变了就把短键名打回去。尽力而为，失败不影响同步结果。
+    // 链配置或旧的逐家转发变了（含第一次从云端拿到、云端又带回旧条目）：
+    // 对齐一次——起转发器/写 chainTarget/headroom 分组，旧条目在对齐入口转成链里的勾选
+    if (chainsSynced || providerProxiesChanged) {
+      ensureProxyChains({ dataRoot, configFile, state, reason: 'sync' }).catch(() => { /* 尽力而为 */ });
     }
     if (rz && rz.toolNameMaps) {
       try { runToolNameCheck({ dataRoot, configFile }); } catch { /* 尽力而为 */ }
@@ -4367,6 +6233,10 @@ export function applySyncDocs({ docs, dataRoot, configFile, config, sync }) {
       // 只有新上游的实例需要这一步），失败不影响同步结果
       runHeadroomHook(['ensure'], 20000).catch(() => { /* 尽力而为 */ });
     }
+    // 模型组应用完（baseUrl 可能指 8787/链端口、链配置随 zcodepro 组落地）就触发
+    // 代理链对齐：起链转发器、写 chainTarget、headroom 重新分组。不做的话要等
+    // 下次重启，期间新拉下来的本机地址全是死端口
+    ensureProxyChains({ dataRoot, configFile, state, reason: 'sync' }).catch(() => { /* 尽力而为 */ });
     applied.push('model');
   }
   // 没动 zcodepro.json 时，lastPullAt 也要写入配置文件（动了则已随 next 一起保存）。
@@ -5248,6 +7118,24 @@ function headroomFormatOf(headroomProviders, providerId) {
   return f === 'anthropic' || f === 'openai' ? f : '';
 }
 
+// 供应商“当前生效”的连接字段：provider_config.json 的规则优先，规则里没有的字段
+// 才回退到 v2/config.json 的 provider 表（旧格式，ZCode 只把它一次性导入规则，
+// 运行时不再读它）。以前两处各写一份且顺序相反（config.json 优先），两份不一致时
+// 就会拿到旧地址或旧密钥。rule 是 providerRules 里的一条，legacy 是 config.json
+// 的 provider.<id>，任一可为空
+export function providerConnectionFields(rule, legacy) {
+  const r = (rule && typeof rule === 'object') ? rule : {};
+  const c = (r.config && typeof r.config === 'object') ? r.config : {};
+  const p = (legacy && typeof legacy === 'object') ? legacy : {};
+  const pick = (a, b) => ((typeof a === 'string' && a.trim()) ? a : b);
+  return {
+    name: pick(r.providerName, p.name),
+    kind: pick(c.api?.type, p.kind),
+    baseUrl: pick(c.api?.baseUrl, p.options?.baseURL),
+    apiKey: pick(c.access?.apiKey, p.options?.apiKey),
+  };
+}
+
 // 供应商条目（智能起名与视觉代理共用），列表范围与 ZCode 界面的供应商列表
 // 保持一致：
 // - 内置套餐（builtin:*）：有地址、密钥才列出（无密钥的 helper 无法在会话外
@@ -5391,7 +7279,8 @@ export function listTitleGenProviders() {
     const dflt = r.defaultVariant === 'disabled' ? 'off' : (r.defaultVariant ? String(r.defaultVariant) : '');
     return { variants, defaultVariant: variants.includes(dflt) ? dflt : variants[0] };
   };
-  // 同一 id 在两张表的字段并起来（provider 表优先：地址/密钥以桌面实际在用的为准）
+  // 同一 id 在两张表的字段并起来：地址/密钥/协议/名称以规则为准，规则没有才用
+  // provider 表（见 providerConnectionFields）；模型与档位两张表取并集
   const addMerged = (id) => {
     const p = providers[id];
     if (p !== undefined && (p === null || typeof p !== 'object')) return;
@@ -5419,12 +7308,13 @@ export function listTitleGenProviders() {
       const rr3 = builtinVariantsOf(mid);
       if (rr3) modelReasoning[mid] = rr3;
     }
+    const conn = providerConnectionFields(ruleById.get(id), p);
     add(id, {
-      name: (p && p.name) || r.providerName,
+      name: conn.name,
       aliases: [r.providerName, p && p.name],
-      kind: (p && p.kind) || c.api?.type,
-      baseUrl: (p && p.options?.baseURL) || c.api?.baseUrl,
-      apiKey: (p && p.options?.apiKey) || c.access?.apiKey,
+      kind: conn.kind,
+      baseUrl: conn.baseUrl,
+      apiKey: conn.apiKey,
       models: [...Object.keys(modelCfg), ...(c.modelOrder || []), ...(c.personalModelIds || [])],
       modelReasoning,
     });
@@ -6629,9 +8519,13 @@ async function runHeadroomHook(args, timeoutMs = 30000) {
 // 手动重启）。helper 就绪后延迟几秒补一次 ensure：动作幂等（已在跑秒回），新版
 // 插件侧还带跨进程锁；失败一律静默——没装 headroom 插件/本体的环境不能打扰启动。
 function ensureHeadroomAtStartup(state = {}) {
-  // 标志挂 state（跨热替换实例共享）：放模块级时每次热替换都重置，兜底 ensure 会重复排队
-  if (state.headroomEnsureFired) return;
-  state.headroomEnsureFired = true;
+  // noHeadroomHook：测试传入，表示不跑真插件钩子（沙箱里的 helper 不能动真机的 headroom.json）。
+  // 以前只有链对齐里的两处认它，启动兜底这一处漏了：沙箱测试启动 helper 5 秒后照样跑真钩子
+  if (!state || typeof state !== 'object') return;
+  // 按模块实例记（见 HELPER_INSTANCE）：同一实例只排队一次，热替换后的新实例重做
+  if (state.headroomEnsureBy === HELPER_INSTANCE) return;
+  state.headroomEnsureBy = HELPER_INSTANCE;
+  if (state.noHeadroomHook) return;
   const timer = setTimeout(() => {
     runHeadroomHook(['ensure'], 20000).catch(() => { /* 兜底失败不影响启动 */ });
   }, 5000);
@@ -6649,10 +8543,36 @@ export function parseHeadroomStatus(text) {
   };
   const proxy = line('proxy') || '';
   const ps = line('power-save-auto-cpu') || '';
-  // 多实例模式的实例行：instance: <端口> <格式> <上游> <up|down> <供应商列表>
+  // 多实例模式的实例行：
+  //   instance: <端口> <格式> <上游> <up|down> <供应商列表>[ |target=<实际出口>][ |upstreams=a,b][ |proxies=c,d]
+  // 上游字段始终是真实厂商地址（旧版插件只输出到这里）；走代理链时行尾追加实际出口。
+  // 尾部标记用 | 前缀是为了让不认识它们的旧版解析器把整段并进供应商列表——
+  // 只影响显示，不影响运行状态判定。这里逐段剥掉，供应商列表不带标记
   const instances = [];
   for (const m of raw.matchAll(/^instance: (\d+) (\S+) (\S+) (up|down) ?(.*)$/gm)) {
-    instances.push({ port: Number(m[1]), format: m[2], upstream: m[3], up: m[4] === 'up', providers: m[5] || '' });
+    let rest = m[5] || '';
+    const meta = {};
+    // 反复从尾部摘标记，直到没有为止（顺序无关，谁在前面先摘谁）
+    for (;;) {
+      const hit = /\s*\|(target|upstreams|proxies|ids)=(\S*)\s*$/.exec(rest);
+      if (!hit) break;
+      meta[hit[1]] = hit[2];
+      rest = rest.slice(0, hit.index);
+    }
+    const list = (v) => (v ? String(v).split(',').filter(Boolean) : []);
+    instances.push({
+      port: Number(m[1]),
+      format: m[2],
+      upstream: m[3],
+      up: m[4] === 'up',
+      providers: rest.trim(),
+      // 走链时 target 是链转发器地址；空表示没有链，出口就是 upstream
+      target: meta.target || '',
+      onChain: !!meta.target,
+      upstreams: list(meta.upstreams),
+      proxies: list(meta.proxies),
+      ids: list(meta.ids),
+    });
   }
   return {
     up: /^up\b/.test(proxy),
@@ -6679,7 +8599,9 @@ export function parseHeadroomStatus(text) {
 // 关闭时把条目改回直连地址（headroom 的默认转发上游），并在 zcodepro.json 的
 // headroomRoutes 里记下 { 供应商 id → { proxy, direct } }；开启时按记录切回代理。
 const HEADROOM_DIRECT_URL = 'https://open.bigmodel.cn/api/anthropic';
-const HEADROOM_LOCAL_URL_RE = /^http:\/\/127\.0\.0\.1:\d+\/?$/;
+// 旧的“任意本机端口都算走 headroom”正则已废弃：它会把供应商转发器自己的
+// 1873x 地址也算进去，关 headroom 时误改这些供应商的地址。改用 isHeadroomUrl
+// 按 headroom.json 里真实的 router.port 判断。
 
 // —— Serena（语义代码分析 MCP）：headroom 标签页的启用开关 ——
 // 开关写 ~/.zcode/cli/config.json 的 mcp.servers.serena，ZCode 新会话启动时加载，
@@ -6742,19 +8664,37 @@ export function setSerenaEnabled(enable) {
   return { ok: true, serena: serenaScan() };
 }
 
+// headroom 路由端口：从 headroom.json 的 router.port 读（插件的 hr-multi.mjs 也这么取），
+// 缺省 8787。端口可配，所以不能写死在正则里。
+function headroomRouterPort(dataRoot) {
+  const hr = readJsonFile(join(dataRoot, 'headroom.json'));
+  const p = Number(hr?.router?.port);
+  return Number.isFinite(p) && p > 0 && p <= 65535 ? Math.round(p) : 8787;
+}
+
+// 判断某地址是不是 headroom 的路由地址。只认这一个端口——旧实现对任何
+// 127.0.0.1:<任意端口> 都算“走 headroom”，会把供应商转发器自己的 1873x
+// 也算进去，关 headroom 时把这些供应商的地址一并改掉。
+function isHeadroomUrl(url, dataRoot) {
+  const u = String(url || '').trim();
+  if (!u) return false;
+  const port = headroomRouterPort(dataRoot);
+  return u === `http://127.0.0.1:${port}` || u === `http://127.0.0.1:${port}/`;
+}
+
 // 扫描 v2/config.json（provider.<id>.options.baseURL）与 v2/provider_config.json
-// （providerRules[].config.api.baseUrl），统计当前走本地代理的条目数
+// （providerRules[].config.api.baseUrl），统计当前走 headroom 路由的条目数
 export function headroomUsageScan(dataRoot) {
   let via = 0;
   const v2 = readJsonFile(join(dataRoot, 'v2', 'config.json'));
   for (const p of Object.values((v2 && typeof v2.provider === 'object' && v2.provider) || {})) {
     const u = typeof p?.options?.baseURL === 'string' ? p.options.baseURL.trim() : '';
-    if (HEADROOM_LOCAL_URL_RE.test(u)) via += 1;
+    if (isHeadroomUrl(u, dataRoot)) via += 1;
   }
   const pc = readJsonFile(join(dataRoot, 'v2', 'provider_config.json'));
   for (const r of pc?.config?.providerConfigRules?.providerRules || []) {
     const u = typeof r?.config?.api?.baseUrl === 'string' ? r.config.api.baseUrl.trim() : '';
-    if (HEADROOM_LOCAL_URL_RE.test(u)) via += 1;
+    if (isHeadroomUrl(u, dataRoot)) via += 1;
   }
   return { enabled: via > 0, entries: via };
 }
@@ -6788,8 +8728,10 @@ function setHeadroomUsageLocked(dataRoot, configFile, enable) {
   // 不是自有属性，记录会悄悄丢失
   const reserved = (id) => id === '__proto__' || id === 'constructor' || id === 'prototype';
   const apply = (get, set, id) => {
+    // 受保护的供应商一律不动：无论开还是关 headroom，都不改写它们的地址
+    if (PROVIDER_PROXY_PROTECTED_IDS.has(id)) return false;
     const u = get();
-    if (!enable && HEADROOM_LOCAL_URL_RE.test(u)) {
+    if (!enable && isHeadroomUrl(u, dataRoot)) {
       routes[id] = { proxy: u, direct: HEADROOM_DIRECT_URL };
       set(HEADROOM_DIRECT_URL);
       changed += 1;
@@ -6853,21 +8795,78 @@ export function runNodeScript(scriptArgs, timeoutMs = 120000, scope = 'deps', ex
 // 把长服务器键名改短。sourcePackages 取 ZCode 安装目录（bundle 旁的 packages，
 // 插件缓存由它生成），找不到就不扫源包，只扫缓存。
 // 导出以便测试；设置页按钮走 /tool-names/check，启动时自动跑一次。
-function runToolNameCheck({ dataRoot, configFile, dryRun = false } = {}) {
+// userConfigFile / sourcePackagesDir 平时不传（按真实环境找）；测试传沙箱里的路径，
+// 这样“检查 → 写不了的文件 → 写提示”整条流程能在沙箱里跑通，不碰真实的安装目录
+export function runToolNameCheck({
+  dataRoot, configFile, dryRun = false, state = {}, userConfigFile, sourcePackagesDir: sourcePackagesDirArg,
+} = {}) {
   const config = loadConfig(configFile);
-  let sourcePackagesDir = '';
-  for (const bundle of zcodeCliBundleCandidates()) {
-    const dir = join(dirname(bundle), 'packages');
-    if (existsSync(dir)) { sourcePackagesDir = dir; break; }
+  let sourcePackagesDir = typeof sourcePackagesDirArg === 'string' ? sourcePackagesDirArg : '';
+  if (typeof sourcePackagesDirArg !== 'string') {
+    for (const bundle of zcodeCliBundleCandidates()) {
+      const dir = join(dirname(bundle), 'packages');
+      if (existsSync(dir)) { sourcePackagesDir = dir; break; }
+    }
   }
   const result = applyToolNameMaps({
     dataRoot,
-    zcodeConfigFile: join(zcodeDataRoot(), 'cli', 'config.json'),
+    zcodeConfigFile: userConfigFile || join(zcodeDataRoot(), 'cli', 'config.json'),
     maps: config.toolNameMaps,
     sourcePackagesDir,
     dryRun,
   });
+  // 有文件写不了：检查本身已经跳过它继续处理别的文件，这里写一份右下角提示
+  if (!dryRun && Array.isArray(result.unwritable) && result.unwritable.length) {
+    noteToolNameUnwritable(state, dataRoot, result.unwritable);
+  }
   return { ...result, summary: toolNameCheckSummary(result) };
+}
+
+// 同一个问题不反复提示：提示文件里记着上次写的内容（key）和时间（at），key 相同且不到
+// NOTICE_REMIND_MS 就不再写。按文件记而不是按进程内的 state 记，是为了跨 zcode-pro 重启
+// 也算——不然“自带插件目录写不了”这种一直存在的情况每次启动都会弹一张卡。
+// 返回 { repeat: boolean }，repeat=true 表示最近提示过、这次不用再写
+const NOTICE_REMIND_MS = 24 * 60 * 60 * 1000;
+function recentNotice(file, key) {
+  const prev = readJsonFile(file);
+  const at = prev && typeof prev.at === 'string' ? Date.parse(prev.at) : NaN;
+  return { repeat: !!prev && prev.key === key && Number.isFinite(at) && Date.now() - at < NOTICE_REMIND_MS, prev };
+}
+
+// 工具名检查里有文件写不了：检查本身跳过它继续处理别的文件，这里写一份右下角提示
+//（页面轮询到后弹卡片，见 proxy-chain-notice.js）。同一批文件只提示一次，文件集合
+// 变了、或者距上次提示超过 24 小时才再提示。返回这次有没有写（导出以便测试）
+export function noteToolNameUnwritable(state, dataRoot, unwritable) {
+  const list = (Array.isArray(unwritable) ? unwritable : []).filter((u) => u && typeof u === 'object' && u.file);
+  if (!dataRoot || !list.length) return false;
+  const file = join(dataRoot, 'tool-name-notice.json');
+  const key = [...new Set(list.map((u) => String(u.file)))].sort().join('\n');
+  if (recentNotice(file, key).repeat) return false;
+  try {
+    writeJsonAtomic(file, {
+      at: new Date().toISOString(),
+      kind: 'tool-name',
+      key,
+      // 一键解决权限的命令（含真实路径，界面原样显示、可复制）：只读文件多半在系统安装
+      // 目录里属于 root（644/444），加上写权限直接覆盖写就能成功。Windows 没有 sudo，
+      // 留空由界面换通用说明
+      command: toolNameFixCommand(list.map((u) => String(u.file))),
+      items: list.map((u) => ({
+        file: String(u.file),
+        error: String(u.error || ''),
+        renames: (Array.isArray(u.renames) ? u.renames : []).map((x) => ({ from: String((x && x.from) || ''), to: String((x && x.to) || '') })),
+      })),
+    });
+    return true;
+  } catch { return false; }
+}
+
+// 一键加写权限的命令：sudo chmod a+w 加上写权限就够——直接覆盖写只需要文件可写，
+// 不需要目录可写。路径逐个单引号包住（目录名里可能有空格、引号，引号按 shell 规则转义）
+function toolNameFixCommand(files) {
+  if (process.platform === 'win32' || !files.length) return '';
+  const quoted = files.map((f) => `'${String(f).replace(/'/g, `'\\''`)}'`).join(' ');
+  return `sudo chmod a+w ${quoted}`;
 }
 
 // 启动兜底：ZCode 升级/插件更新会把服务器键名改回长名，helper 就绪后延迟几秒补打一次；
@@ -6875,13 +8874,16 @@ function runToolNameCheck({ dataRoot, configFile, dryRun = false } = {}) {
 // 配置里 toolNameAuto=false 时跳过（用户关掉了自动修复，只用手动按钮）。
 function ensureToolNamesAtStartup(state = {}, ctx = {}) {
   if (!state || typeof state !== 'object') return;
-  if (state.toolNameEnsureFired) return;
-  state.toolNameEnsureFired = true;
+  if (state.toolNameEnsureBy === HELPER_INSTANCE) return;
+  state.toolNameEnsureBy = HELPER_INSTANCE;
+  // noToolNameCheck：测试传入，表示不做启动时的工具名检查（它扫的是 ZCode 安装目录
+  // 与真实主目录下的 cli/config.json，不跟沙箱数据根走）
+  if (state.noToolNameCheck) return;
   const timer = setTimeout(() => {
     try {
       const config = loadConfig(ctx.configFile);
       if (config.toolNameAuto === false) return; // 用户关了自动修复
-      const r = runToolNameCheck(ctx);
+      const r = runToolNameCheck({ ...ctx, state });
       state.toolNameLastRun = r;
       if (r.changed.length) console.log(`[zcodepro] 工具名检查：${r.summary}`);
     } catch (err) {

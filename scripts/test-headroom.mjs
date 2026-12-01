@@ -12,6 +12,7 @@ import { headroomUsageScan, setHeadroomUsage, parseHeadroomStatus, serenaScan, s
 
 const root = mkdtempSync(join(tmpdir(), 'zcodepro-headroom-test-'));
 process.env.HOME = join(root, 'fake-home');
+process.env.USERPROFILE = process.env.HOME; // os.homedir() 在 Windows 上走 USERPROFILE，测试沙箱要一并指过去
 mkdirSync(process.env.HOME, { recursive: true });
 mkdirSync(join(root, 'v2'), { recursive: true });
 
@@ -102,6 +103,46 @@ const st = parseHeadroomStatus([
 assert(st.up === true && st.port === 8787 && st.multi === true, `up/端口/多实例判定（${JSON.stringify({ up: st.up, port: st.port, multi: st.multi })}）`);
 assert(st.instances.length === 2 && st.instances[0].up === true && st.instances[1].up === false && st.instances[0].providers === 'p1,p2', '实例行解析');
 assert(st.watcherRunning === true && st.powerSaveMode === 'battery' && st.watchInterval === 60 && st.saverHint.startsWith('注意'), 'watcher/省电/提示解析');
+
+// —— 新版插件在 instance 行尾追加链信息：旧格式必须仍能解析，新格式要剥掉标记 ——
+{
+  const legacy = parseHeadroomStatus([
+    'proxy: up (127.0.0.1:8787)',
+    'instances: 1',
+    'instance: 8787 anthropic https://a.up/ up p1,p2',
+  ].join('\n'));
+  const it = legacy.instances[0];
+  assert(it.providers === 'p1,p2' && it.onChain === false && it.target === '',
+    `旧格式（无尾部标记）：供应商列表不带标记、不判定走链（实际 ${JSON.stringify(it)}）`);
+}
+{
+  const withChain = parseHeadroomStatus([
+    'proxy: up (127.0.0.1:8787)',
+    'instances: 2',
+    'instance: 28791 anthropic https://open.bigmodel.cn/api/anthropic up BigModel-Max2、Xiaomi MiMo |target=http://127.0.0.1:18732 |upstreams=https://open.bigmodel.cn/api/anthropic,https://token-plan-cn.xiaomimimo.com/anthropic |proxies=http://127.0.0.1:7897',
+    'instance: 28793 openai https://api.commandcode.ai/provider/v1 up Command Code 2',
+  ].join('\n'));
+  const [a, b] = withChain.instances;
+  assert(a.onChain === true && a.target === 'http://127.0.0.1:18732',
+    `走链实例的 target 解析（实际 ${JSON.stringify({ onChain: a.onChain, target: a.target })}）`);
+  assert(a.upstream === 'https://open.bigmodel.cn/api/anthropic', '走链实例仍保留真实厂商上游');
+  assert(a.providers === 'BigModel-Max2、Xiaomi MiMo',
+    `供应商列表剥掉全部尾部标记（实际 ${JSON.stringify(a.providers)}）`);
+  assert(a.upstreams.length === 2 && a.upstreams[1] === 'https://token-plan-cn.xiaomimimo.com/anthropic',
+    `多个上游清单解析（实际 ${JSON.stringify(a.upstreams)}）`);
+  assert(a.proxies.length === 1 && a.proxies[0] === 'http://127.0.0.1:7897',
+    `出网代理解析（实际 ${JSON.stringify(a.proxies)}）`);
+  assert(b.onChain === false && b.providers === 'Command Code 2', '不挂标记的实例不受影响');
+}
+// 旧版 ZCode Pro 会把这些标记并进供应商列表——不能因为带标记就丢掉实例本身
+{
+  const mixed = parseHeadroomStatus([
+    'proxy: up (127.0.0.1:8787)',
+    'instances: 1',
+    'instance: 9001 anthropic https://x.up/ up only |target=http://127.0.0.1:19999',
+  ].join('\n'));
+  assert(mixed.instances.length === 1 && mixed.instances[0].port === 9001, '带标记的行仍算一个实例');
+}
 // —— Serena 开关：读写 cli/config.json 的 mcp.servers.serena，只动这一个键 ——
 // cli/config.json 固定按 HOME 定位（zcodeDataRoot），测试写进沙箱 HOME
 const cliCfgFile = join(process.env.HOME, '.zcode', 'cli', 'config.json');

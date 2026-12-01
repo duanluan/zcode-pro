@@ -20,6 +20,7 @@ mkdirSync(join(dataRoot, 'v2'), { recursive: true });
 const fakeHome = join(root, 'fake-home');
 mkdirSync(fakeHome, { recursive: true });
 process.env.HOME = fakeHome;
+process.env.USERPROFILE = process.env.HOME; // os.homedir() 在 Windows 上走 USERPROFILE，测试沙箱要一并指过去
 
 // 完整注册条目（路由必需 id/upstream/format/keyHash；与 /hr-join 落盘结构一致）
 const reg = (id) => ({

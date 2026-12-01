@@ -1,7 +1,7 @@
 // “ZCode Pro 增强设置”弹窗：功能开关 + 外观 + 运行状态。
 // 顶部标签页切换（视觉参考侧栏“分组/项目”切换）；配置写入 helper（~/.zcode/zcodepro.json）。
 import { h, t, rpc, getConfig, clearConfigCache, errText, HELPER_URL, liveBoot, isZhLocale, uiLocale, isCjkLocale, isNewProjectSidebar, DEFAULT_SHORTCUTS, DEFAULT_STATUS_ITEMS, DEFAULT_TURN_ITEMS, STATUS_SESSION_IDS, STATUS_GLOBAL_IDS } from '../core.js';
-import { openDialog, dialogFooter, btnPrimary, btnSecondary, btnSmall, settingRow, ensureStyle, showToast, numberField, unitField } from '../ui.js';
+import { openDialog, dialogFooter, btnPrimary, btnSecondary, btnSmall, settingRow, ensureStyle, showToast, numberField, unitField, confirmTip } from '../ui.js';
 import { isManualConn } from '../provider-fields.js';
 import { providerModelThinkingFields } from '../provider-model-thinking.js';
 import { resolveThinkingOptions } from '../thinking-levels.js';
@@ -175,7 +175,19 @@ function writeTabMemory(key, patch) {
 // initialTab 默认空串而不是 'features'：要区分“调用方没指定”（回到上次停留的
 // tab）与“调用方明确要求打开功能页”两种意图。之前默认 'features' 会让
 // explicitTab 永远有值，记忆功能失效、每次都停在功能页
-export function openSettingsDialog(initialTab = '') {
+// 当前打开着的设置弹窗。同一时刻只应有一个：再调用时先把旧的关掉再重开，不叠开新的。
+// 叠开过一次：设置弹窗的遮罩不拦点击（pointer-events:none），两个弹窗同时开着时，
+// 点在旧弹窗上的操作照常生效——用户看着新弹窗，实际改的是底下那个。
+// 关掉再重开（而不是复用旧弹窗切页签）：重开会按当前状态重新读配置，
+// 旧弹窗里过时的内容不会被带到新弹窗里。不做定时刷新：为少见的场景每几秒读一次
+// 配置不值当，弹窗开着时别处改了配置，重新打开就是最新的
+let openSettingsHandle = null;
+
+export function openSettingsDialog(initialTab = '', initialSub = '') {
+  if (openSettingsHandle && document.contains(openSettingsHandle.el)) {
+    try { openSettingsHandle.close(); } catch { /* ignore */ }
+    openSettingsHandle = null;
+  }
   ensureStyle();
   const L = t();
   // Headroom / rtk 升级进度轮询的停止句柄：面板代码在 onMount 里赋值，关弹窗时停掉
@@ -196,6 +208,7 @@ export function openSettingsDialog(initialTab = '') {
     sizeKey: 'settings',
     dismissOnOutside: false,
     onClose: () => {
+      openSettingsHandle = null;
       if (hrUpgradePollStop) hrUpgradePollStop();
       if (rtkUpgradePollStop) rtkUpgradePollStop();
       // 通知外部（翻译面板等）设置已关闭：它们可能在打开期间临时降了层级
@@ -776,6 +789,8 @@ export function openSettingsDialog(initialTab = '') {
           el?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
         } catch { /* ignore */ }
       };
+      // 登记给单实例逻辑用：已开着时再打开，先把它关掉
+      openSettingsHandle = { el: content.closest('.zcodepro-overlay') || content, close };
       // 记忆的 tab 可能已不存在（版本升级删了某页、导入会话被关掉等）：退回“功能”
       activeTab = tabDefs.some(([id]) => id === activeTab) ? activeTab : 'features';
       // 注意：真正的首次切换推迟到 onMount 末尾（所有 pane 都建好并 append 之后）。
@@ -1112,7 +1127,14 @@ export function openSettingsDialog(initialTab = '') {
           custom: patch.custom !== undefined ? patch.custom : themeCfg.custom,
           bg: { ...themeCfg.bg, ...(patch.bg || {}) },
         };
-        const res = await rpc('/config', { method: 'POST', body: { theme: themeCfg } });
+        // 只提交本次改动的字段（后端按字段合并）：整对象提交会把弹窗打开期间
+        // 别处（另一窗口、壁纸 CLI/技能）刚改的主题字段退回旧值。
+        // skin/custom 没动就不带；bg 只带 patch 里出现过的子字段
+        const bodyTheme = {};
+        if (patch.skin !== undefined) bodyTheme.skin = themeCfg.skin;
+        if (patch.custom !== undefined) bodyTheme.custom = themeCfg.custom;
+        if (patch.bg && Object.keys(patch.bg).length) bodyTheme.bg = patch.bg;
+        const res = await rpc('/config', { method: 'POST', body: Object.keys(bodyTheme).length ? { theme: bodyTheme } : {} });
         clearConfigCache();
         window.dispatchEvent(new CustomEvent('zcodepro:config-changed'));
         if (!res.ok) showToast(L.failed + ': ' + errText(res), 'error');
@@ -1686,6 +1708,52 @@ export function openSettingsDialog(initialTab = '') {
       // “行为 → ZCode CLI”：zcode-cli 运行时的行为配置（写 ~/.zcode/cli/config.json）+
       // 技能清单检查。开关与预算数字框改动即存，每次只提交自己那个键；
       // 目录列表显式保存
+      // 工具名合规检查
+      const toolNameState = h('p', { class: 'mt-2 text-ui-xs/relaxed text-foreground-subtle' });
+      let toolNameBusy = false;
+      const toolNameBtn = btnSmall(L.toolNameCheckBtn, () => { void runToolNameCheck(); }, 'shrink-0', 'primary');
+      const runToolNameCheck = async () => {
+        if (toolNameBusy) return;
+        toolNameBusy = true;
+        toolNameBtn.disabled = true;
+        toolNameBtn.textContent = L.toolNameCheckRunning;
+        toolNameState.textContent = '';
+        toolNameState.className = 'mt-2 text-ui-xs/relaxed text-foreground-subtle';
+        const res = await rpc('/tool-names/check', { method: 'POST', body: {} });
+        toolNameBusy = false;
+        toolNameBtn.disabled = false;
+        toolNameBtn.textContent = L.toolNameCheckBtn;
+        if (!res.ok) {
+          toolNameState.className = 'mt-2 text-ui-xs/relaxed text-destructive';
+          toolNameState.textContent = L.toolNameCheckFailed + ': ' + errText(res);
+          return;
+        }
+        toolNameState.className = 'mt-2 text-ui-xs/relaxed ' + (res.warnings && res.warnings.length ? 'text-amber-500' : 'text-foreground-subtle');
+        toolNameState.textContent = res.summary || '';
+      };
+      let toolNameAutoOn = config.toolNameAuto !== false;
+      const toolNameAutoWrap = h('div', { class: 'ml-auto flex shrink-0 items-center gap-1.5' });
+      const renderToolNameAuto = () => {
+        const toggle = async () => {
+          const next = !toolNameAutoOn;
+          const res = await rpc('/config', { method: 'POST', body: { toolNameAuto: next } });
+          if (!res.ok) { showToast(L.failed + ': ' + errText(res), 'error'); return; }
+          toolNameAutoOn = (res.config && typeof res.config.toolNameAuto === 'boolean') ? res.config.toolNameAuto : next;
+          renderToolNameAuto();
+        };
+        toolNameAutoWrap.replaceChildren(
+          h('span', { class: 'text-ui-xs text-foreground-subtle', title: L.toolNameAutoDesc }, L.toolNameAuto),
+          h('button', {
+            type: 'button', role: 'switch', 'aria-checked': String(toolNameAutoOn),
+            class: 'relative inline-flex shrink-0 cursor-pointer items-center',
+            title: L.toolNameAutoDesc,
+            onClick: () => { void toggle(); },
+          }, h('span', { class: 'zcodepro-switch', 'data-zcodepro-switch': '', 'data-state': toolNameAutoOn ? 'on' : 'off' },
+            h('span', { class: 'zcodepro-switch-knob' }))),
+        );
+      };
+      renderToolNameAuto();
+
       const paneZcode = h('div', { class: 'mt-2' });
       let snap = zcodeConfigRes;
       const setZcode = async (body) => {
@@ -1803,19 +1871,25 @@ export function openSettingsDialog(initialTab = '') {
             h('div', { class: 'mt-0.5 text-ui-xs/relaxed text-foreground-subtle' }, L.zcodeSkillRootsDesc),
             h('div', { class: 'mt-2' }, rootsArea),
             h('div', { class: 'mt-2 flex justify-end' }, rootsSaveBtn)),
+          h('div', { class: 'mt-2 rounded-xl border border-border p-3' },
+            h('div', { class: 'text-ui-sm font-medium text-foreground' }, L.toolNameCheckTitle),
+            h('p', { class: 'mt-1 text-ui-xs/relaxed text-foreground-subtle' }, L.toolNameCheckDesc),
+            h('div', { class: 'mt-2 flex items-center gap-2' }, toolNameBtn, toolNameAutoWrap),
+            toolNameState),
         );
       }
       // “行为”标签页：二级标签切换“ZCode / 全局提示词 / 任务名”。全局提示词编辑
       // ~/.zcode/AGENTS.md；任务名（智能起名）面板复用 paneTitleGen（原本是
       // 一级标签页，收进来后不再单独出现在顶部标签栏）
       // 提示词注入：与上面的 AGENTS.md 并排放在同一页，用户能直接看出两者的差别
-      // （一个进对话层、一个进系统层）。正文只在点保存时提交；开关与“也注入子代理”
+      // （一个进对话层、一个进系统层）。正文只在点保存时提交；“也注入子代理”开关
       // 立即生效。长度不截断，超过 20000 字符只给一句提醒。
-      const piCfg = (config && config.promptInjection) || { enabled: false, text: '', subagents: false };
+      const piCfg = (config && config.promptInjection) || { text: '', subagents: false };
       let piText = typeof piCfg.text === 'string' ? piCfg.text : '';
-      let piEnabled = piCfg.enabled === true;
       let piSubagents = piCfg.subagents === true;
-      const piStatusLine = h('p', { class: 'mt-2 text-ui-xs/relaxed text-foreground-subtle' });
+      // 卡片第一行的说明，后面跟着当前状态（已生效几家供应商）。只在打开弹窗时算一次，
+      // 不做定时刷新
+      const piChainHintText = h('span', { class: 'min-w-0 flex-1 text-ui-xs/relaxed text-foreground-subtle' }, L.injectChainHint);
       // 开关与卡片都用功能页同款样式，这里各自定义一份（主题页里的同名函数是局部作用域）
       const piSwitch = (checked) => h('button', {
         type: 'button', role: 'switch', 'aria-checked': String(checked),
@@ -1841,15 +1915,15 @@ export function openSettingsDialog(initialTab = '') {
       };
       piArea.addEventListener('input', renderPiMeta);
       renderPiMeta();
-      // 状态行：问一次 helper 当前有多少已启用供应商真的在走转发
+      // 状态：问一次 helper 当前有多少已启用供应商真的在走转发，接在第一行说明的后面。
+      // 几种状态的说法各自带着句读，拼起来就是一句完整的话
       const refreshPiStatus = async () => {
         const st = await rpc('/prompt-injection/status');
-        if (!st.ok) { piStatusLine.textContent = ''; return; }
-        if (!piEnabled) { piStatusLine.textContent = L.injectDisabled; return; }
-        if (!st.providers) { piStatusLine.textContent = L.injectStatusNone; return; }
-        piStatusLine.textContent = L.injectStatus
-          .replace('{active}', String(st.active || 0))
-          .replace('{providers}', String(st.providers));
+        if (!st.ok) { piChainHintText.textContent = L.injectChainHint; return; }
+        let extra;
+        if (!st.providers) extra = L.injectChainNone;
+        else extra = L.injectChainStatus.replace('{active}', String(st.active || 0)).replace('{providers}', String(st.providers));
+        piChainHintText.textContent = L.injectChainHint + extra;
       };
       const saveInjection = async (patch) => {
         const res = await rpc('/config', { method: 'POST', body: { promptInjection: patch } });
@@ -1857,7 +1931,6 @@ export function openSettingsDialog(initialTab = '') {
         clearConfigCache();
         if (res.config && res.config.promptInjection) {
           piText = typeof res.config.promptInjection.text === 'string' ? res.config.promptInjection.text : piText;
-          piEnabled = res.config.promptInjection.enabled === true;
           piSubagents = res.config.promptInjection.subagents === true;
         }
         // 对齐转发器要一点时间（拉起新端口、改写供应商地址），稍等再看状态
@@ -1872,22 +1945,7 @@ export function openSettingsDialog(initialTab = '') {
         }
         renderPiMeta();
       };
-      // 开关行：标签与开关各自留一个固定容器，点整行切换（只重绘容器内容，
-      // 不重建行本身，避免重复绑定点击）
-      const piToggleLabel = h('span', {}, piEnabled ? L.injectEnabled : L.injectDisabled);
-      const piToggleKnob = h('span', {}, piSwitch(piEnabled));
-      const renderPiToggle = () => {
-        piToggleLabel.textContent = piEnabled ? L.injectEnabled : L.injectDisabled;
-        piToggleKnob.replaceChildren(piSwitch(piEnabled));
-      };
-      const piToggleRow = h('div', {
-        class: 'flex cursor-pointer items-center gap-2 text-ui-sm text-foreground-subtle',
-        onClick: () => {
-          piEnabled = !piEnabled;
-          renderPiToggle();
-          void saveInjection({ enabled: piEnabled }).then(() => { void refreshPiStatus(); });
-        },
-      }, piToggleLabel, piToggleKnob);
+      // “也注入子代理”开关行
       const piSubLabel = h('span', {}, L.injectSubagents);
       const piSubKnob = h('span', {}, piSwitch(piSubagents));
       const renderPiSub = () => piSubKnob.replaceChildren(piSwitch(piSubagents));
@@ -1900,15 +1958,20 @@ export function openSettingsDialog(initialTab = '') {
         },
       }, piSubLabel, piSubKnob);
       void refreshPiStatus();
+      // 注入只对在“代理 → 代理链”里勾选的供应商生效：卡片第一行给一句说明和一个跳转按钮
+      //（原来这一行是注入开关，开关已去掉，位置留给这句说明）。showProxySub 定义在本段
+      // 之后，点击时才调用
+      const piChainGo = btnSmall(L.injectGoChain, () => { showProxySub('vendor'); switchTab('proxy'); }, 'shrink-0');
       const injectBlock = piCard(L.injectTitle, h('div', { class: 'mt-1' },
         h('p', { class: 'text-ui-sm/relaxed text-foreground-subtle' }, L.injectDesc),
-        h('div', { class: 'mt-2 flex items-center justify-between gap-2' }, piToggleRow),
+        h('div', { class: 'mt-2 flex items-center justify-between gap-2' },
+          piChainHintText,
+          piChainGo),
         h('div', { class: 'mt-3' }, piArea),
         h('div', { class: 'mt-2 flex items-center justify-between gap-2' },
           h('div', { class: 'flex items-center gap-2' }, piCount, piLongHint),
           piSaveBtn),
-        piSubRow,
-        piStatusLine));
+        piSubRow));
 
       const agentsPromptPane = h('div', { class: 'mt-2' });
       agentsPromptPane.append(
@@ -1921,7 +1984,10 @@ export function openSettingsDialog(initialTab = '') {
         h('div', { class: 'mt-5' }, injectBlock),
       );
       const AGENTS_SUBS = ['zcode', 'prompt', 'titleGen', 'autoContinue'];
-      let agentsSubTab = AGENTS_SUBS.includes(savedSub('agents', '')) ? savedSub('agents', '') : 'zcode';
+      // 从外面直达行为页时（右下角卡片的“去自动重命名设置”“去运行时设置”）用指定的
+      // 二级页签，与代理页的规则一致；否则用记住的
+      const wantedAgentsSub = (initialTab === 'agents' && AGENTS_SUBS.includes(initialSub)) ? initialSub : savedSub('agents', '');
+      let agentsSubTab = AGENTS_SUBS.includes(wantedAgentsSub) ? wantedAgentsSub : 'zcode';
       const agentsSubPanes = { zcode: paneZcode, prompt: agentsPromptPane, titleGen: paneTitleGen, autoContinue: paneAutoContinue };
       const agentsSubList = h('div', { role: 'tablist', 'aria-orientation': 'horizontal', class: 'zcodepro-tablist' });
       const renderAgentsSubTabs = () => {
@@ -2031,11 +2097,13 @@ export function openSettingsDialog(initialTab = '') {
       renderProxyScopes();
       // 两级 tab：软件代理（原有界面）/ 供应商代理（按供应商转发 + 工具名检查）
       const PROXY_SUBS = ['software', 'vendor'];
-      let proxySubTab = PROXY_SUBS.includes(savedSub('proxy', '')) ? savedSub('proxy', '') : 'software';
+      // 从外面直达代理页时（比如右下角卡片的“去代理链”）用指定的二级页签，否则用记住的
+      const wantedProxySub = (initialTab === 'proxy' && PROXY_SUBS.includes(initialSub)) ? initialSub : savedSub('proxy', '');
+      let proxySubTab = PROXY_SUBS.includes(wantedProxySub) ? wantedProxySub : 'software';
       const proxySubTablist = h('div', { role: 'tablist', 'aria-orientation': 'horizontal', class: 'zcodepro-tablist' });
       // mt-2 与“行为”二级 tab 保持一致：内容面板与上方 tab 栏之间留出间距
       const paneProxySoftware = h('div', { class: 'mt-2' });
-      const paneProxyVendor = h('div', { class: 'mt-2' });
+      const proxyChainPane = h('div', { class: 'mt-2' });
       const renderProxySubTabs = () => proxySubTablist.replaceChildren(...[
         ['software', L.proxySubSoftware],
         ['vendor', L.proxySubVendor],
@@ -2043,23 +2111,27 @@ export function openSettingsDialog(initialTab = '') {
         type: 'button', role: 'tab', class: 'zcodepro-tab',
         'aria-selected': String(proxySubTab === id),
         'data-state': proxySubTab === id ? 'active' : 'inactive',
-        onClick: () => {
-          proxySubTab = id;
-          rememberSub('proxy', id);
-          paneProxySoftware.style.display = id === 'software' ? '' : 'none';
-          paneProxyVendor.style.display = id === 'vendor' ? '' : 'none';
-          if (id === 'vendor') void refreshVendorProxyStatus();
-          renderProxySubTabs();
-        },
+        onClick: () => showProxySub(id),
       }, label)));
+      // 切换代理页的二级页签。refreshChainStatus 定义在本段之后（const 有暂时性死区），
+      // 只能在事件回调里调；提示词注入那边的“去代理链勾选”按钮也走这里
+      const showProxySub = (id) => {
+        if (!PROXY_SUBS.includes(id)) return;
+        proxySubTab = id;
+        rememberSub('proxy', id);
+        paneProxySoftware.style.display = id === 'software' ? '' : 'none';
+        proxyChainPane.style.display = id === 'vendor' ? '' : 'none';
+        if (id === 'vendor') void refreshChainStatus();
+        renderProxySubTabs();
+      };
       renderProxySubTabs();
       subTabBars.proxy = proxySubTablist;
-      paneProxy.append(proxySubTablist, paneProxySoftware, paneProxyVendor);
-      // 按记住的子页设置初始可见性。refreshVendorProxyStatus 定义在本段之后
+      paneProxy.append(proxySubTablist, paneProxySoftware, proxyChainPane);
+      // 按记住的子页设置初始可见性。refreshChainStatus 定义在本段之后
       // （const 有暂时性死区），这里不能直接调；延到下一个微任务再触发
       paneProxySoftware.style.display = proxySubTab === 'software' ? '' : 'none';
-      paneProxyVendor.style.display = proxySubTab === 'vendor' ? '' : 'none';
-      if (proxySubTab === 'vendor') queueMicrotask(() => { try { void refreshVendorProxyStatus(); } catch { /* ignore */ } });
+      proxyChainPane.style.display = proxySubTab === 'vendor' ? '' : 'none';
+      if (proxySubTab === 'vendor') queueMicrotask(() => { try { void refreshChainStatus(); } catch { /* ignore */ } });
       paneProxySoftware.append(
         h('p', { class: 'text-ui-sm/relaxed text-foreground-subtle' }, L.proxyDesc),
         h('div', { class: 'mt-3 flex items-center gap-2' },
@@ -2071,235 +2143,433 @@ export function openSettingsDialog(initialTab = '') {
         h('div', { class: 'mt-3 divide-y divide-border rounded-xl border border-border' }, proxyScopeWrap),
       );
 
-      // —— 供应商代理：只列已添加的供应商（每条一行：名称/状态 + 开关 + 代理地址），
-      // 没添加的不显示也不生效；底部“添加供应商”下拉从供应商清单里挑。
-      // 开关保存走 POST /config 的 providerProxies（单条提交）；helper 收到即对齐
-      // 转发器与供应商地址。代理地址留空 = 跟随全局代理。
-      let vendorProviders = [];
-      let vendorProxyState = {};
-      let vendorLastRun = null;
-      const vendorStatusText = h('p', { class: 'mt-2 text-ui-xs/relaxed text-foreground-subtle' });
-      const vendorListWrap = h('div', { class: 'mt-3 divide-y divide-border rounded-xl border border-border' });
-      // 删除：整条从配置里删掉（helper 看到条目消失 → 地址改回上游、停端口）。
-      // 不弹确认框：删的只是“这个供应商走代理”的配置，供应商本身和它的密钥都不动，
-      // 想恢复随时能从下面的下拉重新添加。
-      const removeVendorProxy = async (id) => {
-        const res = await rpc('/config', { method: 'POST', body: { providerProxies: { [id]: { remove: true } } } });
-        if (!res.ok) { showToast(L.failed + ': ' + errText(res), 'error'); return; }
-        // 服务端保存后就地重读整表，视野以服务端为准
-        const cfg = await rpc('/config');
-        if (cfg.ok && cfg.config && cfg.config.providerProxies) vendorProxyState = { ...cfg.config.providerProxies };
-        else delete vendorProxyState[id];
-        // 列表和“添加供应商”下拉一起重绘（删掉的要重新出现在下拉里）
-        refreshVendorView();
-        setTimeout(() => { void refreshVendorProxyStatus(); }, 400);
+      // —— 代理链：链是独立实体，可关联多个供应商 ——
+      // 每条链有自己的有序节点（headroom / 注入 / 自定义代理），顺序即执行顺序。
+      // 关联到同一条链的供应商共用这份配置和一个转发器。
+      // 只写 headroom.json 的 chainTarget，绝不改供应商 baseURL。
+      let chainProviders = [];   // ZCode 供应商列表（/title-gen/providers）
+      let chainList = Array.isArray(config.proxyChains) ? JSON.parse(JSON.stringify(config.proxyChains)) : [];
+      let chainShared = Array.isArray(config.sharedProxies) ? [...config.sharedProxies] : [];
+      let chainLastRun = null;
+      let chainHeadroomPort = 8787;
+      let chainPorts = new Map(); // chainId → helper 实际分配的端口（新建的链配置里还没有 port）
+      const chainStatusText = h('p', { class: 'mt-2 text-ui-xs/relaxed text-foreground-subtle' });
+      const chainListWrap = h('div', { class: 'mt-3 flex flex-col gap-2' });
+
+      // —— 代理链总开关 ——
+      // 默认关：升级装上代理链的老用户，供应商地址不被自动改动；想用链再打开
+      //（升级时仍在用旧“逐家转发”的供应商会被转成链里的勾选，并自动打开）。
+      // 关=一键还原：链配置原样保留，所有勾选供应商的地址还原为真实上游、停止转发。
+      // 开=勾在链上的供应商地址按链入口对齐。保存立即触发对齐，稍后刷状态
+      const chainMasterWrap = h('div', {});
+      const renderChainMaster = () => {
+        chainMasterWrap.replaceChildren(
+          settingRow(L.chainMasterSwitch, L.chainMasterSwitchDesc, config.proxyChainEnabled === true, async () => {
+            const next = config.proxyChainEnabled !== true;
+            const res = await rpc('/config', { method: 'POST', body: { proxyChainEnabled: next } });
+            if (res.ok && res.config) {
+              config.proxyChainEnabled = res.config.proxyChainEnabled === true;
+              clearConfigCache();
+            } else {
+              showToast(L.failed + ': ' + errText(res), 'error');
+            }
+            renderChainMaster();
+            setTimeout(() => { void refreshChainStatus(); }, 1200);
+          }),
+        );
       };
-      const saveVendorProxy = async (id, patch) => {
-        const entry = { ...(vendorProxyState[id] || {}), ...patch };
-        const body = { [id]: { enabled: entry.enabled === true, proxy: entry.proxy || '', port: entry.port, upstream: entry.upstream ?? null } };
-        const res = await rpc('/config', { method: 'POST', body: { providerProxies: body } });
+      renderChainMaster();
+
+      // —— OpenCode Go 兼容（默认开）——
+      // OpenCode Go 套餐的端点要求请求带会话请求头，ZCode 只在供应商地址正好是它的
+      // 网址时才加；供应商走链（地址是本机 8787）时由 zcode-pro 的转发器补上。
+      // 关掉后这类供应商经链会被端点拒绝，只能直连。改了下发到链转发器，立即生效
+      const chainGoWrap = h('div', {});
+      const renderChainGo = () => {
+        chainGoWrap.replaceChildren(
+          settingRow(L.chainGoCompat, L.chainGoCompatDesc, config.opencodeGoCompat !== false, async () => {
+            const next = config.opencodeGoCompat === false;
+            const res = await rpc('/config', { method: 'POST', body: { opencodeGoCompat: next } });
+            if (res.ok && res.config) {
+              config.opencodeGoCompat = res.config.opencodeGoCompat !== false;
+              clearConfigCache();
+            } else {
+              showToast(L.failed + ': ' + errText(res), 'error');
+            }
+            renderChainGo();
+          }),
+        );
+      };
+      renderChainGo();
+
+      const fieldCls = 'h-7 rounded-lg border border-border bg-input px-2 text-ui-xs text-foreground outline-none transition-shadow placeholder:text-foreground-subtle focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40';
+      const providerName = (id) => (chainProviders.find((x) => x.id === id) || {}).name || id;
+      // 链的转发端口：以 helper 对齐结果为准（新建的链配置里还没有 port），其次配置值
+      const chainPortOf = (c) => chainPorts.get(c.id) || c.port || null;
+
+      // 三段式代理编辑器（协议 + 地址 + 端口），共享代理与自定义节点共用
+      const proxyFields = ({ url = '', onCommit }) => {
+        const parsed = /^(https?):\/\/([^/:]+):(\d+)$/.exec(url || '');
+        const protoSel = h('select', { class: fieldCls + ' shrink-0' },
+          h('option', { value: 'http' }, 'http'),
+          h('option', { value: 'https' }, 'https'));
+        protoSel.value = parsed ? parsed[1] : 'http';
+        const hostInput = h('input', {
+          type: 'text', value: parsed ? parsed[2] : '', placeholder: '127.0.0.1',
+          spellcheck: 'false', class: fieldCls + ' min-w-0 flex-1',
+        });
+        const portInput = h('input', {
+          type: 'text', value: parsed ? parsed[3] : '', placeholder: '7890',
+          spellcheck: 'false', class: fieldCls + ' w-16 shrink-0',
+        });
+        const commit = () => {
+          const host = hostInput.value.trim();
+          const portText = portInput.value.trim();
+          if (!host && !portText) return;
+          if (!host) { showToast(L.failed + ': ' + L.proxySharedInvalid, 'error'); return; }
+          const portNum = portText === '' ? 7890 : Number(portText);
+          if (portText !== '' && (!/^\d+$/.test(portText) || !Number.isInteger(portNum) || portNum < 1 || portNum > 65535)) {
+            showToast(L.failed + ': ' + L.proxySharedInvalid, 'error');
+            return;
+          }
+          onCommit(`${protoSel.value}://${host}:${portNum}`);
+        };
+        protoSel.addEventListener('change', commit);
+        hostInput.addEventListener('change', commit);
+        portInput.addEventListener('change', commit);
+        return h('div', { class: 'flex min-w-0 flex-1 items-center gap-1' }, protoSel, hostInput, portInput);
+      };
+
+      // —— 共享代理 ——
+      const sharedWrap = h('div', { class: 'flex flex-col gap-1.5' });
+      // 共享代理整表提交前先取服务端最新列表：弹窗长开时 chainShared 是打开
+      // 那一刻的快照，直接拿它覆盖会把别处（另一窗口/同步拉取）的修改退回去。
+      // mutate 在最新列表上算出目标列表，提交仍是整表（后端按全量校验）
+      const saveShared = async (mutate) => {
+        const cur = await rpc('/config');
+        const fresh = (cur.ok && cur.config && Array.isArray(cur.config.sharedProxies))
+          ? JSON.parse(JSON.stringify(cur.config.sharedProxies))
+          : chainShared.map((e) => JSON.parse(JSON.stringify(e)));
+        const list = mutate(fresh);
+        const res = await rpc('/config', { method: 'POST', body: { sharedProxies: list } });
         if (!res.ok) { showToast(L.failed + ': ' + errText(res), 'error'); return false; }
-        const saved = res.config && res.config.providerProxies && res.config.providerProxies[id];
-        if (saved) vendorProxyState[id] = saved;
+        chainShared = Array.isArray(res.config && res.config.sharedProxies) ? res.config.sharedProxies : list;
+        if (res.config && Array.isArray(res.config.proxyChains)) chainList = res.config.proxyChains;
+        renderShared();
+        renderChains();
         return true;
       };
-      // 添加：在配置里建一条条目，默认开启（添加即生效）；地址留空 = 跟随全局代理
-      const addVendorProxy = async (id) => {
-        if (!id || vendorProxyState[id]) return;
-        if (!(await saveVendorProxy(id, { enabled: true, proxy: '' }))) return;
-        refreshVendorView();
-        setTimeout(() => { void refreshVendorProxyStatus(); }, 400);
-      };
-      // 列表 + “添加供应商”下拉一起重绘：两处的可见项都依赖 vendorProxyState，
-      // 增删之后必须同步刷新，否则删掉的供应商不会再出现在下拉里
-      let refreshVendorView = () => {}; // 真正实现放在 renderAddVendor 定义之后（见下）
-      const renderVendorRows = () => {
-        if (!vendorProviders.length) {
-          vendorListWrap.replaceChildren(h('p', { class: 'px-3 py-3 text-ui-sm text-foreground-subtle' }, L.proxyVendorEmpty));
-          return;
-        }
-        // 只列已添加的（配置里有的）供应商；名称取列表里的显示名，查不到就用 id
-        const added = Object.keys(vendorProxyState);
-        if (!added.length) {
-          vendorListWrap.replaceChildren(h('p', { class: 'px-3 py-3 text-ui-sm text-foreground-subtle' }, L.proxyVendorEmpty));
-          return;
-        }
-        const nameOf = (id) => (vendorProviders.find((x) => x.id === id) || {}).name || id;
-        vendorListWrap.replaceChildren(...added.map((id) => {
-          const st = vendorProxyState[id] || { enabled: false, proxy: '', port: 18731, upstream: null };
-          // 代理地址拆成 协议 / 地址 / 端口 三段：存的是拼好的 http(s)://host:port，
-          // 地址留空 = 跟随全局代理（与原来一致）。
-          const parsed = /^(https?):\/\/([^/:]+):(\d+)$/.exec(st.proxy || '');
-          const fieldCls = 'h-7 rounded-lg border border-border bg-input px-2 text-ui-xs text-foreground outline-none transition-shadow placeholder:text-foreground-subtle focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40';
-          const protoSel = h('select', { class: fieldCls + ' shrink-0' },
-            h('option', { value: 'http' }, 'http'),
-            h('option', { value: 'https' }, 'https'));
-          protoSel.value = parsed ? parsed[1] : 'http';
-          const hostInput = h('input', {
-            type: 'text', value: parsed ? parsed[2] : '', placeholder: L.proxyVendorHostPlaceholder,
-            spellcheck: 'false', title: L.proxyVendorHost, class: fieldCls + ' min-w-0 flex-1',
-          });
-          const portInput = h('input', {
-            type: 'text', value: parsed ? parsed[3] : '', placeholder: '7890',
-            spellcheck: 'false', title: L.proxyVendorPortLabel, class: fieldCls + ' w-16 shrink-0',
-          });
-          let lastSaved = st.proxy || '';
-          const persistFromFields = async () => {
-            const host = hostInput.value.trim();
-            const portText = portInput.value.trim();
-            // 两项都空 = 跟随全局代理
-            if (!host && !portText) {
-              if (await saveVendorProxy(id, { proxy: '' })) lastSaved = '';
-              return;
-            }
-            if (!host) {
-              showToast(L.failed + ': ' + L.proxyVendorHostRequired, 'error');
-              hostInput.focus();
-              return;
-            }
-            // 端口留空用默认 7890（clash 常用端口）：只填地址也能存
-            const portNum = portText === '' ? 7890 : Number(portText);
-            if (portText !== '' && (!/^\d+$/.test(portText) || !Number.isInteger(portNum) || portNum < 1 || portNum > 65535)) {
-              showToast(L.failed + ': ' + L.proxyVendorPortInvalid, 'error');
-              portInput.focus();
-              return;
-            }
-            const value = `${protoSel.value}://${host}:${portNum}`;
-            if (value === lastSaved) return;
-            if (await saveVendorProxy(id, { proxy: value })) {
-              lastSaved = value;
-              portInput.value = String(portNum); // 回填默认端口，界面上看得见实际用了哪个
-            }
-          };
-          hostInput.addEventListener('change', persistFromFields);
-          portInput.addEventListener('change', persistFromFields);
-          protoSel.addEventListener('change', persistFromFields);
-          // 一行放完：名称在左，开关 + 文字“移除”在最右；地址三段在下一行（更矮）
-          const row = h('div', {
-            class: 'flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 transition-colors hover:bg-surface-hover',
-            onClick: () => {},
-          },
-          h('div', { class: 'min-w-0 flex-1 text-ui-sm font-medium text-foreground' }, nameOf(id)),
-          h('button', {
-            type: 'button', role: 'switch', 'aria-checked': String(st.enabled),
-            class: 'relative inline-flex shrink-0 cursor-pointer items-center',
-            onClick: async (e) => {
-              e.stopPropagation();
-              const next = !st.enabled;
-              if (await saveVendorProxy(id, { enabled: next })) {
-                refreshVendorView();
-                setTimeout(() => { void refreshVendorProxyStatus(); }, 400);
-              }
+      const renderShared = () => {
+        const rows = chainShared.map((sp) => {
+          const displayName = (sp.name && sp.name !== sp.url) ? sp.name : '';
+          const nameInput = h('input', { type: 'text', value: displayName, placeholder: L.proxySharedName, spellcheck: 'false', class: fieldCls + ' w-24 shrink-0' });
+          const fields = proxyFields({
+            url: sp.url || '',
+            onCommit: (url) => {
+              const name = nameInput.value.trim();
+              void saveShared((fresh) => fresh.map((e) => (e.id === sp.id ? { ...e, name: name || url, url } : e)));
             },
-          }, h('span', { class: 'zcodepro-switch', 'data-zcodepro-switch': '', 'data-state': st.enabled ? 'on' : 'off' },
-            h('span', { class: 'zcodepro-switch-knob' }))),
-          // 文字按钮（与 vision 标签页的移除按钮一致），比一个 × 好点
-          btnSmall(L.proxyVendorRemove, () => { void removeVendorProxy(id); }, 'shrink-0'),
+          });
+          nameInput.addEventListener('change', () => {
+            const name = nameInput.value.trim();
+            if (name === displayName) return;
+            void saveShared((fresh) => fresh.map((e) => (e.id === sp.id ? { ...e, name: name || e.url, url: e.url } : e)));
+          });
+          return h('div', { class: 'flex items-center gap-1.5' },
+            nameInput, fields,
+            btnSmall(L.proxySharedDelete, () => { void saveShared((fresh) => fresh.filter((e) => e.id !== sp.id)); }, 'shrink-0'));
+        });
+        sharedWrap.replaceChildren(
+          ...rows,
+          ...(chainShared.length ? [] : [h('p', { class: 'text-ui-xs/relaxed text-foreground-subtle' }, L.proxySharedEmpty)]),
+          h('div', { class: 'flex justify-end' },
+            btnSmall('+ ' + L.proxySharedAdd, () => {
+              const id = `sp${Date.now().toString(36)}`;
+              void saveShared((fresh) => [...fresh, { id, name: '', url: 'http://127.0.0.1:7890' }]);
+            }, 'shrink-0')),
         );
-          return h('div', { class: 'px-2 py-1.5' },
-            row,
-            h('div', { class: 'mt-1 flex items-center gap-1.5 pl-0.5' }, protoSel, hostInput, portInput));
+      };
+
+      // —— 代理链 ——
+      // 链整表提交前先取服务端最新列表（理由同 saveShared）。供应商勾选框
+      // 的增删以最新列表里该链的 providers 为底，避免把对齐摘掉的已删供应商
+      // 用旧快照写回去
+      const saveChains = async (mutate) => {
+        const cur = await rpc('/config');
+        const fresh = (cur.ok && cur.config && Array.isArray(cur.config.proxyChains))
+          ? JSON.parse(JSON.stringify(cur.config.proxyChains))
+          : chainList.map((c) => JSON.parse(JSON.stringify(c)));
+        const list = mutate(fresh);
+        // 取消勾选即退出压缩：对被移出链的供应商删 headroom 登记并还原 baseUrl
+        //（勾回来时对齐的自动登记会补上，跨链移动=先退再进，中间窗口无害）
+        const removed = [];
+        for (const before of fresh) {
+          const after = list.find((c) => c.id === before.id);
+          if (!after) {
+            // 整条链被删：它勾着的供应商全部退出（删链=退出压缩，与取消勾选同语义）
+            for (const pid of before.providers || []) {
+              if (!removed.includes(pid)) removed.push(pid);
+            }
+            continue;
+          }
+          for (const pid of before.providers || []) {
+            if (!(after.providers || []).includes(pid) && !removed.includes(pid)) removed.push(pid);
+          }
+        }
+        const res = await rpc('/config', { method: 'POST', body: { proxyChains: list } });
+        if (!res.ok) { showToast(L.failed + ': ' + errText(res), 'error'); return false; }
+        chainList = Array.isArray(res.config && res.config.proxyChains) ? res.config.proxyChains : list;
+        if (removed.length) {
+          void rpc('/headroom/restore', { method: 'POST', body: { ids: removed } }).then((r) => {
+            if (!r.ok) showToast(L.chainLeaveHint + ': ' + errText(r), 'warning');
+          });
+        }
+        renderChains();
+        setTimeout(() => { void refreshChainStatus(); }, 1200);
+        return true;
+      };
+      const updateChain = (id, patch) => saveChains((fresh) => fresh.map((c) => (c.id === id ? { ...c, ...patch } : c)));
+      // 删链先确认：一点就删、而且链上勾选的供应商会全部还原成直连并退出 headroom，
+      // 误触的代价太大（出过一次：叠着的两个弹窗里，点击落到了底下那个的删除按钮上）。
+      // 用贴着按钮的确认小弹窗（confirmTip），不另开全局对话框
+      const confirmDeleteChain = (c, anchor) => {
+        const n = (c.providers || []).length;
+        confirmTip(anchor, {
+          title: L.chainDeleteConfirmTitle,
+          desc: n > 0 ? L.chainDeleteConfirmDesc.replace('{n}', String(n)) : L.chainDeleteConfirmDescEmpty,
+          confirmLabel: L.chainDeleteConfirmGo,
+          onConfirm: () => { void saveChains((fresh) => fresh.filter((x) => x.id !== c.id)); },
+        });
+      };
+
+      const renderChains = () => {
+        if (!chainList.length) {
+          chainListWrap.replaceChildren(h('p', { class: 'rounded-xl border border-border px-3 py-3 text-ui-sm text-foreground-subtle' }, L.chainEmpty));
+          return;
+        }
+        chainListWrap.replaceChildren(...chainList.map((c) => {
+          const nodes = Array.isArray(c.nodes) ? c.nodes : [];
+          const chainRows = [];
+
+          const rowEl = (index, label, right, opts = {}) => h('div', {
+            class: 'flex items-center gap-2 rounded-lg px-2 py-0.5 ' + (opts.muted ? 'opacity-50' : ''),
+          },
+          h('span', { class: 'w-4 shrink-0 text-ui-xs text-foreground-subtle' }, String(index)),
+          h('span', { class: 'w-24 shrink-0 text-ui-xs text-foreground-subtle' }, label),
+          h('div', { class: 'min-w-0 flex-1' }, right),
+          ...(opts.actions || []));
+
+          // 锁定图标：lucide 描边（与翻译面板一致），不用 emoji
+          const lockIcon = () => {
+            const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            svg.setAttribute('viewBox', '0 0 24 24');
+            svg.setAttribute('fill', 'none');
+            svg.setAttribute('stroke', 'currentColor');
+            svg.setAttribute('stroke-width', '2');
+            svg.setAttribute('stroke-linecap', 'round');
+            svg.setAttribute('stroke-linejoin', 'round');
+            svg.setAttribute('width', '12');
+            svg.setAttribute('height', '12');
+            svg.setAttribute('aria-hidden', 'true');
+            svg.innerHTML = '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>';
+            return svg;
+          };
+          const pinned = () => h('span', { class: 'inline-flex shrink-0 items-center opacity-40', title: L.chainNodePinned }, lockIcon());
+
+          nodes.forEach((n, i) => {
+            const move = async (delta) => {
+              const j = i + delta;
+              if (j < 0 || j >= nodes.length) return;
+              const list = nodes.slice();
+              [list[i], list[j]] = [list[j], list[i]];
+              await updateChain(c.id, { nodes: list });
+            };
+            const actions = [
+              btnSmall('↑', () => { void move(-1); }, 'shrink-0' + (i === 0 ? ' opacity-30' : '')),
+              btnSmall('↓', () => { void move(1); }, 'shrink-0' + (i === nodes.length - 1 ? ' opacity-30' : '')),
+              btnSmall(L.proxyVendorRemove, () => {
+                void updateChain(c.id, { nodes: nodes.filter((_, k) => k !== i) });
+              }, 'shrink-0'),
+            ];
+            if (n.type === 'headroom') {
+              chainRows.push(rowEl(chainRows.length + 1, 'headroom',
+                h('span', { class: 'text-ui-xs text-foreground-subtle' }, `127.0.0.1:${chainHeadroomPort}`),
+                { actions }));
+              return;
+            }
+            if (n.type === 'inject') {
+              // 注入功能没有启停开关（在链里勾选就是唯一开关），这一行不再显示启停状态
+              chainRows.push(rowEl(chainRows.length + 1, L.proxyChainInjection, null, { actions }));
+              return;
+            }
+            // 自定义代理节点
+            const hit = n.proxyId ? chainShared.find((e) => e.id === n.proxyId) : null;
+            const sel = h('select', { class: fieldCls + ' w-28 shrink-0' },
+              h('option', { value: '' }, L.proxyChainCustom),
+              ...chainShared.map((sp) => h('option', { value: 'sp:' + sp.id }, sp.name || sp.url)));
+            sel.value = n.proxyId ? 'sp:' + n.proxyId : '';
+            const sharedView = h('span', {
+              class: 'min-w-0 flex-1 truncate text-ui-xs text-foreground-subtle',
+              title: hit ? hit.url : '',
+            }, hit ? hit.url : (n.proxyId ? L.proxyChainSharedGone : ''));
+            const fields = proxyFields({
+              url: n.proxyId ? '' : (n.proxy || ''),
+              onCommit: (v) => {
+                const list = nodes.slice();
+                list[i] = { type: 'custom', proxy: v };
+                void updateChain(c.id, { nodes: list });
+              },
+            });
+            fields.style.display = n.proxyId ? 'none' : '';
+            sharedView.style.display = n.proxyId ? '' : 'none';
+            sel.addEventListener('change', () => {
+              const list = nodes.slice();
+              list[i] = sel.value ? { type: 'custom', proxyId: sel.value.slice(3) } : { type: 'custom', proxy: '' };
+              void updateChain(c.id, { nodes: list });
+            });
+            // 不显示「自定义」文本：把来源下拉放在原来 label 的位置
+            chainRows.push(h('div', { class: 'flex items-center gap-2 rounded-lg px-2 py-0.5' },
+              h('span', { class: 'w-4 shrink-0 text-ui-xs text-foreground-subtle' }, String(chainRows.length + 1)),
+              sel,
+              h('div', { class: 'flex min-w-0 flex-1 items-center gap-1.5' }, sharedView, fields),
+              ...actions));
+          });
+
+          // 关联的供应商：多选，勾上即归属这条链
+          const owner = new Map();
+          for (const other of chainList) {
+            for (const pid of other.providers || []) owner.set(pid, other.id);
+          }
+          // ZCode 自带的套餐供应商（id 以 builtin: 开头，比如 Start Plan、Coding Plan）不在
+          // 可勾选列表里：链只改 provider_config.json 里有条目的供应商的地址，自带的没有条目，
+          // 勾上也不会走链。已经在某条链里的照常显示，用户能看到并取消
+          const selectableProviders = chainProviders.filter((p) => !String(p.id || '').startsWith('builtin:') || (c.providers || []).includes(p.id));
+          const provBox = h('div', { class: 'mt-1 flex flex-wrap gap-x-3 gap-y-1' },
+            ...selectableProviders.map((p) => {
+              const ownedByOther = owner.has(p.id) && owner.get(p.id) !== c.id;
+              const box = h('input', {
+                type: 'checkbox',
+                ...(ownedByOther ? { disabled: 'true', title: L.chainOwnedByOther } : {}),
+              });
+              box.checked = (c.providers || []).includes(p.id);
+              box.addEventListener('change', () => {
+                void saveChains((fresh) => fresh.map((ch) => {
+                  if (ch.id !== c.id) return ch;
+                  const cur = new Set(ch.providers || []);
+                  if (box.checked) cur.add(p.id); else cur.delete(p.id);
+                  return { ...ch, providers: [...cur] };
+                }));
+              });
+              return h('label', { class: 'flex items-center gap-1 text-ui-xs' + (ownedByOther ? ' opacity-40' : '') },
+                box, h('span', {}, p.name || p.id));
+            }),
+            ...(selectableProviders.length ? [] : [h('span', { class: 'text-ui-xs text-foreground-subtle' }, L.chainNoProviders)]));
+
+          const head = h('div', { class: 'flex items-center gap-2' },
+            h('input', {
+              type: 'text', value: c.name || c.id, spellcheck: 'false',
+              class: 'min-w-0 flex-1 rounded-lg border border-border bg-input px-2 py-1 text-ui-sm font-medium text-foreground outline-none',
+            }).also?.() || h('input', {
+              type: 'text', value: c.name || c.id, spellcheck: 'false',
+              class: 'min-w-0 flex-1 rounded-lg border border-border bg-input px-2 py-1 text-ui-sm font-medium text-foreground outline-none',
+              onChange: (e) => { void updateChain(c.id, { name: e.target.value.trim() || c.id }); },
+            }),
+            h('button', {
+              type: 'button', role: 'switch', 'aria-checked': String(c.enabled !== false),
+              title: L.chainSwitchHint,
+              class: 'relative inline-flex shrink-0 cursor-pointer items-center',
+              onClick: () => { void updateChain(c.id, { enabled: c.enabled === false }); },
+            }, h('span', { class: 'zcodepro-switch', 'data-zcodepro-switch': '', 'data-state': c.enabled !== false ? 'on' : 'off' },
+              h('span', { class: 'zcodepro-switch-knob' }))),
+            btnSmall(L.proxyVendorRemove, (e) => { confirmDeleteChain(c, e.currentTarget); }, 'shrink-0'),
+          );
+
+          const addNode = (type) => {
+            const list = nodes.slice();
+            list.push(type === 'custom' ? { type: 'custom', proxy: '' } : { type });
+            void updateChain(c.id, { nodes: list });
+          };
+          const addRow = h('div', { class: 'mt-1 flex flex-wrap items-center justify-end gap-1.5' },
+            ...(nodes.some((n) => n.type === 'headroom') ? [] : [btnSmall('+ headroom', () => addNode('headroom'), 'shrink-0')]),
+            ...(nodes.some((n) => n.type === 'inject') ? [] : [btnSmall('+ ' + L.proxyChainInjection, () => addNode('inject'), 'shrink-0')]),
+            btnSmall('+ ' + L.proxyChainAddNode, () => addNode('custom'), 'shrink-0'));
+
+          return h('div', { class: 'rounded-xl border border-border px-2.5 py-2' },
+            head,
+            h('div', { class: 'mt-1 flex flex-col' }, ...chainRows),
+            addRow,
+            h('div', { class: 'mt-2 border-t border-border pt-1.5' },
+              h('div', { class: 'text-ui-xs text-foreground-subtle' }, L.chainProvidersLabel),
+              provBox),
+            h('div', { class: 'mt-1 text-ui-xs text-foreground-subtle' },
+              `${L.chainForwardPort} ${chainPortOf(c) || '—'}`),
+          );
         }));
       };
-      const refreshVendorProxyStatus = async () => {
+
+      const refreshChainStatus = async () => {
         const res = await rpc('/provider-proxies/status');
         if (!res.ok) return;
-        vendorLastRun = res.lastRun || null;
-        refreshVendorView();
-        const errs = (vendorLastRun && vendorLastRun.errors) || [];
-        vendorStatusText.className = 'mt-2 text-ui-xs/relaxed ' + (errs.length ? 'text-amber-500' : 'text-foreground-subtle');
-        vendorStatusText.textContent = errs.length
-          ? errs.join('；')
-          : (vendorLastRun ? `${isCjkLocale() ? '上次对齐' : 'Last sync'}: ${vendorLastRun.started.length} ${isCjkLocale() ? '个转发中' : 'forwarding'}${vendorLastRun.ms != null ? ` · ${vendorLastRun.ms}ms` : ''}` : '');
-      };
-
-      // 工具名合规检查：设置页按钮一行，跑完显示一行结果
-      const toolNameState = h('p', { class: 'mt-2 text-ui-xs/relaxed text-foreground-subtle' });
-      let toolNameBusy = false;
-      const toolNameBtn = btnSmall(L.toolNameCheckBtn, () => { void runToolNameCheck(); }, 'shrink-0', 'primary');
-      const runToolNameCheck = async () => {
-        if (toolNameBusy) return;
-        toolNameBusy = true;
-        toolNameBtn.disabled = true;
-        toolNameBtn.textContent = L.toolNameCheckRunning;
-        toolNameState.textContent = '';
-        toolNameState.className = 'mt-2 text-ui-xs/relaxed text-foreground-subtle';
-        const res = await rpc('/tool-names/check', { method: 'POST', body: {} });
-        toolNameBusy = false;
-        toolNameBtn.disabled = false;
-        toolNameBtn.textContent = L.toolNameCheckBtn;
-        if (!res.ok) {
-          toolNameState.className = 'mt-2 text-ui-xs/relaxed text-destructive';
-          toolNameState.textContent = L.toolNameCheckFailed + ': ' + errText(res);
-          return;
+        chainLastRun = res.chainLastRun || null;
+        // 链列表以服务端为准：对齐可能改了它（比如供应商地址被手动改过，自动退出了链）
+        const cfgRes = await rpc('/config');
+        if (cfgRes.ok && cfgRes.config && Array.isArray(cfgRes.config.proxyChains)) chainList = cfgRes.config.proxyChains;
+        if (Number.isFinite(Number(res.headroomPort))) chainHeadroomPort = Number(res.headroomPort);
+        // 端口以对齐结果为准：新建的链配置里没有 port，helper 拉起转发器后才分配
+        chainPorts = new Map();
+        for (const s of (chainLastRun && chainLastRun.started) || []) {
+          if (s && s.id && Number.isFinite(Number(s.port))) chainPorts.set(s.id, Number(s.port));
         }
-        toolNameState.className = 'mt-2 text-ui-xs/relaxed ' + (res.warnings && res.warnings.length ? 'text-amber-500' : 'text-foreground-subtle');
-        toolNameState.textContent = res.summary || '';
+        renderChains();
+        const errs = (chainLastRun && chainLastRun.errors) || [];
+        chainStatusText.className = 'mt-2 text-ui-xs/relaxed ' + (errs.length ? 'text-amber-500' : 'text-foreground-subtle');
+        // 总开关关闭时链全部不生效，优先提示这个（比对齐报错更可能是用户想找的答案）
+        const auto = (chainLastRun && chainLastRun.autoUnchecked) || [];
+        const autoText = auto.length
+          ? L.chainAutoUnchecked.replace('{list}', auto.map((a) => `${providerName(a.id)} → ${a.url}`).join('；'))
+          : '';
+        chainStatusText.textContent = errs.length ? errs.join('；')
+          : (config.proxyChainEnabled !== true ? L.chainMasterOffHint : autoText);
       };
-      // 自动修复开关（默认开）：关掉后启动时不再自动改写，只留按钮手动执行
-      let toolNameAutoOn = config.toolNameAuto !== false;
-      const toolNameAutoWrap = h('div', { class: 'ml-auto flex shrink-0 items-center gap-1.5' });
-      const renderToolNameAuto = () => {
-        const toggle = async () => {
-          const next = !toolNameAutoOn;
-          const res = await rpc('/config', { method: 'POST', body: { toolNameAuto: next } });
-          if (!res.ok) { showToast(L.failed + ': ' + errText(res), 'error'); return; }
-          toolNameAutoOn = (res.config && typeof res.config.toolNameAuto === 'boolean') ? res.config.toolNameAuto : next;
-          renderToolNameAuto();
-        };
-        toolNameAutoWrap.replaceChildren(
-          h('span', { class: 'text-ui-xs text-foreground-subtle', title: L.toolNameAutoDesc }, L.toolNameAuto),
-          h('button', {
-            type: 'button', role: 'switch', 'aria-checked': String(toolNameAutoOn),
-            class: 'relative inline-flex shrink-0 cursor-pointer items-center',
-            title: L.toolNameAutoDesc,
-            onClick: () => { void toggle(); },
-          }, h('span', { class: 'zcodepro-switch', 'data-zcodepro-switch': '', 'data-state': toolNameAutoOn ? 'on' : 'off' },
-            h('span', { class: 'zcodepro-switch-knob' }))),
-        );
-      };
-      renderToolNameAuto();
 
-      // “添加供应商”下拉：只列还没添加的供应商（已添加的不重复出现）。
-      // 选中后建一条默认关闭的条目，用户再打开开关才真正生效。
-      const addVendorWrap = h('div', { class: 'mt-2' });
-      const renderAddVendor = () => {
-        const available = vendorProviders.filter((p) => !vendorProxyState[p.id]);
-        if (!available.length) { addVendorWrap.replaceChildren(); return; }
-        const sel = h('select', {
-          class: 'h-7 w-full rounded-lg border border-border bg-input px-2 text-ui-xs text-foreground outline-none',
-        }, h('option', { value: '' }, '+ ' + L.proxyVendorAdd),
-        ...available.map((p) => h('option', { value: p.id }, p.name || p.id)));
-        sel.addEventListener('change', async () => {
-          const id = sel.value;
-          if (!id) return;
-          await addVendorProxy(id);
-          renderAddVendor();
-        });
-        addVendorWrap.replaceChildren(sel);
-      };
-      // 上方的删除/添加要用同一个刷新入口：放在这里定义，闭包能同时看到两个渲染函数
-      refreshVendorView = () => { renderVendorRows(); renderAddVendor(); };
 
-      paneProxyVendor.append(
-        h('p', { class: 'text-ui-sm/relaxed text-foreground-subtle' }, L.proxyVendorDesc),
-        vendorListWrap,
-        addVendorWrap,
-        vendorStatusText,
-        h('div', { class: 'mt-4 rounded-xl border border-border p-3' },
-          h('div', { class: 'text-ui-sm font-medium text-foreground' }, L.toolNameCheckTitle),
-          h('p', { class: 'mt-1 text-ui-xs/relaxed text-foreground-subtle' }, L.toolNameCheckDesc),
-          h('div', { class: 'mt-2 flex items-center gap-2' }, toolNameBtn, toolNameAutoWrap),
-          toolNameState),
+      proxyChainPane.append(
+        // 说明放最上面（二级页签正下方）：链怎么工作 + 勾选的规则都在这一块，全页只写一次
+        //（以前这两行规则挂在每条链下，几条链就重复几遍）
+        h('p', { class: 'mt-2 text-ui-sm/relaxed text-foreground-subtle' }, L.chainDesc),
+        h('div', { class: 'mt-1 text-ui-xs/relaxed text-foreground-subtle' }, L.chainProvidersHint),
+        h('div', { class: 'text-ui-xs/relaxed text-foreground-subtle' }, L.chainManualEditHint),
+        h('div', { class: 'mt-3 rounded-xl border border-border p-1' }, chainMasterWrap),
+        h('div', { class: 'mt-2 rounded-xl border border-border p-1' }, chainGoWrap),
+        h('div', { class: 'mt-3 rounded-xl border border-border p-3' },
+          h('div', { class: 'text-ui-sm font-medium text-foreground' }, L.proxySharedTitle),
+          h('p', { class: 'mt-1 text-ui-xs/relaxed text-foreground-subtle' }, L.proxySharedDesc),
+          h('div', { class: 'mt-2' }, sharedWrap)),
+        chainListWrap,
+        h('div', { class: 'mt-2 flex justify-end' },
+          btnSmall('+ ' + L.chainAdd, () => {
+            const id = `chain${Date.now().toString(36)}`;
+            // 没装 headroom 插件时默认模板不带 headroom 节点——带了整条链会被跳过，
+            // 新建出来就是哑的；装了插件（或读不到安装状态）才按 压缩 + 注入 起步
+            void (async () => {
+              let nodes = [{ type: 'headroom' }, { type: 'inject' }];
+              try {
+                const meta = await rpc('/headroom');
+                if (meta && meta.ok && !meta.hook) nodes = [{ type: 'inject' }];
+              } catch { /* 读不到按带 headroom 的模板，节点可以随时增删 */ }
+              void saveChains((fresh) => [...fresh, { id, name: L.chainDefaultName, providers: [], nodes, enabled: true }]);
+            })();
+          }, 'shrink-0', 'primary')),
+        chainStatusText,
       );
-      // 供应商列表来自 /title-gen/providers（与 ZCode 供应商列表一致，不含密钥）；
-      // providerProxies 由 /config 带回。打开二级页时拉一次。
+      renderShared();
+      renderChains();
       void (async () => {
-        const [provRes] = await Promise.all([rpc('/title-gen/providers')]);
-        if (provRes.ok && Array.isArray(provRes.providers)) vendorProviders = provRes.providers;
-        vendorProxyState = (config.providerProxies && typeof config.providerProxies === 'object') ? { ...config.providerProxies } : {};
-        refreshVendorView();
+        const provRes = await rpc('/title-gen/providers');
+        if (provRes.ok && Array.isArray(provRes.providers)) chainProviders = provRes.providers;
+        renderChains();
       })();
+      void refreshChainStatus();
 
       // “性能”：空闲项目内存回收（开关 + 两个时长）与子代理活动判定时长。
       // idleReclaimStartupMinutes 允许 0（启动后立即回收一次），取值不能用
@@ -3685,14 +3955,36 @@ export function openSettingsDialog(initialTab = '') {
             fact(L.headroomWatcher, s.watcherRunning == null ? '—' : (s.watcherRunning ? L.headroomWatcherOn : L.headroomWatcherOff)),
             fact(L.headroomSaverDetect, HR_DETECT[s.saverDetect] || s.saverDetect),
           );
-          // 多实例模式：列出各压缩实例（端口/格式/上游/供应商）与运行状态
+          // 多实例模式：列出各压缩实例（端口/出口/供应商）与运行状态。
+          // 走代理链时出口显示「链 <地址>」，因为真实发出方是链转发器、不是厂商域名；
+          // 一个实例承载多个厂商时不能只显示第一个（转发器按 key 分流），
+          // 改成「N 个上游」并用悬浮提示列出全部
           const insts = Array.isArray(s.instances) ? s.instances : [];
-          hrInstList.replaceChildren(...insts.map((it) => h('div', { class: 'flex min-w-0 items-center gap-2' },
-            h('span', { class: 'shrink-0 font-mono text-ui-xs text-foreground-subtle' }, `:${it.port}`),
-            h('span', { class: 'min-w-0 flex-1 truncate text-ui-xs text-foreground-subtle', title: `${it.upstream} | ${it.providers}` },
-              `${it.format} → ${it.upstream}`),
-            h('span', { class: 'max-w-[40%] shrink-0 truncate text-ui-xs text-foreground-subtle/70', title: it.providers }, it.providers),
-            h('span', { class: 'shrink-0 text-ui-xs ' + (it.up ? 'text-emerald-600' : 'text-destructive') }, it.up ? L.hrInstRunning : L.hrInstStopped))));
+          const outletOf = (it) => (it.onChain ? `${L.hrInstChain} ${it.target}` : it.upstream);
+          const outletTitle = (it) => {
+            const lines = [];
+            if (it.onChain) {
+              lines.push(`${L.hrInstChain} ${it.target}`);
+              const ups = Array.isArray(it.upstreams) && it.upstreams.length ? it.upstreams : [it.upstream];
+              lines.push(`${L.hrInstUpstreams}: ${ups.join('、')}`);
+              if (Array.isArray(it.proxies) && it.proxies.length) lines.push(`${L.hrInstVia}: ${it.proxies.join('、')}`);
+            } else {
+              lines.push(`${L.hrInstUpstreams}: ${it.upstream}`);
+            }
+            lines.push(`${L.hrInstProviders}: ${it.providers}`);
+            return lines.join('\n');
+          };
+          hrInstList.replaceChildren(...insts.map((it) => {
+            const ups = Array.isArray(it.upstreams) ? it.upstreams.filter(Boolean) : [];
+            const many = ups.length > 1;
+            return h('div', { class: 'flex min-w-0 items-center gap-2' },
+              h('span', { class: 'shrink-0 font-mono text-ui-xs text-foreground-subtle' }, `:${it.port}`),
+              h('span', { class: 'min-w-0 flex-1 truncate text-ui-xs text-foreground-subtle', title: outletTitle(it) },
+                `${it.format} → ${outletOf(it)}${many ? ` (+${ups.length - 1})` : ''}`),
+              h('span', { class: 'max-w-[40%] shrink-0 truncate text-ui-xs text-foreground-subtle/70', title: it.providers }, it.providers),
+              h('span', { class: 'shrink-0 text-ui-xs ' + (it.up ? 'text-emerald-600' : 'text-destructive') }, it.up ? L.hrInstRunning : L.hrInstStopped),
+              ...(rb ? [rb] : []));
+          }));
           hrInstList.style.display = insts.length ? '' : 'none';
           hrHintLine.textContent = s.saverHint || '';
           hrHintLine.style.display = s.saverHint ? '' : 'none';
@@ -4110,20 +4402,26 @@ export function openSettingsDialog(initialTab = '') {
             // 空的已保存值保持为空：改其它开关时不能把当前语言的默认提示词写进配置，
             // 否则之后切换语言就不会再跟随（运行时空值才取当前语言默认）
             continueText: typeof raw.continueText === 'string' && raw.continueText.trim() ? raw.continueText : '',
-            maxRetries: Number.isFinite(raw.maxRetries) ? raw.maxRetries : 8,
-            cooldownBaseSec: Number.isFinite(raw.cooldownBaseSec) ? raw.cooldownBaseSec : 10,
+            maxRetries: Number.isFinite(raw.maxRetries) ? raw.maxRetries : 10,
+            continueDelaySec: Number.isFinite(raw.continueDelaySec) ? raw.continueDelaySec : 120,
+            continueDelayFactor: Number.isFinite(raw.continueDelayFactor) ? raw.continueDelayFactor : 1.3,
             stuckAfterMin: Number.isFinite(raw.stuckAfterMin) ? raw.stuckAfterMin : 30,
             failedAfterMin: Number.isFinite(raw.failedAfterMin) ? raw.failedAfterMin : 3,
           };
         }
-        // numberField 返回 { el, set, reset, get }，取 .el 嵌入
-        const numRow = (labelText, hint, value, min, max, commit) => h('label', {
-          class: 'flex shrink-0 items-center gap-1.5', title: hint,
-        }, h('span', { class: 'text-ui-xs text-foreground-subtle' }, labelText),
-          numberField({
-            value, fallback: min, min, max,
-            onCommit: (v) => { commit(v); saveAcSoon(); },
-          }).el);
+        // 每项独占一行：标题与说明在左，数值输入在右。step 支持小数（递增倍数 1.3）；
+        // fallback 用当前值，空输入回落到现有值而不是最小值
+        const numRow = (labelText, hint, value, min, max, commit, step = 1) => h('div', {
+          class: 'flex items-center gap-2 p-2',
+        },
+          h('div', { class: 'min-w-0 flex-1' },
+            h('div', { class: 'text-ui-sm font-medium text-foreground' }, labelText),
+            hint ? h('div', { class: 'mt-0.5 text-ui-xs/relaxed text-foreground-subtle', title: hint }, hint) : null),
+          h('div', { class: 'shrink-0' },
+            numberField({
+              value, fallback: value, min, max, step,
+              onCommit: (v) => { commit(v); saveAcSoon(); },
+            }).el));
         const area = h('textarea', { class: 'zcodepro-textarea zcodepro-textarea-sm', rows: '3', placeholder: L.acPrompt, title: L.acPrompt });
         area.value = acCfg.continueText || defaultContinueText(); // 空值显示当前语言默认，但保存时仍为空
         area.addEventListener('input', () => { acCfg.continueText = area.value; saveAcSoon(); });
@@ -4142,11 +4440,12 @@ export function openSettingsDialog(initialTab = '') {
           h('div', { class: 'mt-3 rounded-xl border border-border p-2' },
             h('div', { class: 'mb-1 text-ui-xs font-medium text-foreground-subtle' }, L.acPrompt),
             area),
-          h('div', { class: 'mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 rounded-xl border border-border p-2' },
+          h('div', { class: 'mt-2 divide-y divide-border rounded-xl border border-border' },
             numRow(L.acMaxRetries, L.acMaxRetriesHint, acCfg.maxRetries, 1, 50, (v) => { acCfg.maxRetries = v; }),
-            numRow(L.acCooldown, L.acCooldownHint, acCfg.cooldownBaseSec, 0, 600, (v) => { acCfg.cooldownBaseSec = v; }),
-            numRow(L.acStuckAfterMin, L.acStuckAfterMinHint, acCfg.stuckAfterMin, 5, 720, (v) => { acCfg.stuckAfterMin = v; }),
-            numRow(L.acFailedAfterMin, L.acFailedAfterMinHint, acCfg.failedAfterMin, 1, 60, (v) => { acCfg.failedAfterMin = v; })),
+            numRow(L.acContinueDelay, L.acContinueDelayHint, acCfg.continueDelaySec, 0, 3600, (v) => { acCfg.continueDelaySec = v; }),
+            numRow(L.acContinueDelayFactor, L.acContinueDelayFactorHint, acCfg.continueDelayFactor, 1, 10, (v) => { acCfg.continueDelayFactor = v; }, 0.1),
+            numRow(L.acFailedAfterMin, L.acFailedAfterMinHint, acCfg.failedAfterMin, 1, 60, (v) => { acCfg.failedAfterMin = v; }),
+            numRow(L.acStuckAfterMin, L.acStuckAfterMinHint, acCfg.stuckAfterMin, 5, 720, (v) => { acCfg.stuckAfterMin = v; })),
         );
         paneAutoContinue.replaceChildren(...parts);
       };

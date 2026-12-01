@@ -331,6 +331,8 @@ const acPermanentCodesSrc = extractBinding(acSrc, 'PERMANENT_CODES', acMask);
 assert(!!acPermanentCodesSrc, '截取 auto-continue.js PERMANENT_CODES 成功');
 const acIsPermanentCodeSrc = extractBinding(acSrc, 'isPermanentCode', acMask);
 assert(!!acIsPermanentCodeSrc, '截取 auto-continue.js isPermanentCode 成功');
+const acDelayForSrc = extractBinding(acSrc, 'delayFor', acMask);
+assert(!!acDelayForSrc, '截取 auto-continue.js delayFor 成功');
 const recordSrc = extractBinding(ssSrc, 'record', ssMask);
 assert(!!recordSrc, '截取 session-switch.js record 成功');
 const mruLimitSrc = extractBinding(ssSrc, 'MRU_LIMIT', ssMask);
@@ -893,6 +895,31 @@ run('auto-continue 错误识别', () => {
   assert(f.isPermanentCode('model_config_missing') && f.isPermanentCode('zcode.error.ZCODE_RUNTIME_MODEL_UNAVAILABLE'), '模型配置缺失/运行时不可用错误码');
   assert(f.isPermanentCode('ZCODE_BIGMODEL_TEAM_PLAN_MEMBER_REQUIRED'), '团队计划成员错误码');
   assert(f.isPermanentCode('providerBusiness.3002') === false && f.isPermanentCode('') === false, '临时错误码不误判');
+});
+
+run('auto-continue 继续延迟', () => {
+  if (!acDefaultsSrc || !acDelayForSrc) return;
+  let f = null;
+  try {
+    f = new Function(acDefaultsSrc + '\n' + acDelayForSrc + '\nreturn { delayFor, DEFAULTS };')();
+  } catch (err) {
+    assert(false, '装配 auto-continue delayFor 失败: ' + (err && err.message));
+    return;
+  }
+  const { delayFor, DEFAULTS } = f;
+  assert(DEFAULTS.continueDelaySec === 120, '默认延迟 2 分钟');
+  assert(DEFAULTS.continueDelayFactor === 1.3, '默认递增倍数 1.3');
+  assert(DEFAULTS.maxRetries === 10, '默认最多继续 10 次');
+  assert(delayFor(1, DEFAULTS) === 120000, '首次失败等基础延迟');
+  // 递增：2 分钟 × 1.3^(n-1)
+  assert(delayFor(2, DEFAULTS) === 156000, '第 2 次 2.6 分钟');
+  assert(delayFor(3, DEFAULTS) === 202800, '第 3 次 3.38 分钟');
+  assert(delayFor(2, { ...DEFAULTS, continueDelayFactor: 1 }) === 120000, '倍数 1 不递增');
+  assert(delayFor(3, { ...DEFAULTS, continueDelayFactor: 0 }) === 120000, '倍数小于 1 按 1 处理');
+  assert(delayFor(1, { ...DEFAULTS, continueDelaySec: 45 }) === 45000, '自定义基础延迟生效');
+  assert(delayFor(1, { ...DEFAULTS, continueDelaySec: 0 }) === 0, '延迟为 0 时不等待');
+  assert(delayFor(4, { ...DEFAULTS, continueDelayFactor: 1 }) === 120000, '倍数 1 时各次都等基础延迟');
+  assert(delayFor(5, DEFAULTS) === Math.round(120 * Math.pow(1.3, 4) * 1000), '第 5 次按倍数继续增长');
 });
 
 // 4. "运行结束记 unseen" 的规则：截取 session-switch.js 真实的 collectEndedUnseen

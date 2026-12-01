@@ -593,7 +593,7 @@ export async function listSessionTurnUsage(dataRoot, sessionId) {
     + ` input_tokens, output_tokens, reasoning_tokens, cache_read_input_tokens, cache_creation_input_tokens, computed_total_tokens`
     + ` FROM turn_usage WHERE session_id = ${esc(sid)} AND status = 'completed' AND completed_at IS NOT NULL`
     + ` AND (coalesce(input_tokens, 0) + coalesce(output_tokens, 0)) > 0 ORDER BY started_at ASC`;
-  const useSql = `SELECT completed_at, duration_ms, time_to_first_token_ms, input_tokens, output_tokens, cache_read_input_tokens`
+  const useSql = `SELECT completed_at, duration_ms, time_to_first_token_ms, input_tokens, output_tokens, reasoning_tokens, cache_read_input_tokens`
     + ` FROM model_usage WHERE session_id = ${esc(sid)} AND query_source = 'main_turn'`
     + ` AND status = 'completed' AND completed_at IS NOT NULL ORDER BY completed_at ASC`;
   try {
@@ -617,7 +617,7 @@ export async function listSessionTurnUsage(dataRoot, sessionId) {
       usages = JSON.parse(runCli(dbFile,
         `SELECT coalesce(json_group_array(json_object('completed_at', completed_at, 'duration_ms', duration_ms,`
         + ` 'time_to_first_token_ms', time_to_first_token_ms, 'input_tokens', input_tokens, 'output_tokens', output_tokens,`
-        + ` 'cache_read_input_tokens', cache_read_input_tokens)), '[]') FROM (${useSql});`
+        + ` 'reasoning_tokens', reasoning_tokens, 'cache_read_input_tokens', cache_read_input_tokens)), '[]') FROM (${useSql});`
       ).stdout.trim() || '[]');
     }
     if (!turns.length) return null;
@@ -641,6 +641,9 @@ export async function listSessionTurnUsage(dataRoot, sessionId) {
         out: num(t.output_tokens),
         total: num(t.computed_total_tokens),
         reasoning: num(t.reasoning_tokens),
+        // 首 token 延迟：一轮取首个请求的值（turn_usage 自己记的就是首请求时机），
+        // 缺失记 0，注入侧据此隐藏该段
+        ttft: num(t.time_to_first_token_ms),
         cacheRead,
         cacheWrite: num(t.cache_creation_input_tokens),
         hitRate: inp > 0 ? cacheRead / inp : null,
@@ -681,6 +684,8 @@ export async function listSessionTurnUsage(dataRoot, sessionId) {
         at,
         in: num(u.input_tokens),
         out: num(u.output_tokens),
+        reasoning: num(u.reasoning_tokens),
+        ttft: num(u.time_to_first_token_ms),
         cacheRead: num(u.cache_read_input_tokens),
         genMs: genMs || 0,
         tpsOut: genMs ? num(u.output_tokens) : 0,

@@ -39,7 +39,7 @@ writeFileSync(join(rollout, 'model-io-sess_big.jsonl'), rec(20_000, 10_000, 4500
 
 const port = 47901;
 const token = 'test-token';
-startHelper({ port, token, dataRoot: root, state: {}, rolloutDir: rollout, listenTries: 5, visionFile: join(root, 'zcode-vision.json') });
+startHelper({ port, token, dataRoot: root, state: { noHeadroomHook: true, noToolNameCheck: true }, rolloutDir: rollout, listenTries: 5, visionFile: join(root, 'zcode-vision.json') });
 // 断言失败中途退出也清掉临时目录（正常走不到结尾的 rmSync）
 process.on('exit', () => { try { rmSync(root, { recursive: true, force: true }); } catch { /* ignore */ } });
 

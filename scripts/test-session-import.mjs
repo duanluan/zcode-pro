@@ -17,6 +17,7 @@ mkdirSync(cwd, { recursive: true });
 const missingCwd = join(root, 'not-there');
 
 process.env.HOME = home;
+process.env.USERPROFILE = process.env.HOME; // os.homedir() 在 Windows 上走 USERPROFILE，测试沙箱要一并指过去
 process.env.CODEX_HOME = join(root, 'codex');
 process.env.CLAUDE_CONFIG_DIR = join(root, 'claude');
 process.env.PI_CODING_AGENT_SESSION_DIR = join(root, 'pi', 'sessions');

@@ -7,12 +7,13 @@
 import { spawn, execSync, spawnSync } from 'node:child_process';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, realpathSync, renameSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { randomBytes } from 'node:crypto';
 import { resolveZcodeExecutable, resolveDataRootDir } from './paths.mjs';
 import { readZcodeVersion } from './version.mjs';
 import { CdpConnection, fetchBrowserWsUrl } from './cdp.mjs';
 import * as helperModule from './helper.mjs';
+import { createGenerationLoader, dirStamp } from './hot-swap.mjs';
 import { runSetup } from './setup.mjs';
 import { runWallpaperCli, installWallpaperDocs, removeWallpaperDocs } from './wallpaper.mjs';
 
@@ -53,6 +54,7 @@ function usage() {
   setup --desktop        同时在桌面创建快捷方式
   setup --uninstall      移除由 setup 安装的集成（含桌面）
   wallpaper <操作>       壁纸引擎控制：list/set/rotate/params/upload/delete（wallpaper -h 详览）
+  restore                 还原供应商地址：代理链总开关关掉、链上供应商改回真实上游（zcode-pro 挂了时用）
 
 环境变量:
   ZCODEPRO_ZCODE_PATH     ZCode 可执行文件路径（同 --zcode-path）
@@ -327,6 +329,11 @@ export async function run(argv) {
     process.exitCode = await runWallpaperCli(argv.slice(1), resolveDataRootDir());
     return;
   }
+  // restore 子命令只改配置文件、不启动 ZCode（zcode-pro 挂了、设置界面点不到时用）
+  if (argv[0] === 'restore') {
+    process.exitCode = await helperModule.restoreProvidersCli();
+    return;
+  }
   const args = parseArgs(argv);
   // 参数错误按失败退出（脚本调用方靠退出码判断）；单纯 --help 仍退出码 0
   if (args.help) { console.log(usage()); process.exitCode = args.bad ? 1 : 0; return; }
@@ -552,8 +559,18 @@ export async function run(argv) {
   console.log('[zcodepro] 已连接 CDP 并开始注入。保持本进程运行以维持增强；Ctrl+C 退出（不影响 ZCode）。');
   winLog('已连接 CDP 并开始注入');
 
-  process.on('SIGINT', () => { stopping = true; try { conn.close(); } catch {} try { helperMod.dispose?.(); } catch {} server.close(); process.exit(0); });
-  process.on('SIGTERM', () => { stopping = true; try { conn.close(); } catch {} try { helperMod.dispose?.(); } catch {} server.close(); process.exit(0); });
+  // 退出前清代理链路由（同步，必须在 process.exit 前完成）：转发器随进程死掉，
+  // headroom 登记里的 chainTarget 若不清，实例会把请求发到死端口，所有经 8787
+  // 的供应商全部 502（含原生 ZCode 启动的场景）
+  const shutdownCleanup = () => {
+    try { helperMod.dispose?.(); } catch { /* ignore */ }
+    try {
+      const r = helperMod.shutdownProxyChainRouting?.({ dataRoot, configFile: join(dataRoot, 'zcodepro.json') });
+      if (r && (r.chainTargets || r.baseUrls)) console.log(`[zcodepro] 退出清理：chainTarget ${r.chainTargets} 个，baseUrl 还原 ${r.baseUrls} 个`);
+    } catch { /* ignore */ }
+  };
+  process.on('SIGINT', () => { stopping = true; try { conn.close(); } catch {} shutdownCleanup(); server.close(); process.exit(0); });
+  process.on('SIGTERM', () => { stopping = true; try { conn.close(); } catch {} shutdownCleanup(); server.close(); process.exit(0); });
 
   // dist/inject.js 变更后把各页面的新文档脚本换成新包：已打开页面不打断，
   // 下次“调试-重新加载”即跑新代码（新页面首次注入本来就是新包）。
@@ -634,14 +651,16 @@ export async function run(argv) {
     }
   }
 
-  // helper.mjs 变更时热替换辅助服务：先导入新模块（语法错在这里抛出、旧服务
-  // 不动），再关旧起新。每次热替换都是全新模块实例，helper 模块级状态
-  //（rollout 解析缓存等）从零开始。shortcut: 只覆盖 helper.mjs
-  // 自身，它的依赖（settings.mjs、taskIndex.mjs 等）与 main.mjs 的改动仍需重启启动器。
-  // 只在开发模式运行：普通用户的 helper.mjs 不会在运行中变化，不必每 3 秒查一次。
-  const helperStamp = () => {
-    try { const st = statSync(join(here, 'helper.mjs')); return st.mtimeMs + ':' + st.size; } catch { return ''; }
-  };
+  // src/host 有改动时热替换辅助服务：先导入新模块（语法错在这里抛出、旧服务
+  // 不动），再关旧起新。每次热替换都是全新的一代模块实例，helper 及其依赖的
+  // 模块级状态（rollout 解析缓存等）从零开始。
+  // 签名覆盖整个 src/host：以前只盯 helper.mjs，它的本地依赖（provider-proxy.mjs、
+  // proxy-chain.mjs、taskIndex.mjs 等）改了不触发替换，触发了依赖也还是旧的一份。
+  // 现在靠 hot-swap.mjs 给整条依赖链按代号重新加载。启动器自身的两个文件
+  //（main.mjs、hot-swap.mjs）换不了，改了仍需重启启动器，所以不计入签名。
+  // 只在开发模式运行：普通用户的代码不会在运行中变化，不必每 3 秒查一次。
+  const launcherFiles = [join(here, 'main.mjs'), join(here, 'hot-swap.mjs')];
+  const helperStamp = () => dirStamp(here, { exclude: launcherFiles });
   let helperTriedSig = helperStamp(); // 上次尝试过的文件签名（mtime+size 双键）：
   // 同一份代码只试一次，失败等保存出新签名再试——别每 3 秒掐一次服务重试同一份坏代码
   const swapRetry = { sig: '', n: 0 }; // 服务起不来时同一份代码的重试次数（上限 3）
@@ -653,7 +672,7 @@ export async function run(argv) {
     // 子进程（插件更新/转码等）并发；不记 triedSig，任务完成自动再试
     if (helperMod && typeof helperMod.busyJobs === 'function' && helperMod.busyJobs()) return;
     try {
-      const mod = await import('./helper.mjs?mtime=' + sig);
+      const mod = await hotSwap.reload(sig);
       if (typeof mod.startHelper !== 'function') throw new Error('helper.mjs 没有导出 startHelper');
       // import 让出过事件循环，期间旧服务可能刚接到请求起了后台任务（转码等）：
       // 关旧服务前补查一次。检查与关闭之间没有 await，不会再有新任务挤进来
@@ -704,6 +723,9 @@ export async function run(argv) {
     }
   })();
 
+  // 开发模式下才建代号加载器（会往本线程装模块钩子，普通用户不需要）
+  const hotSwap = devActive ? createGenerationLoader(here, { entry: pathToFileURL(join(here, 'helper.mjs')).href, exclude: launcherFiles }) : null;
+
   while (!stopping) {
     await sleep(3000);
     if (stopping) break;
@@ -716,7 +738,7 @@ export async function run(argv) {
     if (!(await cdpAlive(args.cdpPort))) {
       console.log('[zcodepro] ZCode 已退出，zcodepro 一并退出。');
       winLog('ZCode 已退出，zcodepro 一并退出');
-      try { helperMod.dispose?.(); } catch { /* ignore */ } // 收掉残留 ffmpeg 子进程
+      shutdownCleanup(); // 收掉残留 ffmpeg 子进程 + 清代理链路由（headroom 的 chainTarget）
       server.close();
       process.exit(0);
     }
