@@ -20,6 +20,7 @@
 // 会话行从未在场，上面的 DOM 三层机制都看不到它们。
 // 开关：helper wsRunningSpin（默认 true）。
 import { rpc } from '../core.js';
+import { PROJECT_HEAD_TEXTS, TASK_HEAD_TEXTS } from '../locales/host-texts.js';
 import { projectRows, findProjectRow, rowPath, projectRowSelector } from './ws-rows.js';
 
 let installed = false;
@@ -393,11 +394,9 @@ function apply() {
 const headInfoCache = new WeakMap(); // head → { cont, kind }
 // 文本兜底：分区头按钮被界面重建且其分区正折叠（自有容器已卸载、无法结构
 // 解析）时，按分区名定归属——向外层猜会落到含项目行的容器，把“任务”头
-// 误判成“项目”（实测）。分区名跟随界面语言，zh/en 双语覆盖
-// 官方分区标题（i18n 键 project.projects / project.tasks 的实际文案，随界面
-// 语言）：zh 项目/任务、en Projects/Tasks。语言包再加语言时同步此处
-const PROJECT_HEAD_TEXTS = new Set(['项目', 'projects']);
-const TASK_HEAD_TEXTS = new Set(['任务', 'tasks']);
+// 误判成“项目”（实测）。分区名跟随界面语言，按小写比较。
+// 官方分区标题（i18n 键 project.projects / project.tasks）的各语言文案见
+// locales/host-texts.js，语言包再加语言时在那里的表补一行
 function kindFromHeadText(head) {
   const text = (head.textContent || '').trim().toLowerCase();
   if (PROJECT_HEAD_TEXTS.has(text)) return 'project';

@@ -8,10 +8,12 @@
 // 触发器/菜单的 React fiber props（OpenSplitButton 场景 target/fileLink/row.path）。
 import { t, closeRadixMenu, itemsOf, itemText, rpc, errText } from '../core.js';
 import { getConfig } from '../core.js';
+import { COPY_ABS_TEXTS, NO_APPS_TEXTS } from '../locales/host-texts.js';
 import { showToast } from '../ui.js';
 
-const COPY_ABS_TEXTS = ['复制绝对路径', 'Copy absolute path'];
-const NO_APPS_TEXTS = ['未找到可用 App', 'No apps found'];
+// 官方菜单项“复制绝对路径 / 未找到可用 App”（i18n 键 fileActions.copyAbsolutePath /
+// chat.previewCards.noOpenApps）的各语言文案，见 locales/host-texts.js
+// （ja/ko/ru 原本未覆盖，维持原状）
 
 // lucide 图标：app-window（默认应用打开）/ folder-open（打开所在目录）
 const ICON_OPEN_DEFAULT = [

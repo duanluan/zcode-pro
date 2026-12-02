@@ -3,6 +3,10 @@
 // 数据来自官方 model_usage（Token 调试同源，含首 token 时机），按“本条提问到
 // 下一条提问”的区间归属到回答行；只统计主轮请求，辅助小调用不计。
 import { t, rpc, getConfig, isZhLocale, isCjkLocale, uiLocale } from '../core.js';
+import { YESTERDAY_WORDS, DAY_FIRST, DOT_TIME_LOCALES } from '../locales/host-texts.js';
+
+// “昨天”判定词（各语言见 locales/host-texts.js）拼成忽略大小写的正则
+const YESTERDAY_RE = new RegExp(YESTERDAY_WORDS.join('|'), 'i');
 
 let enabled = true;
 let rounds = []; // 官方主轮请求 [{idx, at, in, out, cacheRead, genMs, tps…}] 按完成时间升序
@@ -160,14 +164,21 @@ function datePair(nums, loc) {
   const [a, b] = nums;
   if (a > 12) return [b, a]; // 大于 12 的只能是日
   if (b > 12) return [a, b];
-  return loc === 'ru-RU' ? [b, a] : [a, b]; // 俄语是日.月，其余界面是月/日
+  // 日在前的语言见 locales/host-texts.js 的 DAY_FIRST（Intl 短日期核对过），其余界面是月/日
+  return DAY_FIRST.includes(loc) ? [b, a] : [a, b];
 }
 function rowTimeTs(text) {
   const now = new Date();
   const raw = String(text || '').trim();
   if (!raw) return null;
-  // 时间可能带前置或后置的 AM/PM、午前/午後、오전/오후（韩语是“오후 5:41”）
-  const m = raw.match(/(?:(AM|PM|午前|午後|오전|오후)\s*)?(\d{1,2}):(\d{2})(?:\s*(AM|PM|午前|午後|오전|오후))?/i);
+  // 时间可能带前置或后置的 AM/PM、午前/午後、오전/오후（韩语是“오후 5:41”）；
+  // 印尼语的时间分隔符是点（Intl id-ID 输出“15.41”，十语里仅此一家）——只在
+  // DOT_TIME_LOCALES（见 locales/host-texts.js）里的语言下按点分兜底，
+  // 避免把 ru 的“21.10”日期误当时间
+  let m = raw.match(/(?:(AM|PM|午前|午後|오전|오후)\s*)?(\d{1,2}):(\d{2})(?:\s*(AM|PM|午前|午後|오전|오후))?/i);
+  if (!m && DOT_TIME_LOCALES.includes(uiLocale())) {
+    m = raw.match(/(?:(AM|PM|午前|午後|오전|오후)\s*)?(\d{1,2})\.(\d{2})(?:\s*(AM|PM|午前|午後|오전|오후))?/i);
+  }
   if (!m) return null;
   const marker = (m[1] || m[4] || '').toLowerCase();
   let hour = +m[2];
@@ -175,8 +186,8 @@ function rowTimeTs(text) {
   if (marker === 'pm' || marker === '午後' || marker === '오후') { if (hour < 12) hour += 12; }
   else if (marker) { if (hour === 12) hour = 0; }
   const timeText = (raw.slice(0, m.index) + ' ' + raw.slice(m.index + m[0].length)).trim();
-  // 昨天/昨日/어제/Вчера：官方在时间前加语言对应的“昨天”
-  if (/昨天|昨日|Yesterday|어제|Вчера/i.test(timeText)) {
+  // 官方在时间前加语言对应的“昨天”（各语言判定词见 locales/host-texts.js）
+  if (YESTERDAY_RE.test(timeText)) {
     const y = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
     return new Date(y.getFullYear(), y.getMonth(), y.getDate(), hour, minute).getTime();
   }

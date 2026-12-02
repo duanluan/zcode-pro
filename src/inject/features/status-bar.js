@@ -4,7 +4,11 @@
 // 回退本地聚合。数据 2 秒刷新一次；上下文占用读官方输入框工具栏的窗口显示
 //（“已用 497,101 / 总量 1,000,000”），按官方同款格式渲染。
 import { t, rpc, getConfig, isZhLocale, isCjkLocale, DEFAULT_STATUS_ITEMS } from '../core.js';
+import { CTX_WORDS } from '../locales/host-texts.js';
 import { ensureStyle } from '../ui.js';
+
+// 上下文显示的判定词（各语言见 locales/host-texts.js）拼成忽略大小写的正则
+const CTX_WORD_RE = new RegExp(CTX_WORDS.join('|'), 'i');
 
 let enabled = true;
 let items = DEFAULT_STATUS_ITEMS.map((x) => ({ ...x }));
@@ -88,13 +92,16 @@ function selectedSessionId() {
 // 官方输入框工具栏的上下文显示：title 形如“上下文已用 61,400 / 总量 1,000,000”，
 // 解析出已用与总量；读不到返回 null（ctx 项回退按会话记录估算 token 数）。
 // 各语言模板不同：en“Context usage 61,400 of 1,000,000”、ja“コンテキスト使用量
-// 61,400 / 1,000,000”、ko 总量在前“컨텍스트 사용량 1,000,000 중 61,400”、
-// ru“Использование контекста: 61,400 из 1,000,000”。模板只有两个数，按大小
-// 取小的为已用，兼容韩语的倒序。
+// 61,400 / 1,000,000”、ko/hi 总量在前（“컨텍스트 사용량 1,000,000 중 61,400”、
+// “कॉन्टेक्स्ट उपयोग: 10,00,000 में से 61,400”）、ru“Использование контекста:
+// 61 400 из 1 000 000”、es/pt“Uso de contexto: 61.400 de 1.000.000”、
+// id“Penggunaan konteks: 61.400 dari 1.000.000”、tr“Bağlam kullanımı: 61.400 / 1.000.000”。
+// 模板只有两个数，按大小取小的为已用，兼容 ko/hi 的倒序。
 function parseCtxTitle(text) {
-  if (!/上下文|context|コンテキスト|컨텍스트|контекст/i.test(text)) return null;
-  // 数字分隔符跟随 Intl.NumberFormat：en/zh/ja 用逗号，ru/ko 用空格（含 NBSP）
-  const nums = [...String(text).matchAll(/\d[\d,\s\u00A0\u202F\u2009']*/g)]
+  if (!CTX_WORD_RE.test(text)) return null;
+  // 数字分隔符跟随 Intl.NumberFormat：en/zh/ja 用逗号，ru/ko 用空格（含 NBSP），
+  // es/pt/id/tr 用点，hi 用印度分组逗号
+  const nums = [...String(text).matchAll(/\d[\d,.\s   ']*/g)]
     .map((m) => Number(m[0].replace(/[^\d]/g, '')));
   if (nums.length < 2) return null;
   const used = Math.min(nums[0], nums[1]);

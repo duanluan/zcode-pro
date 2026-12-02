@@ -3,7 +3,7 @@
 // 时按 id 批量查任务索引（/task-statuses）；查不到名字就保留原 ID 文本，仍然可点。
 // 只改纯文本节点：代码块/链接/按钮/输入框/自家已处理节点不动；流式输出中的行
 // 先跳过（文本还在变，等渲染完成后整行补处理），避免与应用重绘互相干扰。
-import { rpc, t, getConfig } from '../core.js';
+import { rpc, t, getConfig, isTurnStreaming } from '../core.js';
 import { ensureStyle, showToast } from '../ui.js';
 
 const CONV = '[class*="@md/conversation"]';
@@ -52,7 +52,7 @@ function processTextNode(node) {
   if (!el || el.closest(SKIP_SEL)) { doneNodes.add(node); return; }
   // 流式输出中的行文本还在变，等渲染完成再处理（不记已处理，行收尾时补）
   const row = el.closest('[class*="-row"]');
-  if (row && row.querySelector('[data-is-streaming]')) { streamingRows.add(row); return; }
+  if (row && isTurnStreaming(row)) { streamingRows.add(row); return; }
   const ms = matchIds(text);
   if (!ms.length) { doneNodes.add(node); return; }
   doneNodes.add(node);
@@ -74,14 +74,14 @@ function walkTexts(root, out) {
   for (let n; (n = walker.nextNode());) out.push(n);
 }
 
-// 流式结束的行补处理：结束信号（[data-is-streaming] 摘除）本身是一次 DOM 变动，
+// 流式结束的行补处理：结束信号（chat-loading 摘除）本身是一次 DOM 变动，
 // 观察器回调里调到这里检查；行已经不在 DOM 就出队
 function flushStreamingRows() {
   if (!streamingRows.size) return;
   const nodes = [];
   for (const row of [...streamingRows]) {
     if (!row.isConnected) { streamingRows.delete(row); continue; }
-    if (row.querySelector('[data-is-streaming]')) continue;
+    if (isTurnStreaming(row)) continue;
     streamingRows.delete(row);
     walkTexts(row, nodes);
   }

@@ -1,7 +1,11 @@
 // 技能清单检查：扫描本地与插件技能，按 ZCode 注入清单的条目格式拼出完整清单，
-// 统计字符数是否超出 skills.metadataBudget（超预算时 ZCode 会把清单降级成仅名称）。
+// 统计字符数是否超出 skills.metadataBudget（超预算时 ZCode 会把清单降级成
+// “名称+别名+路径”形态）。
 // 条目格式、描述 250 字符截断、默认预算 20000 均于 2026-10-28 反查 ZCode 程序
-// （resources/glm/zcode.cjs 的 buildSkillsContent/formatSkillLine）核对，升级后需复核。
+// （resources/glm/zcode.cjs 的 buildSkillsContent/formatSkillLine）核对；
+// 2026-12-02 对 4.1.2 的 zcode.cjs 重新反查：表头、条目格式 `- 名称: 描述 (file: 路径)`、
+// `description - whenToUse` 合并后 slice(0,249)+'...' 截断、(also loadable as) 后缀、
+// qualifiedName 排序、metadataBudget 默认 2e4 全部一致，无需改动。
 // 估算只要够判断超没超预算即可，不要求与程序逐字符一致（frontmatter 续行的
 // 折叠方式等按常规处理）。
 import { readdirSync, readFileSync, existsSync } from 'node:fs';

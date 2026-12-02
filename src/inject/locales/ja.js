@@ -1,4 +1,4 @@
-// zcode-pro 界面日语文案（键与 core.js 的 zh 字典一致）
+// zcode-pro 界面日语文案（键与 locales/zh.js 一致）
 const ja = {
   "settingsTitle": "ZCode Pro",
   "tabFeatures": "機能",
@@ -994,6 +994,7 @@ export const jaErrors = {
   "title-gen-thinking": "タイトル生成モデルが思考で出力上限を使い切り、タイトルを返しませんでした",
   "title-gen-timeout": "タイトル生成モデルのリクエストがタイムアウトしました",
   "title-gen-no-title": "タイトル生成モデルが使用可能なタイトルを返しませんでした",
+  "headroom-restore": "プロキシチェーンからプロバイダーを復元できませんでした（headroom.json を確認してください）",
   "headroom-provider-config": "ZCode プロバイダー設定が見つかりません（v2/config.json）"
 };
 
