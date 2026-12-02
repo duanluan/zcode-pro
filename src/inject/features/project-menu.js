@@ -11,6 +11,7 @@
 //   - 自定义别名与切换文件夹不再注入：官方“编辑项目”已支持改名与多目录增删
 //   （迁移存量别名见 alias-migration.js；旧结构下两项照旧注入）
 import { rpc, getConfig, itemsOf, itemText, isNewProjectSidebar, t } from '../core.js';
+import { REMOVE_TEXTS } from '../locales/host-texts.js';
 import { showToast } from '../ui.js';
 import { copyToClipboard } from './copy-path.js';
 import { appendAliasItem } from './alias.js';
@@ -18,7 +19,8 @@ import { appendRelocateItem } from './relocate-dialog.js';
 import { appendOpenFolderItem } from './open-folder.js';
 import { appendCopyPathItem } from './copy-path.js';
 
-const REMOVE_TEXTS = ['移除', 'Remove'];
+// 官方“移除…”菜单项（i18n 键 projectManagement.removeOne）的各语言文案前缀，
+// 见 locales/host-texts.js（ja/ko/ru 原本未覆盖，维持原状）
 
 // data-testid 实测格式为 "<前缀>-<绝对路径>"（如 workspace-close-/home/x/y），
 // 也兼容 ":"、"=" 等分隔符与 Windows 盘符路径。

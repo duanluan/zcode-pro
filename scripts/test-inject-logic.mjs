@@ -5,8 +5,9 @@
 // 做法：被测函数大多是模块内私有函数（没 export），没法直接 import。这里按
 // 函数名从源文件截出完整源码（按括号配对找起止位置，字符串/模板串/注释/
 // 正则里的括号会跳过），拼进 new Function 的函数体里执行，DOM、t()、
-// isZhLocale()、rpc 等换成测试里的假实现。截取或装配失败时对应断言报 FAIL
-// 并跳过，不中断整个测试。
+// isZhLocale()、rpc 等换成测试里的假实现。截取也支持 const（含 export const）；
+// 跨文件常量（locales/host-texts.js 的语言表等）单独截出，按依赖顺序拼在
+// 被测函数前面。截取或装配失败时对应断言报 FAIL 并跳过，不中断整个测试。
 //
 // 各断言对应的源码行为：
 // - turn-usage.js scan() 的区间归属（假 DOM 跑真实 scan）：每条回答拥有
@@ -27,6 +28,9 @@
 // - taskOrder.mjs spliceSubset：拖动子集按新顺序插回其原有最小位置，未拖动
 //   的键保持相对次序。任务里写的是 session-switch.js，实际函数在 host 的
 //   taskOrder.mjs（session-switch.js 里没有 spliceSubset），这里测真实现。
+// - core.js isTurnStreaming：行所属 assistant-turn 包装层里有 chat-loading 即在
+//   流式；没有包装层按不在流式处理（4.1.2 的流式判定，替代已移除的
+//   data-is-streaming）。
 //
 // 没测的部分：
 // - attentionList 的弹窗合并顺序：要再造一套 wsRunningKeys 的运行状态才有
@@ -162,7 +166,7 @@ function extractBinding(src, name, mask) {
     const end = matchPair(src, mask, i, '{', '}');
     return end < 0 ? null : src.slice(start, end + 1);
   }
-  const cRe = new RegExp('(?:^|[\\n;,{}])\\s*const\\s+' + name + '\\s*=');
+  const cRe = new RegExp('(?:^|[\\n;,{}])\\s*(?:export\\s+)?const\\s+' + name + '\\s*=');
   const cm = cRe.exec(src);
   if (!cm) return null;
   const start = cm.index + cm[0].lastIndexOf('const');
@@ -220,22 +224,27 @@ class FakeEl {
   }
   querySelectorAll(sel) { return collectMatches(this.children, sel); }
   querySelector(sel) { return this.querySelectorAll(sel)[0] || null; }
+  closest(sel) {
+    for (let el = this; el; el = el.parentElement) if (selMatches(el, sel)) return el;
+    return null;
+  }
 }
 
 // 只支持被测代码用到的选择器形态：tag、[attr]、[attr="v"]、[attr^="v"]、
-// [attr$="v"]，以及逗号并列
+// [attr$="v"]、[attr*="v"]，以及逗号并列
 function selMatches(el, sel) {
   const m = /^([a-zA-Z][\w-]*)?((?:\[[^\]]*\])*)$/.exec(sel);
   if (!m) return false;
   if (m[1] && el.tagName !== m[1].toUpperCase()) return false;
   for (const g of m[2].match(/\[[^\]]*\]/g) || []) {
-    const am = /^([\w-]+)(?:([\^$]?=)"([\s\S]*)")?$/.exec(g.slice(1, -1));
+    const am = /^([\w-]+)(?:([\^$*]?=)"([\s\S]*)")?$/.exec(g.slice(1, -1));
     if (!am) return false;
     const v = el.getAttribute(am[1]);
     if (v == null) return false;
     if (am[2] === '=' && v !== am[3]) return false;
     if (am[2] === '^=' && !v.startsWith(am[3])) return false;
     if (am[2] === '$=' && !v.endsWith(am[3])) return false;
+    if (am[2] === '*=' && !v.includes(am[3])) return false;
   }
   return true;
 }
@@ -268,12 +277,14 @@ const turnSrc = readSrc('../src/inject/features/turn-usage.js');
 const sbSrc = readSrc('../src/inject/features/status-bar.js');
 const ssSrc = readSrc('../src/inject/features/session-switch.js');
 const coreSrc = readSrc('../src/inject/core.js');
+const htSrc = readSrc('../src/inject/locales/host-texts.js');
 const acSrc = readSrc('../src/inject/features/auto-continue.js');
 const toSrc = readSrc('../src/host/taskOrder.mjs');
 const turnMask = makeMask(turnSrc);
 const sbMask = makeMask(sbSrc);
 const ssMask = makeMask(ssSrc);
 const coreMask = makeMask(coreSrc);
+const htMask = makeMask(htSrc);
 const acMask = makeMask(acSrc);
 const toMask = makeMask(toSrc);
 
@@ -315,10 +326,30 @@ const isLocalPathSrc = extractBinding(ssSrc, 'isLocalPath', ssMask);
 assert(!!isLocalPathSrc, '截取 session-switch.js isLocalPath 成功');
 const normalizeUiLocaleSrc = extractBinding(coreSrc, 'normalizeUiLocale', coreMask);
 assert(!!normalizeUiLocaleSrc, '截取 core.js normalizeUiLocale 成功');
-const renameLabelsSrc = extractBinding(coreSrc, 'RENAME_LABELS', coreMask);
-assert(!!renameLabelsSrc, '截取 core.js RENAME_LABELS 成功');
+const renameTaskMapSrc = extractBinding(htSrc, 'RENAME_LABELS_MAP', htMask);
+assert(!!renameTaskMapSrc, '截取 host-texts.js RENAME_LABELS_MAP 成功');
+const renameLabelsSrc = extractBinding(htSrc, 'RENAME_LABELS', htMask);
+assert(!!renameLabelsSrc, '截取 host-texts.js RENAME_LABELS 成功');
 const isRenameLabelSrc = extractBinding(coreSrc, 'isRenameLabel', coreMask);
 assert(!!isRenameLabelSrc, '截取 core.js isRenameLabel 成功');
+const isTurnStreamingSrc = extractBinding(coreSrc, 'isTurnStreaming', coreMask);
+assert(!!isTurnStreamingSrc, '截取 core.js isTurnStreaming 成功');
+const dayFirstSrc = extractBinding(htSrc, 'DAY_FIRST', htMask);
+assert(!!dayFirstSrc, '截取 host-texts.js DAY_FIRST 成功');
+const dotTimeSrc = extractBinding(htSrc, 'DOT_TIME_LOCALES', htMask);
+assert(!!dotTimeSrc, '截取 host-texts.js DOT_TIME_LOCALES 成功');
+const yesterdayWordsMapSrc = extractBinding(htSrc, 'YESTERDAY_WORDS_MAP', htMask);
+assert(!!yesterdayWordsMapSrc, '截取 host-texts.js YESTERDAY_WORDS_MAP 成功');
+const yesterdayWordsSrc = extractBinding(htSrc, 'YESTERDAY_WORDS', htMask);
+assert(!!yesterdayWordsSrc, '截取 host-texts.js YESTERDAY_WORDS 成功');
+const yesterdayReSrc = extractBinding(turnSrc, 'YESTERDAY_RE', turnMask);
+assert(!!yesterdayReSrc, '截取 turn-usage.js YESTERDAY_RE 成功');
+const ctxWordsMapSrc = extractBinding(htSrc, 'CTX_WORDS_MAP', htMask);
+assert(!!ctxWordsMapSrc, '截取 host-texts.js CTX_WORDS_MAP 成功');
+const ctxWordsSrc = extractBinding(htSrc, 'CTX_WORDS', htMask);
+assert(!!ctxWordsSrc, '截取 host-texts.js CTX_WORDS 成功');
+const ctxWordReSrc = extractBinding(sbSrc, 'CTX_WORD_RE', sbMask);
+assert(!!ctxWordReSrc, '截取 status-bar.js CTX_WORD_RE 成功');
 const acDefaultsSrc = extractBinding(acSrc, 'DEFAULTS', acMask);
 assert(!!acDefaultsSrc, '截取 auto-continue.js DEFAULTS 成功');
 const acCompileSrc = extractBinding(acSrc, 'compile', acMask);
@@ -369,6 +400,11 @@ function makeTurnBundle() {
       "let lastSid = '';",
       "let turnCfg = [{ id: 'turnIn', on: true }, { id: 'turnOut', on: true }, { id: 'turnTps', on: true }, { id: 'turnCache', on: true }];",
       fmtSrc,
+      dayFirstSrc,
+      dotTimeSrc,
+      yesterdayWordsMapSrc,
+      yesterdayWordsSrc,
+      yesterdayReSrc,
       datePairSrc,
       rowTimeTsSrc,
       findRowsSrc,
@@ -397,7 +433,8 @@ const tickStub = () => { tickState.calls++; };
 
 // 2. rowTimeTs：五种界面语言的时间形态 + 跨年回拨（假 Date 固定在 2026-06-15 12:00）
 run('rowTimeTs', () => {
-  if (!rowTimeTsSrc) return;
+  if (!rowTimeTsSrc || !datePairSrc || !dayFirstSrc || !dotTimeSrc
+    || !yesterdayWordsMapSrc || !yesterdayWordsSrc || !yesterdayReSrc) return;
   const FIXED = new Date(2026, 5, 15, 12, 0, 0).getTime();
   class FakeDate extends Date {
     constructor(...a) { super(...(a.length ? a : [FIXED])); }
@@ -405,7 +442,9 @@ run('rowTimeTs', () => {
   const locState = { loc: 'zh-CN' };
   let rt = null;
   try {
-    rt = new Function('Date', 'uiLocale', datePairSrc + '\n' + rowTimeTsSrc + '\nreturn rowTimeTs;')(FakeDate, () => locState.loc);
+    rt = new Function('Date', 'uiLocale',
+      dayFirstSrc + '\n' + dotTimeSrc + '\n' + yesterdayWordsMapSrc + '\n' + yesterdayWordsSrc + '\n'
+      + yesterdayReSrc + '\n' + datePairSrc + '\n' + rowTimeTsSrc + '\nreturn rowTimeTs;')(FakeDate, () => locState.loc);
   } catch (err) {
     assert(false, '装配 rowTimeTs 失败: ' + (err && err.message));
     return;
@@ -421,6 +460,15 @@ run('rowTimeTs', () => {
   assert(rt('Вчера 18:16') === at(2026, 5, 14, 18, 16), '俄语 Вчера 形态');
   locState.loc = 'ko-KR';
   assert(rt('어제 오후 5:41') === at(2026, 5, 14, 17, 41), '韩语 어제/오후 形态');
+  assert(rt('Ayer 18:16') === at(2026, 5, 14, 18, 16), '西语 Ayer 形态');
+  assert(rt('Ontem 18:16') === at(2026, 5, 14, 18, 16), '葡语 Ontem 形态');
+  assert(rt('Kemarin 18:16') === at(2026, 5, 14, 18, 16), '印尼语 Kemarin 形态');
+  assert(rt('कल 18:16') === at(2026, 5, 14, 18, 16), '印地语 कल 形态');
+  assert(rt('Dün 18:16') === at(2026, 5, 14, 18, 16), '土耳其语 Dün 形态');
+  locState.loc = 'id-ID';
+  assert(rt('15.41') === at(2026, 5, 15, 15, 41), '印尼语点分时间');
+  assert(rt('12/5 15.41') === at(2026, 4, 12, 15, 41), '印尼语日/月 + 点分时间');
+  assert(rt('21.10, 17:41') === at(2025, 9, 21, 17, 41), '印尼语点分日期 + 冒号时间（冒号优先）');
   locState.loc = 'zh-CN';
   assert(rt('1/1 08:30') === at(2026, 0, 1, 8, 30), '月日形态（过去的日子不回拨）');
   assert(rt('12/25 17:41') === at(2025, 11, 25, 17, 41), '月日形态（未来的日子回拨上一年）');
@@ -496,12 +544,14 @@ run('fmtNum/fmtTokens', () => {
   assert(fmtTokens(1e9) === '1.0B', 'fmtTokens 1.0B');
 });
 
-// 上下文 title 的五种语言形态：韩语总量在前，其余已用在前；非上下文 title 返回 null
+// 上下文 title 的多语言形态：ko/hi 总量在前，其余已用在前；es/pt/id/tr 千位是点；
+// 非上下文 title 返回 null
 run('parseCtxTitle', () => {
-  if (!parseCtxTitleSrc) return;
+  if (!parseCtxTitleSrc || !ctxWordsMapSrc || !ctxWordsSrc || !ctxWordReSrc) return;
   let parse = null;
   try {
-    parse = new Function(parseCtxTitleSrc + '\nreturn parseCtxTitle;')();
+    parse = new Function(ctxWordsMapSrc + '\n' + ctxWordsSrc + '\n' + ctxWordReSrc + '\n'
+      + parseCtxTitleSrc + '\nreturn parseCtxTitle;')();
   } catch (err) {
     assert(false, '装配 parseCtxTitle 失败: ' + (err && err.message));
     return;
@@ -514,14 +564,20 @@ run('parseCtxTitle', () => {
   eq('Context usage 61,400 of 1,000,000', 61400, 1000000);
   eq('コンテキスト使用量 61,400 / 1,000,000', 61400, 1000000);
   eq('컨텍스트 사용량 1,000,000 중 61,400', 61400, 1000000);
-  eq('Использование контекста: 61\u00A0400 из 1\u00A0000\u00A0000', 61400, 1000000);
+  eq('Использование контекста: 61 400 из 1 000 000', 61400, 1000000);
   eq('Использование контекста: 61 400 из 1 000 000', 61400, 1000000);
+  eq('Uso de contexto: 61.400 de 1.000.000', 61400, 1000000);
+  eq('Uso de contexto: 61.400 de 1.000.000', 61400, 1000000); // pt 同 es 模板
+  eq('Penggunaan konteks: 61.400 dari 1.000.000', 61400, 1000000);
+  eq('कॉन्टेक्स्ट उपयोग: 10,00,000 में से 61,400', 61400, 1000000);
+  eq('Bağlam kullanımı: 61.400 / 1.000.000', 61400, 1000000);
   assert(parse('没有数字的上下文') === null && parse('Current task 1 of 2') === null, '非上下文或数字不足返回 null');
 });
 
 // 1 + 3 的 DOM 部分：假 DOM 跑真实 scan，验区间归属与注入内容
 run('scan', () => {
-  if (!fmtSrc || !rowTimeTsSrc || !findRowsSrc || !curSidSrc || !injectRowSrc || !scanSrc) return;
+  if (!fmtSrc || !rowTimeTsSrc || !findRowsSrc || !curSidSrc || !injectRowSrc || !scanSrc
+    || !dayFirstSrc || !dotTimeSrc || !yesterdayWordsMapSrc || !yesterdayWordsSrc || !yesterdayReSrc) return;
   const fdoc = makeDoc();
   let bun = null;
   try {
@@ -844,24 +900,70 @@ run('界面语言归一', () => {
   assert(n('ko-KR') === 'ko-KR' && n('ko') === 'ko-KR', '韩语变体归一到 ko-KR');
   assert(n('ru-RU') === 'ru-RU' && n('ru') === 'ru-RU', '俄语变体归一到 ru-RU');
   assert(n('en-US') === 'en-US' && n('en-GB') === 'en-US', '英语变体归一到 en-US');
+  assert(n('es-ES') === 'es-ES' && n('es') === 'es-ES', '西语变体归一到 es-ES');
+  assert(n('pt-BR') === 'pt-BR' && n('pt') === 'pt-BR', '葡语变体归一到 pt-BR');
+  assert(n('id-ID') === 'id-ID' && n('id') === 'id-ID', '印尼语变体归一到 id-ID');
+  assert(n('hi-IN') === 'hi-IN' && n('hi') === 'hi-IN', '印地语变体归一到 hi-IN');
+  assert(n('tr-TR') === 'tr-TR' && n('tr') === 'tr-TR', '土耳其语变体归一到 tr-TR');
   assert(n('fr-FR') === '' && n('system') === '' && n('') === '' && n(null) === '', '未支持语言、system、空值返回空串');
 });
 
-// 6. 官方“重命名任务”菜单项的五种语言标签：右键菜单注入与改名弹窗预填都靠它
+// 6. 官方“重命名任务”菜单项的语言标签（十种）：右键菜单注入与改名弹窗预填都靠它
 run('重命名菜单标签', () => {
-  if (!renameLabelsSrc || !isRenameLabelSrc) return;
+  if (!renameTaskMapSrc || !renameLabelsSrc || !isRenameLabelSrc) return;
   let f = null;
   try {
-    f = new Function(renameLabelsSrc + '\n' + isRenameLabelSrc + '\nreturn isRenameLabel;')();
+    f = new Function(renameTaskMapSrc + '\n' + renameLabelsSrc + '\n' + isRenameLabelSrc + '\nreturn isRenameLabel;')();
   } catch (err) {
     assert(false, '装配 isRenameLabel 失败: ' + (err && err.message));
     return;
   }
-  for (const label of ['重命名任务', 'Rename task', 'タスクの名前を変更', '작업 이름 바꾸기', 'Переименовать задачу']) {
+  for (const label of ['重命名任务', 'Rename task', 'タスクの名前を変更', '작업 이름 바꾸기', 'Переименовать задачу',
+    'Cambiar nombre de la tarea', 'Renomear tarefa', 'Ubah nama tugas', 'टास्क का नाम बदलें', 'Görevi yeniden adlandır']) {
     assert(f(label) === true, label + ' 能识别');
   }
   assert(f('重命名任务…') === true && f('  Rename task  ') === true, '允许尾随省略号与空白');
   assert(f('归档任务') === false && f('Rename group') === false && f('Переименовать группу') === false && f('') === false, '其它菜单项不误判');
+});
+
+// 7. 流式判定 isTurnStreaming（core.js）：行所属 assistant-turn 包装层里有
+// chat-loading 即在流式；没有包装层按不在流式处理
+run('isTurnStreaming', () => {
+  if (!isTurnStreamingSrc) return;
+  let f = null;
+  try {
+    f = new Function(isTurnStreamingSrc + '\nreturn isTurnStreaming;')();
+  } catch (err) {
+    assert(false, '装配 isTurnStreaming 失败: ' + (err && err.message));
+    return;
+  }
+  const mkTurn = (streaming) => {
+    const turn = new FakeEl('div');
+    turn.setAttribute('class', 'group/assistant-turn');
+    if (streaming) {
+      const load = new FakeEl('span');
+      load.setAttribute('data-testid', 'chat-loading');
+      turn.append(load);
+    }
+    return turn;
+  };
+  const mkRow = (turn) => {
+    const row = new FakeEl('div');
+    row.setAttribute('class', 'group/assistant-row');
+    turn.append(row);
+    return row;
+  };
+  assert(f(mkRow(mkTurn(true))) === true, '加载标记在场：在流式');
+  assert(f(mkRow(mkTurn(false))) === false, '回合已收尾：不在流式');
+  const orphan = new FakeEl('div');
+  orphan.setAttribute('class', 'group/assistant-row');
+  assert(f(orphan) === false, '没有 turn 包装层：按不在流式处理');
+  const doc = new FakeEl('div');
+  const idleTurn = mkTurn(false);
+  const busyTurn = mkTurn(true);
+  doc.append(idleTurn, busyTurn);
+  assert(f(mkRow(idleTurn)) === false, '别的回合流式不影响本行');
+  assert(f(mkRow(busyTurn)) === true, '包装层里有标记的行判在流式');
 });
 
 // 7. 自动继续的永久失败/取消识别：五种语言的报错与官方 data-error-code

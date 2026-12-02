@@ -7,15 +7,17 @@
 // 误点其他“重新加载”按钮。
 // 开关：features.pluginCardRetry（默认开）。
 import { getConfig } from '../core.js';
+import { BUTTON_TEXTS, PLUGIN_UI_FAIL_MARKERS } from '../locales/host-texts.js';
 
 const SCAN_MS = 15_000;            // 巡检周期
 const CLICK_INTERVAL_MS = 30_000;  // 两次点按的最小间隔（全局节流）
 // 中文失败文案（“插件界面加载失败”“插件界面数量已达上限”）都含“插件界面”，
-// 只认这一个词足够精确；英文面板按“plugin + 失败类词”双重判定——单独 'plugin'
-// 太宽（插件设置区文本里到处都是），会误点设置里的其他按钮。
-// 按钮文字与标记都按小写比较，兼容中英文界面。
-const BUTTON_TEXTS = ['重新加载', 'reload'];
-const markerHit = (ctx) => ctx.includes('插件界面')
+// 只认这一个词足够精确；4.1.2 新增五种语言的加载失败文案（pluginUi.loadFailed）
+// 各有一段独特措辞，直接按片段识别——这些片段连同按钮文字（pluginUi.retry /
+// extensions.launcher.reload）都在 locales/host-texts.js，比较时都按小写。
+// 英文面板按“plugin + 失败类词”双重判定——单独 'plugin' 太宽（插件设置区文本里
+// 到处都是），会误点设置里的其他按钮；它不是固定文案，留在这里。
+const markerHit = (ctx) => PLUGIN_UI_FAIL_MARKERS.some((x) => ctx.includes(x))
   || (ctx.includes('plugin') && /fail|limit|max|error|too many/.test(ctx));
 
 let lastClickAt = 0; // 全局节流：按按钮元素记冷却会被宿主重建的新元素绕过

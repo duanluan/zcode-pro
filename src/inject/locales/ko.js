@@ -1,4 +1,4 @@
-// zcode-pro 界面韩语文案（键与 core.js 的 zh 字典一致）
+// zcode-pro 界面韩语文案（键与 locales/zh.js 一致）
 const ko = {
   "settingsTitle": "ZCode Pro",
   "tabFeatures": "기능",
@@ -994,6 +994,7 @@ export const koErrors = {
   "title-gen-thinking": "제목 생성 모델이 사고 과정에서 출력 한도를 모두 사용해 제목을 반환하지 않았습니다",
   "title-gen-timeout": "제목 생성 모델 요청이 시간 초과되었습니다",
   "title-gen-no-title": "제목 생성 모델이 사용할 수 있는 제목을 반환하지 않았습니다",
+  "headroom-restore": "프록시 체인에서 공급자를 복원하지 못했습니다(headroom.json 확인)",
   "headroom-provider-config": "ZCode 공급자 구성을 찾을 수 없습니다(v2/config.json)"
 };
 

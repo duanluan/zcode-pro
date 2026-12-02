@@ -1,4 +1,4 @@
-// zcode-pro 界面俄语文案（键与 core.js 的 zh 字典一致）
+// zcode-pro 界面俄语文案（键与 locales/zh.js 一致）
 const ru = {
   "settingsTitle": "ZCode Pro",
   "tabFeatures": "Функции",
@@ -994,6 +994,7 @@ export const ruErrors = {
   "title-gen-thinking": "Модель для заголовка израсходовала весь лимит вывода на рассуждения и не вернула заголовок",
   "title-gen-timeout": "Запрос к модели для заголовка превысил время ожидания",
   "title-gen-no-title": "Модель для заголовка не вернула допустимый заголовок",
+  "headroom-restore": "Не удалось восстановить провайдеры из цепочки (проверьте headroom.json)",
   "headroom-provider-config": "Конфигурация провайдера ZCode не найдена (v2/config.json)"
 };
 

@@ -13,7 +13,7 @@
 //   并刷新锁定表，新名即刻上屏；
 // - 失败静默（一次生成失败不打扰用户），每个会话只尝试一次。
 // 扫描事件驱动（任务行相关变动去抖 300ms）+ 低频兜底轮询，选法同 title-lock。
-import { rpc, getConfig, uiLocale, t } from '../core.js';
+import { rpc, getConfig, uiLocale, t, isTurnStreaming } from '../core.js';
 import { setRowTitle, refreshPinnedTitles } from './title-lock.js';
 
 const CONV = '[class*="@md/conversation"]';
@@ -63,7 +63,7 @@ function assistantText() {
   // 只取非流式中的回答——流式里的半截文本不是完整任务描述；取最后一条
   // 完整的（等待窗口内若已有多轮，最新回答最能概括任务）
   const els = [...document.querySelectorAll('[class*="@md/conversation"] [class*="assistant-row"]')]
-    .filter((e) => !e.querySelector('[data-is-streaming]'));
+    .filter((e) => !isTurnStreaming(e));
   const last = els[els.length - 1];
   if (!last) return '';
   const text = (last.innerText || '').replace(URL_RE, '').trim();
