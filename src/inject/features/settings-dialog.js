@@ -620,6 +620,10 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
       const explicitTab = typeof initialTab === 'string' && initialTab ? initialTab : '';
       const tabMemory = readTabMemory(SETTINGS_TAB_KEY);
       let activeTab = explicitTab || (typeof tabMemory.last === 'string' ? tabMemory.last : '') || 'features';
+      // 旧版把 vision/headroom/rtk 记成一级 tab（外部直达调用传旧值也一样）：
+      // 三个页并入“插件”一级页后，按旧值落到对应的二级页签
+      const legacyPluginSub = ['vision', 'headroom', 'rtk'].includes(activeTab) ? activeTab : '';
+      if (legacyPluginSub) activeTab = 'plugins';
       // 二级 tab 栏（外观 / 行为各一条）：登记后统一放到滚动区上方的固定区
       const subTabBars = {};
 // 二级 tab 记忆：每页一条 key（styles / agents / proxy），默认值保持原行为
@@ -735,14 +739,16 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
       const paneProxy = h('div', { role: 'tabpanel', style: 'display:none' });
       const paneSync = h('div', { role: 'tabpanel', style: 'display:none' });
       const paneImport = createSessionImportPane();
-      const paneVision = h('div', { role: 'tabpanel', style: 'display:none' });
-      const paneRtk = h('div', { role: 'tabpanel', style: 'display:none' });
-      const paneHeadroom = h('div', { role: 'tabpanel', style: 'display:none' });
+      const paneVision = h('div', { role: 'tabpanel', class: 'mt-2', style: 'display:none' });
+      const paneRtk = h('div', { role: 'tabpanel', class: 'mt-2', style: 'display:none' });
+      const paneHeadroom = h('div', { role: 'tabpanel', class: 'mt-2', style: 'display:none' });
+      // “插件”一级页：Vision / Headroom / rtk 三个原一级页并入它的二级页签
+      const panePlugins = h('div', { role: 'tabpanel', style: 'display:none' });
       const paneAutoContinue = h('div', { role: 'tabpanel', style: 'display:none' });
       const paneTitleGen = h('div', { role: 'tabpanel', style: 'display:none' });
       const paneTranslate = h('div', { role: 'tabpanel', style: 'display:none' });
       const paneDebug = h('div', { role: 'tabpanel', style: 'display:none' });
-      const panes = { features: paneFeatures, shortcuts: paneShortcuts, styles: paneStyles, perf: panePerf, agents: paneAgents, proxy: paneProxy, sync: paneSync, import: paneImport, vision: paneVision, translate: paneTranslate, headroom: paneHeadroom, rtk: paneRtk, debug: paneDebug };
+      const panes = { features: paneFeatures, shortcuts: paneShortcuts, styles: paneStyles, perf: panePerf, agents: paneAgents, proxy: paneProxy, sync: paneSync, import: paneImport, plugins: panePlugins, translate: paneTranslate, debug: paneDebug };
       // 一级 tab 顺序：功能 → 外观 → 行为 → 性能 → 快捷键 → 代理/同步/插件页
       const tabDefs = [
         ['features', L.tabFeatures],
@@ -754,9 +760,7 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
         ['sync', L.tabSync],
         ['translate', L.tabTranslate],
         ...(config.features.sessionImport !== false ? [['import', L.tabImport]] : []),
-        ['vision', L.tabVision],
-        ['headroom', L.tabHeadroom],
-        ['rtk', L.tabRtk],
+        ['plugins', L.tabPlugins],
         // “调试”标签页只对开发模式生效的用户显示（配置开关或 ZCODEPRO_DEV=1），
         // 普通用户不可见
         ...(config.devMode === true || config.devActive === true ? [['debug', L.tabDebug]] : []),
@@ -861,6 +865,38 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
       openSettingsHandle = { el: content.closest('.zcodepro-overlay') || content, close };
       // 记忆的 tab 可能已不存在（版本升级删了某页、导入会话被关掉等）：退回“功能”
       activeTab = tabDefs.some(([id]) => id === activeTab) ? activeTab : 'features';
+      // —— “插件”一级页的二级 tab：Vision / Headroom / rtk（原三个一级页并入） ——
+      // 结构与“代理”页一致：二级栏登记进 subTabBars 随一级切换显隐；二级选择
+      // 记进 subMemory，下次打开回原位
+      const PLUGINS_SUBS = ['vision', 'headroom', 'rtk'];
+      const wantedPluginsSub = (initialTab === 'plugins' && PLUGINS_SUBS.includes(initialSub))
+        ? initialSub : (legacyPluginSub || savedSub('plugins', ''));
+      let pluginsSubTab = PLUGINS_SUBS.includes(wantedPluginsSub) ? wantedPluginsSub : 'vision';
+      const pluginsSubTablist = h('div', { role: 'tablist', 'aria-orientation': 'horizontal', class: 'zcodepro-tablist' });
+      const renderPluginsSubTabs = () => pluginsSubTablist.replaceChildren(...[
+        ['vision', L.tabVision],
+        ['headroom', L.tabHeadroom],
+        ['rtk', L.tabRtk],
+      ].map(([id, label]) => h('button', {
+        type: 'button', role: 'tab', class: 'zcodepro-tab',
+        'aria-selected': String(pluginsSubTab === id),
+        'data-state': pluginsSubTab === id ? 'active' : 'inactive',
+        onClick: () => showPluginsSub(id),
+      }, label)));
+      const showPluginsSub = (id) => {
+        pluginsSubTab = id;
+        rememberSub('plugins', id);
+        paneVision.style.display = id === 'vision' ? '' : 'none';
+        paneHeadroom.style.display = id === 'headroom' ? '' : 'none';
+        paneRtk.style.display = id === 'rtk' ? '' : 'none';
+        renderPluginsSubTabs();
+      };
+      renderPluginsSubTabs();
+      subTabBars.plugins = pluginsSubTablist;
+      panePlugins.append(pluginsSubTablist, paneVision, paneHeadroom, paneRtk);
+      paneVision.style.display = pluginsSubTab === 'vision' ? '' : 'none';
+      paneHeadroom.style.display = pluginsSubTab === 'headroom' ? '' : 'none';
+      paneRtk.style.display = pluginsSubTab === 'rtk' ? '' : 'none';
       // 注意：真正的首次切换推迟到 onMount 末尾（所有 pane 都建好并 append 之后）。
       // 这里只渲染一次 tab 按钮，避免内容区在 pane 未就绪时切过去留下空白。
 
@@ -4299,6 +4335,7 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
                 h('span', { class: 'text-ui-xs font-medium text-foreground-subtle', title: L.headroomIntervalDesc }, L.headroomInterval),
                 hrIntervalField.el,
                 h('span', { class: 'w-4 text-ui-xs text-foreground-subtle' }, L.headroomSecUnit))),
+            h('p', { class: 'px-2.5 pb-1.5 text-ui-xs/relaxed text-foreground-subtle' }, L.headroomPowerDesc),
             hrPwrHint),
           h('div', { class: 'mt-2 rounded-xl border border-border p-1' }, hrSerenaRow),
         );
@@ -4581,9 +4618,7 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
         paneSync,
         paneTranslate,
         paneImport,
-        paneVision,
-        paneHeadroom,
-        paneRtk,
+        panePlugins,
         paneDebug,
       );
       // 所有 pane 就绪后再切到目标 tab：pane 与二级 pane 的初始可见性都已在上面

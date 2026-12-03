@@ -694,6 +694,7 @@
         acCardDismiss: "\u77E5\u9053\u4E86",
         acCardContinueStartFailed: "\u7EED\u63A5\u542F\u52A8\u5931\u8D25\uFF1A",
         acCardHeadlessFailed: "\u65E0\u5934\u7EED\u63A5\u542F\u52A8\u5931\u8D25\uFF0C\u8BF7\u7A0D\u540E\u518D\u8BD5\u6216\u624B\u52A8\u5904\u7406\u3002",
+        tabPlugins: "\u63D2\u4EF6",
         tabVision: "Vision",
         visionDesc: "\u4E3B\u6A21\u578B\u4E0D\u652F\u6301\u56FE\u7247\u8F93\u5165\u65F6\uFF08\u5982 glm-5.3\uFF09\uFF0C\u81EA\u52A8\u628A\u6D88\u606F\u91CC\u7684\u56FE\u7247\u4EA4\u7ED9\u4E0B\u9762\u7684\u89C6\u89C9\u6A21\u578B\u8BC6\u522B\uFF0C\u628A\u63CF\u8FF0\u5E26\u7ED9\u4E3B\u6A21\u578B\uFF08zcode-vision \u63D2\u4EF6\uFF1B/vision-* \u547D\u4EE4\u7F16\u8F91\u540C\u4E00\u914D\u7F6E\uFF09\u3002",
         visionEnabled: "\u542F\u7528",
@@ -818,9 +819,10 @@
         headroomBackendCpu: "\u7701\u7535 \xB7 CPU \u4F18\u5148",
         headroomBackendNative: "\uFF08\u539F\u751F\u503C\uFF09",
         headroomBackendDesc: "\u81EA\u52A8\uFF1Aheadroom \u9009\u6700\u5FEB\u8BBE\u5907\uFF08CUDA/MPS \u663E\u5361\u4F18\u5148\uFF09\uFF1BCPU\uFF1A\u5F3A\u5236 CPU \u538B\u7F29\uFF0C\u7701\u7535\u4E14\u4E0D\u5360\u663E\u5B58\u3002\u4E5F\u652F\u6301 headroom \u539F\u751F\u503C\uFF08onnx\u3001pytorch_mps \u7B49\uFF09\u3002",
-        headroomPower: "\u7701\u7535\u81EA\u52A8\u5207\u6362",
-        headroomPowerOff: "\u5173\u95ED",
+        headroomPower: "\u4F55\u65F6\u5F3A\u5236 CPU \u538B\u7F29",
+        headroomPowerOff: "\u4ECE\u4E0D",
         headroomPowerOffDesc: "\u4E0D\u81EA\u52A8\u5207\u6362\uFF0C\u59CB\u7EC8\u6309\u201C\u538B\u7F29\u8BBE\u5907\u201D\u8FD0\u884C\u3002",
+        headroomPowerDesc: "\u7528\u7535\u6C60\u6216\u8FDB\u5165\u7CFB\u7EDF\u7701\u7535\u6A21\u5F0F\u65F6\uFF0C\u538B\u7F29\u5F3A\u5236\u5207 CPU\uFF0C\u6761\u4EF6\u89E3\u9664\u81EA\u52A8\u5207\u56DE\u3002",
         headroomPowerBattery: "\u7528\u7535\u6C60\u65F6",
         headroomPowerBatteryDesc: "\u62D4\u7535\uFF08\u7535\u6C60\u653E\u7535\uFF09\u2192 CPU \u538B\u7F29\uFF0C\u63D2\u7535\u81EA\u52A8\u5207\u56DE\u3002",
         headroomPowerSaver: "\u7701\u7535\u6A21\u5F0F\u65F6",
@@ -1591,6 +1593,7 @@
         acCardDismiss: "Dismiss",
         acCardContinueStartFailed: "Failed to start continue: ",
         acCardHeadlessFailed: "Failed to start headless continue; retry later or handle manually.",
+        tabPlugins: "Plugins",
         tabVision: "Vision",
         visionDesc: "When the main model cannot see images (e.g. glm-5.3), images in messages are recognized by the vision models below and passed to the main model as text (zcode-vision plugin; /vision-* commands edit the same file).",
         visionEnabled: "Enable",
@@ -1715,9 +1718,10 @@
         headroomBackendCpu: "Power-save \xB7 CPU first",
         headroomBackendNative: " (native)",
         headroomBackendDesc: "Auto lets headroom pick the fastest device (CUDA/MPS); CPU forces CPU compression (power saving, no VRAM). Native headroom values (onnx, pytorch_mps, \u2026) also work. Switching restarts the proxy to apply the change.",
-        headroomPower: "Power-save auto switch",
-        headroomPowerOff: "Off",
+        headroomPower: "When to force CPU compression",
+        headroomPowerOff: "Never",
         headroomPowerOffDesc: "No auto switching; always follow the compression device.",
+        headroomPowerDesc: "When on battery or the system enters power-saver mode, compression is forced to CPU and switches back once the condition clears.",
         headroomPowerBattery: "On battery",
         headroomPowerBatteryDesc: "On battery (discharging) \u2192 CPU; switches back when plugged in.",
         headroomPowerSaver: "Power saver",
@@ -2597,6 +2601,7 @@
         "acCardDismiss": "\u9589\u3058\u308B",
         "acCardContinueStartFailed": "\u7D99\u7D9A\u306E\u958B\u59CB\u306B\u5931\u6557\u3057\u307E\u3057\u305F\uFF1A",
         "acCardHeadlessFailed": "\u30D8\u30C3\u30C9\u30EC\u30B9\u7D99\u7D9A\u306E\u958B\u59CB\u306B\u5931\u6557\u3057\u307E\u3057\u305F\u3002\u5F8C\u3067\u3082\u3046\u4E00\u5EA6\u8A66\u3059\u304B\u3001\u624B\u52D5\u3067\u51E6\u7406\u3057\u3066\u304F\u3060\u3055\u3044\u3002",
+        "tabPlugins": "\u30D7\u30E9\u30B0\u30A4\u30F3",
         "tabVision": "Vision",
         "visionDesc": "\u30E1\u30A4\u30F3\u30E2\u30C7\u30EB\u304C\u753B\u50CF\u5165\u529B\u306B\u5BFE\u5FDC\u3057\u3066\u3044\u306A\u3044\u5834\u5408\uFF08glm-5.3 \u306A\u3069\uFF09\u3001\u30E1\u30C3\u30BB\u30FC\u30B8\u5185\u306E\u753B\u50CF\u3092\u4E0B\u306E\u8996\u899A\u30E2\u30C7\u30EB\u3067\u8A8D\u8B58\u3057\u3001\u305D\u306E\u8AAC\u660E\u3092\u30E1\u30A4\u30F3\u30E2\u30C7\u30EB\u306B\u6E21\u3057\u307E\u3059\uFF08zcode-vision \u30D7\u30E9\u30B0\u30A4\u30F3\u3002\u8A2D\u5B9A\u306F /vision-* \u30B3\u30DE\u30F3\u30C9\u3067\u3082\u7DE8\u96C6\u3067\u304D\u307E\u3059\uFF09\u3002",
         "visionEnabled": "\u6709\u52B9",
@@ -2725,9 +2730,10 @@
         "headroomBackendCpu": "\u7701\u96FB\u529B \xB7 CPU \u512A\u5148",
         "headroomBackendNative": "\uFF08\u30CD\u30A4\u30C6\u30A3\u30D6\u5024\uFF09",
         "headroomBackendDesc": "\u81EA\u52D5\uFF1Aheadroom \u304C\u6700\u901F\u306E\u30C7\u30D0\u30A4\u30B9\u3092\u9078\u3073\u307E\u3059\uFF08CUDA/MPS \u3092\u512A\u5148\uFF09\u3002CPU\uFF1ACPU \u5727\u7E2E\u3092\u5F37\u5236\u3057\u3001\u7701\u96FB\u529B\u3067 VRAM \u3092\u4F7F\u3044\u307E\u305B\u3093\u3002headroom \u306E\u30CD\u30A4\u30C6\u30A3\u30D6\u5024\uFF08onnx\u3001pytorch_mps \u306A\u3069\uFF09\u3082\u4F7F\u7528\u3067\u304D\u307E\u3059\u3002",
-        "headroomPower": "\u7701\u96FB\u529B\u306E\u81EA\u52D5\u5207\u308A\u66FF\u3048",
-        "headroomPowerOff": "\u30AA\u30D5",
+        "headroomPower": "CPU\u5727\u7E2E\u3092\u5F37\u5236\u3059\u308B\u6761\u4EF6",
+        "headroomPowerOff": "\u3057\u306A\u3044",
         "headroomPowerOffDesc": "\u81EA\u52D5\u5207\u308A\u66FF\u3048\u3092\u884C\u308F\u305A\u3001\u5E38\u306B\u300C\u5727\u7E2E\u30C7\u30D0\u30A4\u30B9\u300D\u306E\u8A2D\u5B9A\u3067\u52D5\u4F5C\u3057\u307E\u3059\u3002",
+        "headroomPowerDesc": "\u30D0\u30C3\u30C6\u30EA\u30FC\u4F7F\u7528\u6642\u3084\u30B7\u30B9\u30C6\u30E0\u304C\u7701\u96FB\u529B\u30E2\u30FC\u30C9\u306B\u5165\u3063\u305F\u6642\u3001\u5727\u7E2E\u3092 CPU \u306B\u5F37\u5236\u5207\u308A\u66FF\u3048\u3057\u3001\u6761\u4EF6\u304C\u89E3\u6D88\u3055\u308C\u308B\u3068\u81EA\u52D5\u3067\u623B\u308A\u307E\u3059\u3002",
         "headroomPowerBattery": "\u30D0\u30C3\u30C6\u30EA\u30FC\u99C6\u52D5\u6642",
         "headroomPowerBatteryDesc": "\u96FB\u6E90\u3092\u629C\u304F\uFF08\u30D0\u30C3\u30C6\u30EA\u30FC\u653E\u96FB\uFF09\u2192 CPU \u5727\u7E2E\u3001\u96FB\u6E90\u3092\u63A5\u7D9A\u3059\u308B\u3068\u81EA\u52D5\u3067\u623B\u308A\u307E\u3059\u3002",
         "headroomPowerSaver": "\u7701\u96FB\u529B\u30E2\u30FC\u30C9\u6642",
@@ -3601,6 +3607,7 @@
         "acCardDismiss": "\uB2EB\uAE30",
         "acCardContinueStartFailed": "\uACC4\uC18D \uC2DC\uC791 \uC2E4\uD328: ",
         "acCardHeadlessFailed": "\uD5E4\uB4DC\uB9AC\uC2A4 \uACC4\uC18D\uC744 \uC2DC\uC791\uD558\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4. \uC7A0\uC2DC \uD6C4 \uB2E4\uC2DC \uC2DC\uB3C4\uD558\uAC70\uB098 \uC9C1\uC811 \uCC98\uB9AC\uD558\uC138\uC694.",
+        "tabPlugins": "\uD50C\uB7EC\uADF8\uC778",
         "tabVision": "Vision",
         "visionDesc": "\uBA54\uC778 \uBAA8\uB378\uC774 \uC774\uBBF8\uC9C0 \uC785\uB825\uC744 \uC9C0\uC6D0\uD558\uC9C0 \uC54A\uB294 \uACBD\uC6B0(\uC608: glm-5.3), \uBA54\uC2DC\uC9C0\uC758 \uC774\uBBF8\uC9C0\uB97C \uC544\uB798 \uBE44\uC804 \uBAA8\uB378\uC774 \uC778\uC2DD\uD558\uC5EC \uC124\uBA85\uC744 \uBA54\uC778 \uBAA8\uB378\uC5D0 \uC804\uB2EC\uD569\uB2C8\uB2E4(zcode-vision \uD50C\uB7EC\uADF8\uC778, /vision-* \uBA85\uB839\uC73C\uB85C\uB3C4 \uAC19\uC740 \uC124\uC815\uC744 \uD3B8\uC9D1\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4).",
         "visionEnabled": "\uC0AC\uC6A9",
@@ -3729,9 +3736,10 @@
         "headroomBackendCpu": "\uC808\uC804 \xB7 CPU \uC6B0\uC120",
         "headroomBackendNative": "(\uB124\uC774\uD2F0\uBE0C \uAC12)",
         "headroomBackendDesc": "\uC790\uB3D9: headroom\uC774 \uAC00\uC7A5 \uBE60\uB978 \uC7A5\uCE58\uB97C \uC120\uD0DD\uD569\uB2C8\uB2E4(CUDA/MPS \uC6B0\uC120). CPU: CPU \uC555\uCD95\uC744 \uAC15\uC81C\uD558\uBA70 \uC804\uB825\uC744 \uC544\uB07C\uACE0 VRAM\uC744 \uC0AC\uC6A9\uD558\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4. headroom \uB124\uC774\uD2F0\uBE0C \uAC12(onnx, pytorch_mps \uB4F1)\uB3C4 \uC9C0\uC6D0\uD569\uB2C8\uB2E4.",
-        "headroomPower": "\uC808\uC804 \uC790\uB3D9 \uC804\uD658",
-        "headroomPowerOff": "\uB044\uAE30",
+        "headroomPower": "CPU \uAC15\uC81C \uC555\uCD95 \uC870\uAC74",
+        "headroomPowerOff": "\uC548 \uD568",
         "headroomPowerOffDesc": '\uC790\uB3D9 \uC804\uD658\uD558\uC9C0 \uC54A\uACE0 \uD56D\uC0C1 "\uC555\uCD95 \uC7A5\uCE58" \uC124\uC815\uB300\uB85C \uB3D9\uC791\uD569\uB2C8\uB2E4.',
+        "headroomPowerDesc": "\uBC30\uD130\uB9AC \uC0AC\uC6A9 \uC911\uC774\uAC70\uB098 \uC2DC\uC2A4\uD15C\uC774 \uC808\uC804 \uBAA8\uB4DC\uC77C \uB54C \uC555\uCD95\uC744 CPU\uB85C \uAC15\uC81C \uC804\uD658\uD558\uACE0, \uC870\uAC74\uC774 \uD574\uC81C\uB418\uBA74 \uC790\uB3D9\uC73C\uB85C \uB418\uB3CC\uC544\uC635\uB2C8\uB2E4.",
         "headroomPowerBattery": "\uBC30\uD130\uB9AC \uC0AC\uC6A9 \uC2DC",
         "headroomPowerBatteryDesc": "\uC804\uC6D0 \uBD84\uB9AC(\uBC30\uD130\uB9AC \uBC29\uC804) \u2192 CPU \uC555\uCD95, \uC804\uC6D0 \uC5F0\uACB0 \uC2DC \uC790\uB3D9\uC73C\uB85C \uBCF5\uADC0\uD569\uB2C8\uB2E4.",
         "headroomPowerSaver": "\uC808\uC804 \uBAA8\uB4DC\uC77C \uB54C",
@@ -4605,6 +4613,7 @@
         "acCardDismiss": "\u0417\u0430\u043A\u0440\u044B\u0442\u044C",
         "acCardContinueStartFailed": "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0437\u0430\u043F\u0443\u0441\u0442\u0438\u0442\u044C \u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0435\u043D\u0438\u0435: ",
         "acCardHeadlessFailed": "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0437\u0430\u043F\u0443\u0441\u0442\u0438\u0442\u044C \u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0435\u043D\u0438\u0435 \u0432 headless-\u0440\u0435\u0436\u0438\u043C\u0435; \u043F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u0435 \u043F\u043E\u0437\u0436\u0435 \u0438\u043B\u0438 \u043E\u0431\u0440\u0430\u0431\u043E\u0442\u0430\u0439\u0442\u0435 \u0432\u0440\u0443\u0447\u043D\u0443\u044E.",
+        "tabPlugins": "\u041F\u043B\u0430\u0433\u0438\u043D\u044B",
         "tabVision": "Vision",
         "visionDesc": "\u0415\u0441\u043B\u0438 \u043E\u0441\u043D\u043E\u0432\u043D\u0430\u044F \u043C\u043E\u0434\u0435\u043B\u044C \u043D\u0435 \u043F\u043E\u0434\u0434\u0435\u0440\u0436\u0438\u0432\u0430\u0435\u0442 \u0432\u0432\u043E\u0434 \u0438\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u0439 (\u043D\u0430\u043F\u0440\u0438\u043C\u0435\u0440, glm-5.3), \u0438\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u044F \u0438\u0437 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0439 \u0440\u0430\u0441\u043F\u043E\u0437\u043D\u0430\u044E\u0442\u0441\u044F \u0432\u0438\u0437\u0443\u0430\u043B\u044C\u043D\u044B\u043C\u0438 \u043C\u043E\u0434\u0435\u043B\u044F\u043C\u0438 \u043D\u0438\u0436\u0435, \u0430 \u043E\u043F\u0438\u0441\u0430\u043D\u0438\u0435 \u043F\u0435\u0440\u0435\u0434\u0430\u0451\u0442\u0441\u044F \u043E\u0441\u043D\u043E\u0432\u043D\u043E\u0439 \u043C\u043E\u0434\u0435\u043B\u0438 (\u043F\u043B\u0430\u0433\u0438\u043D zcode-vision; \u043A\u043E\u043C\u0430\u043D\u0434\u044B /vision-* \u0440\u0435\u0434\u0430\u043A\u0442\u0438\u0440\u0443\u044E\u0442 \u0442\u0443 \u0436\u0435 \u043A\u043E\u043D\u0444\u0438\u0433\u0443\u0440\u0430\u0446\u0438\u044E).",
         "visionEnabled": "\u0412\u043A\u043B\u044E\u0447\u0438\u0442\u044C",
@@ -4733,9 +4742,10 @@
         "headroomBackendCpu": "\u042D\u043D\u0435\u0440\u0433\u043E\u0441\u0431\u0435\u0440\u0435\u0436\u0435\u043D\u0438\u0435 \xB7 \u043F\u0440\u0438\u043E\u0440\u0438\u0442\u0435\u0442 CPU",
         "headroomBackendNative": "(\u043D\u0430\u0442\u0438\u0432\u043D\u043E\u0435 \u0437\u043D\u0430\u0447\u0435\u043D\u0438\u0435)",
         "headroomBackendDesc": "\u0410\u0432\u0442\u043E: headroom \u0432\u044B\u0431\u0438\u0440\u0430\u0435\u0442 \u0441\u0430\u043C\u043E\u0435 \u0431\u044B\u0441\u0442\u0440\u043E\u0435 \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u043E (\u043F\u0440\u0438\u043E\u0440\u0438\u0442\u0435\u0442 CUDA/MPS). CPU: \u043F\u0440\u0438\u043D\u0443\u0434\u0438\u0442\u0435\u043B\u044C\u043D\u043E\u0435 \u0441\u0436\u0430\u0442\u0438\u0435 \u043D\u0430 CPU \u2014 \u044D\u043A\u043E\u043D\u043E\u043C\u0438\u044F \u044D\u043D\u0435\u0440\u0433\u0438\u0438 \u0438 \u0431\u0435\u0437 \u0438\u0441\u043F\u043E\u043B\u044C\u0437\u043E\u0432\u0430\u043D\u0438\u044F \u0432\u0438\u0434\u0435\u043E\u043F\u0430\u043C\u044F\u0442\u0438. \u0422\u0430\u043A\u0436\u0435 \u043F\u043E\u0434\u0434\u0435\u0440\u0436\u0438\u0432\u0430\u044E\u0442\u0441\u044F \u043D\u0430\u0442\u0438\u0432\u043D\u044B\u0435 \u0437\u043D\u0430\u0447\u0435\u043D\u0438\u044F headroom (onnx, pytorch_mps \u0438 \u0442. \u043F.).",
-        "headroomPower": "\u0410\u0432\u0442\u043E\u043F\u0435\u0440\u0435\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u0435 \u044D\u043D\u0435\u0440\u0433\u043E\u0441\u0431\u0435\u0440\u0435\u0436\u0435\u043D\u0438\u044F",
-        "headroomPowerOff": "\u0412\u044B\u043A\u043B.",
+        "headroomPower": "\u041A\u043E\u0433\u0434\u0430 \u043F\u0440\u0438\u043D\u0443\u0434\u0438\u0442\u0435\u043B\u044C\u043D\u043E \u0441\u0436\u0438\u043C\u0430\u0442\u044C \u043D\u0430 CPU",
+        "headroomPowerOff": "\u041D\u0438\u043A\u043E\u0433\u0434\u0430",
         "headroomPowerOffDesc": "\u0411\u0435\u0437 \u0430\u0432\u0442\u043E\u043F\u0435\u0440\u0435\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u044F \u2014 \u0432\u0441\u0435\u0433\u0434\u0430 \u0438\u0441\u043F\u043E\u043B\u044C\u0437\u0443\u0435\u0442\u0441\u044F \u0437\u043D\u0430\u0447\u0435\u043D\u0438\u0435 \u0438\u0437 \xAB\u0423\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u043E \u0441\u0436\u0430\u0442\u0438\u044F\xBB.",
+        "headroomPowerDesc": "\u041F\u0440\u0438 \u0440\u0430\u0431\u043E\u0442\u0435 \u043E\u0442 \u0431\u0430\u0442\u0430\u0440\u0435\u0438 \u0438\u043B\u0438 \u0432 \u0441\u0438\u0441\u0442\u0435\u043C\u043D\u043E\u043C \u0440\u0435\u0436\u0438\u043C\u0435 \u044D\u043D\u0435\u0440\u0433\u043E\u0441\u0431\u0435\u0440\u0435\u0436\u0435\u043D\u0438\u044F \u0441\u0436\u0430\u0442\u0438\u0435 \u043F\u0440\u0438\u043D\u0443\u0434\u0438\u0442\u0435\u043B\u044C\u043D\u043E \u043F\u0435\u0440\u0435\u043A\u043B\u044E\u0447\u0430\u0435\u0442\u0441\u044F \u043D\u0430 CPU, \u0430 \u043F\u043E\u0441\u043B\u0435 \u0441\u043D\u044F\u0442\u0438\u044F \u0443\u0441\u043B\u043E\u0432\u0438\u044F \u0430\u0432\u0442\u043E\u043C\u0430\u0442\u0438\u0447\u0435\u0441\u043A\u0438 \u0432\u043E\u0437\u0432\u0440\u0430\u0449\u0430\u0435\u0442\u0441\u044F.",
         "headroomPowerBattery": "\u041F\u0440\u0438 \u0440\u0430\u0431\u043E\u0442\u0435 \u043E\u0442 \u0431\u0430\u0442\u0430\u0440\u0435\u0438",
         "headroomPowerBatteryDesc": "\u041E\u0442\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u0435 \u043F\u0438\u0442\u0430\u043D\u0438\u044F (\u0440\u0430\u0437\u0440\u044F\u0434 \u0431\u0430\u0442\u0430\u0440\u0435\u0438) \u2192 \u0441\u0436\u0430\u0442\u0438\u0435 \u043D\u0430 CPU; \u043F\u0440\u0438 \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u0438 \u043F\u0438\u0442\u0430\u043D\u0438\u044F \u0430\u0432\u0442\u043E\u043C\u0430\u0442\u0438\u0447\u0435\u0441\u043A\u0438 \u043F\u0435\u0440\u0435\u043A\u043B\u044E\u0447\u0430\u0435\u0442\u0441\u044F \u043E\u0431\u0440\u0430\u0442\u043D\u043E.",
         "headroomPowerSaver": "\u0412 \u0440\u0435\u0436\u0438\u043C\u0435 \u044D\u043D\u0435\u0440\u0433\u043E\u0441\u0431\u0435\u0440\u0435\u0436\u0435\u043D\u0438\u044F",
@@ -5613,6 +5623,7 @@
         "acCardDismiss": "Descartar",
         "acCardContinueStartFailed": "No se pudo iniciar la continuaci\xF3n: ",
         "acCardHeadlessFailed": "No se pudo iniciar la continuaci\xF3n sin interfaz; reintenta m\xE1s tarde o resu\xE9lvelo manualmente.",
+        "tabPlugins": "Plugins",
         "tabVision": "Visi\xF3n",
         "visionDesc": "Cuando el modelo principal no puede ver im\xE1genes (p. ej., glm-5.3), los modelos visuales de abajo reconocen las im\xE1genes de los mensajes y se las pasan al modelo principal como texto (plugin zcode-vision; los comandos /vision-* editan el mismo archivo).",
         "visionEnabled": "Activar",
@@ -5737,9 +5748,10 @@
         "headroomBackendCpu": "Ahorro \xB7 CPU primero",
         "headroomBackendNative": " (nativo)",
         "headroomBackendDesc": "Autom\xE1tico deja que headroom elija el dispositivo m\xE1s r\xE1pido (CUDA/MPS); CPU fuerza la compresi\xF3n por CPU (ahorro de energ\xEDa, sin VRAM). Tambi\xE9n funcionan los valores nativos de headroom (onnx, pytorch_mps, \u2026). El cambio reinicia el proxy para aplicarlo.",
-        "headroomPower": "Cambio autom\xE1tico por ahorro de energ\xEDa",
-        "headroomPowerOff": "Desactivado",
+        "headroomPower": "Cu\xE1ndo forzar compresi\xF3n en CPU",
+        "headroomPowerOff": "Nunca",
         "headroomPowerOffDesc": "Sin cambio autom\xE1tico; siempre sigue el dispositivo de compresi\xF3n.",
+        "headroomPowerDesc": "Con bater\xEDa o en modo de ahorro de energ\xEDa del sistema, la compresi\xF3n se fuerza a CPU y vuelve autom\xE1ticamente al resolverse la condici\xF3n.",
         "headroomPowerBattery": "Con bater\xEDa",
         "headroomPowerBatteryDesc": "Con bater\xEDa (descargando) \u2192 CPU; vuelve al enchufarlo.",
         "headroomPowerSaver": "Modo de ahorro",
@@ -6617,6 +6629,7 @@
         "acCardDismiss": "Dispensar",
         "acCardContinueStartFailed": "Falha ao iniciar a continua\xE7\xE3o: ",
         "acCardHeadlessFailed": "Falha ao iniciar a continua\xE7\xE3o headless; tente mais tarde ou trate manualmente.",
+        "tabPlugins": "Plugins",
         "tabVision": "Vision",
         "visionDesc": "Quando o modelo principal n\xE3o v\xEA imagens (ex.: glm-5.3), as imagens das mensagens s\xE3o reconhecidas pelos modelos de vis\xE3o abaixo e passadas ao modelo principal como texto (plugin zcode-vision; os comandos /vision-* editam o mesmo arquivo).",
         "visionEnabled": "Ativar",
@@ -6741,9 +6754,10 @@
         "headroomBackendCpu": "Economia \xB7 CPU primeiro",
         "headroomBackendNative": " (nativo)",
         "headroomBackendDesc": "Autom\xE1tico deixa o headroom escolher o dispositivo mais r\xE1pido (CUDA/MPS); CPU for\xE7a compress\xE3o na CPU (economia, sem VRAM). Valores nativos do headroom (onnx, pytorch_mps, \u2026) tamb\xE9m funcionam. Trocar reinicia o proxy para aplicar a mudan\xE7a.",
-        "headroomPower": "Altern\xE2ncia autom\xE1tica por economia de energia",
-        "headroomPowerOff": "Desligado",
+        "headroomPower": "Quando for\xE7ar compress\xE3o em CPU",
+        "headroomPowerOff": "Nunca",
         "headroomPowerOffDesc": "Sem altern\xE2ncia autom\xE1tica; segue sempre o dispositivo de compress\xE3o.",
+        "headroomPowerDesc": "Com bateria ou no modo de economia de energia do sistema, a compress\xE3o \xE9 for\xE7ada para CPU e volta automaticamente quando a condi\xE7\xE3o termina.",
         "headroomPowerBattery": "Na bateria",
         "headroomPowerBatteryDesc": "Na bateria (descarregando) \u2192 CPU; volta ao conectar na tomada.",
         "headroomPowerSaver": "Economia de energia",
@@ -7621,6 +7635,7 @@
         "acCardDismiss": "Abaikan",
         "acCardContinueStartFailed": "Gagal memulai lanjut: ",
         "acCardHeadlessFailed": "Gagal memulai lanjut headless; coba lagi nanti atau tangani secara manual.",
+        "tabPlugins": "Plugin",
         "tabVision": "Vision",
         "visionDesc": "Saat model utama tidak bisa melihat gambar (misalnya glm-5.3), gambar dalam pesan otomatis dikenali oleh model vision di bawah lalu disampaikan ke model utama sebagai teks (plugin zcode-vision; perintah /vision-* menyunting berkas konfigurasi yang sama).",
         "visionEnabled": "Aktifkan",
@@ -7745,9 +7760,10 @@
         "headroomBackendCpu": "Hemat daya \xB7 CPU diutamakan",
         "headroomBackendNative": " (nilai asli)",
         "headroomBackendDesc": "Otomatis: headroom memilih perangkat tercepat (CUDA/MPS); CPU: memaksa kompresi CPU (hemat daya, tidak memakai VRAM). Nilai asli headroom (onnx, pytorch_mps, dan seterusnya) juga didukung. Menggantinya memulai ulang proxy agar perubahan berlaku.",
-        "headroomPower": "Peralihan otomatis hemat daya",
-        "headroomPowerOff": "Nonaktif",
+        "headroomPower": "Kapan memaksa kompresi CPU",
+        "headroomPowerOff": "Tidak pernah",
         "headroomPowerOffDesc": "Tanpa peralihan otomatis; selalu mengikuti perangkat kompresi.",
+        "headroomPowerDesc": "Saat memakai baterai atau sistem masuk mode hemat daya, kompresi dipaksa ke CPU, dan otomatis kembali setelah kondisi berakhir.",
         "headroomPowerBattery": "Saat memakai baterai",
         "headroomPowerBatteryDesc": "Saat mencabut daya (baterai terpakai) \u2192 CPU; kembali otomatis saat dicolokkan.",
         "headroomPowerSaver": "Saat mode hemat daya",
@@ -8625,6 +8641,7 @@
         "acCardDismiss": "\u0920\u0940\u0915 \u0939\u0948",
         "acCardContinueStartFailed": "\u0915\u0902\u091F\u093F\u0928\u094D\u092F\u0942 \u0936\u0941\u0930\u0942 \u0915\u0930\u0928\u0947 \u092E\u0947\u0902 \u0935\u093F\u092B\u0932: ",
         "acCardHeadlessFailed": "\u0939\u0947\u0921\u0932\u0947\u0938 \u0915\u0902\u091F\u093F\u0928\u094D\u092F\u0942 \u0936\u0941\u0930\u0942 \u0928\u0939\u0940\u0902 \u0939\u094B \u0938\u0915\u093E; \u092C\u093E\u0926 \u092E\u0947\u0902 \u092A\u0941\u0928\u0903 \u092A\u094D\u0930\u092F\u093E\u0938 \u0915\u0930\u0947\u0902 \u092F\u093E \u0916\u0941\u0926 \u0938\u0902\u092D\u093E\u0932\u0947\u0902\u0964",
+        "tabPlugins": "\u092A\u094D\u0932\u0917\u0907\u0928",
         "tabVision": "\u0935\u093F\u091C\u093C\u0928",
         "visionDesc": "\u091C\u092C \u092E\u0941\u0916\u094D\u092F \u092E\u0949\u0921\u0932 \u0907\u092E\u0947\u091C \u0928\u0939\u0940\u0902 \u0926\u0947\u0916 \u0938\u0915\u0924\u093E (\u091C\u0948\u0938\u0947 glm-5.3), \u0924\u094B \u0938\u0902\u0926\u0947\u0936\u094B\u0902 \u0915\u0940 \u0907\u092E\u0947\u091C \u0928\u0940\u091A\u0947 \u0915\u0947 \u0935\u093F\u091C\u093C\u0928 \u092E\u0949\u0921\u0932 \u092A\u0939\u091A\u093E\u0928\u0924\u0947 \u0939\u0948\u0902 \u0914\u0930 \u0935\u093F\u0935\u0930\u0923 \u092E\u0941\u0916\u094D\u092F \u092E\u0949\u0921\u0932 \u0915\u094B \u091F\u0947\u0915\u094D\u0938\u094D\u091F \u0915\u0947 \u0930\u0942\u092A \u092E\u0947\u0902 \u092D\u0947\u091C\u093E \u091C\u093E\u0924\u093E \u0939\u0948 (zcode-vision \u092A\u094D\u0932\u0917\u0907\u0928; /vision-* \u0915\u092E\u093E\u0902\u0921 \u0909\u0938\u0940 \u092B\u093C\u093E\u0907\u0932 \u0915\u094B \u0938\u0902\u092A\u093E\u0926\u093F\u0924 \u0915\u0930\u0924\u0947 \u0939\u0948\u0902)\u0964",
         "visionEnabled": "\u0938\u0915\u094D\u0937\u092E \u0915\u0930\u0947\u0902",
@@ -8749,9 +8766,10 @@
         "headroomBackendCpu": "\u092A\u093E\u0935\u0930-\u0938\u0947\u0935 \xB7 CPU \u092A\u0939\u0932\u0947",
         "headroomBackendNative": " (\u092E\u0942\u0932)",
         "headroomBackendDesc": "\u0911\u091F\u094B: headroom \u0938\u092C\u0938\u0947 \u0924\u0947\u091C\u093C \u0921\u093F\u0935\u093E\u0907\u0938 \u091A\u0941\u0928\u0924\u093E \u0939\u0948 (CUDA/MPS); CPU: \u091C\u093C\u092C\u0930\u0928 CPU \u0915\u0902\u092A\u094D\u0930\u0947\u0936\u0928 (\u092C\u093F\u091C\u0932\u0940 \u092C\u091A\u0924, VRAM \u0928\u0939\u0940\u0902 \u0932\u0917\u0924\u0940)\u0964 headroom \u0915\u0947 \u092E\u0942\u0932 \u092E\u093E\u0928 (onnx, pytorch_mps, \u2026) \u092D\u0940 \u091A\u0932\u0924\u0947 \u0939\u0948\u0902\u0964 \u092C\u0926\u0932\u0928\u0947 \u092A\u0930 \u0932\u093E\u0917\u0942 \u0915\u0930\u0928\u0947 \u0915\u0947 \u0932\u093F\u090F \u092A\u094D\u0930\u0949\u0915\u094D\u0938\u0940 \u0930\u0940\u0938\u094D\u091F\u093E\u0930\u094D\u091F \u0939\u094B\u0924\u0940 \u0939\u0948\u0964",
-        "headroomPower": "\u092A\u093E\u0935\u0930-\u0938\u0947\u0935 \u0911\u091F\u094B \u0938\u094D\u0935\u093F\u091A",
-        "headroomPowerOff": "\u092C\u0902\u0926",
+        "headroomPower": "\u0915\u092C CPU \u0938\u0902\u092A\u0940\u0921\u093C\u0928 \u0925\u094B\u092A\u0947\u0902",
+        "headroomPowerOff": "\u0915\u092D\u0940 \u0928\u0939\u0940\u0902",
         "headroomPowerOffDesc": "\u0915\u094B\u0908 \u0911\u091F\u094B \u0938\u094D\u0935\u093F\u091A \u0928\u0939\u0940\u0902; \u0939\u092E\u0947\u0936\u093E \u201C\u0915\u0902\u092A\u094D\u0930\u0947\u0936\u0928 \u0921\u093F\u0935\u093E\u0907\u0938\u201D \u0915\u093E \u092A\u093E\u0932\u0928 \u0915\u0930\u0947\u0964",
+        "headroomPowerDesc": "\u092C\u0948\u091F\u0930\u0940 \u092A\u0930 \u0939\u094B\u0928\u0947 \u092F\u093E \u0938\u093F\u0938\u094D\u091F\u092E \u0915\u0947 \u092A\u093E\u0935\u0930 \u0938\u0947\u0935\u0930 \u092E\u094B\u0921 \u092E\u0947\u0902 \u091C\u093E\u0928\u0947 \u092A\u0930 \u0938\u0902\u092A\u0940\u0921\u093C\u0928 CPU \u092A\u0930 \u0925\u094B\u092A\u093E \u091C\u093E\u0924\u093E \u0939\u0948, \u0936\u0930\u094D\u0924 \u0939\u091F\u0924\u0947 \u0939\u0940 \u0905\u092A\u0928\u0947 \u0906\u092A \u0935\u093E\u092A\u0938 \u0932\u094C\u091F\u0924\u093E \u0939\u0948\u0964",
         "headroomPowerBattery": "\u092C\u0948\u091F\u0930\u0940 \u092A\u0930",
         "headroomPowerBatteryDesc": "\u092C\u0948\u091F\u0930\u0940 \u092A\u0930 (\u0921\u093F\u0938\u094D\u091A\u093E\u0930\u094D\u091C\u093F\u0902\u0917) \u2192 CPU; \u092A\u094D\u0932\u0917 \u0932\u0917\u0928\u0947 \u092A\u0930 \u0935\u093E\u092A\u0938 \u0938\u094D\u0935\u093F\u091A \u0939\u094B \u091C\u093E\u0924\u093E \u0939\u0948\u0964",
         "headroomPowerSaver": "\u092A\u093E\u0935\u0930 \u0938\u0947\u0935\u0930",
@@ -9629,6 +9647,7 @@
         "acCardDismiss": "Kapat",
         "acCardContinueStartFailed": "Devam ba\u015Flat\u0131lamad\u0131: ",
         "acCardHeadlessFailed": "Ba\u015Fs\u0131z devam ba\u015Flat\u0131lamad\u0131; daha sonra yeniden deneyin veya elle y\xF6netin.",
+        "tabPlugins": "Eklentiler",
         "tabVision": "Vision",
         "visionDesc": "Ana model g\xF6rselleri g\xF6remedi\u011Finde (\xF6rn. glm-5.3), iletilerdeki g\xF6rseller a\u015Fa\u011F\u0131daki vision modelleri taraf\u0131ndan tan\u0131n\u0131r ve ana modele metin olarak aktar\u0131l\u0131r (zcode-vision eklentisi; /vision-* komutlar\u0131 ayn\u0131 yap\u0131land\u0131rmay\u0131 d\xFCzenler).",
         "visionEnabled": "Etkinle\u015Ftir",
@@ -9753,9 +9772,10 @@
         "headroomBackendCpu": "G\xFC\xE7 tasarrufu \xB7 \xF6nce CPU",
         "headroomBackendNative": " (\xF6zg\xFCn)",
         "headroomBackendDesc": "Otomatik: headroom en h\u0131zl\u0131 cihaz\u0131 se\xE7er (CUDA/MPS); CPU: s\u0131k\u0131\u015Ft\u0131rma CPU'ya zorlan\u0131r (g\xFC\xE7 tasarrufu, VRAM kullanmaz). headroom'un \xF6zg\xFCn de\u011Ferleri (onnx, pytorch_mps, \u2026) de ge\xE7erlidir. De\u011Fi\u015Fim, ayar\u0131n uygulanmas\u0131 i\xE7in proxy'yi yeniden ba\u015Flat\u0131r.",
-        "headroomPower": "G\xFC\xE7 tasarrufuna g\xF6re otomatik ge\xE7i\u015F",
-        "headroomPowerOff": "Kapal\u0131",
+        "headroomPower": "Ne zaman CPU s\u0131k\u0131\u015Ft\u0131rmas\u0131 zorlans\u0131n",
+        "headroomPowerOff": "Asla",
         "headroomPowerOffDesc": "Otomatik ge\xE7i\u015F yok; her zaman \u201CS\u0131k\u0131\u015Ft\u0131rma cihaz\u0131\u201D ayar\u0131n\u0131 izler.",
+        "headroomPowerDesc": "Pildeyken veya sistem g\xFC\xE7 tasarrufu moduna girdi\u011Finde s\u0131k\u0131\u015Ft\u0131rma CPU'ya zorlan\u0131r; ko\u015Ful kalk\u0131nca otomatik geri d\xF6ner.",
         "headroomPowerBattery": "Pille \xE7al\u0131\u015F\u0131rken",
         "headroomPowerBatteryDesc": "Prizden \xE7\u0131kar\u0131ld\u0131\u011F\u0131nda (pil) \u2192 CPU; tak\u0131ld\u0131\u011F\u0131nda otomatik geri d\xF6ner.",
         "headroomPowerSaver": "G\xFC\xE7 tasarrufu modunda",
@@ -17037,8 +17057,10 @@
         }
       }
     };
+    let sourceTabsWrap = null;
     const renderSources = () => {
-      sourceTabs.replaceChildren(...sources.filter((s) => s.available).map((s) => h("button", {
+      const list = sources.filter((s) => s.available);
+      sourceTabs.replaceChildren(...list.map((s) => h("button", {
         type: "button",
         role: "tab",
         class: "zcodepro-tab",
@@ -17055,6 +17077,7 @@
           void loadList();
         }
       }, s.label)));
+      if (sourceTabsWrap) sourceTabsWrap.style.display = list.length ? "" : "none";
     };
     const selectable = () => sessions.filter((s) => !s.imported);
     const allSelected = () => {
@@ -17280,9 +17303,10 @@
       renderList();
     });
     const checkLabel = (box, text, title = "") => h("label", { class: "flex shrink-0 items-center gap-1.5 text-ui-xs text-foreground-subtle", title: title || void 0 }, box, text);
+    sourceTabsWrap = h("div", { class: "mt-3" }, sourceTabs);
     root.append(
       h("p", { class: "text-ui-sm/relaxed text-foreground-subtle" }, L.importDesc),
-      h("div", { class: "mt-3" }, sourceTabs),
+      sourceTabsWrap,
       h(
         "div",
         { class: "mt-2 flex flex-wrap items-center gap-2" },
@@ -17883,6 +17907,8 @@
         const explicitTab = typeof initialTab === "string" && initialTab ? initialTab : "";
         const tabMemory = readTabMemory(SETTINGS_TAB_KEY);
         let activeTab = explicitTab || (typeof tabMemory.last === "string" ? tabMemory.last : "") || "features";
+        const legacyPluginSub = ["vision", "headroom", "rtk"].includes(activeTab) ? activeTab : "";
+        if (legacyPluginSub) activeTab = "plugins";
         const subTabBars = {};
         const subMemory = readTabMemory(SETTINGS_SUBTAB_KEY);
         const savedSub = (key, fallback) => typeof subMemory[key] === "string" && subMemory[key] || fallback;
@@ -18019,14 +18045,15 @@
         const paneProxy = h("div", { role: "tabpanel", style: "display:none" });
         const paneSync = h("div", { role: "tabpanel", style: "display:none" });
         const paneImport = createSessionImportPane();
-        const paneVision = h("div", { role: "tabpanel", style: "display:none" });
-        const paneRtk = h("div", { role: "tabpanel", style: "display:none" });
-        const paneHeadroom = h("div", { role: "tabpanel", style: "display:none" });
+        const paneVision = h("div", { role: "tabpanel", class: "mt-2", style: "display:none" });
+        const paneRtk = h("div", { role: "tabpanel", class: "mt-2", style: "display:none" });
+        const paneHeadroom = h("div", { role: "tabpanel", class: "mt-2", style: "display:none" });
+        const panePlugins = h("div", { role: "tabpanel", style: "display:none" });
         const paneAutoContinue = h("div", { role: "tabpanel", style: "display:none" });
         const paneTitleGen = h("div", { role: "tabpanel", style: "display:none" });
         const paneTranslate = h("div", { role: "tabpanel", style: "display:none" });
         const paneDebug = h("div", { role: "tabpanel", style: "display:none" });
-        const panes = { features: paneFeatures, shortcuts: paneShortcuts, styles: paneStyles, perf: panePerf, agents: paneAgents, proxy: paneProxy, sync: paneSync, import: paneImport, vision: paneVision, translate: paneTranslate, headroom: paneHeadroom, rtk: paneRtk, debug: paneDebug };
+        const panes = { features: paneFeatures, shortcuts: paneShortcuts, styles: paneStyles, perf: panePerf, agents: paneAgents, proxy: paneProxy, sync: paneSync, import: paneImport, plugins: panePlugins, translate: paneTranslate, debug: paneDebug };
         const tabDefs = [
           ["features", L.tabFeatures],
           ["styles", L.tabStyles],
@@ -18037,9 +18064,7 @@
           ["sync", L.tabSync],
           ["translate", L.tabTranslate],
           ...config.features.sessionImport !== false ? [["import", L.tabImport]] : [],
-          ["vision", L.tabVision],
-          ["headroom", L.tabHeadroom],
-          ["rtk", L.tabRtk],
+          ["plugins", L.tabPlugins],
           // “调试”标签页只对开发模式生效的用户显示（配置开关或 ZCODEPRO_DEV=1），
           // 普通用户不可见
           ...config.devMode === true || config.devActive === true ? [["debug", L.tabDebug]] : []
@@ -18130,6 +18155,36 @@
         };
         openSettingsHandle = { el: content.closest(".zcodepro-overlay") || content, close };
         activeTab = tabDefs.some(([id2]) => id2 === activeTab) ? activeTab : "features";
+        const PLUGINS_SUBS = ["vision", "headroom", "rtk"];
+        const wantedPluginsSub = initialTab === "plugins" && PLUGINS_SUBS.includes(initialSub) ? initialSub : legacyPluginSub || savedSub("plugins", "");
+        let pluginsSubTab = PLUGINS_SUBS.includes(wantedPluginsSub) ? wantedPluginsSub : "vision";
+        const pluginsSubTablist = h("div", { role: "tablist", "aria-orientation": "horizontal", class: "zcodepro-tablist" });
+        const renderPluginsSubTabs = () => pluginsSubTablist.replaceChildren(...[
+          ["vision", L.tabVision],
+          ["headroom", L.tabHeadroom],
+          ["rtk", L.tabRtk]
+        ].map(([id2, label]) => h("button", {
+          type: "button",
+          role: "tab",
+          class: "zcodepro-tab",
+          "aria-selected": String(pluginsSubTab === id2),
+          "data-state": pluginsSubTab === id2 ? "active" : "inactive",
+          onClick: () => showPluginsSub(id2)
+        }, label)));
+        const showPluginsSub = (id2) => {
+          pluginsSubTab = id2;
+          rememberSub("plugins", id2);
+          paneVision.style.display = id2 === "vision" ? "" : "none";
+          paneHeadroom.style.display = id2 === "headroom" ? "" : "none";
+          paneRtk.style.display = id2 === "rtk" ? "" : "none";
+          renderPluginsSubTabs();
+        };
+        renderPluginsSubTabs();
+        subTabBars.plugins = pluginsSubTablist;
+        panePlugins.append(pluginsSubTablist, paneVision, paneHeadroom, paneRtk);
+        paneVision.style.display = pluginsSubTab === "vision" ? "" : "none";
+        paneHeadroom.style.display = pluginsSubTab === "headroom" ? "" : "none";
+        paneRtk.style.display = pluginsSubTab === "rtk" ? "" : "none";
         const savedStyles = config.styles || {};
         let saveTimer = null;
         let pendingStyles = {};
@@ -22098,6 +22153,7 @@
                   h("span", { class: "w-4 text-ui-xs text-foreground-subtle" }, L.headroomSecUnit)
                 )
               ),
+              h("p", { class: "px-2.5 pb-1.5 text-ui-xs/relaxed text-foreground-subtle" }, L.headroomPowerDesc),
               hrPwrHint
             ),
             h("div", { class: "mt-2 rounded-xl border border-border p-1" }, hrSerenaRow)
@@ -22443,9 +22499,7 @@
           paneSync,
           paneTranslate,
           paneImport,
-          paneVision,
-          paneHeadroom,
-          paneRtk,
+          panePlugins,
           paneDebug
         );
         switchTab(activeTab);
@@ -27217,7 +27271,7 @@
         primary: true,
         onClick: () => {
           closeCornerCard("br");
-          if (toHeadroom) openSettingsDialog("headroom");
+          if (toHeadroom) openSettingsDialog("plugins", "headroom");
           else openSettingsDialog("proxy", "vendor");
         }
       }]

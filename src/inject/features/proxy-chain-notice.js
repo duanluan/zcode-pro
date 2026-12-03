@@ -110,7 +110,7 @@ function showHealth(health, L) {
       primary: true,
       onClick: () => {
         closeCornerCard('br');
-        if (toHeadroom) openSettingsDialog('headroom');
+        if (toHeadroom) openSettingsDialog('plugins', 'headroom');
         else openSettingsDialog('proxy', 'vendor');
       },
     }],

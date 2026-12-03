@@ -111,8 +111,11 @@ export function createSessionImportPane() {
     }
   };
 
+  // 来源栏的外层容器：一个可用来源都没有时整条隐藏——空的 tablist 会缩成一根小竖条
+  let sourceTabsWrap = null;
   const renderSources = () => {
-    sourceTabs.replaceChildren(...sources.filter((s) => s.available).map((s) => h('button', {
+    const list = sources.filter((s) => s.available);
+    sourceTabs.replaceChildren(...list.map((s) => h('button', {
       type: 'button', role: 'tab', class: 'zcodepro-tab',
       'aria-selected': String(active === s.id),
       'data-state': active === s.id ? 'active' : 'inactive',
@@ -127,6 +130,7 @@ export function createSessionImportPane() {
         void loadList();
       },
     }, s.label)));
+    if (sourceTabsWrap) sourceTabsWrap.style.display = list.length ? '' : 'none';
   };
 
   const selectable = () => sessions.filter((s) => !s.imported);
@@ -331,9 +335,10 @@ export function createSessionImportPane() {
 
   const checkLabel = (box, text, title = '') => h('label', { class: 'flex shrink-0 items-center gap-1.5 text-ui-xs text-foreground-subtle', title: title || undefined }, box, text);
 
+  sourceTabsWrap = h('div', { class: 'mt-3' }, sourceTabs);
   root.append(
     h('p', { class: 'text-ui-sm/relaxed text-foreground-subtle' }, L.importDesc),
-    h('div', { class: 'mt-3' }, sourceTabs),
+    sourceTabsWrap,
     h('div', { class: 'mt-2 flex flex-wrap items-center gap-2' },
       searchInput,
       projectSelect,
