@@ -822,6 +822,7 @@ const es = {
   "upgradeRunning": "Actualizando…",
   "upgradeStop": "Detener",
   "upgradeStopped": "Actualización detenida",
+  "installStopped": "Instalación detenida",
   "upgradeDone": "Actualizado a {v}",
   "upgradeFinished": "Actualización finalizada",
   "upgradeCheckFailed": "La comprobación de actualizaciones falló",

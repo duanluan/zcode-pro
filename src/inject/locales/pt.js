@@ -822,6 +822,7 @@ const pt = {
   "upgradeRunning": "Atualizando…",
   "upgradeStop": "Parar",
   "upgradeStopped": "Atualização parada",
+  "installStopped": "Instalação interrompida",
   "upgradeDone": "Atualizado para {v}",
   "upgradeFinished": "Atualização concluída",
   "upgradeCheckFailed": "Falha na verificação de atualizações",

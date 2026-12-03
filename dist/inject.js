@@ -841,6 +841,7 @@
         upgradeRunning: "\u5347\u7EA7\u4E2D\u2026",
         upgradeStop: "\u505C\u6B62\u5347\u7EA7",
         upgradeStopped: "\u5DF2\u505C\u6B62\u5347\u7EA7",
+        installStopped: "\u5DF2\u505C\u6B62\u5B89\u88C5",
         upgradeDone: "\u5DF2\u66F4\u65B0\u5230 {v}",
         upgradeFinished: "\u5347\u7EA7\u5B8C\u6210",
         upgradeCheckFailed: "\u68C0\u67E5\u66F4\u65B0\u5931\u8D25",
@@ -1737,6 +1738,7 @@
         upgradeRunning: "Updating\u2026",
         upgradeStop: "Stop",
         upgradeStopped: "Update stopped",
+        installStopped: "Installation stopped",
         upgradeDone: "Updated to {v}",
         upgradeFinished: "Update finished",
         upgradeCheckFailed: "Update check failed",
@@ -2746,6 +2748,7 @@
         "upgradeRunning": "\u30A2\u30C3\u30D7\u30B0\u30EC\u30FC\u30C9\u4E2D\u2026",
         "upgradeStop": "\u30A2\u30C3\u30D7\u30B0\u30EC\u30FC\u30C9\u3092\u505C\u6B62",
         "upgradeStopped": "\u30A2\u30C3\u30D7\u30B0\u30EC\u30FC\u30C9\u3092\u505C\u6B62\u3057\u307E\u3057\u305F",
+        "installStopped": "\u30A4\u30F3\u30B9\u30C8\u30FC\u30EB\u3092\u505C\u6B62\u3057\u307E\u3057\u305F",
         "upgradeDone": "{v} \u306B\u66F4\u65B0\u3057\u307E\u3057\u305F",
         "upgradeFinished": "\u30A2\u30C3\u30D7\u30B0\u30EC\u30FC\u30C9\u5B8C\u4E86",
         "upgradeCheckFailed": "\u30A2\u30C3\u30D7\u30C7\u30FC\u30C8\u78BA\u8A8D\u306B\u5931\u6557\u3057\u307E\u3057\u305F",
@@ -3749,6 +3752,7 @@
         "upgradeRunning": "\uC5C5\uADF8\uB808\uC774\uB4DC \uC911\u2026",
         "upgradeStop": "\uC5C5\uADF8\uB808\uC774\uB4DC \uC911\uC9C0",
         "upgradeStopped": "\uC5C5\uADF8\uB808\uC774\uB4DC\uB97C \uC911\uC9C0\uD588\uC2B5\uB2C8\uB2E4",
+        "installStopped": "\uC124\uCE58\uAC00 \uC911\uC9C0\uB418\uC5C8\uC2B5\uB2C8\uB2E4",
         "upgradeDone": "{v} \uBC84\uC804\uC73C\uB85C \uC5C5\uB370\uC774\uD2B8\uD588\uC2B5\uB2C8\uB2E4",
         "upgradeFinished": "\uC5C5\uADF8\uB808\uC774\uB4DC \uC644\uB8CC",
         "upgradeCheckFailed": "\uC5C5\uB370\uC774\uD2B8 \uD655\uC778 \uC2E4\uD328",
@@ -4752,6 +4756,7 @@
         "upgradeRunning": "\u041E\u0431\u043D\u043E\u0432\u043B\u0435\u043D\u0438\u0435\u2026",
         "upgradeStop": "\u041E\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C \u043E\u0431\u043D\u043E\u0432\u043B\u0435\u043D\u0438\u0435",
         "upgradeStopped": "\u041E\u0431\u043D\u043E\u0432\u043B\u0435\u043D\u0438\u0435 \u043E\u0441\u0442\u0430\u043D\u043E\u0432\u043B\u0435\u043D\u043E",
+        "installStopped": "\u0423\u0441\u0442\u0430\u043D\u043E\u0432\u043A\u0430 \u043E\u0441\u0442\u0430\u043D\u043E\u0432\u043B\u0435\u043D\u0430",
         "upgradeDone": "\u041E\u0431\u043D\u043E\u0432\u043B\u0435\u043D\u043E \u0434\u043E {v}",
         "upgradeFinished": "\u041E\u0431\u043D\u043E\u0432\u043B\u0435\u043D\u0438\u0435 \u0437\u0430\u0432\u0435\u0440\u0448\u0435\u043D\u043E",
         "upgradeCheckFailed": "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043F\u0440\u043E\u0432\u0435\u0440\u0438\u0442\u044C \u043E\u0431\u043D\u043E\u0432\u043B\u0435\u043D\u0438\u044F",
@@ -5755,6 +5760,7 @@
         "upgradeRunning": "Actualizando\u2026",
         "upgradeStop": "Detener",
         "upgradeStopped": "Actualizaci\xF3n detenida",
+        "installStopped": "Instalaci\xF3n detenida",
         "upgradeDone": "Actualizado a {v}",
         "upgradeFinished": "Actualizaci\xF3n finalizada",
         "upgradeCheckFailed": "La comprobaci\xF3n de actualizaciones fall\xF3",
@@ -6758,6 +6764,7 @@
         "upgradeRunning": "Atualizando\u2026",
         "upgradeStop": "Parar",
         "upgradeStopped": "Atualiza\xE7\xE3o parada",
+        "installStopped": "Instala\xE7\xE3o interrompida",
         "upgradeDone": "Atualizado para {v}",
         "upgradeFinished": "Atualiza\xE7\xE3o conclu\xEDda",
         "upgradeCheckFailed": "Falha na verifica\xE7\xE3o de atualiza\xE7\xF5es",
@@ -7761,6 +7768,7 @@
         "upgradeRunning": "Memperbarui\u2026",
         "upgradeStop": "Hentikan pembaruan",
         "upgradeStopped": "Pembaruan dihentikan",
+        "installStopped": "Penginstalan dihentikan",
         "upgradeDone": "Diperbarui ke {v}",
         "upgradeFinished": "Pembaruan selesai",
         "upgradeCheckFailed": "Pemeriksaan pembaruan gagal",
@@ -8764,6 +8772,7 @@
         "upgradeRunning": "\u0905\u092A\u0921\u0947\u091F \u0939\u094B \u0930\u0939\u093E \u0939\u0948\u2026",
         "upgradeStop": "\u0930\u094B\u0915\u0947\u0902",
         "upgradeStopped": "\u0905\u092A\u0921\u0947\u091F \u0930\u0941\u0915 \u0917\u092F\u093E",
+        "installStopped": "\u0907\u0902\u0938\u094D\u091F\u0949\u0932\u0947\u0936\u0928 \u0930\u094B\u0915 \u0926\u0940 \u0917\u0908 \u0939\u0948",
         "upgradeDone": "{v} \u092A\u0930 \u0905\u092A\u0921\u0947\u091F \u0939\u094B \u0917\u092F\u093E",
         "upgradeFinished": "\u0905\u092A\u0921\u0947\u091F \u092A\u0942\u0930\u093E \u0939\u0941\u0906",
         "upgradeCheckFailed": "\u0905\u092A\u0921\u0947\u091F \u091C\u093E\u0901\u091A \u0935\u093F\u092B\u0932",
@@ -9767,6 +9776,7 @@
         "upgradeRunning": "G\xFCncelleniyor\u2026",
         "upgradeStop": "Durdur",
         "upgradeStopped": "G\xFCncelleme durduruldu",
+        "installStopped": "Y\xFCkleme durduruldu",
         "upgradeDone": "{v} s\xFCr\xFCm\xFCne g\xFCncellendi",
         "upgradeFinished": "G\xFCncelleme tamamland\u0131",
         "upgradeCheckFailed": "G\xFCncelleme denetimi ba\u015Far\u0131s\u0131z",
@@ -10364,7 +10374,7 @@
         style: "animation:zcodepro-fade-in .18s ease;"
       },
       h("span", { class: "zcodepro-toast-glyph" }, v.glyph),
-      h("span", { class: "truncate" }, text)
+      h("span", { class: "zcodepro-toast-text" }, text)
     );
     const wrap = h("div", { id: "__zcodepro_toast__", class: "pointer-events-none flex items-center justify-center" });
     const host = document.querySelector("[data-zcodepro-settings]");
@@ -10958,13 +10968,18 @@
     /* \u63D0\u793A\u6761\u56DB\u6001\uFF08\u6210\u529F/\u8B66\u544A/\u5931\u8D25/\u4FE1\u606F\uFF09\uFF1A\u914D\u8272\u7528\u4E3B\u9898\u53D8\u91CF\u52A0\u5B57\u9762\u91CF\u515C\u5E95\uFF0C
        \u4E0D\u4F9D\u8D56\u5BBF\u4E3B Tailwind \u751F\u6210\u914D\u8272\u5DE5\u5177\u7C7B */
     .zcodepro-toast {
-      display: flex; align-items: center; gap: .5rem;
+      display: flex; align-items: flex-start; gap: .5rem;
       max-width: 28rem; padding: .75rem 1rem;
       border-radius: .5rem; border: 1px solid var(--color-border, #555);
       background: var(--color-menu, #1f1f1f); color: var(--color-foreground, #eee);
       font-size: .875rem; box-shadow: 0 10px 15px -3px rgb(0 0 0 / .3);
     }
     .zcodepro-toast .zcodepro-toast-glyph { font-weight: 600; }
+    /* \u6587\u672C\u6362\u884C\u663E\u793A\uFF08\u539F\u6765\u5355\u884C\u622A\u65AD\u51FA\u7701\u7565\u53F7\uFF0C\u957F\u62A5\u9519\u770B\u4E0D\u5168\uFF09\uFF1A\u4FDD\u7559\u6D88\u606F\u91CC\u7684\u6362\u884C\uFF0C
+       \u8D85\u957F\u65E0\u7A7A\u683C\u4E32\uFF08\u8DEF\u5F84/\u547D\u4EE4\u884C\uFF09\u5728\u4EFB\u610F\u4F4D\u7F6E\u6298\u884C */
+    .zcodepro-toast .zcodepro-toast-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+    /* \u52A8\u6001\u72B6\u6001/\u62A5\u9519\u6587\u672C\u7684\u901A\u7528\u6362\u884C\u6837\u5F0F\uFF1A\u4E0D\u622A\u65AD\uFF0C\u957F\u4E32\u4EFB\u610F\u4F4D\u7F6E\u6298\u884C */
+    .zcodepro-wrap-text { white-space: pre-wrap; overflow-wrap: anywhere; }
     .zcodepro-toast-success { border-color: #22c55e; }
     .zcodepro-toast-success .zcodepro-toast-glyph { color: #22c55e; }
     .zcodepro-toast-warning { border-color: #f59e0b; }
@@ -17318,12 +17333,12 @@
   var PLUGINS_REPO_URL = "https://github.com/duanluan/zcode-plugins";
   function makeUpgradeControls({ endpoint, metaRefresh, idleText }) {
     const L = t();
-    const state = h("span", { class: "min-w-0 flex-1 truncate text-left text-ui-xs/relaxed text-foreground-subtle" });
+    const state = h("span", { class: "min-w-0 flex-1 zcodepro-wrap-text text-left text-ui-xs/relaxed text-foreground-subtle" });
     const hasIdle = () => typeof idleText === "function";
     const setState = (text, kind = "") => {
       const shown = text || (hasIdle() ? idleText() || "" : "");
       state.textContent = shown ? kind === "error" ? shown : ` \xB7 ${shown}` : "";
-      state.className = "min-w-0 flex-1 truncate text-left text-ui-xs/relaxed " + (kind === "error" ? "text-destructive" : "text-foreground-subtle");
+      state.className = "min-w-0 flex-1 zcodepro-wrap-text text-left text-ui-xs/relaxed " + (kind === "error" ? "text-destructive" : "text-foreground-subtle");
     };
     let latest = null;
     let busy = false;
@@ -17353,7 +17368,7 @@
     const runUpgrade = async () => {
       if (busy) return;
       busy = true;
-      const res = await rpc(endpoint, { method: "POST", body: { upgrade: true } });
+      const res = await rpc(endpoint, { method: "POST", body: { upgrade: true, lang: uiLocale() } });
       busy = false;
       if (!res.ok) {
         btn.textContent = L.upgradeNow;
@@ -17375,7 +17390,7 @@
       busy = true;
       btn.disabled = true;
       setState(L.upgradeChecking);
-      const res = await rpc(endpoint, { method: "POST", body: { checkUpdate: true } });
+      const res = await rpc(endpoint, { method: "POST", body: { checkUpdate: true, lang: uiLocale() } });
       busy = false;
       btn.disabled = false;
       if (!res.ok) {
@@ -17473,6 +17488,8 @@
     const L = t();
     let hrUpgradePollStop = null;
     let rtkUpgradePollStop = null;
+    let hrStatusTimer = null;
+    let hrStatusTicks = 0;
     openDialog({
       title: L.settingsTitle,
       // 宽度类必须用宿主样式表已有的工具类（注入的类名不会生成 CSS）：
@@ -17491,6 +17508,10 @@
         openSettingsHandle = null;
         if (hrUpgradePollStop) hrUpgradePollStop();
         if (rtkUpgradePollStop) rtkUpgradePollStop();
+        if (hrStatusTimer) {
+          clearTimeout(hrStatusTimer);
+          hrStatusTimer = null;
+        }
         window.dispatchEvent(new CustomEvent("zcodepro:settings-closed"));
       },
       onMount: async ({ body, close, content }) => {
@@ -17581,7 +17602,7 @@
         );
         if (titleLeft) titleLeft.append(statusLine);
         const rows = h("div", { class: "grid grid-cols-2 gap-x-0 gap-y-1 rounded-xl border border-border p-2 divide-x divide-border" });
-        const pluginsStatusLine = h("span", { class: "max-w-40 truncate text-ui-xs/relaxed text-foreground-subtle" }, "\u2026");
+        const pluginsStatusLine = h("span", { class: "zcodepro-wrap-text text-ui-xs/relaxed text-foreground-subtle" }, "\u2026");
         const setPluginsStatus = (text) => {
           pluginsStatusLine.textContent = text;
           pluginsStatusLine.setAttribute("title", text);
@@ -17804,6 +17825,7 @@
               }
               const descEl = row.querySelector("[data-zcodepro-row-desc]");
               if (descEl) {
+                descEl.classList.remove("zcodepro-row-desc");
                 descEl.replaceChildren(pluginsStatusLine);
                 descEl.setAttribute("title", descEl.textContent.trim());
               }
@@ -20821,7 +20843,7 @@
           const installBtn = btnSmall(L.headroomInstall, () => {
             void runInstall();
           }, "shrink-0");
-          const installState = h("div", { class: "mt-0.5 truncate text-ui-xs/relaxed text-foreground-subtle" });
+          const installState = h("div", { class: "mt-0.5 zcodepro-wrap-text text-ui-xs/relaxed text-foreground-subtle" });
           const runInstall = async () => {
             installBtn.disabled = true;
             installBtn.textContent = L.headroomInstalling;
@@ -21542,12 +21564,20 @@
                     }
                     showToast(L.rtkBinInstalled, "success");
                     renderRtk();
+                  } else if (done && done.canceled) {
+                    b.disabled = false;
+                    b.textContent = L.rtkInstallBin;
+                    showToast(L.installStopped);
                   } else {
                     b.disabled = false;
                     b.textContent = L.rtkInstallBin;
                     showToast(done && done.error || L.headroomInstallRetry, "error");
                   }
                 };
+                void (async () => {
+                  const s = await rpc("/rtk/upgrade");
+                  if (s.ok && s.upgrade && s.upgrade.running) void run();
+                })();
                 return b;
               })()
             )],
@@ -21639,7 +21669,7 @@
             const installBtn = btnSmall(L.headroomInstall, () => {
               void runInstall();
             }, "shrink-0");
-            const installState = h("div", { class: "mt-0.5 truncate text-ui-xs/relaxed text-foreground-subtle" });
+            const installState = h("div", { class: "mt-0.5 zcodepro-wrap-text text-ui-xs/relaxed text-foreground-subtle" });
             const runInstall = async () => {
               installBtn.disabled = true;
               installBtn.textContent = L.headroomInstalling;
@@ -21766,11 +21796,23 @@
               return;
             }
             const s = res.status || {};
+            const starting = s.starting === true;
             hrStatusLine.replaceChildren(
-              h("span", { class: "inline-block size-2 shrink-0 rounded-full " + (s.up ? "bg-emerald-500" : "bg-red-400") }),
-              h("span", { class: "text-ui-sm font-medium text-foreground" }, s.up ? L.headroomProxyUp : L.headroomProxyDown),
+              h("span", { class: "inline-block size-2 shrink-0 rounded-full " + (s.up ? "bg-emerald-500" : starting ? "bg-amber-400" : "bg-red-400") }),
+              h("span", { class: "text-ui-sm font-medium text-foreground" }, s.up ? L.headroomProxyUp : starting ? L.hrStarting : L.headroomProxyDown),
               ...s.port ? [h("span", { class: "text-ui-xs text-foreground-subtle" }, `127.0.0.1:${s.port}`)] : []
             );
+            clearTimeout(hrStatusTimer);
+            if (starting && hrStatusLine.isConnected) {
+              if (hrStatusTicks < 40) {
+                hrStatusTicks += 1;
+                hrStatusTimer = setTimeout(() => {
+                  void hrRefresh();
+                }, 3e3);
+              }
+            } else {
+              hrStatusTicks = 0;
+            }
             const fact = (label, value) => h(
               "div",
               { class: "min-w-0 truncate text-ui-xs text-foreground-subtle" },
@@ -21957,7 +21999,7 @@
               busy = true;
               b.disabled = true;
               b.textContent = L.headroomInstalling;
-              const res = await rpc("/headroom", { method: "POST", body: { upgrade: true } });
+              const res = await rpc("/headroom", { method: "POST", body: { upgrade: true, lang: uiLocale() } });
               if (!res.ok) {
                 b.disabled = false;
                 b.textContent = L.hrInstallBin;
@@ -21987,12 +22029,20 @@
                 }
                 showToast(L.hrBinInstalled, "success");
                 renderHeadroomPane();
+              } else if (done && done.canceled) {
+                b.disabled = false;
+                b.textContent = L.hrInstallBin;
+                showToast(L.installStopped);
               } else {
                 b.disabled = false;
                 b.textContent = L.hrInstallBin;
                 showToast(done && done.error || L.headroomInstallRetry, "error");
               }
             };
+            void (async () => {
+              const s = await rpc("/headroom/upgrade");
+              if (s.ok && s.upgrade && s.upgrade.running) void run();
+            })();
             return b;
           })();
           paneHeadroom.append(

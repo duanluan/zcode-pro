@@ -829,6 +829,7 @@ const ru = {
   "upgradeRunning": "Обновление…",
   "upgradeStop": "Остановить обновление",
   "upgradeStopped": "Обновление остановлено",
+  "installStopped": "Установка остановлена",
   "upgradeDone": "Обновлено до {v}",
   "upgradeFinished": "Обновление завершено",
   "upgradeCheckFailed": "Не удалось проверить обновления",

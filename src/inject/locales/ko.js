@@ -829,6 +829,7 @@ const ko = {
   "upgradeRunning": "업그레이드 중…",
   "upgradeStop": "업그레이드 중지",
   "upgradeStopped": "업그레이드를 중지했습니다",
+  "installStopped": "설치가 중지되었습니다",
   "upgradeDone": "{v} 버전으로 업데이트했습니다",
   "upgradeFinished": "업그레이드 완료",
   "upgradeCheckFailed": "업데이트 확인 실패",

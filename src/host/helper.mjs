@@ -4425,9 +4425,14 @@ export function startHelper({ port, token, dataRoot, state, agentsFile = default
           json(res, 400, { ok: false, code: r.code, error: r.error });
           return;
         }
+        const status = parseHeadroomStatus(r.output);
+        // 启动中：代理进程已拉起（status 输出里有进程行）但端口还没通——headroom
+        // 冷启动约 30 秒，这期间面板显示“正在启动”而不是“代理未运行”，免得
+        // 装完立刻刷新把还在启动的代理误报成没启动
+        if (status && !status.up && /^\d+ \S+/m.test(String(r.output || ''))) status.starting = true;
         json(res, r.ok ? 200 : 500, {
           ok: r.ok, code: r.ok ? undefined : 'headroom-status',
-          status: parseHeadroomStatus(r.output),
+          status,
           error: r.error || null, output: r.output,
         });
         return;
@@ -4532,8 +4537,15 @@ export function startHelper({ port, token, dataRoot, state, agentsFile = default
             json(res, 400, { ok: false, code: ch.code, error: ch.error });
             return;
           }
+          // 简体中文界面用清华 PyPI 镜像（默认源国内慢）：-i 只作用于本次命令，
+          // 不写用户 pip 配置。语言由前端随请求带上（取界面语言，显式偏好优先）。
+          // 开着软件代理就不走镜像：pip 会随代理环境变量走代理（范围开关 deps +
+          // 代理地址缺一不可），走代理时默认源可达，两边都给反而互相拖慢
+          const pipViaProxy = activeProxyScopes.deps === true && !!effectiveProxyUrl();
+          const mirror = /^zh/i.test(String(body.lang || '')) && !pipViaProxy
+            ? ['-i', 'https://pypi.tuna.tsinghua.edu.cn/simple'] : [];
           if (body.checkUpdate === true) {
-            const r = await execCapture(ch.py, ['-m', 'pip', 'index', 'versions', ch.dist], 45000);
+            const r = await execCapture(ch.py, ['-m', 'pip', 'index', 'versions', ch.dist, ...mirror], 45000);
             if (!r.ok) {
               json(res, 500, { ok: false, code: 'headroom-update', error: '查询可用版本失败: ' + (r.output || r.error || '').split('\n').slice(-3).join(' ') });
               return;
@@ -4545,7 +4557,7 @@ export function startHelper({ port, token, dataRoot, state, agentsFile = default
             return;
           }
           // 升级后台执行，立即返回快照；进度经 GET /headroom/upgrade 轮询
-          json(res, 200, { ok: true, upgrade: startHeadroomUpgrade(ch) });
+          json(res, 200, { ok: true, upgrade: startHeadroomUpgrade(ch, mirror) });
           return;
         } else if (body && 'interval' in body) {
           try {
@@ -8538,15 +8550,24 @@ export function headroomUpgradeSnapshot() { return upgradeJobSnapshot(headroomUp
 function cancelHeadroomUpgrade() { return cancelUpgradeJob(headroomUpgradeJob); }
 
 // 启动升级（已在跑则直接返回现状快照）；pip 正常结束后自动重取本体版本
-function startHeadroomUpgrade(channel) {
+function startHeadroomUpgrade(channel, mirrorArgs = []) {
   if (headroomUpgradeJob && headroomUpgradeJob.running) return headroomUpgradeSnapshot();
   const j = newUpgradeJob();
   headroomUpgradeJob = j;
   void (async () => {
     try {
-      await jobRun(j, channel.py, ['-m', 'pip', 'install', '--upgrade', channel.dist], 10 * 60 * 1000);
+      await jobRun(j, channel.py, ['-m', 'pip', 'install', '--upgrade', channel.dist, ...mirrorArgs], 10 * 60 * 1000);
       const bin = headroomFindBin();
       if (bin) j.version = await binVersionOf(bin);
+      // 全新安装装完就拉起代理（ensure：已在跑则不动），不然要等下次会话启动的
+      // 插件钩子或手动点启动。只在装完后做：升级时代理多半在跑，用户主动停掉
+      // 代理后再升级也不该被顺手拉起。钩子结果并进任务输出：没拉起时能从
+      // 面板/日志看到原因（锁跳过、找不到程序等），不再静默吞掉
+      if (channel.freshInstall) {
+        const er = await runHeadroomHook(['ensure'], 30000).catch((e) => ({ ok: false, output: String(e?.message || e) }));
+        const line = er ? (er.output || er.error || '') : '';
+        if (line) j.output = (j.output + `\n[ensure] ${er.ok ? 'ok' : 'fail'}: ${line}`).slice(-65536);
+      }
     } catch (err) {
       // 手动停止（canceled）不算失败；超时给出明确提示而非裸退出码
       if (!j.canceled) j.error = j.timedOut ? '升级超时（10 分钟）已终止' : String(err?.message || err);

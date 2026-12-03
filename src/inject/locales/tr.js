@@ -822,6 +822,7 @@ const tr = {
   "upgradeRunning": "Güncelleniyor…",
   "upgradeStop": "Durdur",
   "upgradeStopped": "Güncelleme durduruldu",
+  "installStopped": "Yükleme durduruldu",
   "upgradeDone": "{v} sürümüne güncellendi",
   "upgradeFinished": "Güncelleme tamamlandı",
   "upgradeCheckFailed": "Güncelleme denetimi başarısız",

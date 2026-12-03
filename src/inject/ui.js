@@ -24,7 +24,7 @@ export function showToast(text, kind = 'info') {
     style: 'animation:zcodepro-fade-in .18s ease;',
   },
     h('span', { class: 'zcodepro-toast-glyph' }, v.glyph),
-    h('span', { class: 'truncate' }, text));
+    h('span', { class: 'zcodepro-toast-text' }, text));
   const wrap = h('div', { id: '__zcodepro_toast__', class: 'pointer-events-none flex items-center justify-center' });
   // 设置弹窗可拖动、内部可滚动：按弹窗当前盒子定位（fixed），
   // 提示始终落在可见弹窗的正中间；不属于弹窗的提示落到窗体正中间
@@ -653,13 +653,18 @@ export function ensureStyle() {
     /* 提示条四态（成功/警告/失败/信息）：配色用主题变量加字面量兜底，
        不依赖宿主 Tailwind 生成配色工具类 */
     .zcodepro-toast {
-      display: flex; align-items: center; gap: .5rem;
+      display: flex; align-items: flex-start; gap: .5rem;
       max-width: 28rem; padding: .75rem 1rem;
       border-radius: .5rem; border: 1px solid var(--color-border, #555);
       background: var(--color-menu, #1f1f1f); color: var(--color-foreground, #eee);
       font-size: .875rem; box-shadow: 0 10px 15px -3px rgb(0 0 0 / .3);
     }
     .zcodepro-toast .zcodepro-toast-glyph { font-weight: 600; }
+    /* 文本换行显示（原来单行截断出省略号，长报错看不全）：保留消息里的换行，
+       超长无空格串（路径/命令行）在任意位置折行 */
+    .zcodepro-toast .zcodepro-toast-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+    /* 动态状态/报错文本的通用换行样式：不截断，长串任意位置折行 */
+    .zcodepro-wrap-text { white-space: pre-wrap; overflow-wrap: anywhere; }
     .zcodepro-toast-success { border-color: #22c55e; }
     .zcodepro-toast-success .zcodepro-toast-glyph { color: #22c55e; }
     .zcodepro-toast-warning { border-color: #f59e0b; }

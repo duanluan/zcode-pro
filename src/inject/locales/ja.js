@@ -829,6 +829,7 @@ const ja = {
   "upgradeRunning": "アップグレード中…",
   "upgradeStop": "アップグレードを停止",
   "upgradeStopped": "アップグレードを停止しました",
+  "installStopped": "インストールを停止しました",
   "upgradeDone": "{v} に更新しました",
   "upgradeFinished": "アップグレード完了",
   "upgradeCheckFailed": "アップデート確認に失敗しました",

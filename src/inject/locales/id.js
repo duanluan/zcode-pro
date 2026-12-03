@@ -822,6 +822,7 @@ const id = {
   "upgradeRunning": "Memperbarui…",
   "upgradeStop": "Hentikan pembaruan",
   "upgradeStopped": "Pembaruan dihentikan",
+  "installStopped": "Penginstalan dihentikan",
   "upgradeDone": "Diperbarui ke {v}",
   "upgradeFinished": "Pembaruan selesai",
   "upgradeCheckFailed": "Pemeriksaan pembaruan gagal",

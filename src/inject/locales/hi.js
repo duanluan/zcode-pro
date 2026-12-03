@@ -822,6 +822,7 @@ const hi = {
   "upgradeRunning": "अपडेट हो रहा है…",
   "upgradeStop": "रोकें",
   "upgradeStopped": "अपडेट रुक गया",
+  "installStopped": "इंस्टॉलेशन रोक दी गई है",
   "upgradeDone": "{v} पर अपडेट हो गया",
   "upgradeFinished": "अपडेट पूरा हुआ",
   "upgradeCheckFailed": "अपडेट जाँच विफल",
