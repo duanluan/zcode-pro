@@ -10,7 +10,7 @@ import { migrationCard } from './alias-migration.js';
 import { applyStyles, STYLE_DEFAULTS, showStyleHighlight, hideStyleHighlight } from './styles.js';
 import { THEME_SKINS, CUSTOM_DEFAULTS } from './theme.js';
 import { copyToClipboard, hCopyIcon } from './copy-path.js';
-import { claimAutoUpdateRun } from './plugin-updates.js';
+import { claimAutoUpdateRun, getPluginsStatus } from './plugin-updates.js';
 import { defaultContinueText } from './auto-continue.js';
 import { createSessionImportPane } from './session-import.js';
 
@@ -312,33 +312,78 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
         pluginsStatusLine.textContent = text;
         pluginsStatusLine.setAttribute('title', text);
       };
-      const pluginsBtn = btnSmall(L.pluginsCheckNow, () => { void runPluginsUpdate(); });
+      const pluginsBtn = btnSmall(L.pluginsCheckNow, () => {
+        // 源缺失时按钮是“添加插件源”：点击是显式加源动作（addSource），更新任务
+        // 才会注册市场；源在时点击是普通检查更新，不带标志
+        void runPluginsUpdate(pluginsSourceMissing ? { addSource: true } : {});
+      });
       let pluginsUpdating = false;
-      const runPluginsUpdate = async () => {
+      // 市场源缺失标志：初始状态查询写入，点“添加插件源”成功后清掉
+      let pluginsSourceMissing = false;
+      const runPluginsUpdate = async (body = {}) => {
         // 并发守卫：打开弹窗的自动触发与手动点击可能撞在一起，第二个直接忽略
         if (pluginsUpdating) return;
+        // 点“添加插件源”是纯加源动作（helper 只注册市场就返回），进度与结果
+        // 文案跟着动作走，别显示成“正在更新插件”
+        const isAddSource = body.addSource === true;
         pluginsUpdating = true;
         pluginsBtn.disabled = true;
-        setPluginsStatus(L.pluginsUpdating);
-        const res = await rpc('/plugins/update', { method: 'POST', body: {} });
+        setPluginsStatus(isAddSource ? L.pluginsAddingSource : L.pluginsUpdating);
+        const res = await rpc('/plugins/update', { method: 'POST', body });
         pluginsUpdating = false;
         pluginsBtn.disabled = false;
         if (!res.ok) {
-          setPluginsStatus('');
-          showToast(L.pluginsUpdateFailed + ': ' + errText(res), 'error');
+          // 失败原因常驻状态行（提示条转瞬即逝，只剩“点了没变化”），按钮不动可重试；
+          // 失败前缀跟着动作走：加源失败不冒“插件更新失败”
+          const msg = (isAddSource ? L.failed : L.pluginsUpdateFailed) + ': ' + errText(res);
+          setPluginsStatus(msg);
+          showToast(msg, 'error');
           return;
         }
-        setPluginsStatus(res.updated > 0
-          ? L.pluginsUpdatedDone.replaceAll('{n}', String(res.updated))
-          : L.pluginsUpToDate);
+        // 任务没带 addSource 且源缺失（检查更新不该代为注册）：回到缺源状态
+        if (res.marketplace === false) {
+          pluginsSourceMissing = true;
+          setPluginsStatus(L.pluginsSourceMissing);
+          pluginsBtn.textContent = L.pluginsAddSource;
+          return;
+        }
+        pluginsSourceMissing = false;
+        pluginsBtn.textContent = L.pluginsCheckNow;
+        setPluginsStatus(isAddSource
+          ? L.pluginsSourceAdded
+          : (res.updated > 0
+            ? L.pluginsUpdatedDone.replaceAll('{n}', String(res.updated))
+            : L.pluginsUpToDate));
         showToast(pluginsStatusLine.textContent, 'success');
       };
       void (async () => {
         // 打开设置弹窗时，只有本次 ZCode 启动还没自动更新过才直接更：
         // 同一次启动里反复开关弹窗不再重复下载/更新。开关关闭时只显示可更新数
+        // 状态查询在途期间提示“检查中”、按钮先禁用：查询没回来前界面明确在忙，
+        // 不会连点检查更新；查询与启动检查共用同一条在途请求（getPluginsStatus 去重）
+        setPluginsStatus(L.pluginsChecking);
+        pluginsBtn.disabled = true;
         const cfg = await getConfig(true).catch(() => null);
-        const res = await rpc('/plugins/status');
+        const res = await getPluginsStatus();
+        pluginsBtn.disabled = false;
         if (!res.ok) { setPluginsStatus(errText(res)); return; }
+        // 市场源没添加（新装 ZCode / 用户删了源）：状态查询不代为注册，
+        // 按钮换成“添加插件源”，点了才注册
+        if (res.marketplace === false) {
+          pluginsSourceMissing = true;
+          pluginsBtn.textContent = L.pluginsAddSource;
+          // 加源任务还在跑（上次打开点的，关弹窗不影响任务）：接回同一个任务
+          // 等结果，界面保持“正在添加插件源…”。helper 端按动作去重，重复点击/
+          // 重复打开都共用同一次执行，跑不出第二份
+          if (res.adding) { void runPluginsUpdate({ addSource: true }); return; }
+          setPluginsStatus(L.pluginsSourceMissing);
+          return;
+        }
+        pluginsBtn.textContent = L.pluginsCheckNow;
+        // 检查更新任务在跑（上次点的，关弹窗不影响任务）：接回同一个任务等结果，
+        // 界面保持“正在更新插件…”。helper 端按动作去重，重复点击/重复打开
+        // 都共用同一次执行，跑不出第二份
+        if (res.updating) { void runPluginsUpdate(); return; }
         const n = (res.updates || []).length;
         if (cfg && (cfg.features || {}).autoUpdatePlugins === true && n > 0 && claimAutoUpdateRun()) {
           void runPluginsUpdate();

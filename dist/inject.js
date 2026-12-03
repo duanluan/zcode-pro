@@ -650,6 +650,11 @@
         featureAutoUpdatePluginsRepo: "duanluan/zcode-plugins",
         featureAutoUpdatePluginsDesc: "",
         pluginsCheckNow: "\u68C0\u67E5\u66F4\u65B0",
+        pluginsAddSource: "\u6DFB\u52A0\u63D2\u4EF6\u6E90",
+        pluginsSourceMissing: "\u672A\u6DFB\u52A0\u63D2\u4EF6\u6E90",
+        pluginsAddingSource: "\u6B63\u5728\u6DFB\u52A0\u63D2\u4EF6\u6E90\u2026",
+        pluginsSourceAdded: "\u63D2\u4EF6\u6E90\u5DF2\u6DFB\u52A0",
+        pluginsChecking: "\u68C0\u67E5\u4E2D\u2026",
         pluginsUpdating: "\u6B63\u5728\u66F4\u65B0\u63D2\u4EF6\u2026",
         pluginsUpToDate: "\u63D2\u4EF6\u5DF2\u662F\u6700\u65B0",
         pluginsUpdatesFound: "{n} \u4E2A\u63D2\u4EF6\u53EF\u66F4\u65B0",
@@ -1541,6 +1546,11 @@
         featureAutoUpdatePluginsRepo: "duanluan/zcode-plugins",
         featureAutoUpdatePluginsDesc: "",
         pluginsCheckNow: "Check for updates",
+        pluginsAddSource: "Add plugin source",
+        pluginsSourceMissing: "Plugin source not added",
+        pluginsAddingSource: "Adding plugin source\u2026",
+        pluginsSourceAdded: "Plugin source added",
+        pluginsChecking: "Checking\u2026",
         pluginsUpdating: "Updating plugins\u2026",
         pluginsUpToDate: "Plugins are up to date",
         pluginsUpdatesFound: "{n} plugin(s) can be updated",
@@ -2545,6 +2555,11 @@
         "featureAutoUpdatePluginsRepo": "duanluan/zcode-plugins",
         "featureAutoUpdatePluginsDesc": "",
         "pluginsCheckNow": "\u30A2\u30C3\u30D7\u30C7\u30FC\u30C8\u78BA\u8A8D",
+        "pluginsAddSource": "\u30D7\u30E9\u30B0\u30A4\u30F3\u30BD\u30FC\u30B9\u3092\u8FFD\u52A0",
+        "pluginsSourceMissing": "\u30D7\u30E9\u30B0\u30A4\u30F3\u30BD\u30FC\u30B9\u672A\u8FFD\u52A0",
+        "pluginsAddingSource": "\u30D7\u30E9\u30B0\u30A4\u30F3\u30BD\u30FC\u30B9\u3092\u8FFD\u52A0\u3057\u3066\u3044\u307E\u3059\u2026",
+        "pluginsSourceAdded": "\u30D7\u30E9\u30B0\u30A4\u30F3\u30BD\u30FC\u30B9\u3092\u8FFD\u52A0\u3057\u307E\u3057\u305F",
+        "pluginsChecking": "\u78BA\u8A8D\u4E2D\u2026",
         "pluginsUpdating": "\u30D7\u30E9\u30B0\u30A4\u30F3\u3092\u66F4\u65B0\u3057\u3066\u3044\u307E\u3059\u2026",
         "pluginsUpToDate": "\u30D7\u30E9\u30B0\u30A4\u30F3\u306F\u6700\u65B0\u3067\u3059",
         "pluginsUpdatesFound": "{n} \u500B\u306E\u30D7\u30E9\u30B0\u30A4\u30F3\u3092\u66F4\u65B0\u3067\u304D\u307E\u3059",
@@ -3543,6 +3558,11 @@
         "featureAutoUpdatePluginsRepo": "duanluan/zcode-plugins",
         "featureAutoUpdatePluginsDesc": "",
         "pluginsCheckNow": "\uC5C5\uB370\uC774\uD2B8 \uD655\uC778",
+        "pluginsAddSource": "\uD50C\uB7EC\uADF8\uC778 \uC18C\uC2A4 \uCD94\uAC00",
+        "pluginsSourceMissing": "\uD50C\uB7EC\uADF8\uC778 \uC18C\uC2A4\uAC00 \uCD94\uAC00\uB418\uC9C0 \uC54A\uC74C",
+        "pluginsAddingSource": "\uD50C\uB7EC\uADF8\uC778 \uC18C\uC2A4\uB97C \uCD94\uAC00\uD558\uB294 \uC911\u2026",
+        "pluginsSourceAdded": "\uD50C\uB7EC\uADF8\uC778 \uC18C\uC2A4\uAC00 \uCD94\uAC00\uB428",
+        "pluginsChecking": "\uD655\uC778 \uC911\u2026",
         "pluginsUpdating": "\uD50C\uB7EC\uADF8\uC778\uC744 \uC5C5\uB370\uC774\uD2B8\uD558\uB294 \uC911\u2026",
         "pluginsUpToDate": "\uD50C\uB7EC\uADF8\uC778\uC774 \uCD5C\uC2E0 \uC0C1\uD0DC\uC785\uB2C8\uB2E4",
         "pluginsUpdatesFound": "\uD50C\uB7EC\uADF8\uC778 {n}\uAC1C\uB97C \uC5C5\uB370\uC774\uD2B8\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4",
@@ -4541,6 +4561,11 @@
         "featureAutoUpdatePluginsRepo": "duanluan/zcode-plugins",
         "featureAutoUpdatePluginsDesc": "",
         "pluginsCheckNow": "\u041F\u0440\u043E\u0432\u0435\u0440\u0438\u0442\u044C \u043E\u0431\u043D\u043E\u0432\u043B\u0435\u043D\u0438\u044F",
+        "pluginsAddSource": "\u0414\u043E\u0431\u0430\u0432\u0438\u0442\u044C \u0438\u0441\u0442\u043E\u0447\u043D\u0438\u043A \u043F\u043B\u0430\u0433\u0438\u043D\u043E\u0432",
+        "pluginsSourceMissing": "\u0418\u0441\u0442\u043E\u0447\u043D\u0438\u043A \u043F\u043B\u0430\u0433\u0438\u043D\u043E\u0432 \u043D\u0435 \u0434\u043E\u0431\u0430\u0432\u043B\u0435\u043D",
+        "pluginsAddingSource": "\u0414\u043E\u0431\u0430\u0432\u043B\u0435\u043D\u0438\u0435 \u0438\u0441\u0442\u043E\u0447\u043D\u0438\u043A\u0430 \u043F\u043B\u0430\u0433\u0438\u043D\u043E\u0432\u2026",
+        "pluginsSourceAdded": "\u0418\u0441\u0442\u043E\u0447\u043D\u0438\u043A \u043F\u043B\u0430\u0433\u0438\u043D\u043E\u0432 \u0434\u043E\u0431\u0430\u0432\u043B\u0435\u043D",
+        "pluginsChecking": "\u041F\u0440\u043E\u0432\u0435\u0440\u043A\u0430\u2026",
         "pluginsUpdating": "\u041E\u0431\u043D\u043E\u0432\u043B\u0435\u043D\u0438\u0435 \u043F\u043B\u0430\u0433\u0438\u043D\u043E\u0432\u2026",
         "pluginsUpToDate": "\u041F\u043B\u0430\u0433\u0438\u043D\u044B \u043E\u0431\u043D\u043E\u0432\u043B\u0435\u043D\u044B \u0434\u043E \u043F\u043E\u0441\u043B\u0435\u0434\u043D\u0435\u0439 \u0432\u0435\u0440\u0441\u0438\u0438",
         "pluginsUpdatesFound": "\u0414\u043E\u0441\u0442\u0443\u043F\u043D\u044B \u043E\u0431\u043D\u043E\u0432\u043B\u0435\u043D\u0438\u044F \u0434\u043B\u044F \u043F\u043B\u0430\u0433\u0438\u043D\u043E\u0432: {n}",
@@ -5539,6 +5564,11 @@
         "featureAutoUpdatePluginsRepo": "duanluan/zcode-plugins",
         "featureAutoUpdatePluginsDesc": "",
         "pluginsCheckNow": "Buscar actualizaciones",
+        "pluginsAddSource": "A\xF1adir fuente de plugins",
+        "pluginsSourceMissing": "Fuente de plugins no a\xF1adida",
+        "pluginsAddingSource": "A\xF1adiendo fuente de plugins\u2026",
+        "pluginsSourceAdded": "Fuente de plugins a\xF1adida",
+        "pluginsChecking": "Comprobando\u2026",
         "pluginsUpdating": "Actualizando plugins\u2026",
         "pluginsUpToDate": "Los plugins est\xE1n actualizados",
         "pluginsUpdatesFound": "Se puede(n) actualizar {n} plugin(s)",
@@ -6537,6 +6567,11 @@
         "featureAutoUpdatePluginsRepo": "duanluan/zcode-plugins",
         "featureAutoUpdatePluginsDesc": "",
         "pluginsCheckNow": "Verificar atualiza\xE7\xF5es",
+        "pluginsAddSource": "Adicionar fonte de plugins",
+        "pluginsSourceMissing": "Fonte de plugins n\xE3o adicionada",
+        "pluginsAddingSource": "Adicionando fonte de plugins\u2026",
+        "pluginsSourceAdded": "Fonte de plugins adicionada",
+        "pluginsChecking": "Verificando\u2026",
         "pluginsUpdating": "Atualizando plugins\u2026",
         "pluginsUpToDate": "Os plugins est\xE3o atualizados",
         "pluginsUpdatesFound": "{n} plugin(s) pode(m) ser atualizado(s)",
@@ -7535,6 +7570,11 @@
         "featureAutoUpdatePluginsRepo": "duanluan/zcode-plugins",
         "featureAutoUpdatePluginsDesc": "",
         "pluginsCheckNow": "Periksa pembaruan",
+        "pluginsAddSource": "Tambah sumber plugin",
+        "pluginsSourceMissing": "Sumber plugin belum ditambahkan",
+        "pluginsAddingSource": "Menambahkan sumber plugin\u2026",
+        "pluginsSourceAdded": "Sumber plugin ditambahkan",
+        "pluginsChecking": "Memeriksa\u2026",
         "pluginsUpdating": "Memperbarui plugin\u2026",
         "pluginsUpToDate": "Plugin sudah versi terbaru",
         "pluginsUpdatesFound": "{n} plugin dapat diperbarui",
@@ -8533,6 +8573,11 @@
         "featureAutoUpdatePluginsRepo": "duanluan/zcode-plugins",
         "featureAutoUpdatePluginsDesc": "",
         "pluginsCheckNow": "\u0905\u092A\u0921\u0947\u091F \u0915\u0940 \u091C\u093E\u0901\u091A \u0915\u0930\u0947\u0902",
+        "pluginsAddSource": "\u092A\u094D\u0932\u0917\u0907\u0928 \u0938\u094D\u0930\u094B\u0924 \u091C\u094B\u0921\u093C\u0947\u0902",
+        "pluginsSourceMissing": "\u092A\u094D\u0932\u0917\u0907\u0928 \u0938\u094D\u0930\u094B\u0924 \u0928\u0939\u0940\u0902 \u091C\u094B\u0921\u093C\u093E \u0917\u092F\u093E",
+        "pluginsAddingSource": "\u092A\u094D\u0932\u0917\u0907\u0928 \u0938\u094D\u0930\u094B\u0924 \u091C\u094B\u0921\u093C\u093E \u091C\u093E \u0930\u0939\u093E \u0939\u0948\u2026",
+        "pluginsSourceAdded": "\u092A\u094D\u0932\u0917\u0907\u0928 \u0938\u094D\u0930\u094B\u0924 \u091C\u094B\u0921\u093C \u0926\u093F\u092F\u093E \u0917\u092F\u093E",
+        "pluginsChecking": "\u091C\u093E\u0901\u091A \u0939\u094B \u0930\u0939\u0940 \u0939\u0948\u2026",
         "pluginsUpdating": "\u092A\u094D\u0932\u0917\u0907\u0928 \u0905\u092A\u0921\u0947\u091F \u0939\u094B \u0930\u0939\u0947 \u0939\u0948\u0902\u2026",
         "pluginsUpToDate": "\u092A\u094D\u0932\u0917\u0907\u0928 \u0905\u092A-\u091F\u0942-\u0921\u0947\u091F \u0939\u0948\u0902",
         "pluginsUpdatesFound": "{n} \u092A\u094D\u0932\u0917\u0907\u0928 \u0905\u092A\u0921\u0947\u091F \u0939\u094B \u0938\u0915\u0924\u0947 \u0939\u0948\u0902",
@@ -9531,6 +9576,11 @@
         "featureAutoUpdatePluginsRepo": "duanluan/zcode-plugins",
         "featureAutoUpdatePluginsDesc": "",
         "pluginsCheckNow": "G\xFCncellemeleri denetle",
+        "pluginsAddSource": "Eklenti kayna\u011F\u0131 ekle",
+        "pluginsSourceMissing": "Eklenti kayna\u011F\u0131 eklenmemi\u015F",
+        "pluginsAddingSource": "Eklenti kayna\u011F\u0131 ekleniyor\u2026",
+        "pluginsSourceAdded": "Eklenti kayna\u011F\u0131 eklendi",
+        "pluginsChecking": "Denetleniyor\u2026",
         "pluginsUpdating": "Eklentiler g\xFCncelleniyor\u2026",
         "pluginsUpToDate": "Eklentiler g\xFCncel",
         "pluginsUpdatesFound": "{n} eklenti g\xFCncellenebilir",
@@ -16263,8 +16313,17 @@
     memoryClaimed = true;
     return true;
   }
+  var pluginsStatusInflight = null;
+  function getPluginsStatus() {
+    if (pluginsStatusInflight) return pluginsStatusInflight;
+    const p = rpc("/plugins/status").finally(() => {
+      pluginsStatusInflight = null;
+    });
+    pluginsStatusInflight = p;
+    return p;
+  }
   async function startPluginUpdateCheck() {
-    const status = await rpc("/plugins/status");
+    const status = await getPluginsStatus();
     if (!status.ok || !Array.isArray(status.updates)) return;
     const L = t();
     if (status.updates.length === 0) return;
@@ -16272,8 +16331,8 @@
     if ((config.features || {}).autoUpdatePlugins === true) {
       if (!claimAutoUpdateRun()) return;
       const res = await rpc("/plugins/update", { method: "POST", body: {} });
-      if (res.ok) showToast(L.pluginsAutoUpdated, "success");
-      else showToast(L.pluginsUpdateFailed + ": " + (res.error || ""), "error");
+      if (res.ok && res.marketplace !== false) showToast(L.pluginsAutoUpdated, "success");
+      else if (!res.ok) showToast(L.pluginsUpdateFailed + ": " + (res.error || ""), "error");
       return;
     }
     const sig = status.updates.map((u) => `${u.name}:${u.installed}>${u.latest}`).join(",");
@@ -17528,30 +17587,59 @@
           pluginsStatusLine.setAttribute("title", text);
         };
         const pluginsBtn = btnSmall(L.pluginsCheckNow, () => {
-          void runPluginsUpdate();
+          void runPluginsUpdate(pluginsSourceMissing ? { addSource: true } : {});
         });
         let pluginsUpdating = false;
-        const runPluginsUpdate = async () => {
+        let pluginsSourceMissing = false;
+        const runPluginsUpdate = async (body2 = {}) => {
           if (pluginsUpdating) return;
+          const isAddSource = body2.addSource === true;
           pluginsUpdating = true;
           pluginsBtn.disabled = true;
-          setPluginsStatus(L.pluginsUpdating);
-          const res = await rpc("/plugins/update", { method: "POST", body: {} });
+          setPluginsStatus(isAddSource ? L.pluginsAddingSource : L.pluginsUpdating);
+          const res = await rpc("/plugins/update", { method: "POST", body: body2 });
           pluginsUpdating = false;
           pluginsBtn.disabled = false;
           if (!res.ok) {
-            setPluginsStatus("");
-            showToast(L.pluginsUpdateFailed + ": " + errText(res), "error");
+            const msg = (isAddSource ? L.failed : L.pluginsUpdateFailed) + ": " + errText(res);
+            setPluginsStatus(msg);
+            showToast(msg, "error");
             return;
           }
-          setPluginsStatus(res.updated > 0 ? L.pluginsUpdatedDone.replaceAll("{n}", String(res.updated)) : L.pluginsUpToDate);
+          if (res.marketplace === false) {
+            pluginsSourceMissing = true;
+            setPluginsStatus(L.pluginsSourceMissing);
+            pluginsBtn.textContent = L.pluginsAddSource;
+            return;
+          }
+          pluginsSourceMissing = false;
+          pluginsBtn.textContent = L.pluginsCheckNow;
+          setPluginsStatus(isAddSource ? L.pluginsSourceAdded : res.updated > 0 ? L.pluginsUpdatedDone.replaceAll("{n}", String(res.updated)) : L.pluginsUpToDate);
           showToast(pluginsStatusLine.textContent, "success");
         };
         void (async () => {
+          setPluginsStatus(L.pluginsChecking);
+          pluginsBtn.disabled = true;
           const cfg2 = await getConfig(true).catch(() => null);
-          const res = await rpc("/plugins/status");
+          const res = await getPluginsStatus();
+          pluginsBtn.disabled = false;
           if (!res.ok) {
             setPluginsStatus(errText(res));
+            return;
+          }
+          if (res.marketplace === false) {
+            pluginsSourceMissing = true;
+            pluginsBtn.textContent = L.pluginsAddSource;
+            if (res.adding) {
+              void runPluginsUpdate({ addSource: true });
+              return;
+            }
+            setPluginsStatus(L.pluginsSourceMissing);
+            return;
+          }
+          pluginsBtn.textContent = L.pluginsCheckNow;
+          if (res.updating) {
+            void runPluginsUpdate();
             return;
           }
           const n = (res.updates || []).length;

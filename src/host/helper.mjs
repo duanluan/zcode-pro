@@ -4911,34 +4911,40 @@ export function startHelper({ port, token, dataRoot, state, agentsFile = default
         return;
       }
       if (req.method === 'GET' && url.pathname === '/plugins/status') {
+        // 状态查询不代为注册市场（读操作不改用户的市场配置）：源没添加时返回
+        // marketplace:false，设置面板据此把按钮换成“添加插件源”。注册只发生在
+        // 两类显式动作：点该按钮（addSource）、点 vision/headroom/rtk 安装（name）。
+        // adding/updating 告知加源/检查更新任务在跑：弹窗关掉重开也要能接着
+        // 显示“进行中”，而不是又给一个可点的按钮
+        if (!zcodePluginsMarketplaceRegistered()) {
+          json(res, 200, { ok: true, marketplace: false, adding: pluginsUpdateJobs.has(ADD_SOURCE_JOB_KEY), plugins: [], updates: [] });
+          return;
+        }
         // 市场同步与更新任务共用同一条串行队列，不能绕过它：两处同时 clone/pull
         // 同一个市场目录会互相删对方的中间目录（ENOENT/坏目录）。
-        // 有更新任务在跑/排队时整个跳过（任务自身会做市场同步并刷新时间戳），
-        // 状态页轮询不排队等待、不能被长任务挂住；检查与入队在同一同步段内完成
-        let marketAdd = null;
+        // 有更新任务在跑/排队时整个跳过（任务自身会做市场同步并刷新时间戳）。
+        // 同步放后台跑、状态查询不等它：同步里的 marketplace update 实测要 40-50 秒，
+        // 等它会让弹窗初始化一直停在“…”，既给不出可点状态也接不回在跑的更新任务；
+        // 时间戳检查仍在队列的同步段内做，后到的查询排在后面自然跳过
         if (!pluginsUpdateJobs.size) {
-          await runPluginsQueued(async () => {
-            marketAdd = await ensureZcodePluginsMarketplace();
+          runPluginsQueued(async () => {
             if (Date.now() - lastMarketplaceSync > 30 * 60 * 1000) {
               await ensureZcodePluginsCloneFresh();
-              await runZcodeCli(['plugins', 'marketplace', 'update', ZCODE_PLUGINS_MARKETPLACE], 60000);
+              await runZcodeCli(['plugins', 'marketplace', 'update', ZCODE_PLUGINS_MARKETPLACE], 300000);
               lastMarketplaceSync = Date.now();
             }
-          });
+          }).catch(() => { /* 同步失败不打扰状态查询，到点后下次再试 */ });
         }
         const status = pluginUpdateStatus();
         if (!status) {
-          // 带上市场添加失败的真实原因：新机器最常见的是连不上 GitHub / 没装 Git，
-          // 设置面板和启动检查都靠这条信息提示用户，别再只给一句“读取失败”
-          const failed = marketAdd && !marketAdd.ok ? marketAdd : null;
           json(res, 500, {
             ok: false,
-            code: failed?.code || 'plugins-status',
-            error: failed?.error || '读取插件清单失败（未安装过 zcode-plugins 市场？）',
+            code: 'plugins-status',
+            error: '读取插件清单失败',
           });
           return;
         }
-        json(res, 200, { ok: true, ...status });
+        json(res, 200, { ok: true, ...status, marketplace: true, updating: pluginsUpdateJobs.has(UPDATE_JOB_KEY) });
         return;
       }
       if (req.method === 'POST' && url.pathname === '/plugins/update') {
@@ -9080,13 +9086,14 @@ export function pluginUpdateStatus() {
 }
 
 // 市场未添加时自动补装（新机器上设置面板的“安装/更新”按钮一键可用）：
-// 读 known_marketplaces.json 判断，缺失则跑 plugins marketplace add；add 退出后
-// 验证登记结果，未登记则回退 git clone 到本地走目录源——node 26 下 CLI 的 GitHub
-// 归档解包会挂死并以退出码 0 静默退出，add 看似成功、登记表却没写，不能只信退出码。
+// 读 known_marketplaces.json 判断，缺失则跑 plugins marketplace add 登记 GitHub 源
+// （不回退克隆目录源——GitHub 源靠 CLI 的 marketplace update 自己刷新，能持续拿到
+// 新版本）。add 退出后验证登记结果，不能只信退出码——node 26 下 CLI 的 GitHub
+// 归档解包会挂死并以退出码 0 静默退出，add 看似成功、登记表却没写。
 // 不做失败冷却：用户可能刚配好代理就要重试，限制次数只会让人以为一直装不上。
 // 返回 null = 已存在无需处理，{ ok } = 本次执行结果。
 
-// 目录源回退的 git 克隆位置（sources/ 对 CLI 是无关目录，不干扰它自己的缓存布局）
+// 目录源的 git 克隆位置（sources/ 对 CLI 是无关目录，不干扰它自己的缓存布局）
 function zcodePluginsSourceDir() {
   return join(cliPluginsDir(), 'sources', ZCODE_PLUGINS_MARKETPLACE);
 }
@@ -9097,20 +9104,20 @@ function zcodePluginsMarketplaceRegistered() {
 }
 
 // 目录源市场的内容刷新：marketplace update 对目录源只重读本地目录，
-// 新版本靠这里先 git pull（没有回退克隆时什么都不做）。导出以便测试。
+// 新版本靠这里先 git pull（目录源没有克隆时什么都不做）。导出以便测试。
 export async function pullZcodePluginsSourceClone() {
   const dir = zcodePluginsSourceDir();
   if (!existsSync(dir)) return null;
   return execCapture('git', ['-C', dir, 'pull', '--ff-only'], 60000, 'plugins');
 }
 
-// 目录源刷新：目录不存在返回 null（正常 GitHub 源机器无克隆，不动作）；存在则
+// 目录源刷新：目录不存在返回 null（GitHub 源机器无克隆，不动作）；存在则
 // git pull，pull 失败（残目录/上游强推无法快进）删掉重克隆自动恢复——坏目录不能让
-// 市场更新永远停摆。wantClone = true 时目录缺失也克隆（add 回退路径用）
-async function ensureZcodePluginsCloneFresh(wantClone = false) {
+// 市场更新永远停摆
+async function ensureZcodePluginsCloneFresh() {
   const dir = zcodePluginsSourceDir();
-  if (!existsSync(dir) && !wantClone) return null;
-  const r = existsSync(dir) ? await pullZcodePluginsSourceClone() : null;
+  if (!existsSync(dir)) return null;
+  const r = await pullZcodePluginsSourceClone();
   if (r?.ok) return r;
   // pull 失败（残目录/上游强推）：先克隆到临时目录、成功后才替换旧目录——
   // 网络瞬断时保留“过时但可用”的旧目录，别一删了之
@@ -9121,14 +9128,6 @@ async function ensureZcodePluginsCloneFresh(wantClone = false) {
   rmSync(dir, { recursive: true, force: true });
   renameSync(tmp, dir);
   return c;
-}
-
-// 目录源回退：克隆到本地后以目录源登记（marketplace add <目录>）。目录源的登记/
-// 更新/安装只做文件读写，不走 CLI 的 GitHub 归档解包
-async function addZcodePluginsMarketplaceFromClone() {
-  const r = await ensureZcodePluginsCloneFresh(true);
-  if (!r.ok) return r;
-  return runZcodeCli(['plugins', 'marketplace', 'add', zcodePluginsSourceDir()], 120000);
 }
 
 // 市场添加失败的分类与提示：新机器常见两类原因——没装 Git、连不上 GitHub。
@@ -9147,8 +9146,10 @@ export function marketplaceAddFailure(raw) {
 
 export async function ensureZcodePluginsMarketplace() {
   if (zcodePluginsMarketplaceRegistered()) return null;
-  let r = await runZcodeCli(['plugins', 'marketplace', 'add', ZCODE_PLUGINS_MARKETPLACE_SOURCE], 120000);
-  if (!zcodePluginsMarketplaceRegistered()) r = await addZcodePluginsMarketplaceFromClone();
+  // 只走 GitHub 源登记（marketplace add <owner/repo>），不做克隆目录回退——
+  // GitHub 源以后由 CLI 的 marketplace update 自己拉新。下载慢只是等，
+  // 超时放宽到 10 分钟，别把还在下载的登记杀掉
+  const r = await runZcodeCli(['plugins', 'marketplace', 'add', ZCODE_PLUGINS_MARKETPLACE_SOURCE], 600000);
   const ok = r.ok && zcodePluginsMarketplaceRegistered();
   const raw = r.error || 'marketplace add 未生效：登记表里没有该市场';
   if (ok) return { ok, output: r.output, error: raw };
@@ -9167,6 +9168,10 @@ export async function ensureZcodePluginsMarketplace() {
 // 按目标键（全量 = 空键，或同一插件名）去重：同目标的并发请求共用同一次执行结果，
 // 不同目标各占一个槽位互不顶掉、排队串行，后到的等前一个结束再跑
 let pluginsUpdateJobs = new Map(); // only 键 → 在跑或排队的任务 promise
+// 加源动作的去重键：/plugins/status 也靠它回答“加源任务在不在跑”
+const ADD_SOURCE_JOB_KEY = 'add-source';
+// 全量检查更新（空键）的去重键：/plugins/status 同样据此回答“更新任务在不在跑”
+const UPDATE_JOB_KEY = '';
 // 一般后台任务在途标志（市场克隆/刷新、WebDAV 同步）：排队 + 执行期间 +1，跑完 -1
 let busyBackground = 0;
 // 后台任务占用标志：启动器热替换前查询，有任务在跑就延后换——新模块实例
@@ -9194,15 +9199,29 @@ function runPluginsQueued(fn) {
 async function runPluginsUpdateJob(body) {
   // name 指定时只处理该插件：已装且有更新则更新，未装则安装（各插件面板的单插件操作）
   const only = typeof body?.name === 'string' && body.name.trim() ? body.name.trim() : null;
+  // 市场源只在两类显式动作下注册：点“添加插件源”按钮（addSource: true）、
+  // 点 vision/headroom/rtk 安装（name 指定）。检查更新/启动自动更新不代为注册，
+  // 缺源时如实回报 marketplace: false
+  const allowAddSource = !!only || body?.addSource === true;
   const steps = [];
-  const added = await ensureZcodePluginsMarketplace();
+  if (!allowAddSource && !zcodePluginsMarketplaceRegistered()) {
+    return { status: 200, payload: { ok: true, marketplace: false, updated: 0, steps } };
+  }
+  const added = allowAddSource ? await ensureZcodePluginsMarketplace() : null;
   if (added) steps.push({ step: 'marketplace add', ok: added.ok, output: added.output || added.error });
   if (added && !added.ok) {
     // 市场没登记上时 update 必然报 Marketplace not found，别让它冒头顶掉真实错误
     return { status: 500, payload: { ok: false, code: added.code || 'plugins-update', error: added.error || added.output || 'marketplace add 失败', steps } };
   }
+  // “添加插件源”按钮是纯加源动作：注册完就返回，不接着跑市场同步与插件更新——
+  // 同步一步常要几十秒、超时被杀还会把“加源成功”拖成整体失败
+  if (body?.addSource === true && !only) {
+    return { status: 200, payload: { ok: true, updated: 0, steps } };
+  }
   const pull = await ensureZcodePluginsCloneFresh();
-  const sync = await runZcodeCli(['plugins', 'marketplace', 'update', ZCODE_PLUGINS_MARKETPLACE], 60000);
+  // 限时从 60 秒放宽到 300 秒：同一条命令实测要 40-50 秒，GitHub 繁忙时
+  // 出现过 90 秒以上，60 秒会把还在跑的同步当失败杀掉（报 Command failed）
+  const sync = await runZcodeCli(['plugins', 'marketplace', 'update', ZCODE_PLUGINS_MARKETPLACE], 300000);
   lastMarketplaceSync = Date.now();
   steps.push({
     step: 'marketplace update',
@@ -9235,8 +9254,9 @@ async function runPluginsUpdateJob(body) {
 
 function enqueuePluginsUpdate(body) {
   const only = typeof body?.name === 'string' && body.name.trim() ? body.name.trim() : null;
-  // 按 only 键去重：单个槽位会被后到的不同目标顶掉，被顶掉的任务随后会重复跑
-  const key = only || '';
+  // 按目标键去重：单个槽位会被后到的不同目标顶掉，被顶掉的任务随后会重复跑。
+  // 加源动作（addSource）单占一键：跟全量更新共用空键会被在途任务吞掉、源加不上
+  const key = only || (body?.addSource === true ? ADD_SOURCE_JOB_KEY : UPDATE_JOB_KEY);
   const inflight = pluginsUpdateJobs.get(key);
   if (inflight) return inflight;
   const prev = pluginsUpdateQueue;
