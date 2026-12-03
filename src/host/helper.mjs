@@ -4915,9 +4915,12 @@ export function startHelper({ port, token, dataRoot, state, agentsFile = default
         // marketplace:false，设置面板据此把按钮换成“添加插件源”。注册只发生在
         // 两类显式动作：点该按钮（addSource）、点 vision/headroom/rtk 安装（name）。
         // adding/updating 告知加源/检查更新任务在跑：弹窗关掉重开也要能接着
-        // 显示“进行中”，而不是又给一个可点的按钮
+        // 显示“进行中”，而不是又给一个可点的按钮。installing 是单插件安装/升级
+        // 任务在跑的插件名——各 tab 的安装卡据此接着显示“安装中…”，同一任务
+        // 不会因此重跑第二遍（POST 按插件名去重共用执行）
+        const installing = [...pluginsUpdateJobs.keys()].filter((k) => k && k !== ADD_SOURCE_JOB_KEY);
         if (!zcodePluginsMarketplaceRegistered()) {
-          json(res, 200, { ok: true, marketplace: false, adding: pluginsUpdateJobs.has(ADD_SOURCE_JOB_KEY), plugins: [], updates: [] });
+          json(res, 200, { ok: true, marketplace: false, adding: pluginsUpdateJobs.has(ADD_SOURCE_JOB_KEY), installing, plugins: [], updates: [] });
           return;
         }
         // 市场同步与更新任务共用同一条串行队列，不能绕过它：两处同时 clone/pull
@@ -4944,7 +4947,7 @@ export function startHelper({ port, token, dataRoot, state, agentsFile = default
           });
           return;
         }
-        json(res, 200, { ok: true, ...status, marketplace: true, updating: pluginsUpdateJobs.has(UPDATE_JOB_KEY) });
+        json(res, 200, { ok: true, ...status, marketplace: true, updating: pluginsUpdateJobs.has(UPDATE_JOB_KEY), installing });
         return;
       }
       if (req.method === 'POST' && url.pathname === '/plugins/update') {

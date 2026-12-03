@@ -356,6 +356,16 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
             : L.pluginsUpToDate));
         showToast(pluginsStatusLine.textContent, 'success');
       };
+      // 单插件安装任务的接回：点安装后关弹窗任务照跑（helper 按插件名去重），
+      // 重开弹窗时任务还在跑就继续显示“安装中…”，装完/失败在原卡片上给结果。
+      // pendingInstalls：状态查询说在跑、对应卡片还没建出来的名字，卡片建出来时
+      // 自己接手；installCards：已建卡片的 runInstall，状态查询晚到时直接触发
+      const installCards = new Map();
+      const pendingInstalls = new Set();
+      const joinInstallIfRunning = (name, runInstall) => {
+        installCards.set(name, runInstall);
+        if (pendingInstalls.delete(name)) void runInstall();
+      };
       void (async () => {
         // 打开设置弹窗时，只有本次 ZCode 启动还没自动更新过才直接更：
         // 同一次启动里反复开关弹窗不再重复下载/更新。开关关闭时只显示可更新数
@@ -367,6 +377,12 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
         const res = await getPluginsStatus();
         pluginsBtn.disabled = false;
         if (!res.ok) { setPluginsStatus(errText(res)); return; }
+        // 上次点的单插件安装还没跑完：接回同一个任务，安装卡继续显示“安装中…”
+        for (const name of res.installing || []) {
+          const run = installCards.get(name);
+          if (run) void run();
+          else pendingInstalls.add(name);
+        }
         // 市场源没添加（新装 ZCode / 用户删了源）：状态查询不代为注册，
         // 按钮换成“添加插件源”，点了才注册
         if (res.marketplace === false) {
@@ -3170,6 +3186,7 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
           if (onInstalled) await onInstalled();
           showToast(L.pluginInstallDone.replaceAll('{name}', pluginName), 'success');
         };
+        joinInstallIfRunning(pluginName, runInstall);
         return h('div', { class: 'mt-3 flex items-center justify-between gap-2 rounded-xl border border-border p-2' },
           h('div', { class: 'min-w-0' },
             h('div', { class: 'text-ui-sm font-medium text-foreground' }, L.pluginInstallCardTitle.replaceAll('{name}', pluginName)),
@@ -3887,6 +3904,7 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
               installState.textContent = L.headroomInstallRetry;
             }
           };
+          joinInstallIfRunning('headroom', runInstall);
           paneHeadroom.append(
             h('p', { class: 'text-ui-sm/relaxed text-foreground-subtle' }, L.headroomDesc),
             h('div', { class: 'mt-3 flex items-center justify-between gap-2 rounded-xl border border-border p-2' },

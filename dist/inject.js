@@ -751,13 +751,13 @@
         hrInstallBin: "\u5B89\u88C5 headroom \u672C\u4F53",
         hrBinInstalled: "headroom \u672C\u4F53\u5DF2\u5B89\u88C5\uFF1B\u91CD\u65B0\u6253\u5F00\u5E94\u7528\u6216\u4F1A\u8BDD\u540E\u4EE3\u7406\u53EF\u7528\uFF08SessionStart \u94A9\u5B50\u81EA\u52A8\u62C9\u8D77\uFF09",
         headroomInstallTitle: "\u672A\u5B89\u88C5 headroom \u63D2\u4EF6",
-        headroomInstallDesc: "\u4ECE zcode-plugins \u5E02\u573A\u5B89\u88C5\u540E\u5373\u53EF\u5728\u6B64\u7BA1\u7406\u538B\u7F29\u4EE3\u7406\uFF1B\u91CD\u542F\u4F1A\u8BDD\u540E\u751F\u6548\u3002",
+        headroomInstallDesc: "\u70B9\u5B89\u88C5\u4F1A\u81EA\u52A8\u6DFB\u52A0 zcode-plugins \u63D2\u4EF6\u6E90\u5E76\u5B89\u88C5\uFF1B\u88C5\u597D\u540E\u5373\u53EF\u5728\u6B64\u7BA1\u7406\u538B\u7F29\u4EE3\u7406\uFF0C\u91CD\u542F\u4F1A\u8BDD\u540E\u751F\u6548\u3002",
         headroomInstall: "\u5B89\u88C5",
         headroomInstalling: "\u5B89\u88C5\u4E2D\u2026",
         headroomInstalled: "\u5DF2\u5B89\u88C5 headroom \u63D2\u4EF6",
         headroomInstallRetry: "\u5B89\u88C5\u672A\u751F\u6548\uFF0C\u8BF7\u91CD\u8BD5\u6216\u624B\u52A8\u5728\u63D2\u4EF6\u5E02\u573A\u5B89\u88C5",
         pluginInstallCardTitle: "\u672A\u5B89\u88C5 {name} \u63D2\u4EF6",
-        pluginInstallCardDesc: "\u4ECE zcode-plugins \u5E02\u573A\u5B89\u88C5\u540E\u5373\u53EF\u5728\u6B64\u7BA1\u7406\uFF1B\u91CD\u542F\u4F1A\u8BDD\u540E\u751F\u6548\u3002",
+        pluginInstallCardDesc: "\u70B9\u5B89\u88C5\u4F1A\u81EA\u52A8\u6DFB\u52A0 zcode-plugins \u63D2\u4EF6\u6E90\u5E76\u5B89\u88C5\uFF1B\u88C5\u597D\u540E\u5728\u6B64\u7BA1\u7406\uFF0C\u91CD\u542F\u4F1A\u8BDD\u540E\u751F\u6548\u3002",
         pluginInstallDone: "\u5DF2\u5B89\u88C5 {name} \u63D2\u4EF6",
         pluginEnable: "\u542F\u7528",
         hrStarting: "\u6B63\u5728\u542F\u52A8\u538B\u7F29\u4EE3\u7406\u2026",
@@ -1647,13 +1647,13 @@
         hrInstallBin: "Install headroom binary",
         hrBinInstalled: "headroom installed; reopen the app or a session and the proxy will start automatically",
         headroomInstallTitle: "headroom plugin not installed",
-        headroomInstallDesc: "Install it from the zcode-plugins marketplace to manage the compression proxy here; takes effect after a session restart.",
+        headroomInstallDesc: "Clicking Install automatically adds the zcode-plugins source and installs it; manage the compression proxy here afterwards. Takes effect after a session restart.",
         headroomInstall: "Install",
         headroomInstalling: "Installing\u2026",
         headroomInstalled: "headroom plugin installed",
         headroomInstallRetry: "Installation did not take effect; retry or install it from the marketplace manually",
         pluginInstallCardTitle: "{name} plugin not installed",
-        pluginInstallCardDesc: "Install it from the zcode-plugins marketplace to manage it here; takes effect after a session restart.",
+        pluginInstallCardDesc: "Clicking Install automatically adds the zcode-plugins source and installs it; manage it here afterwards. Takes effect after a session restart.",
         pluginInstallDone: "{name} plugin installed",
         pluginEnable: "Enable",
         hrStarting: "Starting compression proxy\u2026",
@@ -2652,13 +2652,13 @@
         "hrInstallBin": "headroom \u672C\u4F53\u3092\u30A4\u30F3\u30B9\u30C8\u30FC\u30EB",
         "hrBinInstalled": "headroom \u672C\u4F53\u306F\u30A4\u30F3\u30B9\u30C8\u30FC\u30EB\u6E08\u307F\u3067\u3059\u3002\u30A2\u30D7\u30EA\u307E\u305F\u306F\u30BB\u30C3\u30B7\u30E7\u30F3\u3092\u958B\u304D\u76F4\u3059\u3068\u30D7\u30ED\u30AD\u30B7\u304C\u5229\u7528\u53EF\u80FD\u306B\u306A\u308A\u307E\u3059\uFF08SessionStart \u30D5\u30C3\u30AF\u304C\u81EA\u52D5\u3067\u8D77\u52D5\uFF09",
         "headroomInstallTitle": "headroom \u30D7\u30E9\u30B0\u30A4\u30F3\u304C\u30A4\u30F3\u30B9\u30C8\u30FC\u30EB\u3055\u308C\u3066\u3044\u307E\u305B\u3093",
-        "headroomInstallDesc": "zcode-plugins \u30DE\u30FC\u30B1\u30C3\u30C8\u304B\u3089\u30A4\u30F3\u30B9\u30C8\u30FC\u30EB\u3059\u308B\u3068\u3001\u3053\u3053\u3067\u5727\u7E2E\u30D7\u30ED\u30AD\u30B7\u3092\u7BA1\u7406\u3067\u304D\u307E\u3059\u3002\u30BB\u30C3\u30B7\u30E7\u30F3\u3092\u518D\u8D77\u52D5\u3059\u308B\u3068\u6709\u52B9\u306B\u306A\u308A\u307E\u3059\u3002",
+        "headroomInstallDesc": "\u30A4\u30F3\u30B9\u30C8\u30FC\u30EB\u3092\u62BC\u3059\u3068 zcode-plugins \u30BD\u30FC\u30B9\u304C\u81EA\u52D5\u3067\u8FFD\u52A0\u3055\u308C\u30A4\u30F3\u30B9\u30C8\u30FC\u30EB\u3055\u308C\u307E\u3059\u3002\u30A4\u30F3\u30B9\u30C8\u30FC\u30EB\u5F8C\u306F\u3053\u3053\u3067\u5727\u7E2E\u30D7\u30ED\u30AD\u30B7\u3092\u7BA1\u7406\u3067\u304D\u307E\u3059\u3002\u30BB\u30C3\u30B7\u30E7\u30F3\u306E\u518D\u8D77\u52D5\u5F8C\u306B\u6709\u52B9\u306B\u306A\u308A\u307E\u3059\u3002",
         "headroomInstall": "\u30A4\u30F3\u30B9\u30C8\u30FC\u30EB",
         "headroomInstalling": "\u30A4\u30F3\u30B9\u30C8\u30FC\u30EB\u4E2D\u2026",
         "headroomInstalled": "headroom \u30D7\u30E9\u30B0\u30A4\u30F3\u3092\u30A4\u30F3\u30B9\u30C8\u30FC\u30EB\u3057\u307E\u3057\u305F",
         "headroomInstallRetry": "\u30A4\u30F3\u30B9\u30C8\u30FC\u30EB\u304C\u53CD\u6620\u3055\u308C\u3066\u3044\u307E\u305B\u3093\u3002\u518D\u8A66\u884C\u3059\u308B\u304B\u3001\u30D7\u30E9\u30B0\u30A4\u30F3\u30DE\u30FC\u30B1\u30C3\u30C8\u304B\u3089\u624B\u52D5\u3067\u30A4\u30F3\u30B9\u30C8\u30FC\u30EB\u3057\u3066\u304F\u3060\u3055\u3044\u3002",
         "pluginInstallCardTitle": "{name} \u30D7\u30E9\u30B0\u30A4\u30F3\u304C\u30A4\u30F3\u30B9\u30C8\u30FC\u30EB\u3055\u308C\u3066\u3044\u307E\u305B\u3093",
-        "pluginInstallCardDesc": "zcode-plugins \u30DE\u30FC\u30B1\u30C3\u30C8\u304B\u3089\u30A4\u30F3\u30B9\u30C8\u30FC\u30EB\u3059\u308B\u3068\u3053\u3053\u3067\u7BA1\u7406\u3067\u304D\u307E\u3059\u3002\u30BB\u30C3\u30B7\u30E7\u30F3\u306E\u518D\u8D77\u52D5\u5F8C\u306B\u6709\u52B9\u306B\u306A\u308A\u307E\u3059\u3002",
+        "pluginInstallCardDesc": "\u30A4\u30F3\u30B9\u30C8\u30FC\u30EB\u3092\u62BC\u3059\u3068 zcode-plugins \u30BD\u30FC\u30B9\u304C\u81EA\u52D5\u3067\u8FFD\u52A0\u3055\u308C\u30A4\u30F3\u30B9\u30C8\u30FC\u30EB\u3055\u308C\u307E\u3059\u3002\u30A4\u30F3\u30B9\u30C8\u30FC\u30EB\u5F8C\u306F\u3053\u3053\u3067\u7BA1\u7406\u3067\u304D\u307E\u3059\u3002\u30BB\u30C3\u30B7\u30E7\u30F3\u306E\u518D\u8D77\u52D5\u5F8C\u306B\u6709\u52B9\u306B\u306A\u308A\u307E\u3059\u3002",
         "pluginInstallDone": "{name} \u30D7\u30E9\u30B0\u30A4\u30F3\u3092\u30A4\u30F3\u30B9\u30C8\u30FC\u30EB\u3057\u307E\u3057\u305F",
         "pluginEnable": "\u6709\u52B9",
         "hrStarting": "\u5727\u7E2E\u30D7\u30ED\u30AD\u30B7\u3092\u8D77\u52D5\u3057\u3066\u3044\u307E\u3059\u2026",
@@ -3655,13 +3655,13 @@
         "hrInstallBin": "headroom \uBCF8\uCCB4 \uC124\uCE58",
         "hrBinInstalled": "headroom \uBCF8\uCCB4\uAC00 \uC124\uCE58\uB418\uC5C8\uC2B5\uB2C8\uB2E4. \uC571\uC774\uB098 \uC138\uC158\uC744 \uB2E4\uC2DC \uC5F4\uBA74 \uD504\uB85D\uC2DC\uB97C \uC0AC\uC6A9\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4(SessionStart \uD6C5\uC774 \uC790\uB3D9\uC73C\uB85C \uC2DC\uC791\uD569\uB2C8\uB2E4).",
         "headroomInstallTitle": "headroom \uD50C\uB7EC\uADF8\uC778\uC774 \uC124\uCE58\uB418\uC5B4 \uC788\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4",
-        "headroomInstallDesc": "zcode-plugins \uB9C8\uCF13\uC5D0\uC11C \uC124\uCE58\uD558\uBA74 \uC5EC\uAE30\uC5D0\uC11C \uC555\uCD95 \uD504\uB85D\uC2DC\uB97C \uAD00\uB9AC\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4. \uC138\uC158\uC744 \uB2E4\uC2DC \uC2DC\uC791\uD558\uBA74 \uC801\uC6A9\uB429\uB2C8\uB2E4.",
+        "headroomInstallDesc": "\uC124\uCE58\uB97C \uB204\uB974\uBA74 zcode-plugins \uC18C\uC2A4\uAC00 \uC790\uB3D9 \uCD94\uAC00\uB418\uACE0 \uC124\uCE58\uB429\uB2C8\uB2E4. \uC124\uCE58 \uD6C4\uC5D0\uB294 \uC5EC\uAE30\uC5D0\uC11C \uC555\uCD95 \uD504\uB85D\uC2DC\uB97C \uAD00\uB9AC\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4. \uC138\uC158\uC744 \uB2E4\uC2DC \uC2DC\uC791\uD55C \uD6C4 \uC801\uC6A9\uB429\uB2C8\uB2E4.",
         "headroomInstall": "\uC124\uCE58",
         "headroomInstalling": "\uC124\uCE58 \uC911\u2026",
         "headroomInstalled": "headroom \uD50C\uB7EC\uADF8\uC778\uC774 \uC124\uCE58\uB418\uC5C8\uC2B5\uB2C8\uB2E4",
         "headroomInstallRetry": "\uC124\uCE58\uAC00 \uC801\uC6A9\uB418\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4. \uB2E4\uC2DC \uC2DC\uB3C4\uD558\uAC70\uB098 \uD50C\uB7EC\uADF8\uC778 \uB9C8\uCF13\uC5D0\uC11C \uC9C1\uC811 \uC124\uCE58\uD558\uC138\uC694.",
         "pluginInstallCardTitle": "{name} \uD50C\uB7EC\uADF8\uC778\uC774 \uC124\uCE58\uB418\uC5B4 \uC788\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4",
-        "pluginInstallCardDesc": "zcode-plugins \uD50C\uB7EC\uADF8\uC778 \uB9C8\uCF13\uC5D0\uC11C \uC124\uCE58\uD558\uBA74 \uC5EC\uAE30\uC5D0\uC11C \uAD00\uB9AC\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4. \uC138\uC158\uC744 \uB2E4\uC2DC \uC2DC\uC791\uD55C \uD6C4 \uC801\uC6A9\uB429\uB2C8\uB2E4.",
+        "pluginInstallCardDesc": "\uC124\uCE58\uB97C \uB204\uB974\uBA74 zcode-plugins \uC18C\uC2A4\uAC00 \uC790\uB3D9 \uCD94\uAC00\uB418\uACE0 \uC124\uCE58\uB429\uB2C8\uB2E4. \uC124\uCE58 \uD6C4\uC5D0\uB294 \uC5EC\uAE30\uC5D0\uC11C \uAD00\uB9AC\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4. \uC138\uC158\uC744 \uB2E4\uC2DC \uC2DC\uC791\uD55C \uD6C4 \uC801\uC6A9\uB429\uB2C8\uB2E4.",
         "pluginInstallDone": "{name} \uD50C\uB7EC\uADF8\uC778\uC744 \uC124\uCE58\uD588\uC2B5\uB2C8\uB2E4",
         "pluginEnable": "\uC0AC\uC6A9",
         "hrStarting": "\uC555\uCD95 \uD504\uB85D\uC2DC\uB97C \uC2DC\uC791\uD558\uB294 \uC911\u2026",
@@ -4658,13 +4658,13 @@
         "hrInstallBin": "\u0423\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C \u043F\u0440\u043E\u0433\u0440\u0430\u043C\u043C\u0443 headroom",
         "hrBinInstalled": "headroom \u0443\u0441\u0442\u0430\u043D\u043E\u0432\u043B\u0435\u043D; \u043F\u043E\u0441\u043B\u0435 \u043F\u043E\u0432\u0442\u043E\u0440\u043D\u043E\u0433\u043E \u043E\u0442\u043A\u0440\u044B\u0442\u0438\u044F \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u044F \u0438\u043B\u0438 \u0441\u0435\u0441\u0441\u0438\u0438 \u043F\u0440\u043E\u043A\u0441\u0438 \u0441\u0442\u0430\u043D\u0435\u0442 \u0434\u043E\u0441\u0442\u0443\u043F\u0435\u043D (\u0445\u0443\u043A SessionStart \u0437\u0430\u043F\u0443\u0441\u043A\u0430\u0435\u0442 \u0435\u0433\u043E \u0430\u0432\u0442\u043E\u043C\u0430\u0442\u0438\u0447\u0435\u0441\u043A\u0438).",
         "headroomInstallTitle": "\u041F\u043B\u0430\u0433\u0438\u043D headroom \u043D\u0435 \u0443\u0441\u0442\u0430\u043D\u043E\u0432\u043B\u0435\u043D",
-        "headroomInstallDesc": "\u0423\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u0435 \u043F\u043B\u0430\u0433\u0438\u043D \u0438\u0437 \u043C\u0430\u0440\u043A\u0435\u0442\u043F\u043B\u0435\u0439\u0441\u0430 zcode-plugins, \u0447\u0442\u043E\u0431\u044B \u0443\u043F\u0440\u0430\u0432\u043B\u044F\u0442\u044C \u043F\u0440\u043E\u043A\u0441\u0438 \u0441\u0436\u0430\u0442\u0438\u044F \u0437\u0434\u0435\u0441\u044C; \u0438\u0437\u043C\u0435\u043D\u0435\u043D\u0438\u044F \u0432\u0441\u0442\u0443\u043F\u044F\u0442 \u0432 \u0441\u0438\u043B\u0443 \u043F\u043E\u0441\u043B\u0435 \u043F\u0435\u0440\u0435\u0437\u0430\u043F\u0443\u0441\u043A\u0430 \u0441\u0435\u0441\u0441\u0438\u0438.",
+        "headroomInstallDesc": "\u0423\u0441\u0442\u0430\u043D\u043E\u0432\u043A\u0430 \u0430\u0432\u0442\u043E\u043C\u0430\u0442\u0438\u0447\u0435\u0441\u043A\u0438 \u0434\u043E\u0431\u0430\u0432\u043B\u044F\u0435\u0442 \u0438\u0441\u0442\u043E\u0447\u043D\u0438\u043A zcode-plugins \u0438 \u0443\u0441\u0442\u0430\u043D\u0430\u0432\u043B\u0438\u0432\u0430\u0435\u0442 \u043F\u043B\u0430\u0433\u0438\u043D; \u043F\u043E\u0441\u043B\u0435 \u044D\u0442\u043E\u0433\u043E \u043F\u0440\u043E\u043A\u0441\u0438 \u0441\u0436\u0430\u0442\u0438\u044F \u0443\u043F\u0440\u0430\u0432\u043B\u044F\u0435\u0442\u0441\u044F \u0437\u0434\u0435\u0441\u044C. \u0418\u0437\u043C\u0435\u043D\u0435\u043D\u0438\u044F \u0432\u0441\u0442\u0443\u043F\u0430\u044E\u0442 \u0432 \u0441\u0438\u043B\u0443 \u043F\u043E\u0441\u043B\u0435 \u043F\u0435\u0440\u0435\u0437\u0430\u043F\u0443\u0441\u043A\u0430 \u0441\u0435\u0441\u0441\u0438\u0438.",
         "headroomInstall": "\u0423\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C",
         "headroomInstalling": "\u0423\u0441\u0442\u0430\u043D\u043E\u0432\u043A\u0430\u2026",
         "headroomInstalled": "\u041F\u043B\u0430\u0433\u0438\u043D headroom \u0443\u0441\u0442\u0430\u043D\u043E\u0432\u043B\u0435\u043D",
         "headroomInstallRetry": "\u0423\u0441\u0442\u0430\u043D\u043E\u0432\u043A\u0430 \u043D\u0435 \u0432\u0441\u0442\u0443\u043F\u0438\u043B\u0430 \u0432 \u0441\u0438\u043B\u0443. \u041F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u0435 \u043F\u043E\u043F\u044B\u0442\u043A\u0443 \u0438\u043B\u0438 \u0443\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u0435 \u043F\u043B\u0430\u0433\u0438\u043D \u0432\u0440\u0443\u0447\u043D\u0443\u044E \u0438\u0437 \u043C\u0430\u0440\u043A\u0435\u0442\u043F\u043B\u0435\u0439\u0441\u0430.",
         "pluginInstallCardTitle": "\u041F\u043B\u0430\u0433\u0438\u043D {name} \u043D\u0435 \u0443\u0441\u0442\u0430\u043D\u043E\u0432\u043B\u0435\u043D",
-        "pluginInstallCardDesc": "\u0423\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u0435 \u0435\u0433\u043E \u0438\u0437 \u043C\u0430\u0440\u043A\u0435\u0442\u043F\u043B\u0435\u0439\u0441\u0430 zcode-plugins, \u0447\u0442\u043E\u0431\u044B \u0443\u043F\u0440\u0430\u0432\u043B\u044F\u0442\u044C \u0438\u043C \u0437\u0434\u0435\u0441\u044C; \u0438\u0437\u043C\u0435\u043D\u0435\u043D\u0438\u044F \u0432\u0441\u0442\u0443\u043F\u044F\u0442 \u0432 \u0441\u0438\u043B\u0443 \u043F\u043E\u0441\u043B\u0435 \u043F\u0435\u0440\u0435\u0437\u0430\u043F\u0443\u0441\u043A\u0430 \u0441\u0435\u0441\u0441\u0438\u0438.",
+        "pluginInstallCardDesc": "\u0423\u0441\u0442\u0430\u043D\u043E\u0432\u043A\u0430 \u0430\u0432\u0442\u043E\u043C\u0430\u0442\u0438\u0447\u0435\u0441\u043A\u0438 \u0434\u043E\u0431\u0430\u0432\u043B\u044F\u0435\u0442 \u0438\u0441\u0442\u043E\u0447\u043D\u0438\u043A zcode-plugins \u0438 \u0443\u0441\u0442\u0430\u043D\u0430\u0432\u043B\u0438\u0432\u0430\u0435\u0442 \u043F\u043B\u0430\u0433\u0438\u043D; \u0443\u043F\u0440\u0430\u0432\u043B\u044F\u0442\u044C \u0438\u043C \u043C\u043E\u0436\u043D\u043E \u0437\u0434\u0435\u0441\u044C. \u0418\u0437\u043C\u0435\u043D\u0435\u043D\u0438\u044F \u0432\u0441\u0442\u0443\u043F\u0430\u044E\u0442 \u0432 \u0441\u0438\u043B\u0443 \u043F\u043E\u0441\u043B\u0435 \u043F\u0435\u0440\u0435\u0437\u0430\u043F\u0443\u0441\u043A\u0430 \u0441\u0435\u0441\u0441\u0438\u0438.",
         "pluginInstallDone": "\u041F\u043B\u0430\u0433\u0438\u043D {name} \u0443\u0441\u0442\u0430\u043D\u043E\u0432\u043B\u0435\u043D",
         "pluginEnable": "\u0412\u043A\u043B\u044E\u0447\u0438\u0442\u044C",
         "hrStarting": "\u0417\u0430\u043F\u0443\u0441\u043A \u043F\u0440\u043E\u043A\u0441\u0438 \u0441\u0436\u0430\u0442\u0438\u044F\u2026",
@@ -5665,13 +5665,13 @@
         "hrInstallBin": "Instalar el binario de headroom",
         "hrBinInstalled": "headroom instalado; vuelve a abrir la aplicaci\xF3n o una sesi\xF3n y el proxy se iniciar\xE1 autom\xE1ticamente",
         "headroomInstallTitle": "Plugin headroom no instalado",
-        "headroomInstallDesc": "Inst\xE1lalo desde el mercado zcode-plugins para gestionar aqu\xED el proxy de compresi\xF3n; se aplica tras reiniciar la sesi\xF3n.",
+        "headroomInstallDesc": "Al pulsar Instalar se a\xF1ade autom\xE1ticamente la fuente zcode-plugins y se instala; despu\xE9s se gestiona aqu\xED el proxy de compresi\xF3n. Se aplica tras reiniciar la sesi\xF3n.",
         "headroomInstall": "Instalar",
         "headroomInstalling": "Instalando\u2026",
         "headroomInstalled": "Plugin headroom instalado",
         "headroomInstallRetry": "La instalaci\xF3n no surti\xF3 efecto; reintenta o inst\xE1lalo manualmente desde el mercado",
         "pluginInstallCardTitle": "Plugin {name} no instalado",
-        "pluginInstallCardDesc": "Inst\xE1lalo desde el mercado zcode-plugins para gestionarlo aqu\xED; se aplica tras reiniciar la sesi\xF3n.",
+        "pluginInstallCardDesc": "Al pulsar Instalar se a\xF1ade autom\xE1ticamente la fuente zcode-plugins y se instala; despu\xE9s se gestiona aqu\xED. Se aplica tras reiniciar la sesi\xF3n.",
         "pluginInstallDone": "Plugin {name} instalado",
         "pluginEnable": "Activar",
         "hrStarting": "Iniciando el proxy de compresi\xF3n\u2026",
@@ -6668,13 +6668,13 @@
         "hrInstallBin": "Instalar o bin\xE1rio do headroom",
         "hrBinInstalled": "headroom instalado; reabra o app ou uma sess\xE3o e o proxy inicia automaticamente",
         "headroomInstallTitle": "Plugin headroom n\xE3o instalado",
-        "headroomInstallDesc": "Instale-o na loja zcode-plugins para gerenciar o proxy de compress\xE3o aqui; vale ap\xF3s reiniciar a sess\xE3o.",
+        "headroomInstallDesc": "Ao clicar em Instalar, a fonte zcode-plugins \xE9 adicionada automaticamente e o plugin \xE9 instalado; depois o proxy de compress\xE3o \xE9 gerenciado aqui. Vale ap\xF3s reiniciar a sess\xE3o.",
         "headroomInstall": "Instalar",
         "headroomInstalling": "Instalando\u2026",
         "headroomInstalled": "Plugin headroom instalado",
         "headroomInstallRetry": "A instala\xE7\xE3o n\xE3o surtiu efeito; tente de novo ou instale manualmente pela loja",
         "pluginInstallCardTitle": "Plugin {name} n\xE3o instalado",
-        "pluginInstallCardDesc": "Instale-o na loja zcode-plugins para gerenci\xE1-lo aqui; vale ap\xF3s reiniciar a sess\xE3o.",
+        "pluginInstallCardDesc": "Ao clicar em Instalar, a fonte zcode-plugins \xE9 adicionada automaticamente e o plugin \xE9 instalado; depois \xE9 gerenciado aqui. Vale ap\xF3s reiniciar a sess\xE3o.",
         "pluginInstallDone": "Plugin {name} instalado",
         "pluginEnable": "Ativar",
         "hrStarting": "Iniciando o proxy de compress\xE3o\u2026",
@@ -7671,13 +7671,13 @@
         "hrInstallBin": "Pasang binary headroom",
         "hrBinInstalled": "headroom sudah terpasang; buka ulang aplikasi atau sesi dan proxy akan berjalan otomatis",
         "headroomInstallTitle": "Plugin headroom belum terpasang",
-        "headroomInstallDesc": "Pasang dari toko plugin zcode-plugins untuk mengelola proxy kompresi di sini; berlaku setelah sesi dimulai ulang.",
+        "headroomInstallDesc": "Klik Pasang akan otomatis menambahkan sumber zcode-plugins dan memasangnya; kelola proxy kompresi di sini setelah terpasang. Berlaku setelah sesi dimulai ulang.",
         "headroomInstall": "Pasang",
         "headroomInstalling": "Memasang\u2026",
         "headroomInstalled": "Plugin headroom terpasang",
         "headroomInstallRetry": "Pemasangan belum berlaku; coba lagi atau pasang manual dari toko plugin",
         "pluginInstallCardTitle": "Plugin {name} belum terpasang",
-        "pluginInstallCardDesc": "Pasang dari toko plugin zcode-plugins untuk mengelolanya di sini; berlaku setelah sesi dimulai ulang.",
+        "pluginInstallCardDesc": "Klik Pasang akan otomatis menambahkan sumber zcode-plugins dan memasangnya; kelola di sini setelah terpasang. Berlaku setelah sesi dimulai ulang.",
         "pluginInstallDone": "Plugin {name} terpasang",
         "pluginEnable": "Aktifkan",
         "hrStarting": "Memulai proxy kompresi\u2026",
@@ -8674,13 +8674,13 @@
         "hrInstallBin": "headroom \u092C\u093E\u0907\u0928\u0930\u0940 \u0907\u0902\u0938\u094D\u091F\u0949\u0932 \u0915\u0930\u0947\u0902",
         "hrBinInstalled": "headroom \u0907\u0902\u0938\u094D\u091F\u0949\u0932 \u0939\u094B \u0917\u092F\u093E; \u0910\u092A \u092F\u093E \u0938\u0947\u0936\u0928 \u0926\u094B\u092C\u093E\u0930\u093E \u0916\u094B\u0932\u0928\u0947 \u092A\u0930 \u092A\u094D\u0930\u0949\u0915\u094D\u0938\u0940 \u0905\u092A\u0928\u0947 \u0906\u092A \u0936\u0941\u0930\u0942 \u0939\u094B \u091C\u093E\u090F\u0917\u0940",
         "headroomInstallTitle": "headroom \u092A\u094D\u0932\u0917\u0907\u0928 \u0907\u0902\u0938\u094D\u091F\u0949\u0932 \u0928\u0939\u0940\u0902 \u0939\u0948",
-        "headroomInstallDesc": "zcode-plugins \u092E\u093E\u0930\u094D\u0915\u0947\u091F\u092A\u094D\u0932\u0947\u0938 \u0938\u0947 \u0907\u0902\u0938\u094D\u091F\u0949\u0932 \u0915\u0930\u0928\u0947 \u092A\u0930 \u092F\u0939\u093E\u0901 \u0915\u0902\u092A\u094D\u0930\u0947\u0936\u0928 \u092A\u094D\u0930\u0949\u0915\u094D\u0938\u0940 \u092A\u094D\u0930\u092C\u0902\u0927\u093F\u0924 \u0915\u0940 \u091C\u093E \u0938\u0915\u0924\u0940 \u0939\u0948; \u0938\u0947\u0936\u0928 \u0930\u0940\u0938\u094D\u091F\u093E\u0930\u094D\u091F \u0915\u0947 \u092C\u093E\u0926 \u0932\u093E\u0917\u0942 \u0939\u094B\u0924\u093E \u0939\u0948\u0964",
+        "headroomInstallDesc": "\u0907\u0902\u0938\u094D\u091F\u0949\u0932 \u092A\u0930 \u0915\u094D\u0932\u093F\u0915 \u0915\u0930\u0928\u0947 \u0938\u0947 zcode-plugins \u0938\u094D\u0930\u094B\u0924 \u0938\u094D\u0935\u0924\u0903 \u091C\u0941\u0921\u093C \u091C\u093E\u0924\u093E \u0939\u0948 \u0914\u0930 \u092A\u094D\u0932\u0917\u0907\u0928 \u0907\u0902\u0938\u094D\u091F\u0949\u0932 \u0939\u094B \u091C\u093E\u0924\u093E \u0939\u0948; \u0907\u0902\u0938\u094D\u091F\u0949\u0932 \u0915\u0947 \u092C\u093E\u0926 \u092F\u0939\u093E\u0901 \u0915\u0902\u092A\u094D\u0930\u0947\u0936\u0928 \u092A\u094D\u0930\u0949\u0915\u094D\u0938\u0940 \u092A\u094D\u0930\u092C\u0902\u0927\u093F\u0924 \u0915\u0940 \u091C\u093E \u0938\u0915\u0924\u0940 \u0939\u0948\u0964 \u0938\u0947\u0936\u0928 \u0930\u0940\u0938\u094D\u091F\u093E\u0930\u094D\u091F \u0915\u0947 \u092C\u093E\u0926 \u0932\u093E\u0917\u0942 \u0939\u094B\u0924\u093E \u0939\u0948\u0964",
         "headroomInstall": "\u0907\u0902\u0938\u094D\u091F\u0949\u0932 \u0915\u0930\u0947\u0902",
         "headroomInstalling": "\u0907\u0902\u0938\u094D\u091F\u0949\u0932 \u0939\u094B \u0930\u0939\u093E \u0939\u0948\u2026",
         "headroomInstalled": "headroom \u092A\u094D\u0932\u0917\u0907\u0928 \u0907\u0902\u0938\u094D\u091F\u0949\u0932 \u0939\u094B \u0917\u092F\u093E",
         "headroomInstallRetry": "\u0907\u0902\u0938\u094D\u091F\u0949\u0932 \u0932\u093E\u0917\u0942 \u0928\u0939\u0940\u0902 \u0939\u0941\u0906; \u092A\u0941\u0928\u0903 \u092A\u094D\u0930\u092F\u093E\u0938 \u0915\u0930\u0947\u0902 \u092F\u093E \u092E\u093E\u0930\u094D\u0915\u0947\u091F\u092A\u094D\u0932\u0947\u0938 \u0938\u0947 \u0916\u0941\u0926 \u0907\u0902\u0938\u094D\u091F\u0949\u0932 \u0915\u0930\u0947\u0902",
         "pluginInstallCardTitle": "{name} \u092A\u094D\u0932\u0917\u0907\u0928 \u0907\u0902\u0938\u094D\u091F\u0949\u0932 \u0928\u0939\u0940\u0902 \u0939\u0948",
-        "pluginInstallCardDesc": "zcode-plugins \u092E\u093E\u0930\u094D\u0915\u0947\u091F\u092A\u094D\u0932\u0947\u0938 \u0938\u0947 \u0907\u0902\u0938\u094D\u091F\u0949\u0932 \u0915\u0930\u0928\u0947 \u092A\u0930 \u092F\u0939\u093E\u0901 \u092A\u094D\u0930\u092C\u0902\u0927\u093F\u0924 \u0915\u093F\u092F\u093E \u091C\u093E \u0938\u0915\u0924\u093E \u0939\u0948; \u0938\u0947\u0936\u0928 \u0930\u0940\u0938\u094D\u091F\u093E\u0930\u094D\u091F \u0915\u0947 \u092C\u093E\u0926 \u0932\u093E\u0917\u0942 \u0939\u094B\u0924\u093E \u0939\u0948\u0964",
+        "pluginInstallCardDesc": "\u0907\u0902\u0938\u094D\u091F\u0949\u0932 \u092A\u0930 \u0915\u094D\u0932\u093F\u0915 \u0915\u0930\u0928\u0947 \u0938\u0947 zcode-plugins \u0938\u094D\u0930\u094B\u0924 \u0938\u094D\u0935\u0924\u0903 \u091C\u0941\u0921\u093C \u091C\u093E\u0924\u093E \u0939\u0948 \u0914\u0930 \u092A\u094D\u0932\u0917\u0907\u0928 \u0907\u0902\u0938\u094D\u091F\u0949\u0932 \u0939\u094B \u091C\u093E\u0924\u093E \u0939\u0948; \u0907\u0902\u0938\u094D\u091F\u0949\u0932 \u0915\u0947 \u092C\u093E\u0926 \u092F\u0939\u093E\u0901 \u092A\u094D\u0930\u092C\u0902\u0927\u093F\u0924 \u0915\u093F\u092F\u093E \u091C\u093E \u0938\u0915\u0924\u093E \u0939\u0948\u0964 \u0938\u0947\u0936\u0928 \u0930\u0940\u0938\u094D\u091F\u093E\u0930\u094D\u091F \u0915\u0947 \u092C\u093E\u0926 \u0932\u093E\u0917\u0942 \u0939\u094B\u0924\u093E \u0939\u0948\u0964",
         "pluginInstallDone": "{name} \u092A\u094D\u0932\u0917\u0907\u0928 \u0907\u0902\u0938\u094D\u091F\u0949\u0932 \u0939\u094B \u0917\u092F\u093E",
         "pluginEnable": "\u0938\u0915\u094D\u0937\u092E \u0915\u0930\u0947\u0902",
         "hrStarting": "\u0915\u0902\u092A\u094D\u0930\u0947\u0936\u0928 \u092A\u094D\u0930\u0949\u0915\u094D\u0938\u0940 \u0936\u0941\u0930\u0942 \u0939\u094B \u0930\u0939\u0940 \u0939\u0948\u2026",
@@ -9677,13 +9677,13 @@
         "hrInstallBin": "headroom program\u0131n\u0131 y\xFCkle",
         "hrBinInstalled": "headroom y\xFCklendi; uygulamay\u0131 veya oturumu yeniden a\xE7t\u0131\u011F\u0131n\u0131zda proxy otomatik ba\u015Flar",
         "headroomInstallTitle": "headroom eklentisi kurulu de\u011Fil",
-        "headroomInstallDesc": "zcode-plugins ma\u011Fazas\u0131ndan y\xFCkleyerek s\u0131k\u0131\u015Ft\u0131rma proxy'sini buradan y\xF6netebilirsiniz; oturum yeniden ba\u015Flat\u0131l\u0131nca ge\xE7erli olur.",
+        "headroomInstallDesc": "Y\xFCkle d\xFC\u011Fmesi zcode-plugins kayna\u011F\u0131n\u0131 otomatik ekler ve eklentiyi y\xFCkler; y\xFCklendikten sonra buradan s\u0131k\u0131\u015Ft\u0131rma proxy'sini y\xF6netebilirsiniz. Oturum yeniden ba\u015Flat\u0131l\u0131nca ge\xE7erli olur.",
         "headroomInstall": "Y\xFCkle",
         "headroomInstalling": "Y\xFCkleniyor\u2026",
         "headroomInstalled": "headroom eklentisi y\xFCklendi",
         "headroomInstallRetry": "Kurulum ge\xE7erli olmad\u0131; yeniden deneyin veya ma\u011Fazadan elle y\xFCkleyin",
         "pluginInstallCardTitle": "{name} eklentisi kurulu de\u011Fil",
-        "pluginInstallCardDesc": "zcode-plugins ma\u011Fazas\u0131ndan y\xFCkleyerek buradan y\xF6netebilirsiniz; oturum yeniden ba\u015Flat\u0131l\u0131nca ge\xE7erli olur.",
+        "pluginInstallCardDesc": "Y\xFCkle d\xFC\u011Fmesi zcode-plugins kayna\u011F\u0131n\u0131 otomatik ekler ve eklentiyi y\xFCkler; y\xFCklendikten sonra buradan y\xF6netebilirsiniz. Oturum yeniden ba\u015Flat\u0131l\u0131nca ge\xE7erli olur.",
         "pluginInstallDone": "{name} eklentisi y\xFCklendi",
         "pluginEnable": "Etkinle\u015Ftir",
         "hrStarting": "S\u0131k\u0131\u015Ft\u0131rma proxy'si ba\u015Flat\u0131l\u0131yor\u2026",
@@ -17617,6 +17617,12 @@
           setPluginsStatus(isAddSource ? L.pluginsSourceAdded : res.updated > 0 ? L.pluginsUpdatedDone.replaceAll("{n}", String(res.updated)) : L.pluginsUpToDate);
           showToast(pluginsStatusLine.textContent, "success");
         };
+        const installCards = /* @__PURE__ */ new Map();
+        const pendingInstalls = /* @__PURE__ */ new Set();
+        const joinInstallIfRunning = (name, runInstall) => {
+          installCards.set(name, runInstall);
+          if (pendingInstalls.delete(name)) void runInstall();
+        };
         void (async () => {
           setPluginsStatus(L.pluginsChecking);
           pluginsBtn.disabled = true;
@@ -17626,6 +17632,11 @@
           if (!res.ok) {
             setPluginsStatus(errText(res));
             return;
+          }
+          for (const name of res.installing || []) {
+            const run = installCards.get(name);
+            if (run) void run();
+            else pendingInstalls.add(name);
           }
           if (res.marketplace === false) {
             pluginsSourceMissing = true;
@@ -20825,6 +20836,7 @@
             if (onInstalled) await onInstalled();
             showToast(L.pluginInstallDone.replaceAll("{name}", pluginName), "success");
           };
+          joinInstallIfRunning(pluginName, runInstall);
           return h(
             "div",
             { class: "mt-3 flex items-center justify-between gap-2 rounded-xl border border-border p-2" },
@@ -21651,6 +21663,7 @@
                 installState.textContent = L.headroomInstallRetry;
               }
             };
+            joinInstallIfRunning("headroom", runInstall);
             paneHeadroom.append(
               h("p", { class: "text-ui-sm/relaxed text-foreground-subtle" }, L.headroomDesc),
               h(
