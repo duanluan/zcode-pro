@@ -62,8 +62,18 @@ export function claimAutoUpdateRun() {
   return true;
 }
 
+// /plugins/status 在途去重：启动检查与设置弹窗几乎同时各查一次，
+// 前一条没回来前不再发新的，后到的调用方共用同一条请求和结果
+let pluginsStatusInflight = null;
+export function getPluginsStatus() {
+  if (pluginsStatusInflight) return pluginsStatusInflight;
+  const p = rpc('/plugins/status').finally(() => { pluginsStatusInflight = null; });
+  pluginsStatusInflight = p;
+  return p;
+}
+
 export async function startPluginUpdateCheck() {
-  const status = await rpc('/plugins/status');
+  const status = await getPluginsStatus();
   if (!status.ok || !Array.isArray(status.updates)) return;
   const L = t();
   if (status.updates.length === 0) return;
@@ -73,8 +83,9 @@ export async function startPluginUpdateCheck() {
     // 每次 ZCode 启动只自动更新一次：启动检查没更新过、设置弹窗先到，谁先谁占名额
     if (!claimAutoUpdateRun()) return;
     const res = await rpc('/plugins/update', { method: 'POST', body: {} });
-    if (res.ok) showToast(L.pluginsAutoUpdated, 'success');
-    else showToast(L.pluginsUpdateFailed + ': ' + (res.error || ''), 'error');
+    // 源缺失（marketplace:false）没东西可更：不冒成功提示，也不是失败
+    if (res.ok && res.marketplace !== false) showToast(L.pluginsAutoUpdated, 'success');
+    else if (!res.ok) showToast(L.pluginsUpdateFailed + ': ' + (res.error || ''), 'error');
     return;
   }
   const sig = status.updates.map((u) => `${u.name}:${u.installed}>${u.latest}`).join(',');
