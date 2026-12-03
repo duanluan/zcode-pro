@@ -75,12 +75,14 @@ const BG_MIME = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpe
 // 文件名安全化：去路径分隔符与控制字符，空白折叠，保留扩展名；非法返回 null
 export function sanitizeBgName(raw) {
   if (typeof raw !== 'string') return null;
-  const name = raw.replace(/[\r\n\t\/\\:*?"<>|]/g, '').replace(/\s+/g, ' ').trim().replace(/[. ]+$/, '');
+  const name = raw.normalize('NFKC').replace(/[\r\n\t\/\\:*?"<>|]/g, '').replace(/\s+/g, ' ').trim().replace(/[. ]+$/, '');
   if (!name || name.startsWith('.') || name.length > 120) return null;
   const ext = name.slice(name.lastIndexOf('.')).toLowerCase();
   if (!MEDIA_EXT.has(ext)) return null;
   // Windows 设备名（CON/NUL/COM1…）作文件名会落到设备而非磁盘
   if (/^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\.|$)/i.test(name)) return null;
+  // 兜底：确保清洗后的名字不含任何路径片段，拼到 backgroundsDir 下不会跳出该目录
+  if (name !== basename(name) || name.includes('..')) return null;
   return name;
 }
 // 文件头魔数校验（防把可执行文件改扩展名上传）：图片按扩展名匹配常见位图头，
