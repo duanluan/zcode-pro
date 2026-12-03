@@ -34,7 +34,7 @@ import path from 'node:path';
 
 const dash = process.argv.indexOf('--');
 if (dash < 0 || !process.argv[dash + 1]) {
-  console.error('[mcp-bridge] 用法: bridge.mjs -- <服务命令> [参数...]');
+  console.error('[mcp-bridge] usage: bridge.mjs -- <server command> [args...]');
   process.exit(2);
 }
 const serverArgv = process.argv.slice(dash + 1)
@@ -55,12 +55,12 @@ const sockPath = process.platform === 'win32'
       // mkdir 的 mode 只对新建生效，已存在（含前次宽松权限创建）的要补校正
       try { mkdirSync(dir, { recursive: true, mode: 0o700 }); } catch (e) {
         sockDirOk = false;
-        console.error('[mcp-bridge] 建套接字目录失败，不启用套接字:', e.message);
+        console.error('[mcp-bridge] failed to create the socket directory, sockets disabled:', e.message);
         return '';
       }
       try { chmodSync(dir, 0o700); } catch (e) {
         sockDirOk = false;
-        console.error('[mcp-bridge] 套接字目录改 0700 失败，不启用套接字:', e.message);
+        console.error('[mcp-bridge] failed to chmod the socket directory to 0700, sockets disabled:', e.message);
         return '';
       }
       // 同机他用户可预占同名目录（mkdir 对已存在目录静默成功），把套接字放进他的地盘
@@ -70,12 +70,12 @@ const sockPath = process.platform === 'win32'
         const st = lstatSync(dir);
         if (!st.isDirectory() || st.uid !== process.getuid() || (st.mode & 0o077) !== 0) {
           sockDirOk = false;
-          console.error('[mcp-bridge] 套接字目录属主/权限不对，不启用套接字:', dir);
+          console.error('[mcp-bridge] socket directory owner/permissions are wrong, sockets disabled:', dir);
           return '';
         }
       } catch (e) {
         sockDirOk = false;
-        console.error('[mcp-bridge] 套接字目录核对失败，不启用套接字:', e.message);
+        console.error('[mcp-bridge] failed to verify the socket directory, sockets disabled:', e.message);
         return '';
       }
       return path.join(dir, `${sockKey}.sock`);
@@ -123,7 +123,7 @@ function runClient() {
   const send = (line) => { try { sock.write(JSON.stringify({ c: clientId, d: line }) + '\n'); } catch { /* ignore */ } };
   const stop = () => { try { sock.destroy(); } catch { /* ignore */ } process.exit(1); };
 
-  sock.on('connect', () => log(`client ${clientId} 已连接`));
+  sock.on('connect', () => log(`client ${clientId} connected`));
   sock.on('close', stop);
   sock.on('error', stop);
   onLines(sock, (line) => {
@@ -133,7 +133,7 @@ function runClient() {
       if (env && typeof env.d === 'string' && (env.c === clientId || env.c === '*')) {
         process.stdout.write(env.d + '\n');
       }
-    } catch { log('守护方消息解析失败'); }
+    } catch { log('failed to parse a daemon message'); }
   });
 
   onLines(process.stdin, send);
@@ -178,12 +178,12 @@ function createDaemon() {
 
   function ensureServer() {
     if (server || serverDead) return;
-    log('启动服务:', serverArgv.join(' '));
+    log('starting server:', serverArgv.join(' '));
     // windowsHide：Windows 上服务命令常是控制台 exe（headroom.exe），不隐藏会弹黑窗
     server = spawn(serverArgv[0], serverArgv.slice(1), { stdio: ['pipe', 'pipe', 'inherit'], windowsHide: true });
-    server.on('error', (err) => { log('服务进程启动失败:', err.message); serverDead = true; shutdown(); });
+    server.on('error', (err) => { log('failed to start the server process:', err.message); serverDead = true; shutdown(); });
     onLines(server.stdout, handleServerLine);
-    server.on('exit', () => { serverDead = true; log('服务进程退出'); shutdown(); });
+    server.on('exit', () => { serverDead = true; log('server process exited'); shutdown(); });
     watchLsFailure();
   }
 
@@ -220,7 +220,7 @@ function createDaemon() {
       try { text = readFileSync(fresh, 'utf8'); } catch { return; }
       if (!/Failed to start \d+ language server|LanguageServerManagerInitialisationError/.test(text)) return;
       clearInterval(timer);
-      log('检测到语言服务器启动失败，清坏缓存自愈');
+      log('language server failed to start, clearing the bad cache to recover');
       const m = /EclipseJDTLS[\\/]workspaces[\\/]([0-9a-f]+)/.exec(text);
       if (m) {
         try {
@@ -235,7 +235,7 @@ function createDaemon() {
   function handleServerLine(line) {
     touchSock();
     let msg;
-    try { msg = JSON.parse(line); } catch { log('服务消息解析失败'); return; }
+    try { msg = JSON.parse(line); } catch { log('failed to parse a server message'); return; }
     if (isResponse(msg)) {
       const hit = pending.get(String(msg.id));
       if (!hit) return; // 服务端主动请求的重复应答（已放行首份），丢弃
@@ -299,7 +299,7 @@ function createDaemon() {
         for (const [d, hit] of pending) {
           if (hit.client === clientId && String(hit.id) === String(msg.params.requestId)) { target = d; break; }
         }
-        if (!target) { log(`client ${clientId} 取消的请求不在途，丢弃`); return; }
+        if (!target) { log(`request canceled by client ${clientId} is not in flight, dropping it`); return; }
         toServer({ ...msg, params: { ...msg.params, requestId: target } });
         return;
       }
@@ -336,7 +336,7 @@ function createDaemon() {
     sock.on('close', () => {
       if (clientId) {
         clients.delete(clientId);
-        log(`client ${clientId} 断开，剩余 ${clients.size}`);
+        log(`client ${clientId} disconnected, ${clients.size} left`);
       }
       // 未注册就断开的静默连接也要能重新进入空闲计时，否则守护方永不退出
       if (clients.size === 0) armIdle();
@@ -348,13 +348,13 @@ function createDaemon() {
       if (!env || !env.c || typeof env.d !== 'string') return;
       // 控制指令（不占客户端身份）：保温上限踢除时由同伴发来，走优雅关闭
       if (env.c === '@ctl') {
-        if (env.d === 'shutdown') { log('收到同伴关闭指令，优雅退出'); shutdown(); }
+        if (env.d === 'shutdown') { log('peer shutdown command received, exiting gracefully'); shutdown(); }
         return;
       }
       if (!clientId) {
         clientId = env.c;
         clients.set(clientId, sock);
-        log(`client ${clientId} 接入`);
+        log(`client ${clientId} attached`);
       }
       if (env.c === clientId) handleClientLine(clientId, env.d);
     });
@@ -404,7 +404,7 @@ async function sweepPeers() {
   }
   alive.sort((a, b) => b.m - a.m);
   for (const { p } of alive.slice(1)) {
-    log('保温上限 2 份，踢除最久未用实例:', p);
+    log('warm-keep limit is 2, evicting the least recently used instance:', p);
     try {
       const s = net.connect(p);
       s.on('connect', () => {
@@ -443,15 +443,15 @@ if (process.argv.includes('--daemon-role')) {
   }
   if (res === true) {
     daemon.start();
-    log('守护进程就绪:', sockPath);
+    log('daemon ready:', sockPath);
     sweepPeers().catch(() => { /* 清点失败不影响服务 */ });
   } else {
-    log('守护监听竞争失败，退出:', res && res.code);
+    log('daemon lost the listen race, exiting:', res && res.code);
     process.exit(0);
   }
 } else {
   const directRun = () => {
-    log('回退直连:', serverArgv.join(' '));
+    log('falling back to direct execution:', serverArgv.join(' '));
     // windowsHide：服务命令常是控制台 exe，不隐藏会弹黑窗
     const child = spawn(serverArgv[0], serverArgv.slice(1), { stdio: 'inherit', windowsHide: true });
     child.on('error', () => process.exit(127));

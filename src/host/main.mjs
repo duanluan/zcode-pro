@@ -36,33 +36,33 @@ if (process.platform === 'win32' && (process.stdout.isTTY || process.stdin.isTTY
 }
 
 function usage() {
-  return `ZCode Pro — ZCode 桌面版增强包：壁纸引擎、皮肤主题等三十余项增强，不修改客户端文件
+  return `ZCode Pro — enhancement pack for the ZCode desktop app: wallpaper engine, skins and 30+ more improvements. No client files are modified.
 
-用法: zcode-pro [选项]
+Usage: zcode-pro [options]
 
-选项:
-  --cdp-port <端口>      CDP 调试端口 (默认 9333)
-  --helper-port <端口>   本地辅助服务端口 (默认 47889)
-  --zcode-path <路径>    ZCode 可执行文件路径
-  --inject-only          只注入已运行的实例（要求其带调试端口），不启动新实例
-  --no-launch            同 --inject-only
-  --verbose, -v          输出详细日志
-  -h, --help             显示帮助
+Options:
+  --cdp-port <port>      CDP debug port (default 9333)
+  --helper-port <port>   local helper service port (default 47889)
+  --zcode-path <path>    path to the ZCode executable
+  --inject-only          only inject into a running instance (requires its debug port); do not start a new one
+  --no-launch            same as --inject-only
+  --verbose, -v          verbose logging
+  -h, --help             show this help
 
-子命令:
-  setup                  安装本机集成（快捷方式：Linux 应用菜单 / Windows 开始菜单 / macOS 应用）
-  setup --desktop        同时在桌面创建快捷方式
-  setup --uninstall      移除由 setup 安装的集成（含桌面）
-  wallpaper <操作>       壁纸引擎控制：list/set/rotate/params/upload/delete（wallpaper -h 详览）
-  restore                 还原供应商地址：代理链总开关关掉、链上供应商改回真实上游（zcode-pro 挂了时用）
+Subcommands:
+  setup                  install local integration (shortcuts: Linux app menu / Windows Start menu / macOS app)
+  setup --desktop        also create a desktop shortcut
+  setup --uninstall      remove the integration installed by setup (including the desktop shortcut)
+  wallpaper <action>     wallpaper engine control: list/set/rotate/params/upload/delete (see wallpaper -h)
+  restore                restore provider addresses: turn off the proxy-chain master switch and point chained providers back at their real upstreams (for when zcode-pro is down)
 
-环境变量:
-  ZCODEPRO_ZCODE_PATH     ZCode 可执行文件路径（同 --zcode-path）
-  ZCODEPRO_CDP_PORT       CDP 端口
-  ZCODEPRO_HELPER_PORT    辅助服务端口
-  ZCODE_DATA_BASE_DIR    ZCode 数据根目录（与 ZCode 自身语义一致）
-  ZCODEPRO_DEV           设为 1 开启开发模式（设置弹窗出现“调试”标签页）
-  RTK_DIR                rtk 插件状态目录（默认 ~/.zcode-rtk）
+Environment variables:
+  ZCODEPRO_ZCODE_PATH     path to the ZCode executable (same as --zcode-path)
+  ZCODEPRO_CDP_PORT       CDP port
+  ZCODEPRO_HELPER_PORT    helper service port
+  ZCODE_DATA_BASE_DIR    ZCode data root (same semantics as ZCode itself)
+  ZCODEPRO_DEV           set to 1 to enable developer mode (a "Debug" tab appears in settings)
+  RTK_DIR                rtk plugin state directory (default ~/.zcode-rtk)
 `;
 }
 
@@ -71,7 +71,7 @@ function parseArgs(argv) {
   const portArg = (name, raw) => {
     const n = Number(raw);
     if (!raw || !Number.isInteger(n) || n < 1 || n > 65535) {
-      console.error(`${name} 需要 1-65535 的端口数字，收到: ${raw}`);
+      console.error(`${name} expects a port number between 1 and 65535, got: ${raw}`);
       out.bad = true;
       return 0;
     }
@@ -88,7 +88,7 @@ function parseArgs(argv) {
     else if (a === 'setup') out.setup = true;
     else if (a === '--uninstall') out.setupUninstall = true;
     else if (a === '--desktop') out.setupDesktop = true;
-    else { console.error('未知参数: ' + a); out.help = true; out.bad = true; }
+    else { console.error('Unknown argument: ' + a); out.help = true; out.bad = true; }
   }
   out.cdpPort = out.cdpPort || Number(process.env.ZCODEPRO_CDP_PORT) || 9333;
   out.helperPort = out.helperPort || Number(process.env.ZCODEPRO_HELPER_PORT) || 47889;
@@ -166,11 +166,11 @@ function launchZcode(exe, cdpPort, verbose) {
   });
   // spawn 失败（可执行文件损坏/无权限等）走 error 事件：不监听会变成未处理错误把启动器炸掉
   child.on('error', (err) => {
-    winLog('启动 ZCode 失败: ' + err.message);
-    console.error('[zcodepro] 启动 ZCode 失败: ' + err.message);
+    winLog('failed to start ZCode: ' + err.message);
+    console.error('[zcodepro] failed to start ZCode: ' + err.message);
   });
   child.unref();
-  if (verbose) console.log(`[zcodepro] 已启动 ZCode (pid=${child.pid})，调试端口 ${cdpPort}`);
+  if (verbose) console.log(`[zcodepro] ZCode started (pid=${child.pid}), debug port ${cdpPort}`);
 }
 
 async function waitForCdp(port, timeoutMs) {
@@ -316,7 +316,7 @@ export function buildGuard(installDir) {
 
 async function buildInjectSource(token, helperPort, features, zcodeVersion, installDir) {
   if (!existsSync(INJECT_BUNDLE)) {
-    throw new Error('缺少注入脚本 dist/inject.js，请先运行 npm run build');
+    throw new Error('missing inject bundle dist/inject.js, run npm run build first');
   }
   const bundle = readFileSync(INJECT_BUNDLE, 'utf8');
   const bootstrap = `window.__ZCODEPRO__={helperUrl:'http://127.0.0.1:${helperPort}',token:${JSON.stringify(token)},features:${JSON.stringify(features)},zcodeVersion:${JSON.stringify(zcodeVersion || '')}};`;
@@ -340,7 +340,7 @@ export async function run(argv) {
   // setup 不依赖 ZCode 运行（装快捷方式等本机集成），先于 ZCode 定位处理
   if (args.setup || args.setupUninstall || args.setupDesktop) {
     if (!args.setup && (args.setupUninstall || args.setupDesktop)) {
-      console.error('未知用法: --uninstall / --desktop 仅可与 setup 连用');
+      console.error('invalid usage: --uninstall / --desktop can only be used with setup');
       console.log(usage());
       process.exitCode = 1;
       return;
@@ -356,15 +356,15 @@ export async function run(argv) {
     exe = resolveZcodeExecutable(args.zcodePath);
   } catch (err) {
     if (err.code === 'ZCODE_NOT_FOUND') {
-      winLog('未找到 ZCode 可执行文件: ' + err.message);
-      guiNotify('ZCode Pro 启动失败', '未找到 ZCode 可执行文件，详见终端输出。');
+      winLog('ZCode executable not found: ' + err.message);
+      guiNotify('ZCode Pro failed to start', 'ZCode executable not found; see the terminal output.');
     }
     throw err;
   }
   const installDir = installDirFromExe(exe); // file:// 页面注入范围（见 installDirFromExe 注释）
-  winLog(`启动: ZCode=${exe}, CDP 端口 ${args.cdpPort}`);
+  winLog(`start: ZCode=${exe}, CDP port ${args.cdpPort}`);
   const zcodeVersion = readZcodeVersion(exe);
-  if (args.verbose) console.log(`[zcodepro] ZCode 版本: ${zcodeVersion || '未知（app.asar 读取失败）'}`);
+  if (args.verbose) console.log(`[zcodepro] ZCode version: ${zcodeVersion || 'unknown (failed to read app.asar)'}`);
   const dataRoot = resolveDataRootDir();
   try { installWallpaperDocs(dataRoot); } catch { /* 命令/技能文件写入失败不挡启动 */ }
   const token = randomBytes(16).toString('hex');
@@ -373,34 +373,34 @@ export async function run(argv) {
   // 1. 确保 ZCode 带着 CDP 端口在运行
   if (!(await cdpAlive(args.cdpPort))) {
     if (args.injectOnly) {
-      console.error(`[zcodepro] --inject-only 模式：端口 ${args.cdpPort} 上没有可注入的 ZCode 实例。`);
+      console.error(`[zcodepro] --inject-only mode: no injectable ZCode instance on port ${args.cdpPort}.`);
       process.exit(1);
     }
     // 直接尝试启动；若单实例锁冲突（已有实例未开调试端口），端口不会起来
     launchZcode(exe, args.cdpPort, args.verbose);
     const ok = await waitForCdp(args.cdpPort, 30000);
     if (!ok) {
-      console.error(`[zcodepro] 等待 ZCode 调试端口 ${args.cdpPort} 超时。`);
+      console.error(`[zcodepro] timed out waiting for the ZCode debug port ${args.cdpPort}.`);
       if (zcodeAppProcessExists()) {
-        winLog(`等待 CDP 端口 ${args.cdpPort} 超时：ZCode 已在运行但未开调试端口，需先退出原实例`);
-        console.error('[zcodepro] 检测到 ZCode 已在运行，但未开启调试端口，无法注入。');
-        console.error('[zcodepro] 请手动退出当前 ZCode（zcodepro 不会替你关闭正在运行的实例），然后重新运行 zcodepro。');
-        guiNotify('ZCode Pro 暂无法注入', 'ZCode 已在运行但未开启调试端口，请退出 ZCode 后重新打开 ZCode Pro。');
+        winLog(`timed out waiting for CDP port ${args.cdpPort}: ZCode is running without its debug port, exit the existing instance first`);
+        console.error('[zcodepro] ZCode is already running but its debug port is not open, cannot inject.');
+        console.error('[zcodepro] Please quit the running ZCode yourself (zcodepro never closes a running instance), then run zcodepro again.');
+        guiNotify('ZCode Pro cannot inject yet', 'ZCode is running without its debug port; quit ZCode, then open ZCode Pro again.');
       } else {
-        winLog(`等待 CDP 端口 ${args.cdpPort} 超时（未见 ZCode 进程）`);
-        guiNotify('ZCode Pro 启动失败', `等待 ZCode 调试端口 ${args.cdpPort} 超时。`);
+        winLog(`timed out waiting for CDP port ${args.cdpPort} (no ZCode process seen)`);
+        guiNotify('ZCode Pro failed to start', `timed out waiting for the ZCode debug port ${args.cdpPort}.`);
       }
       process.exit(1);
     }
   } else {
-    log(`复用已在监听的 CDP 端口 ${args.cdpPort}`);
+    log(`reusing the CDP port ${args.cdpPort} already listening`);
   }
 
   // 2. 启动辅助服务
   const helperArgs = { port: args.helperPort, token, dataRoot, state, zcodeVersion };
   let helperMod = helperModule; // 当前在服的 helper 模块实例（热替换后指新实例）
   let server = await helperModule.startHelper(helperArgs);
-  console.log(`[zcodepro] 辅助服务已就绪: http://127.0.0.1:${args.helperPort} (数据目录 ${dataRoot})`);
+  console.log(`[zcodepro] helper service ready: http://127.0.0.1:${args.helperPort} (data root ${dataRoot})`);
 
   // 3. 连接 CDP 并注入（断线自动重连）
   const injectedTargets = new Map(); // targetId -> sessionId
@@ -425,8 +425,8 @@ export async function run(argv) {
   try {
     healthRes = await fetch(`http://127.0.0.1:${args.helperPort}/health`, { headers: { 'X-ZCodePro-Token': token } }).then((r) => r.json());
   } catch (err) {
-    console.error(`[zcodepro] 辅助服务健康检查失败: ${err.message}`);
-    winLog('辅助服务健康检查失败: ' + err.message);
+    console.error(`[zcodepro] helper service health check failed: ${err.message}`);
+    winLog('helper service health check failed: ' + err.message);
     server.close();
     process.exit(1);
   }
@@ -449,7 +449,7 @@ export async function run(argv) {
     try { const st2 = statSync(INJECT_BUNDLE); torn = st2.mtimeMs !== mtime || st2.size !== size; } catch { /* 读取中被删也算撕裂 */ }
     if (torn) {
       if (injectCache.source) return injectCache.source;
-      throw new Error('dist/inject.js 正在写入，本轮跳过');
+      throw new Error('dist/inject.js is being written, skipping this round');
     }
     injectCache.source = built;
     injectCache.mtime = mtime;
@@ -481,22 +481,22 @@ export async function run(argv) {
           await conn.send('Page.addScriptToEvaluateOnNewDocument', { source: SANDBOX_STYLE_SCRIPT, runImmediately: true }, sessionId);
           ok = true;
         } catch (err) {
-          log('沙箱新文档钩子注册失败（继续立即执行）: ' + err.message);
+          log('sandbox new-document hook registration failed (still running it immediately): ' + err.message);
         }
         try {
           await conn.send('Runtime.evaluate', { expression: SANDBOX_STYLE_SCRIPT, silent: true }, sessionId);
           ok = true;
         } catch (err) {
-          log('沙箱立即注入失败: ' + err.message);
+          log('sandbox immediate injection failed: ' + err.message);
         }
-        if (ok) log('已注入沙箱透明样式: ' + pageUrl.slice(0, 60));
+        if (ok) log('sandbox transparent style injected: ' + pageUrl.slice(0, 60));
         return;
       }
       if (targetInfo?.type !== 'page') return;
       // 安全护栏：只注入应用自身页面（判定规则集中在 isInjectableAppPage，
       // 重注册时会再跑一遍）
       if (!isInjectableAppPage(pageUrl, installDir)) {
-        log('跳过外部页面注入（防止 token 泄露）: ' + pageUrl.slice(0, 120));
+        log('skipping injection into an external page (to avoid token leaks): ' + pageUrl.slice(0, 120));
         return;
       }
       // 取包失败（构建写入中、杀软锁文件）回退上一份包：旧包比没包好，
@@ -505,14 +505,14 @@ export async function run(argv) {
       try {
         source = await getInjectSource();
       } catch (err) {
-        if (!source) { log('注入包读取失败且无缓存，跳过本页: ' + err.message); return; }
+        if (!source) { log('failed to read the inject bundle and no cache, skipping this page: ' + err.message); return; }
       }
       try {
         await conn.send('Page.enable', {}, sessionId);
         const added = await conn.send('Page.addScriptToEvaluateOnNewDocument', { source, runImmediately: true }, sessionId);
         if (added && added.identifier) noteScriptId(targetId, added.identifier);
         const res = await conn.send('Runtime.evaluate', { expression: source, silent: true }, sessionId);
-        if (res?.exceptionDetails) log('注入执行异常: ' + String(res.exceptionDetails.exception?.description || '').slice(0, 200));
+        if (res?.exceptionDetails) log('inject script threw: ' + String(res.exceptionDetails.exception?.description || '').slice(0, 200));
         // 只有首个页面（没有旧页面挂着旧包）、拿到的仍是当前包、且没有待重试的
         // 重注册才记已注册标记：其余情况由 refreshInjectScripts 统一推进，
         // 避免新页面注入把标记推到新包、旧页面却永远停在旧包
@@ -526,15 +526,15 @@ export async function run(argv) {
             state.injectedPages = injectedTargets.size;
           }
         });
-        log(`已注入页面 target=${targetId}`);
+        log(`injected into page target=${targetId}`);
       } catch (err) {
-        log('注入会话失败: ' + err.message);
+        log('failed to inject session: ' + err.message);
       }
     };
 
     conn.onSession('', (msg) => {
       if (msg.type === 'attached') {
-        handleAttach(msg.sessionId, msg.targetInfo).catch((e) => log('attach 处理失败: ' + e.message));
+        handleAttach(msg.sessionId, msg.targetInfo).catch((e) => log('attach handler failed: ' + e.message));
       }
     });
     await conn.send('Target.setAutoAttach', { autoAttach: true, waitForDebuggerOnStart: false, flatten: true });
@@ -546,18 +546,18 @@ export async function run(argv) {
     try {
       conn = await attachConnection();
     } catch (err) {
-      log('CDP 连接失败: ' + err.message + '，重试…');
+      log('CDP connection failed: ' + err.message + ', retrying…');
       await sleep(1000);
     }
   }
   if (!conn) {
-    console.error('[zcodepro] 无法连接 CDP，退出。');
-    winLog('无法连接 CDP，退出');
+    console.error('[zcodepro] cannot connect to CDP, exiting.');
+    winLog('cannot connect to CDP, exiting');
     server.close();
     process.exit(1);
   }
-  console.log('[zcodepro] 已连接 CDP 并开始注入。保持本进程运行以维持增强；Ctrl+C 退出（不影响 ZCode）。');
-  winLog('已连接 CDP 并开始注入');
+  console.log('[zcodepro] connected to CDP and started injecting. Keep this process running to maintain the enhancements; Ctrl+C exits (without touching ZCode).');
+  winLog('connected to CDP and started injecting');
 
   // 退出前清代理链路由（同步，必须在 process.exit 前完成）：转发器随进程死掉，
   // headroom 登记里的 chainTarget 若不清，实例会把请求发到死端口，所有经 8787
@@ -566,7 +566,7 @@ export async function run(argv) {
     try { helperMod.dispose?.(); } catch { /* ignore */ }
     try {
       const r = helperMod.shutdownProxyChainRouting?.({ dataRoot, configFile: join(dataRoot, 'zcodepro.json') });
-      if (r && (r.chainTargets || r.baseUrls)) console.log(`[zcodepro] 退出清理：chainTarget ${r.chainTargets} 个，baseUrl 还原 ${r.baseUrls} 个`);
+      if (r && (r.chainTargets || r.baseUrls)) console.log(`[zcodepro] exit cleanup: ${r.chainTargets} chainTarget(s) cleared, ${r.baseUrls} baseUrl(s) restored`);
     } catch { /* ignore */ }
   };
   process.on('SIGINT', () => { stopping = true; try { conn.close(); } catch {} shutdownCleanup(); server.close(); process.exit(0); });
@@ -582,7 +582,7 @@ export async function run(argv) {
       source = await getInjectSource();
     } catch (err) {
       // 读失败也按内容去重：构建产物损坏又没有新 mtime 时别每 3 秒刷一行
-      const msg = '注入包读取失败: ' + err.message;
+      const msg = 'failed to read the inject bundle: ' + err.message;
       if (msg !== lastRefreshError) { lastRefreshError = msg; console.error('[zcodepro] ' + msg); winLog(msg); }
       return;
     }
@@ -641,12 +641,12 @@ export async function run(argv) {
       refreshPending = false;
       lastRefreshError = '';
       refreshSkip = 0;
-      if (ok) console.log(`[zcodepro] 注入包已更新，${ok} 个页面下次“调试-重新加载”时生效`);
+      if (ok) console.log(`[zcodepro] inject bundle updated; takes effect on ${ok} page(s) at their next "Debug - Reload"`);
     } else {
       refreshPending = true;
       refreshSkip = 2; // 约 9 秒后再试；期间构建了新包会立即重试
       // 错误按内容去重：单页永久失败时别每 3 秒刷一行
-      const msg = `注入包重注册部分失败（成功 ${ok}/${want}），下轮重试`;
+      const msg = `re-registering the inject bundle partly failed (${ok}/${want} succeeded), will retry next round`;
       if (msg !== lastRefreshError) { lastRefreshError = msg; console.error('[zcodepro] ' + msg); winLog(msg); }
     }
   }
@@ -673,7 +673,7 @@ export async function run(argv) {
     if (helperMod && typeof helperMod.busyJobs === 'function' && helperMod.busyJobs()) return;
     try {
       const mod = await hotSwap.reload(sig);
-      if (typeof mod.startHelper !== 'function') throw new Error('helper.mjs 没有导出 startHelper');
+      if (typeof mod.startHelper !== 'function') throw new Error('helper.mjs does not export startHelper');
       // import 让出过事件循环，期间旧服务可能刚接到请求起了后台任务（转码等）：
       // 关旧服务前补查一次。检查与关闭之间没有 await，不会再有新任务挤进来
       if (helperMod && typeof helperMod.busyJobs === 'function' && helperMod.busyJobs()) return;
@@ -688,15 +688,15 @@ export async function run(argv) {
       helperMod = mod;
       helperTriedSig = sig;
       swapLastError = '';
-      console.log('[zcodepro] helper.mjs 有改动，辅助服务已热替换（无需重启启动器）');
+      console.log('[zcodepro] helper.mjs changed, helper service hot-swapped (no launcher restart needed)');
     } catch (err) {
       helperTriedSig = sig; // 失败也记签名
       // 同一错误只报一次：连续多次保存出同一个错时别刷屏
       if (err.message !== swapLastError) {
         swapLastError = err.message;
-        const stateText = server.listening ? '保持旧服务，改好保存后自动重试' : '服务已中断，尝试拉回旧版';
-        console.error(`[zcodepro] helper 热替换失败（${stateText}）: ` + err.message);
-        winLog('helper 热替换失败: ' + err.message);
+        const stateText = server.listening ? 'keeping the old service, retrying after you fix and save' : 'service is down, trying to bring the old version back';
+        console.error(`[zcodepro] helper hot-swap failed (${stateText}): ` + err.message);
+        winLog('helper hot-swap failed: ' + err.message);
       }
       if (!server.listening) {
         // 新服务没起来（端口被占、启动抛错）：用上一个在服的模块实例把服务拉回来
@@ -736,17 +736,17 @@ export async function run(argv) {
     if (!conn.closed) continue;
     // 连接断开：ZCode 退出则一并退出，否则重连
     if (!(await cdpAlive(args.cdpPort))) {
-      console.log('[zcodepro] ZCode 已退出，zcodepro 一并退出。');
-      winLog('ZCode 已退出，zcodepro 一并退出');
+      console.log('[zcodepro] ZCode exited, zcodepro exiting too.');
+      winLog('ZCode exited, zcodepro exiting too');
       shutdownCleanup(); // 收掉残留 ffmpeg 子进程 + 清代理链路由（headroom 的 chainTarget）
       server.close();
       process.exit(0);
     }
     try {
       conn = await attachConnection();
-      log('CDP 已重连');
+      log('CDP reconnected');
     } catch (err) {
-      log('CDP 重连失败: ' + err.message);
+      log('CDP reconnect failed: ' + err.message);
     }
   }
 }

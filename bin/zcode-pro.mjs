@@ -19,7 +19,7 @@ async function runWithZcodeRuntime() {
   // --no-warnings：node:sqlite 的 ExperimentalWarning 每次启动必然刷屏、用户
   // 常误当成报错（在模块加载阶段同步打印，进程内拦不住），由调用方加旗标关闭
   const pre = spawnSync(zcodeBin, ['-e', 'process.exit(0)'], { env, stdio: 'ignore' });
-  if (pre.status !== 0) throw new Error(`ZCode 运行时不可用（${zcodeBin}）`);
+  if (pre.status !== 0) throw new Error(`ZCode runtime unavailable (${zcodeBin})`);
   await new Promise((resolve, reject) => {
     const child = spawn(zcodeBin, ['--no-warnings', cliPath, ...argv], { stdio: 'inherit', env });
     // spawn 成功才挂退出转发并 resolve。spawn 失败的 error 事件晚一拍才发，同步

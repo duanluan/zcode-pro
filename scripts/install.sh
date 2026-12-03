@@ -6,6 +6,7 @@
 #   - Linux    → 应用菜单快捷方式“ZCode Pro”（$XDG_DATA_HOME/applications）
 # 用法：./scripts/install.sh [--uninstall]
 #   PREFIX=/opt/zcode-pro sudo -E ./scripts/install.sh   # 装到系统位置（可选）
+# 需已安装 ZCode：未安装时直接退出（启动依赖它）
 set -e
 
 PREFIX=${PREFIX:-$HOME/.local}
@@ -18,8 +19,8 @@ OS=$(uname -s)
 
 uninstall() {
   if [ ! -d "$SHARE" ] && [ ! -e "$BIN/zcode-pro" ]; then
-    echo "[zcode-pro] 在 PREFIX=$PREFIX 下未发现安装（当前 DESTDIR=$DESTDIR）。" >&2
-    echo "  若安装时指定了 PREFIX，请用相同 PREFIX 重试，如：sudo PREFIX=/opt/zcode-pro $0 --uninstall" >&2
+    echo "[zcode-pro] No installation found under PREFIX=$PREFIX (current DESTDIR=$DESTDIR)." >&2
+    echo "  If you installed with a custom PREFIX, retry with the same PREFIX, e.g.: sudo PREFIX=/opt/zcode-pro $0 --uninstall" >&2
     exit 1
   fi
   rm -rf "$SHARE"
@@ -42,12 +43,12 @@ uninstall() {
   ZP_DATA="${ZCODE_DATA_BASE_DIR:-$HOME}/.zcode"
   rm -f "$ZP_DATA/commands/wallpaper.md"
   rm -rf "$ZP_DATA/skills/wallpaper"
-  echo "[zcode-pro] 已卸载。"
+  echo "[zcode-pro] Uninstalled."
 }
 
 case "${1:-}" in
   -h|--help)
-    echo "用法: $0 [--uninstall]  （可用 PREFIX= 覆盖安装前缀，DESTDIR= 供打包测试）"
+    echo "Usage: $0 [--uninstall]  (PREFIX= overrides the install prefix, DESTDIR= is for packaging tests)"
     exit 0
     ;;
   --uninstall)
@@ -57,7 +58,7 @@ case "${1:-}" in
   "")
     ;;
   *)
-    echo "未知参数: $1" >&2
+    echo "Unknown argument: $1" >&2
     exit 1
     ;;
 esac
@@ -66,16 +67,34 @@ esac
 # PATH 更靠前），表现为快捷方式与终端命令一直运行旧版。--uninstall 不受限——
 # AUR 用户正需要它清理残留。
 if [ -z "$DESTDIR" ] && command -v pacman >/dev/null 2>&1 && pacman -Q zcode-pro >/dev/null 2>&1; then
-  echo "[zcode-pro] 检测到已安装 AUR 包 zcode-pro（$(pacman -Q zcode-pro)），请勿混用两种安装方式：" >&2
-  echo "  - 继续用 AUR：无需本脚本，直接使用 /usr/bin/zcode-pro 与系统级快捷方式；" >&2
-  echo "  - 改用手动安装：先 sudo pacman -R zcode-pro，再重新运行本脚本；" >&2
-  echo "  - 清理旧手动安装残留：./scripts/install.sh --uninstall" >&2
+  echo "[zcode-pro] The AUR package zcode-pro is already installed ($(pacman -Q zcode-pro)); do not mix the two install methods:" >&2
+  echo "  - Keep using AUR: skip this script and use /usr/bin/zcode-pro and the system-level shortcuts;" >&2
+  echo "  - Switch to manual install: run sudo pacman -R zcode-pro first, then rerun this script;" >&2
+  echo "  - Clean up a previous manual install: ./scripts/install.sh --uninstall" >&2
   exit 1
 fi
 
 if [ ! -f "$REPO_DIR/dist/inject.js" ]; then
-  echo "[zcode-pro] 缺少 dist/inject.js：请使用完整仓库（含构建产物）运行本脚本。" >&2
+  echo "[zcode-pro] Missing dist/inject.js: run this script from a complete repository (with build artifacts)." >&2
   exit 1
+fi
+
+# 安装前拦截：机器上没有 ZCode 时装了也启动不了。DESTDIR 是打包测试场景（构建机上
+# 没有 ZCode），跳过检查。查找清单与 bin/zcode-pro 的 find_zcode_binary 同款，改一处同步
+if [ -z "$DESTDIR" ]; then
+  zp_zcode=""
+  if [ -n "$ZCODEPRO_ZCODE_PATH" ] && [ -x "$ZCODEPRO_ZCODE_PATH" ]; then
+    zp_zcode=$ZCODEPRO_ZCODE_PATH
+  else
+    for _zp_c in /opt/ZCode/zcode /usr/lib/zcode/zcode /usr/share/zcode/zcode /usr/local/ZCode/zcode \
+                 "/Applications/ZCode.app/Contents/MacOS/ZCode" "$HOME/Applications/ZCode.app/Contents/MacOS/ZCode"; do
+      if [ -x "$_zp_c" ]; then zp_zcode=$_zp_c; break; fi
+    done
+  fi
+  if [ -z "$zp_zcode" ]; then
+    echo "[zcode-pro] ZCode not found: install ZCode first (or set ZCODEPRO_ZCODE_PATH to its executable)." >&2
+    exit 1
+  fi
 fi
 
 # 1. 程序文件
@@ -105,14 +124,14 @@ if [ "$OS" = "Linux" ]; then
   update-desktop-database "$APP_DIR" 2>/dev/null || true
 fi
 
-echo "[zcode-pro] 安装完成：$SHARE"
-echo "  命令: $BIN/zcode-pro"
+echo "[zcode-pro] Installed: $SHARE"
+echo "  Command: $BIN/zcode-pro"
 if [ "$OS" = "Linux" ]; then
-  echo "  应用菜单已新增“ZCode Pro”（图标复用已安装的 ZCode）。"
+  echo "  \"ZCode Pro\" added to the app menu (reuses the installed ZCode icon)."
 fi
-echo "  之后从菜单点“ZCode Pro”或终端运行 zcode-pro 即可带增强启动 ZCode；"
-echo "  用原版 ZCode 图标启动则不带增强（检测到这种情况时 zcode-pro 会提示重启）。"
+echo "  Launch \"ZCode Pro\" from the menu or run zcode-pro in a terminal to start ZCode with enhancements;"
+echo "  launching the original ZCode icon runs the app without enhancements (zcode-pro will ask you to restart in that case)."
 case ":$PATH:" in
   *":$BIN:"*) ;;
-  *) echo "  注意: $BIN 不在 PATH 中，终端命令不可用（不影响快捷方式）。请把它加入 PATH。" ;;
+  *) echo "  Note: $BIN is not on PATH; the terminal command will not work (shortcuts are unaffected). Add it to PATH." ;;
 esac
