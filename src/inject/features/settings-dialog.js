@@ -31,7 +31,7 @@ const PLUGINS_REPO_URL = 'https://github.com/duanluan/zcode-plugins';
 // metaRefresh 在升级完成后刷新各面板自己的版本行与配置。
 function makeUpgradeControls({ endpoint, metaRefresh, idleText }) {
   const L = t();
-  const state = h('span', { class: 'min-w-0 flex-1 truncate text-left text-ui-xs/relaxed text-foreground-subtle' });
+  const state = h('span', { class: 'min-w-0 flex-1 zcodepro-wrap-text text-left text-ui-xs/relaxed text-foreground-subtle' });
   // 失败原因在状态行直显红字（toast 只有 5 秒且易被弹窗遮挡）。
   // idleText：空闲（无检查/升级活动）时该槽位显示调用方给的文本——rtk/headroom
   // 面板用它显示本体位置；一旦有活动（检查中/下载进度/结果），活动文本顶替位置
@@ -41,7 +41,7 @@ function makeUpgradeControls({ endpoint, metaRefresh, idleText }) {
     // “ · ”前缀：与前面的版本行直接拼成“插件 x · rtk y · 状态/路径”一行；
     // 错误信息不加前缀——它是独立提示，拼在版本行后会读成版本的一部分
     state.textContent = shown ? (kind === 'error' ? shown : ` · ${shown}`) : '';
-    state.className = 'min-w-0 flex-1 truncate text-left text-ui-xs/relaxed '
+    state.className = 'min-w-0 flex-1 zcodepro-wrap-text text-left text-ui-xs/relaxed '
       + (kind === 'error' ? 'text-destructive' : 'text-foreground-subtle');
   };
   let latest = null;   // 检查到新版本时记录最新版号，按钮随即转为“升级”
@@ -68,7 +68,7 @@ function makeUpgradeControls({ endpoint, metaRefresh, idleText }) {
   const runUpgrade = async () => {
     if (busy) return;
     busy = true;
-    const res = await rpc(endpoint, { method: 'POST', body: { upgrade: true } });
+    const res = await rpc(endpoint, { method: 'POST', body: { upgrade: true, lang: uiLocale() } });
     busy = false;
     if (!res.ok) {
       btn.textContent = L.upgradeNow;
@@ -84,7 +84,7 @@ function makeUpgradeControls({ endpoint, metaRefresh, idleText }) {
     busy = true;
     btn.disabled = true;
     setState(L.upgradeChecking);
-    const res = await rpc(endpoint, { method: 'POST', body: { checkUpdate: true } });
+    const res = await rpc(endpoint, { method: 'POST', body: { checkUpdate: true, lang: uiLocale() } });
     busy = false;
     btn.disabled = false;
     if (!res.ok) {
@@ -193,6 +193,10 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
   // Headroom / rtk 升级进度轮询的停止句柄：面板代码在 onMount 里赋值，关弹窗时停掉
   let hrUpgradePollStop = null;
   let rtkUpgradePollStop = null;
+  // “正在启动压缩代理”的自动续刷链：每次刷新自续 3 秒、约 2 分钟封顶；
+  // 状态本身来自 helper（进程在不在），切页签/重开弹窗重新查询即可接上
+  let hrStatusTimer = null;
+  let hrStatusTicks = 0;
   openDialog({
     title: L.settingsTitle,
     // 宽度类必须用宿主样式表已有的工具类（注入的类名不会生成 CSS）：
@@ -211,6 +215,7 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
       openSettingsHandle = null;
       if (hrUpgradePollStop) hrUpgradePollStop();
       if (rtkUpgradePollStop) rtkUpgradePollStop();
+      if (hrStatusTimer) { clearTimeout(hrStatusTimer); hrStatusTimer = null; }
       // 通知外部（翻译面板等）设置已关闭：它们可能在打开期间临时降了层级
       window.dispatchEvent(new CustomEvent('zcodepro:settings-closed'));
     },
@@ -305,7 +310,7 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
       // 一屏内。列间加分隔线、行距拉开（gap-y-1），格内不留底 padding——
       // 悬停底色由行自身圆角承担，避免一格一格的补丁感
       const rows = h('div', { class: 'grid grid-cols-2 gap-x-0 gap-y-1 rounded-xl border border-border p-2 divide-x divide-border' });
-      const pluginsStatusLine = h('span', { class: 'max-w-40 truncate text-ui-xs/relaxed text-foreground-subtle' }, '…');
+      const pluginsStatusLine = h('span', { class: 'zcodepro-wrap-text text-ui-xs/relaxed text-foreground-subtle' }, '…');
       // 状态文字写入统一入口：文本与悬停 title 一起更新（描述位被动态内容替换后
       // 仍保持悬停全文约定）
       const setPluginsStatus = (text) => {
@@ -564,6 +569,8 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
             }
             const descEl = row.querySelector('[data-zcodepro-row-desc]');
             if (descEl) {
+              // 状态行可能是一整段报错：去掉描述位的两行省略钳制，换行显示完整
+              descEl.classList.remove('zcodepro-row-desc');
               descEl.replaceChildren(pluginsStatusLine);
               descEl.setAttribute('title', descEl.textContent.trim());
             }
@@ -3171,7 +3178,7 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
       // 装完 onInstalled 原地恢复面板。rtk/vision 面板共用。
       const pluginInstallCard = (pluginName, onInstalled) => {
         const installBtn = btnSmall(L.headroomInstall, () => { void runInstall(); }, 'shrink-0');
-        const installState = h('div', { class: 'mt-0.5 truncate text-ui-xs/relaxed text-foreground-subtle' });
+        const installState = h('div', { class: 'mt-0.5 zcodepro-wrap-text text-ui-xs/relaxed text-foreground-subtle' });
         const runInstall = async () => {
           installBtn.disabled = true;
           installBtn.textContent = L.headroomInstalling;
@@ -3791,12 +3798,24 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
                       }
                       showToast(L.rtkBinInstalled, 'success');
                       renderRtk();
+                    } else if (done && done.canceled) {
+                      // 手动点“停止升级”不算失败：提示已停止，按钮恢复可重来
+                      b.disabled = false;
+                      b.textContent = L.rtkInstallBin;
+                      showToast(L.installStopped);
                     } else {
                       b.disabled = false;
                       b.textContent = L.rtkInstallBin;
                       showToast((done && done.error) || L.headroomInstallRetry, 'error');
                     }
                   };
+                  // 本体安装走 helper 后台任务，关弹窗不中断：重开弹窗时任务还在跑
+                  // 就接回“安装中…”显示，装完/失败走同一套收尾（helper 升级任务去重，
+                  // 重复触发只是拿同一份进度，不会装第二遍）
+                  void (async () => {
+                    const s = await rpc('/rtk/upgrade');
+                    if (s.ok && s.upgrade && s.upgrade.running) void run();
+                  })();
                   return b;
                 })())]),
           h('div', { class: 'mt-2 rounded-xl border border-border p-2' },
@@ -3879,7 +3898,7 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
         if (!headroomRes.hook) {
           // 未装插件：安装卡一键从市场安装（helper 单插件安装），装完原地恢复面板
           const installBtn = btnSmall(L.headroomInstall, () => { void runInstall(); }, 'shrink-0');
-          const installState = h('div', { class: 'mt-0.5 truncate text-ui-xs/relaxed text-foreground-subtle' });
+          const installState = h('div', { class: 'mt-0.5 zcodepro-wrap-text text-ui-xs/relaxed text-foreground-subtle' });
           const runInstall = async () => {
             installBtn.disabled = true;
             installBtn.textContent = L.headroomInstalling;
@@ -4003,11 +4022,24 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
             return;
           }
           const s = res.status || {};
+          // 启动中（进程已拉起、端口未通）：显示“正在启动压缩代理…”并自动续刷到
+          // 落地。状态由 helper 按进程实况判定，切页签/关弹窗重开都是重新查询，
+          // 不依赖弹窗里的记忆
+          const starting = s.starting === true;
           hrStatusLine.replaceChildren(
-            h('span', { class: 'inline-block size-2 shrink-0 rounded-full ' + (s.up ? 'bg-emerald-500' : 'bg-red-400') }),
-            h('span', { class: 'text-ui-sm font-medium text-foreground' }, s.up ? L.headroomProxyUp : L.headroomProxyDown),
+            h('span', { class: 'inline-block size-2 shrink-0 rounded-full ' + (s.up ? 'bg-emerald-500' : starting ? 'bg-amber-400' : 'bg-red-400') }),
+            h('span', { class: 'text-ui-sm font-medium text-foreground' }, s.up ? L.headroomProxyUp : starting ? L.hrStarting : L.headroomProxyDown),
             ...(s.port ? [h('span', { class: 'text-ui-xs text-foreground-subtle' }, `127.0.0.1:${s.port}`)] : []),
           );
+          clearTimeout(hrStatusTimer);
+          if (starting && hrStatusLine.isConnected) {
+            if (hrStatusTicks < 40) {
+              hrStatusTicks += 1;
+              hrStatusTimer = setTimeout(() => { void hrRefresh(); }, 3000);
+            }
+          } else {
+            hrStatusTicks = 0;
+          }
           const fact = (label, value) => h('div', { class: 'min-w-0 truncate text-ui-xs text-foreground-subtle' },
             h('span', { class: 'text-foreground-subtle/70' }, label + (isCjkLocale() ? '：' : ': ')),
             String(value ?? '—'));
@@ -4191,7 +4223,7 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
             busy = true;
             b.disabled = true;
             b.textContent = L.headroomInstalling;
-            const res = await rpc('/headroom', { method: 'POST', body: { upgrade: true } });
+            const res = await rpc('/headroom', { method: 'POST', body: { upgrade: true, lang: uiLocale() } });
             if (!res.ok) {
               b.disabled = false;
               b.textContent = L.hrInstallBin;
@@ -4216,12 +4248,24 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
               }
               showToast(L.hrBinInstalled, 'success');
               renderHeadroomPane();
+            } else if (done && done.canceled) {
+              // 手动点“停止升级”不算失败：提示已停止，按钮恢复可重来
+              b.disabled = false;
+              b.textContent = L.hrInstallBin;
+              showToast(L.installStopped);
             } else {
               b.disabled = false;
               b.textContent = L.hrInstallBin;
               showToast((done && done.error) || L.headroomInstallRetry, 'error');
             }
           };
+          // 本体安装是后台 pip 任务，关弹窗不中断：重开弹窗时任务还在跑就接回
+          // “安装中…”显示，装完/失败走同一套收尾（helper 升级任务去重，重复触发
+          // 只是拿同一份进度，不会装第二遍）
+          void (async () => {
+            const s = await rpc('/headroom/upgrade');
+            if (s.ok && s.upgrade && s.upgrade.running) void run();
+          })();
           return b;
         })();
 

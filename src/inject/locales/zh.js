@@ -828,6 +828,7 @@ const zh = {
   upgradeRunning: '升级中…',
   upgradeStop: '停止升级',
   upgradeStopped: '已停止升级',
+  installStopped: '已停止安装',
   upgradeDone: '已更新到 {v}',
   upgradeFinished: '升级完成',
   upgradeCheckFailed: '检查更新失败',

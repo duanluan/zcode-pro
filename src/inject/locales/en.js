@@ -822,6 +822,7 @@ const en = {
   upgradeRunning: 'Updating…',
   upgradeStop: 'Stop',
   upgradeStopped: 'Update stopped',
+  installStopped: 'Installation stopped',
   upgradeDone: 'Updated to {v}',
   upgradeFinished: 'Update finished',
   upgradeCheckFailed: 'Update check failed',
