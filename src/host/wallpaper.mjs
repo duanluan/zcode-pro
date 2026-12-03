@@ -13,28 +13,28 @@ import {
 } from './helper.mjs';
 
 function usage() {
-  return `zcode-pro wallpaper — 壁纸引擎命令行控制
+  return `zcode-pro wallpaper — wallpaper engine command line
 
-用法:
-  wallpaper list                          查看当前配置与图库文件
-  wallpaper set none                      关闭壁纸
-  wallpaper set library <图库文件名>       用图库里的某个文件
-  wallpaper set folder <目录绝对路径>      用文件夹（原地读取，配合 rotate 轮换）
-  wallpaper set url <http(s)地址>          图片网址
-  wallpaper set web <http(s)地址>          网页壁纸
-  wallpaper rotate <分钟> [--random|--sequential]
-                                          文件夹轮换/网址刷新间隔（0 = 不轮换/不刷新；顺序/随机仅文件夹）
-  wallpaper params <键=值>...              调画面/播放参数，可一次多项：
-      maskOpacity=0.8    遮罩不透明度 0-0.99        blurPx=0        画面模糊 0-24
-      panelOpacity=0.3   面板不透明度 0-1           fit=cover       cover/contain/fill/tile
-      transition=fade    cut/fade 换壁纸转场        fpsCap=0        视频帧率上限 0/15/30/60/90/120
-      videoVolume=0      视频音量 0-1               playbackRate=1  视频倍速 0.5-2
-      pauseOnHidden=true 窗口最小化暂停             pauseOnBlur=false 窗口失焦暂停
-      pauseOnBattery=false 电池供电暂停
-      dialogFrost=true   设置弹窗磨砂透出壁纸
-      cardVeil=0.2       插件卡片遮罩 0-1
-  wallpaper upload [--select] <文件路径>... 把本机图片/视频复制进图库（--select 顺手设为壁纸）
-  wallpaper delete <图库文件名>             从图库删除
+Usage:
+  wallpaper list                          show the current config and library files
+  wallpaper set none                      turn the wallpaper off
+  wallpaper set library <file>            use a file from the library
+  wallpaper set folder <abs path>         use a folder (read in place; pairs with rotate)
+  wallpaper set url <http(s) url>         image URL
+  wallpaper set web <http(s) url>         web page wallpaper
+  wallpaper rotate <minutes> [--random|--sequential]
+                                          folder rotation / URL refresh interval (0 = no rotation/refresh; sequential/random applies to folders only)
+  wallpaper params <key=value>...         tune display/playback params, several at once:
+      maskOpacity=0.8    mask opacity 0-0.99        blurPx=0        blur 0-24
+      panelOpacity=0.3   panel opacity 0-1          fit=cover       cover/contain/fill/tile
+      transition=fade    cut/fade change transition fpsCap=0        video fps cap 0/15/30/60/90/120
+      videoVolume=0      video volume 0-1           playbackRate=1  video speed 0.5-2
+      pauseOnHidden=true pause when minimized       pauseOnBlur=false pause when unfocused
+      pauseOnBattery=false pause when on battery
+      dialogFrost=true   frosted settings dialog over the wallpaper
+      cardVeil=0.2       plugin card veil 0-1
+  wallpaper upload [--select] <path>...   copy local images/videos into the library (--select also sets it as wallpaper)
+  wallpaper delete <file>                 delete from the library
 `;
 }
 
@@ -42,7 +42,7 @@ function ensureWritableConfig(file) {
   // 损坏判定与 helper 的 loadConfig/saveConfig 同一份（configFileUnreadable）：
   // 文件损坏时 loadConfig 只回默认值、saveConfig 会静默拒写，这里转成明确报错
   loadConfig(file);
-  if (configFileUnreadable()) throw new Error('zcodepro.json 已损坏，拒绝写回以免清空配置；请先修复该文件');
+  if (configFileUnreadable()) throw new Error('zcodepro.json is corrupted; refusing to write it back to avoid wiping the config, fix the file first');
 }
 
 function bgOf(cfg) {
@@ -56,18 +56,18 @@ function bgOf(cfg) {
 function applyParams(bg, pairs) {
   for (const [k, v] of pairs) {
     const kind = BG_PARAM_KEYS[k];
-    if (!kind) throw new Error(`未知参数 ${k}，可用：${Object.keys(BG_PARAM_KEYS).join(', ')}`);
-    if (v === '') throw new Error(`${k} 需要值，收到空值`);
+    if (!kind) throw new Error(`unknown parameter ${k}, available: ${Object.keys(BG_PARAM_KEYS).join(', ')}`);
+    if (v === '') throw new Error(`${k} needs a value, got an empty one`);
     if (kind === 'number') {
-      if (!Number.isFinite(Number(v))) throw new Error(`${k} 需要数值，收到: ${v}`);
+      if (!Number.isFinite(Number(v))) throw new Error(`${k} needs a number, got: ${v}`);
       bg[k] = Number(v);
     } else if (kind === 'boolean') {
-      if (v !== 'true' && v !== 'false') throw new Error(`${k} 需要 true/false，收到: ${v}`);
+      if (v !== 'true' && v !== 'false') throw new Error(`${k} needs true/false, got: ${v}`);
       bg[k] = v === 'true';
     } else {
       // Set = 枚举成员集：fpsCap 成员是数字（先试原值再试数值），fit/transition 是字符串
       const val = kind.has(v) ? v : Number(v);
-      if (!kind.has(val)) throw new Error(`${k} 只支持 ${[...kind].join('/')}`);
+      if (!kind.has(val)) throw new Error(`${k} only supports ${[...kind].join('/')}`);
       bg[k] = val;
     }
   }
@@ -87,7 +87,7 @@ export async function runWallpaperCli(argv, dataRoot) {
     if (!op || op === '-h' || op === '--help') { console.log(usage()); return op ? 0 : 1; }
 
     if (op === 'list') {
-      if (argv.length > 1) throw new Error('list 不接受参数');
+      if (argv.length > 1) throw new Error('list takes no arguments');
       const cfg = loadConfig(configFile);
       console.log(JSON.stringify({ bg: bgOf(cfg), library: listBgFiles(dataRoot) }, null, 2));
       return 0;
@@ -95,8 +95,8 @@ export async function runWallpaperCli(argv, dataRoot) {
 
     if (op === 'set') {
       const mode = argv[1];
-      if (!BG_MODES.has(mode)) throw new Error(`set 用法: wallpaper set none|library <文件>|folder <目录>|url <地址>|web <地址>（mode 收到: ${mode ?? '(空)'}）`);
-      if (mode === 'none' ? argv.length > 2 : argv.length !== 3) throw new Error(`${mode} 模式用法: wallpaper set ${mode}${mode === 'none' ? '' : ' <值>'}`);
+      if (!BG_MODES.has(mode)) throw new Error(`set usage: wallpaper set none|library <file>|folder <dir>|url <url>|web <url> (got mode: ${mode ?? '(empty)'})`);
+      if (mode === 'none' ? argv.length > 2 : argv.length !== 3) throw new Error(`${mode} mode usage: wallpaper set ${mode}${mode === 'none' ? '' : ' <value>'}`);
       // 读改写（loadConfig→改→saveConfig）放进跨进程锁内同步执行，
       // 防止与运行中的 helper 等写入方互相覆盖整份配置
       await withConfigLock(configFile, () => {
@@ -106,21 +106,21 @@ export async function runWallpaperCli(argv, dataRoot) {
         bg.mode = mode;
         if (mode === 'library') {
           const file = sanitizeBgName(argv[2] || '');
-          if (!file) throw new Error('library 模式需要图库文件名（可用 wallpaper list 查看）');
-          if (!listBgFiles(dataRoot).some((f) => f.name === file)) throw new Error(`图库里没有 ${file}`);
+          if (!file) throw new Error('library mode needs a library file name (see wallpaper list)');
+          if (!listBgFiles(dataRoot).some((f) => f.name === file)) throw new Error(`${file} is not in the library`);
           bg.file = file;
         } else if (mode === 'folder') {
           const folder = String(argv[2] || '').trim();
-          if (!folder || !isAbsolute(folder) || !existsSync(folder) || !statSync(folder).isDirectory()) throw new Error('folder 需要已存在的目录绝对路径');
+          if (!folder || !isAbsolute(folder) || !existsSync(folder) || !statSync(folder).isDirectory()) throw new Error('folder needs an absolute path to an existing directory');
           bg.folder = folder;
         } else if (mode === 'url' || mode === 'web') {
           const url = String(argv[2] || '').trim();
-          if (!/^https?:\/\/\S+$/i.test(url) || /[<>"'\\]/.test(url)) throw new Error(`${mode} 需以 http(s):// 开头且不含引号尖括号`);
+          if (!/^https?:\/\/\S+$/i.test(url) || /[<>"'\\]/.test(url)) throw new Error(`${mode} must start with http(s):// and contain no quotes or angle brackets`);
           bg.url = url;
         }
         cfg.theme = mergeThemeConfig({ ...cfg.theme, bg });
         saveConfig(configFile, cfg);
-        console.log(`已切换：mode=${mode}，约 5 秒后生效。当前配置：${JSON.stringify(cfg.theme.bg)}`);
+        console.log(`switched: mode=${mode}; takes effect in about 5 seconds. current config: ${JSON.stringify(cfg.theme.bg)}`);
       });
       return 0;
     }
@@ -128,11 +128,11 @@ export async function runWallpaperCli(argv, dataRoot) {
     if (op === 'rotate') {
       const raw = argv[1];
       const iv = Number(raw);
-      if (raw === undefined || raw === '' || !Number.isFinite(iv) || iv < 0) throw new Error('rotate 用法: wallpaper rotate <分钟> [--random|--sequential]（0 = 不轮换/不刷新，上限 1440，超出自动收敛）');
+      if (raw === undefined || raw === '' || !Number.isFinite(iv) || iv < 0) throw new Error('rotate usage: wallpaper rotate <minutes> [--random|--sequential] (0 = no rotation/refresh, max 1440, higher values are clamped)');
       const flags = argv.slice(2);
       const unknown = flags.filter((f) => f !== '--random' && f !== '--sequential');
-      if (unknown.length) throw new Error(`rotate 不认识 ${unknown.join(' ')}，只支持 --random/--sequential`);
-      if (flags.includes('--random') && flags.includes('--sequential')) throw new Error('--random 与 --sequential 只能选一个');
+      if (unknown.length) throw new Error(`rotate does not recognize ${unknown.join(' ')}; only --random/--sequential are supported`);
+      if (flags.includes('--random') && flags.includes('--sequential')) throw new Error('--random and --sequential are mutually exclusive');
       // 读改写放进跨进程锁内同步执行，防止与别的写入方互相覆盖整份配置
       await withConfigLock(configFile, () => {
         ensureWritableConfig(configFile);
@@ -144,7 +144,7 @@ export async function runWallpaperCli(argv, dataRoot) {
         cfg.theme = mergeThemeConfig({ ...cfg.theme, bg });
         saveConfig(configFile, cfg);
         const out = cfg.theme.bg;
-        console.log(`轮换/刷新间隔已设置：间隔 ${out.intervalMin} 分钟（${out.intervalMin === 0 ? '不轮换/不刷新' : '生效中'}），顺序 ${out.folderRandom === false ? '按列表' : '随机'}`);
+        console.log(`rotation/refresh interval set: every ${out.intervalMin} minute(s) (${out.intervalMin === 0 ? 'off' : 'active'}), order ${out.folderRandom === false ? 'by list' : 'random'}`);
       });
       return 0;
     }
@@ -152,10 +152,10 @@ export async function runWallpaperCli(argv, dataRoot) {
     if (op === 'params') {
       const pairs = argv.slice(1).map((s) => {
         const i = s.indexOf('=');
-        if (i <= 0) throw new Error(`params 用法: wallpaper params <键=值>...（收到: ${s}）`);
+        if (i <= 0) throw new Error(`params usage: wallpaper params <key=value>... (got: ${s})`);
         return [s.slice(0, i).trim(), s.slice(i + 1).trim()];
       });
-      if (!pairs.length) throw new Error('params 至少要一个 键=值（可用键见 wallpaper -h）');
+      if (!pairs.length) throw new Error('params needs at least one key=value (see wallpaper -h for the keys)');
       // 读改写放进跨进程锁内同步执行，防止与别的写入方互相覆盖整份配置
       await withConfigLock(configFile, () => {
         ensureWritableConfig(configFile);
@@ -164,7 +164,7 @@ export async function runWallpaperCli(argv, dataRoot) {
         applyParams(bg, pairs);
         cfg.theme = mergeThemeConfig({ ...cfg.theme, bg });
         saveConfig(configFile, cfg);
-        console.log(`参数已更新，约 5 秒后生效：${JSON.stringify(cfg.theme.bg)}`);
+        console.log(`parameters updated, takes effect in about 5 seconds: ${JSON.stringify(cfg.theme.bg)}`);
       });
       return 0;
     }
@@ -172,8 +172,8 @@ export async function runWallpaperCli(argv, dataRoot) {
     if (op === 'upload') {
       const flags = argv.slice(1).filter((s) => s.startsWith('--'));
       const paths = argv.slice(1).filter((s) => !s.startsWith('--'));
-      if (flags.some((f) => f !== '--select')) throw new Error(`upload 只支持 --select，收到: ${flags.join(' ')}`);
-      if (!paths.length) throw new Error('upload 用法: wallpaper upload [--select] <文件路径>...');
+      if (flags.some((f) => f !== '--select')) throw new Error(`upload only supports --select, got: ${flags.join(' ')}`);
+      if (!paths.length) throw new Error('upload usage: wallpaper upload [--select] <file path>...');
       // --select 要写配置：在复制前先确认配置可写，免得文件入库了才报“拒绝写回”
       if (flags.includes('--select')) ensureWritableConfig(configFile);
       // 先全量校验再复制：中途报错不留半批文件在图库里
@@ -181,15 +181,15 @@ export async function runWallpaperCli(argv, dataRoot) {
       const seen = new Set();
       for (const src of paths) {
         const name = sanitizeBgName(basename(src));
-        if (!name) throw new Error(`不支持的文件类型：${src}（图片 ${[...BG_EXT].map((e) => e.slice(1)).join('/')}，视频 ${[...VIDEO_EXT].map((e) => e.slice(1)).join('/')}）`);
-        if (seen.has(name)) throw new Error(`同批出现重复文件名 ${name}，请改名或分批上传（避免后一个静默覆盖前一个）`);
+        if (!name) throw new Error(`unsupported file type: ${src} (images ${[...BG_EXT].map((e) => e.slice(1)).join('/')}, videos ${[...VIDEO_EXT].map((e) => e.slice(1)).join('/')})`);
+        if (seen.has(name)) throw new Error(`duplicate file name ${name} in this batch; rename it or upload in separate batches (so the later one does not silently overwrite the earlier)`);
         seen.add(name);
-        if (!isAbsolute(src)) throw new Error(`需要绝对路径：${src}`);
-        if (!existsSync(src) || !statSync(src).isFile()) throw new Error(`文件不存在：${src}`);
+        if (!isAbsolute(src)) throw new Error(`absolute path required: ${src}`);
+        if (!existsSync(src) || !statSync(src).isFile()) throw new Error(`file not found: ${src}`);
         const size = statSync(src).size;
         const isVideo = VIDEO_EXT.has(name.slice(name.lastIndexOf('.')).toLowerCase());
-        if (size > (isVideo ? VIDEO_MAX_BYTES : BG_MAX_BYTES)) throw new Error(`${name} 超出大小限制（${isVideo ? `视频 ${VIDEO_MAX_BYTES / 1048576}MB` : `图片 ${BG_MAX_BYTES / 1048576}MB`}）`);
-        if (!size || !bgMagicOk(name, head16(src))) throw new Error(`${name} 内容与扩展名不符（防止改名绕过检查）`);
+        if (size > (isVideo ? VIDEO_MAX_BYTES : BG_MAX_BYTES)) throw new Error(`${name} exceeds the size limit (${isVideo ? `videos ${VIDEO_MAX_BYTES / 1048576}MB` : `images ${BG_MAX_BYTES / 1048576}MB`})`);
+        if (!size || !bgMagicOk(name, head16(src))) throw new Error(`${name}: content does not match the extension (to block rename-based bypass)`);
         plan.push({ src, name });
       }
       const dir = backgroundsDir(dataRoot);
@@ -197,7 +197,7 @@ export async function runWallpaperCli(argv, dataRoot) {
       const existing = new Set(listBgFiles(dataRoot).map((f) => f.name));
       let added = 0;
       for (const { name } of plan) { if (!existing.has(name)) added += 1; }
-      if (existing.size + added > BG_MAX_COUNT) throw new Error(`图库最多 ${BG_MAX_COUNT} 个文件，请先删除一些再上传`);
+      if (existing.size + added > BG_MAX_COUNT) throw new Error(`the library holds at most ${BG_MAX_COUNT} files; delete some before uploading`);
       const done = [];
       for (const { src, name } of plan) {
         // 临时名+改名：复制中断不留半截文件，读方也不会看到混合字节。
@@ -218,39 +218,39 @@ export async function runWallpaperCli(argv, dataRoot) {
         // 读改写放进跨进程锁内同步执行，防止与别的写入方互相覆盖整份配置
         selected = await withConfigLock(configFile, () => {
           const cfg = loadConfig(configFile);
-          if (configFileUnreadable()) throw new Error(`文件已入库（${done.join(', ')}）但配置在上传期间变为不可读，未设为壁纸；修复配置后跑 wallpaper set library ${done[0]}`);
+          if (configFileUnreadable()) throw new Error(`files are in the library (${done.join(', ')}) but the config became unreadable during upload, so they were not set as wallpaper; after fixing the config run wallpaper set library ${done[0]}`);
           const bg = bgOf(cfg);
           bg.mode = 'library';
           bg.file = done[0];
           cfg.theme = mergeThemeConfig({ ...cfg.theme, bg });
           saveConfig(configFile, cfg);
-          return '，并已设为当前壁纸';
+          return ' and set as the current wallpaper';
         });
       }
-      console.log(`已上传 ${done.length} 个文件${selected}：${done.join(', ')}`);
+      console.log(`uploaded ${done.length} file(s)${selected}: ${done.join(', ')}`);
       return 0;
     }
 
     if (op === 'delete') {
-      if (argv.length !== 2) throw new Error('delete 用法: wallpaper delete <图库文件名>');
+      if (argv.length !== 2) throw new Error('delete usage: wallpaper delete <library file name>');
       const name = sanitizeBgName(argv[1] || '');
-      if (!name) throw new Error('delete 用法: wallpaper delete <图库文件名>');
+      if (!name) throw new Error('delete usage: wallpaper delete <library file name>');
       const dir = backgroundsDir(dataRoot);
       const file = join(dir, name);
-      if (!existsSync(file)) throw new Error(`图库里没有 ${name}（可用 wallpaper list 查看）`);
+      if (!existsSync(file)) throw new Error(`${name} is not in the library (see wallpaper list)`);
       cleanupBgTranscode(dataRoot, file);
       unlinkOrDefer(file);
       sweepDeferredBg(dir);
       sweepDeferredBg(transcodeDir(dataRoot));
-      console.log(`已删除 ${name}（如正在使用，约 5 秒后自动停用）`);
+      console.log(`deleted ${name} (if it is in use, it is disabled in about 5 seconds)`);
       return 0;
     }
 
-    console.error(`未知操作: ${op}\n`);
+    console.error(`unknown operation: ${op}\n`);
     console.log(usage());
     return 1;
   } catch (err) {
-    console.error(`wallpaper ${op ?? ''} 失败: ${err?.message || err}`);
+    console.error(`wallpaper ${op ?? ''} failed: ${err?.message || err}`);
     return 1;
   }
 }

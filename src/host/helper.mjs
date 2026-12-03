@@ -329,7 +329,7 @@ export function defaultConfig() {
       projectMenu: true,        // 项目菜单增强：自定义别名 + 切换文件夹 + 打开文件夹 + 复制路径（含侧栏别名渲染）
       taskOrder: true,          // 侧边栏会话拖动排序持久化
       fileActions: true,        // 文件菜单：默认应用打开 / 打开所在目录
-      autoUpdatePlugins: false,  // 启动时自动更新已装的 zcode-plugins 插件（含安装市场里新增的）
+      autoUpdatePlugins: true,   // 启动时自动更新已装的 zcode-plugins 插件（含安装市场里新增的）
       sessionSwitch: true,     // 会话快捷切换（alt+z 上次会话；按住 alt x/c 弹窗导航，类 alt+tab）
       titleLock: true,        // 会话名锁定：手动重命名过的会话不被运行时推送的自动标题覆盖（侧栏钉回索引库中的名字）
       wsRunningSpin: true,     // 折叠项目运行提示：折叠后其中仍有会话运行时项目图标旋转
@@ -588,7 +588,7 @@ export function saveConfig(configFile, config) {
   // 直接用 writeJsonAtomic，别被这个标记误伤成静默不写。
   // 返回是否写入：调用方据此报错（同步导入不能在拒写时还报成功）
   if (configUnreadable) {
-    console.error('[zcodepro] zcodepro.json 读取失败或已损坏，拒绝写回以免清空配置');
+    console.error('[zcodepro] zcodepro.json is unreadable or corrupted, refusing to write it back to avoid wiping the config');
     return false;
   }
   writeJsonAtomic(configFile, config);
@@ -656,7 +656,7 @@ export async function withConfigLock(configFile, fn) {
   const deadline = Date.now() + CONFIG_LOCK_WAIT_MS;
   while (!tryAcquireConfigLock(configFile, token)) {
     if (Date.now() >= deadline) {
-      console.error('[zcodepro] 等 zcodepro.json 写锁超时，继续无锁写入（可能与别的进程互相覆盖）');
+      console.error('[zcodepro] timed out waiting for the zcodepro.json write lock, writing without it (may race with another process)');
       return fn();
     }
     await new Promise((r) => setTimeout(r, 100));
@@ -675,7 +675,7 @@ export function withConfigLockSync(configFile, fn) {
   const deadline = Date.now() + CONFIG_LOCK_WAIT_MS;
   while (!tryAcquireConfigLock(configFile, token)) {
     if (Date.now() >= deadline) {
-      console.error('[zcodepro] 等 zcodepro.json 写锁超时，继续无锁写入（可能与别的进程互相覆盖）');
+      console.error('[zcodepro] timed out waiting for the zcodepro.json write lock, writing without it (may race with another process)');
       return fn();
     }
     Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 100);
@@ -1667,7 +1667,7 @@ async function uncheckManuallyChanged({ dataRoot, configFile, chains, activeChai
     }
     for (const o of opted) delete written[o.id];
     result.autoUnchecked = opted.map((o) => ({ id: o.id, name: o.name, chain: o.chain, url: o.url }));
-    console.log(`[zcodepro] ${opted.map((o) => o.name).join('、')}：地址变了，已自动退出代理链`);
+    console.log(`[zcodepro] ${opted.map((o) => o.name).join(', ')}: address changed, automatically removed from the proxy chain`);
     optedOut.push(...opted);
   } catch { /* 读不了配置就这一轮不处理 */ }
   return optedOut;
@@ -1707,7 +1707,7 @@ async function runProxyChainAlignment({ dataRoot, configFile, state = {}, reason
       result.migrated = migration.migratedIds.length;
       if (migration.groups.length) {
         const names = migration.groups.map((g) => `《${g.name}》${g.providers.length} 家`).join('、');
-        console.log(`[zcodepro] 逐家转发已并入代理链：${names}`);
+        console.log(`[zcodepro] per-provider forwarders merged into the proxy chain: ${names}`);
       }
       for (const sk of migration.skipped) errors.push(`供应商 ${sk.id}：旧的转发配置无法并入代理链（${sk.reason}），已按不再转发处理`);
     }
@@ -1763,7 +1763,7 @@ async function runProxyChainAlignment({ dataRoot, configFile, state = {}, reason
       // headroom 重新分组，否则路由按旧键查不到实例，经 8787 的请求全部 502
       if (shutdown && shutdown.chainTargets > 0 && !state.noHeadroomHook) {
         runHeadroomHook(['ensure'], 60000).then((r) => {
-          if (!r.ok) console.error(`[zcodepro] 代理链总开关关闭：headroom 分组刷新失败（${r.error || r.code}）`);
+          if (!r.ok) console.error(`[zcodepro] proxy-chain master switch off: failed to regroup headroom (${r.error || r.code})`);
         }).catch(() => { /* 尽力而为 */ });
       }
       result.stopped = stopped;
@@ -2087,7 +2087,7 @@ async function runProxyChainAlignment({ dataRoot, configFile, state = {}, reason
     // chainTarget 变了，或者登记的上游/格式变了（实例分组键跟着变）→ 让 headroom 重新分组
     if ((ct.changed > 0 || (ar.updated || []).length > 0) && !state.noHeadroomHook) {
       runHeadroomHook(['ensure'], 60000).then((r) => {
-        if (!r.ok) console.error(`[zcodepro] 代理链：headroom 分组刷新失败（${r.error || r.code}）`);
+        if (!r.ok) console.error(`[zcodepro] proxy chain: failed to regroup headroom (${r.error || r.code})`);
       }).catch(() => { /* 失败下次对齐再试 */ });
       result.headroomRegroup = true;
     }
@@ -2096,7 +2096,7 @@ async function runProxyChainAlignment({ dataRoot, configFile, state = {}, reason
   }
   result.ms = Date.now() - startedAt;
   try { state.proxyChainLastRun = result; } catch { /* state 不可写不影响 */ }
-  for (const e of errors) console.error(`[zcodepro] 代理链：${e}`);
+  for (const e of errors) console.error(`[zcodepro] proxy chain: ${e}`);
   return result;
 }
 
@@ -2353,7 +2353,7 @@ export async function runForwarderHealthCheck(state = {}, ctx = {}) {
   const down = countForwardersDown(state);
   if (down) {
     const ports = downPorts();
-    console.log(`[zcodepro] 转发器巡检：${down} 个转发器不在监听，重新对齐`);
+    console.log(`[zcodepro] forwarder health check: ${down} forwarder(s) not listening, re-aligning`);
     await ensureProxyChains({ ...ctx, state, reason: 'health' }).catch(() => { /* 下次再看 */ });
     writeHealthNotice(ctx.dataRoot, state, { type: 'forwarder', ports, stillDown: countForwardersDown(state) > 0 });
     return down;
@@ -2368,10 +2368,10 @@ export async function runForwarderHealthCheck(state = {}, ctx = {}) {
     try { if (typeof state === 'object') state.healthNoticeKey = null; } catch { /* state 不可写不影响 */ }
     return 0;
   }
-  console.log(`[zcodepro] 转发器巡检：headroom 有端口不在监听（${hrDown.map((x) => `127.0.0.1:${x.port}`).join('、')}），让 headroom 补起`);
+  console.log(`[zcodepro] forwarder health check: headroom has port(s) not listening (${hrDown.map((x) => `127.0.0.1:${x.port}`).join(', ')}), asking headroom to bring them up`);
   const hook = typeof ctx.headroomHook === 'function' ? ctx.headroomHook : runHeadroomHook;
   const r = await hook(['ensure'], 60000).catch((err) => ({ ok: false, error: String(err?.message || err) }));
-  if (r && r.ok === false) console.error(`[zcodepro] 转发器巡检：headroom 补起失败（${r.error || r.code || '未知错误'}）`);
+  if (r && r.ok === false) console.error(`[zcodepro] forwarder health check: failed to bring headroom up (${r.error || r.code || 'unknown error'})`);
   const failed = !r || r.ok === false;
   writeHealthNotice(ctx.dataRoot, state, hrDown.map((x) => ({
     type: x.type === 'router' ? 'router' : 'headroom',
@@ -2424,15 +2424,15 @@ export async function restoreProvidersCli({
   let headroom = 'skipped';
   if (hook && (cleared.chainTargets > 0 || members.restored > 0)) {
     const r = await runHeadroomHook(['ensure'], 60000).catch((err) => ({ ok: false, error: String(err?.message || err) }));
-    headroom = r.ok ? 'ok' : `failed（${r.error || r.code || '未知错误'}）`;
+    headroom = r.ok ? 'ok' : `failed (${r.error || r.code || 'unknown error'})`;
   }
-  console.log('[zcodepro] 供应商地址还原：'
-    + `总开关${switchOff ? '已关' : '未能写入（配置文件读不了）'}，`
-    + `chainTarget 清掉 ${cleared.chainTargets} 个，`
-    + `地址还原 ${members.restored + cleared.baseUrls} 个`
-    + (members.stuck.length ? `，${members.stuck.length} 个找不到真实上游：${members.stuck.join('、')}` : '')
-    + `；headroom 重新分组 ${headroom}`);
-  if (members.stuck.length) console.error('[zcodepro] 以上供应商的地址还指着本机端口，请手动改回真实地址');
+  console.log('[zcodepro] provider addresses restored: '
+    + `master switch ${switchOff ? 'off' : 'not written (config file unreadable)'}, `
+    + `${cleared.chainTargets} chainTarget(s) cleared, `
+    + `${members.restored + cleared.baseUrls} address(es) restored`
+    + (members.stuck.length ? `, ${members.stuck.length} without a known real upstream: ${members.stuck.join(', ')}` : '')
+    + `; headroom regrouped: ${headroom}`);
+  if (members.stuck.length) console.error('[zcodepro] the providers above still point at local ports, please change them back to their real addresses manually');
   return members.stuck.length ? 1 : 0;
 }
 
@@ -4950,7 +4950,7 @@ export function startHelper({ port, token, dataRoot, state, agentsFile = default
       json(res, 404, { ok: false, error: 'not found' });
     } catch (err) {
       // 完整错误只进日志；响应里的消息抹掉主目录前缀，别把本机路径结构带出去
-      console.error('[zcodepro] 路由处理出错:', err);
+      console.error('[zcodepro] route handler error:', err);
       json(res, 500, { ok: false, code: err?.code, error: String(err?.message || err).split(homedir()).join('~') });
     }
   });
@@ -6047,7 +6047,7 @@ async function runSyncPush({ dataRoot, configFile, config, sync, proxyUrl }) {
   await withConfigLock(configFile, () => {
     const freshPush = loadConfig(configFile);
     freshPush.sync = { ...freshPush.sync, lastPushAt: sync.lastPushAt };
-    if (!saveConfig(configFile, freshPush)) console.error('[zcodepro] lastPushAt 写回被拒（zcodepro.json 损坏），上传本身已成功');
+    if (!saveConfig(configFile, freshPush)) console.error('[zcodepro] lastPushAt write-back rejected (zcodepro.json corrupted); the upload itself succeeded');
   });
   // 上传成功后清理超出保留个数的旧历史版本（best-effort，失败不影响上传结果）
   const pruned = await pruneSyncHistory(sync, proxyUrl, keep);
@@ -6246,7 +6246,7 @@ export function applySyncDocs({ docs, dataRoot, configFile, config, sync, state 
     withConfigLockSync(configFile, () => {
       const freshPull = loadConfig(configFile);
       freshPull.sync = { ...freshPull.sync, lastPullAt: sync.lastPullAt };
-      if (!saveConfig(configFile, freshPull)) console.error('[zcodepro] lastPullAt 写回被拒（zcodepro.json 损坏）');
+      if (!saveConfig(configFile, freshPull)) console.error('[zcodepro] lastPullAt write-back rejected (zcodepro.json corrupted)');
     });
   }
   return { applied };
@@ -8373,10 +8373,32 @@ function execCapture(cmd, args, timeoutMs = 30000, scope = 'deps') {
 
 // headroom 本体（pip 安装）的升级通道：控制台脚本 shebang 指向安装它的 Python
 // 解释器，检查更新与升级都通过该环境的 pip 执行（尊重用户 pip 源配置）。
+
+// Windows 的 pip 控制台脚本 exe 里同样带着解释器路径：distlib 生成时把 shebang 行
+// （#!<python.exe 路径>，路径带空格时套引号）接在启动器 PE 后面、脚本 zip 前面
+// （pip 内嵌的 distlib.scripts.ScriptMaker._write_script 就是这么拼的）。按这行定位
+// 比按目录推导可靠：pipx 复制的 exe、uv 工具环境的入口、pip --user 的脚本目录都带它
+export function winExeShebangPython(binPath) {
+  try {
+    const buf = readFileSync(binPath).subarray(0, 1 << 19); // shebang 紧跟启动器 PE，读前 512KB 足够
+    const text = buf.toString('latin1');
+    const re = /#!\s*"?([^"\r\n]*?python[^"\r\n]*?\.exe)"?/gi;
+    for (let hit = re.exec(text); hit; hit = re.exec(text)) {
+      const py = hit[1].trim();
+      if (py && existsSync(py)) return py;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 function headroomPythonOf(binPath) {
-  // Windows：pip console script 是 .exe（无 shebang），从所在目录推导——
-  // Scripts\headroom.exe → 同环境根目录的 python.exe
   if (process.platform === 'win32') {
+    // 内嵌 shebang 优先；读不出来再从所在目录推导——
+    // Scripts\headroom.exe → 同环境根目录的 python.exe
+    const embedded = winExeShebangPython(binPath);
+    if (embedded) return embedded;
     const dir = dirname(binPath);
     if (basename(dir).toLowerCase() === 'scripts') {
       const py = join(dirname(dir), 'python.exe');
@@ -8384,7 +8406,7 @@ function headroomPythonOf(binPath) {
     }
     const sibling = join(dir, 'python.exe');
     if (existsSync(sibling)) return sibling;
-    return headroomFallbackPython();
+    return null;
   }
   // POSIX：读脚本的 shebang 行
   try {
@@ -8396,6 +8418,20 @@ function headroomPythonOf(binPath) {
   }
 }
 
+// 去哪个 Python 里查 headroom 发行版：按把握从大到小列候选，调用方逐个验证。
+// Windows 上内嵌 shebang 和目录推导都可能落空（uv/pipx 的便携入口、独立打包的 exe），
+// 这时把 PATH 与常见安装位置的 Python 也列进来。只认实际查到 headroom 发行版的那个——
+// 随手拿一个没装 headroom 的 Python 去查，会报出“未找到 pip 发行版”这种假错
+function headroomPythonCandidates(binPath) {
+  const out = [];
+  const add = (py) => { if (py && !out.includes(py)) out.push(py); };
+  add(headroomPythonOf(binPath));
+  if (process.platform === 'win32') {
+    for (const p of winPythonAll()) add(p);
+  }
+  return out;
+}
+
 // 找到 headroom 所属的 pip 发行版（发行版名未必是 headroom，如 headroom-ai）
 const HEADROOM_DIST_PY = [
   'import importlib.metadata as m',
@@ -8405,26 +8441,56 @@ const HEADROOM_DIST_PY = [
   "        print(n + '\\t' + d.version); break",
 ].join('\n');
 
+// Windows：PATH 与常见安装位置里的 Python 候选（PATH 在前，顺序即优先级）
+function winPythonSearchPaths() {
+  const home = homedir();
+  const pfRoots = [...new Set([process.env.PROGRAMFILES || 'C:\\Program Files', 'C:\\Program Files', 'C:\\ProgramFiles'])];
+  const paths = String(process.env.PATH || '').split(delimiter).filter(Boolean).map((d) => join(d, 'python.exe'));
+  paths.push(
+    join(home, 'miniforge3', 'python.exe'),
+    join(home, 'miniconda3', 'python.exe'),
+    join(home, 'anaconda3', 'python.exe'),
+  );
+  for (const pf of pfRoots) {
+    paths.push(join(pf, 'miniforge3', 'python.exe'), join(pf, 'miniconda3', 'python.exe'));
+    for (const v of ['313', '312', '311']) paths.push(join(pf, `Python${v}`, 'python.exe'));
+  }
+  return [...new Set(paths)];
+}
+
+// 现存的 Python 全集：上面那份再加上 uv 工具环境里的——headroom 经 uv tool 安装时
+// 就住在这种 venv 里（工具目录按包名各建一个 venv，只能整个扫一遍）
+function winPythonAll() {
+  const home = homedir();
+  const paths = winPythonSearchPaths();
+  for (const root of [join(home, '.local', 'share', 'uv', 'tools'), join(process.env.LOCALAPPDATA || '', 'uv', 'tools')]) {
+    try { for (const d of readdirSync(root)) paths.push(join(root, d, 'Scripts', 'python.exe')); } catch { /* 目录不存在 */ }
+  }
+  return paths.filter((p) => { try { return existsSync(p); } catch { return false; } });
+}
+
 // 本体未装时的全新安装通道：找可用的 Python（PATH + 常见安装位置），
 // 用官方发行版 headroom-ai[all] 走同一套 pip 升级任务
 function headroomFallbackPython() {
-  const WIN = process.platform === 'win32';
-  const home = homedir();
-  if (WIN) {
-    const pfRoots = [...new Set([process.env.PROGRAMFILES || 'C:\\Program Files', 'C:\\Program Files', 'C:\\ProgramFiles'])];
-    const extra = [
-      join(home, 'miniforge3', 'python.exe'),
-      join(home, 'miniconda3', 'python.exe'),
-      join(home, 'anaconda3', 'python.exe'),
-    ];
-    for (const pf of pfRoots) {
-      extra.push(join(pf, 'miniforge3', 'python.exe'), join(pf, 'miniconda3', 'python.exe'));
-      for (const v of ['313', '312', '311']) extra.push(join(pf, `Python${v}`, 'python.exe'));
-    }
-    return findBinFile(['python.exe'], extra);
+  if (process.platform === 'win32') {
+    for (const p of winPythonSearchPaths()) { try { if (existsSync(p)) return p; } catch { /* ignore */ } }
+    return null;
   }
   return findBinFile(['python3', 'python'],
-    ['/usr/bin/python3', '/usr/local/bin/python3', join(home, '.local', 'bin', 'python3')]);
+    ['/usr/bin/python3', '/usr/local/bin/python3', join(homedir(), '.local', 'bin', 'python3')]);
+}
+
+// 检查更新与升级都走 <py> -m pip：uv 工具环境（uv tool 装的 headroom 就住在里面）
+// 默认不带 pip，先用 ensurepip 补上（venv 自带该模块）；补不上就报明确错误，
+// 别让检查/升级端各自报一句“没有 pip”
+const pipEnsured = new Set();
+async function ensurePip(py) {
+  if (pipEnsured.has(py)) return { ok: true };
+  const probe = await execCapture(py, ['-m', 'pip', '--version'], 10000);
+  if (probe.ok) { pipEnsured.add(py); return { ok: true }; }
+  const ins = await execCapture(py, ['-m', 'ensurepip'], 60000);
+  if (ins.ok) { pipEnsured.add(py); return { ok: true }; }
+  return { ok: false, error: 'headroom 所在 Python 环境缺少 pip，自动安装 pip 失败: ' + (ins.output || ins.error || '').split('\n')[0] };
 }
 
 async function headroomPipChannel() {
@@ -8434,14 +8500,23 @@ async function headroomPipChannel() {
     if (!py) return { code: 'headroom-update', error: '未找到 headroom 程序，也未找到可用的 Python（全新安装需要 Python ≥ 3.10）' };
     return { py, dist: 'headroom-ai[all]', current: null, freshInstall: true };
   }
-  const py = headroomPythonOf(bin);
-  if (!py) return { code: 'headroom-update', error: '无法确定 headroom 的 Python 安装来源（不是 pip 控制台脚本）' };
-  const r = await execCapture(py, ['-c', HEADROOM_DIST_PY], 20000);
-  if (!r.ok || !r.output.includes('\t')) {
-    return { code: 'headroom-update', error: '未找到 headroom 的 pip 发行版: ' + (r.output || r.error || '').split('\n')[0] };
+  // 候选 Python 逐个查 headroom 所属的 pip 发行版（发行版名未必是 headroom，如 headroom-ai），
+  // 只认查到了的那个环境
+  let firstFail = '';
+  const tried = [];
+  for (const py of headroomPythonCandidates(bin)) {
+    tried.push(py);
+    const r = await execCapture(py, ['-c', HEADROOM_DIST_PY], 20000);
+    if (r.ok && r.output.includes('\t')) {
+      const [dist, current] = r.output.split('\n')[0].split('\t');
+      const ep = await ensurePip(py);
+      if (!ep.ok) return { code: 'headroom-update', error: ep.error };
+      return { py, dist, current };
+    }
+    if (!firstFail) firstFail = (r.output || r.error || '').split('\n')[0];
   }
-  const [dist, current] = r.output.split('\n')[0].split('\t');
-  return { py, dist, current };
+  if (!tried.length) return { code: 'headroom-update', error: '无法确定 headroom 的 Python 安装来源（不是 pip 控制台脚本）' };
+  return { code: 'headroom-update', error: '未找到 headroom 的 pip 发行版: ' + firstFail };
 }
 
 // headroom 本体升级任务：pip install 后台执行，输出累积到任务对象供面板轮询。
@@ -8885,9 +8960,9 @@ function ensureToolNamesAtStartup(state = {}, ctx = {}) {
       if (config.toolNameAuto === false) return; // 用户关了自动修复
       const r = runToolNameCheck({ ...ctx, state });
       state.toolNameLastRun = r;
-      if (r.changed.length) console.log(`[zcodepro] 工具名检查：${r.summary}`);
+      if (r.changed.length) console.log(`[zcodepro] tool-name check: ${r.summary}`);
     } catch (err) {
-      console.error(`[zcodepro] 工具名检查失败：${err?.message || err}`);
+      console.error(`[zcodepro] tool-name check failed: ${err?.message || err}`);
     }
   }, 4000);
   timer.unref?.();

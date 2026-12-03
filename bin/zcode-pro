@@ -30,8 +30,8 @@ case "$APP_DIR" in
   *)
     if [ -e "$HOME/.local/share/zcode-pro" ] || [ -e "$HOME/.local/bin/zcode-pro" ] \
        || [ -e "$HOME/.local/share/applications/zcode-pro.desktop" ]; then
-      echo "[zcodepro] 检测到 ~/.local 下有旧版手动安装残留，可能遮蔽本命令与快捷方式（表现为一直运行旧版）。" >&2
-      echo "  清理：rm -f ~/.local/bin/zcode-pro ~/.local/share/applications/zcode-pro.desktop && rm -rf ~/.local/share/zcode-pro" >&2
+      echo "[zcodepro] Found leftover files from an old manual install in ~/.local; they may shadow this command and the shortcuts (symptom: the old version keeps running)." >&2
+      echo "  Clean up: rm -f ~/.local/bin/zcode-pro ~/.local/share/applications/zcode-pro.desktop && rm -rf ~/.local/share/zcode-pro" >&2
     fi
     ;;
 esac
@@ -64,7 +64,7 @@ if [ -z "$ZCODE_BIN" ]; then
   if command -v node >/dev/null 2>&1; then
     exec node --no-warnings "$ENTRY" "$@"
   fi
-  echo "[zcodepro] 未找到 node，也未找到 ZCode 可执行文件。请安装 Node.js >= 22 或设置 ZCODEPRO_ZCODE_PATH。" >&2
+  echo "[zcodepro] Neither Node.js nor the ZCode executable was found. Install Node.js >= 22 or set ZCODEPRO_ZCODE_PATH." >&2
   exit 1
 fi
 # 用 ZCode 内置的 Node 运行时执行启动器（ELECTRON_RUN_AS_NODE 使其表现为纯 Node）

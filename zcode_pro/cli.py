@@ -138,7 +138,7 @@ def main() -> int:
     if node_bin:
         return _exit_code(subprocess.run([node_bin, "--no-warnings", str(CLI_MJS), *sys.argv[1:]]).returncode)
     print(
-        "[zcodepro] 未找到 node，也未找到 ZCode 可执行文件。请安装 Node.js >= 22 或设置 ZCODEPRO_ZCODE_PATH。",
+        "[zcodepro] Neither Node.js nor the ZCode executable was found. Install Node.js >= 22 or set ZCODEPRO_ZCODE_PATH.",
         file=sys.stderr,
     )
     return 1

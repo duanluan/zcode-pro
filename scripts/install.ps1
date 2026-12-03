@@ -6,6 +6,7 @@
 #   -ZCodePath <路径>     ZCode 安装在非默认目录时指定其 ZCode.exe 全路径；
 #                         校验后持久化到用户环境变量（HKCU\Environment），卸载时清除
 #   -Uninstall            卸载（删除程序与快捷方式）
+# 需已安装 ZCode：未安装时直接退出（启动与快捷方式图标都依赖它）
 param(
   [switch]$Desktop,
   [string]$ZCodePath = "",
@@ -33,7 +34,7 @@ if ($Uninstall) {
       }
     }
   } catch {
-    Write-Host "[zcode-pro] 快捷方式归属检查失败，已保留，请手动删除。"
+    Write-Host "[zcode-pro] Failed to verify shortcut ownership; shortcuts kept, please delete them manually."
   }
   # -ZCodePath 持久化的用户环境变量一并清除
   Remove-ItemProperty -Path "HKCU:\Environment" -Name "ZCODEPRO_ZCODE_PATH" -ErrorAction SilentlyContinue
@@ -41,13 +42,13 @@ if ($Uninstall) {
   $zpData = Join-Path $(if ($env:ZCODE_DATA_BASE_DIR) { $env:ZCODE_DATA_BASE_DIR } else { $env:USERPROFILE }) ".zcode"
   Remove-Item -Force (Join-Path $zpData "commands\wallpaper.md") -ErrorAction SilentlyContinue
   Remove-Item -Recurse -Force (Join-Path $zpData "skills\wallpaper") -ErrorAction SilentlyContinue
-  Write-Host "[zcode-pro] 已卸载。"
+  Write-Host "[zcode-pro] Uninstalled."
   exit 0
 }
 
 # 仓库完整性校验先于写注册表：不完整仓库抛错退出时别把环境变量写了一半
 if (-not (Test-Path "$repo\dist\inject.js")) {
-  throw "缺少 dist\inject.js：请使用完整仓库（含构建产物）运行本脚本。"
+  throw "Missing dist\inject.js: run this script from a complete repository (with build artifacts)."
 }
 
 # 自定义 ZCode 路径：校验并持久化。注意已运行的资源管理器不会继承新写入的用户
@@ -56,14 +57,60 @@ $customZcode = ""
 if ($ZCodePath) {
   $customZcode = [IO.Path]::GetFullPath($ZCodePath)
   if (-not (Test-Path -LiteralPath $customZcode)) {
-    throw "指定的 -ZCodePath 不存在: $customZcode"
+    throw "-ZCodePath does not exist: $customZcode"
   }
   if ((Split-Path -Leaf $customZcode) -ine "ZCode.exe") {
-    throw "-ZCodePath 必须指向 ZCode.exe，当前: $customZcode"
+    throw "-ZCodePath must point to ZCode.exe, got: $customZcode"
   }
   New-ItemProperty -Path "HKCU:\Environment" -Name "ZCODEPRO_ZCODE_PATH" -Value $customZcode `
     -PropertyType String -Force | Out-Null
-  Write-Host "[zcode-pro] 已保存自定义 ZCode 路径: $customZcode"
+  Write-Host "[zcode-pro] Saved custom ZCode path: $customZcode"
+}
+
+# 定位 ZCode.exe（安装前拦截与快捷方式图标共用）：常见安装目录 → 注册表 App Paths
+# → 卸载表 DisplayIcon。与 bin/zcode-pro.cmd、src/host/paths.mjs 的推导规则同步维护
+#（改一处要三处一起改）；此处按 DisplayName 匹配且同 hive 只取首个，与那两处不完全相同
+function Find-ZcodeExe {
+  $candidates = @("$env:LOCALAPPDATA\Programs\ZCode\ZCode.exe", "$env:ProgramFiles\ZCode\ZCode.exe")
+  if ($customZcode) { $candidates = @($customZcode) + $candidates }
+  foreach ($c in $candidates) {
+    if (Test-Path $c) { return $c }
+  }
+  foreach ($key in @('HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\zcode.exe',
+                     'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\zcode.exe')) {
+    $ap = Get-ItemProperty -Path $key -Name '(default)' -ErrorAction SilentlyContinue
+    if ($ap) {
+      $exe = [string]$ap.'(default)'
+      $exe = $exe.Trim('"').Trim()
+      if ($exe -and (Test-Path $exe)) { return $exe }
+    }
+  }
+  foreach ($hive in @('HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall',
+                     'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall',
+                     'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall')) {
+    # DisplayName 实际形如 “ZCode 3.14.5”（带版本号），前缀匹配而非全等
+    $hit = Get-ChildItem $hive -ErrorAction SilentlyContinue |
+      ForEach-Object { Get-ItemProperty $_.PSPath } |
+      Where-Object { $_.DisplayName -like 'ZCode*' -and $_.DisplayIcon } |
+      Select-Object -First 1
+    if ($hit) {
+      $exe = ([string]$hit.DisplayIcon).Trim() -replace ',\d+$', ''
+      $exe = $exe.Trim('"')
+      # NSIS 安装器的 DisplayIcon 常是 uninstallerIcon.ico：优先取同目录的 ZCode.exe
+      if ($exe -match '\.ico$' -and (Test-Path $exe)) {
+        $sibling = Join-Path (Split-Path -Parent $exe) 'ZCode.exe'
+        if (Test-Path $sibling) { $exe = $sibling }
+      }
+      if (Test-Path $exe) { return $exe }
+    }
+  }
+  return $null
+}
+
+# 安装前拦截：机器上没有 ZCode 时装了也启动不了，直接拒绝
+$zcodeExe = Find-ZcodeExe
+if (-not $zcodeExe) {
+  throw "ZCode not found on this machine: install ZCode first, or pass -ZCodePath <full path to ZCode.exe>."
 }
 
 # 1. 程序文件（先删旧 bin/src：跨版本删掉的模块文件别永久残留）
@@ -86,11 +133,11 @@ try {
   $wshOk = $true
 } catch {
   if (-not $wsh) {
-    Write-Host "[zcode-pro] 本机无法创建快捷方式（WScript.Shell 不可用）。"
-    Write-Host "  可直接运行 $dest\bin\zcode-pro.cmd 启动，或先修复 Windows Script Host 后重装。"
+    Write-Host "[zcode-pro] Cannot create shortcuts on this machine (WScript.Shell unavailable)."
+    Write-Host "  Run $dest\bin\zcode-pro.cmd directly, or repair Windows Script Host and reinstall."
     throw
   }
-  Write-Host "[zcode-pro] 注意：本机 Windows Script Host 异常，快捷方式将改用 cmd 方式启动（启动时会短暂显示最小化控制台窗口）。"
+  Write-Host "[zcode-pro] Note: Windows Script Host is broken on this machine; shortcuts will use the cmd launcher instead (a minimized console window flashes briefly at startup)."
 }
 function New-ZcodeProShortcut([string]$path) {
   $lnk = $wsh.CreateShortcut($path)
@@ -104,51 +151,9 @@ function New-ZcodeProShortcut([string]$path) {
     $lnk.WindowStyle = 7
   }
   $lnk.WorkingDirectory = "$dest"
-  $lnk.Description = "ZCode 桌面版增强包：壁纸引擎、皮肤主题等三十余项增强，不修改客户端文件"
-  # 图标来源用独立变量跟踪：$lnk.IconLocation 读回的是旧 .lnk 的值（非空），
-  # 不能作为“本次未设置”的判断依据
-  $iconSet = $false
-  $iconCandidates = @("$env:LOCALAPPDATA\Programs\ZCode\ZCode.exe", "$env:ProgramFiles\ZCode\ZCode.exe")
-  if ($customZcode) { $iconCandidates = @($customZcode) + $iconCandidates }
-  foreach ($c in $iconCandidates) {
-    if (Test-Path $c) { $lnk.IconLocation = $c; $iconSet = $true; break }
-  }
-  # Custom install dir: fall back to registry (App Paths per-machine/per-user,
-  # then uninstall-table DisplayIcon) so the shortcut still gets ZCode's icon.
-  if (-not $iconSet) {
-    foreach ($key in @('HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\zcode.exe',
-                       'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\zcode.exe')) {
-      $ap = Get-ItemProperty -Path $key -Name '(default)' -ErrorAction SilentlyContinue
-      if ($ap) {
-        $exe = [string]$ap.'(default)'
-        $exe = $exe.Trim('"').Trim()
-        if ($exe -and (Test-Path $exe)) { $lnk.IconLocation = $exe; $iconSet = $true; break }
-      }
-    }
-  }
-  if (-not $iconSet) {
-    foreach ($hive in @('HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall',
-                       'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall',
-                       'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall')) {
-      # DisplayName 实际形如 “ZCode 3.14.5”（带版本号），前缀匹配而非全等；
-      # bin/zcode-pro.cmd 与 src/host/paths.mjs 也各自实现卸载表定位（此处按
-      # DisplayName 匹配且同 hive 只取首个，与那两处不完全相同），改规则需同步
-      $hit = Get-ChildItem $hive -ErrorAction SilentlyContinue |
-        ForEach-Object { Get-ItemProperty $_.PSPath } |
-        Where-Object { $_.DisplayName -like 'ZCode*' -and $_.DisplayIcon } |
-        Select-Object -First 1
-      if ($hit) {
-        $exe = ([string]$hit.DisplayIcon).Trim() -replace ',\d+$', ''
-        $exe = $exe.Trim('"')
-        # NSIS 安装器的 DisplayIcon 常是 uninstallerIcon.ico：优先取同目录的 ZCode.exe
-        if ($exe -match '\.ico$' -and (Test-Path $exe)) {
-          $sibling = Join-Path (Split-Path -Parent $exe) 'ZCode.exe'
-          if (Test-Path $sibling) { $exe = $sibling }
-        }
-        if (Test-Path $exe) { $lnk.IconLocation = $exe; break }
-      }
-    }
-  }
+  $lnk.Description = "ZCode desktop enhancement pack: wallpaper engine, skins and 30+ more improvements; no client files are modified"
+  # 图标复用已安装的 ZCode：安装前拦截已保证 Find-ZcodeExe 有结果
+  $lnk.IconLocation = $zcodeExe
   $lnk.Save()
 }
 if ($wsh) {
@@ -156,6 +161,6 @@ if ($wsh) {
   if ($Desktop) { New-ZcodeProShortcut $desktopLnk }
 }
 
-Write-Host "[zcode-pro] 安装完成：$dest"
-Write-Host "  开始菜单已新增“ZCode Pro”；点它即带增强启动 ZCode。"
-Write-Host "  用原版 ZCode 图标启动则不带增强（此时 zcode-pro 会提示先关闭原版再经它启动）。"
+Write-Host "[zcode-pro] Installed: $dest"
+Write-Host "  `"ZCode Pro`" added to the Start menu; click it to launch ZCode with enhancements."
+Write-Host "  Launching the original ZCode icon runs the app without enhancements (zcode-pro will ask you to close it and relaunch through zcode-pro)."

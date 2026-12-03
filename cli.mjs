@@ -4,6 +4,6 @@
 import { run } from './src/host/main.mjs';
 
 run(process.argv.slice(2)).catch((err) => {
-  console.error('[zcodepro] 致命错误:', err?.stack || err);
+  console.error('[zcodepro] fatal error:', err?.stack || err);
   process.exit(1);
 });
