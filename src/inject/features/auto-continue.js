@@ -6,6 +6,7 @@
 // 认证、余额、模型不存在等永久性错误和用户手动停止（cancelled）不打扰。截断的回复
 // 也会接着写。开关与文案走 ~/.zcode/auto-continue.json。
 import { rpc, uiLocale, t, errText } from '../core.js';
+import { showCornerCard } from '../ui.js';
 
 const SCAN_MS = 2000;
 const BANNER_SEL = '[data-testid="chat-error-banner"]';
@@ -321,7 +322,7 @@ const stuckShown = new Set();
 const failedShown = new Set();
 const rescueTimes = new Map(); // sessionId -> 无头救援时间戳（30 分钟窗口内限 3 次）
 const stuckQueue = [];
-let stuckCardEl = null;
+let stuckCard = null; // 正在显示或排队中的卡死卡片（showCornerCard 返回的句柄）
 // 救援进行中Until：期间横幅规则暂停，避免它和救援动作同时往输入框写“继续”
 let rescueUntil = 0;
 
@@ -398,7 +399,7 @@ function pruneStuckQueue(scan, threshold) {
       }
     }
     if (!keep) {
-      if (i === 0 && stuckCardEl) removedCurrent = true;
+      if (i === 0 && stuckCard) removedCurrent = true;
       stuckQueue.splice(i, 1);
     }
   }
@@ -406,7 +407,7 @@ function pruneStuckQueue(scan, threshold) {
 }
 
 function closeStuckCard() {
-  if (stuckCardEl) { stuckCardEl.remove(); stuckCardEl = null; }
+  if (stuckCard) { stuckCard.close(); stuckCard = null; }
   if (!stuckQueue.length) return;
   // 队列是扫描快照：弹下一张前重新拉一次，任务已经结束的卡不再弹出来
   setTimeout(() => {
@@ -446,10 +447,10 @@ function stuckDesc(task, mins) {
 }
 
 function showNextStuckCard() {
-  // 卡片可能被界面整体重建时从 DOM 移走而引用还在（实测会卡死队列）：引用失效就当作没卡
-  if (stuckCardEl) {
-    if (stuckCardEl.isConnected) return;
-    stuckCardEl = null;
+  // 卡片可能被界面整体重建时从 DOM 移走而句柄还在（实测会卡死队列）：句柄失效就当作没卡
+  if (stuckCard) {
+    if (stuckCard.isOpen || stuckCard.queued) return;
+    stuckCard = null;
   }
   if (!stuckQueue.length) return;
   const task = stuckQueue[0];
@@ -457,80 +458,68 @@ function showNextStuckCard() {
   const mins = Math.round(task.ageSec / 60);
   const kinds = task.kinds && task.kinds.length ? task.kinds : ['terminal'];
   const more = stuckQueue.length > 1;
-  const card = document.createElement('div');
-  card.style.cssText = 'position:fixed;right:16px;bottom:16px;z-index:2147483000;max-width:360px;padding:12px;border-radius:12px;border:1px solid var(--color-border, #666);background:var(--color-surface, #222);color:var(--color-foreground, #eee);font-size:13px;line-height:1.5;box-shadow:0 4px 24px rgba(0,0,0,.4)';
-  // 与 showCornerCard 共用同一组标记：其他功能（headroom 提示等）据此判断右下角
-  // 是否已被占用，避免两张卡片叠在同一角落互相覆盖
-  card.className = 'zcodepro-corner-card';
-  card.setAttribute('data-zcodepro-corner', 'br');
-  const title = document.createElement('div');
-  title.style.cssText = 'font-weight:600;margin-bottom:4px';
-  title.textContent = (task.failedMsg
+  const title = (task.failedMsg
     ? L.acCardFailedTitle
     : kinds.map((k) => kindLabel(k)).join(L.acCardKindSep))
     + (more ? L.acCardMore.replaceAll('{n}', String(stuckQueue.length - 1)) : '');
-  const desc = document.createElement('div');
-  desc.style.cssText = 'opacity:.85';
-  desc.textContent = task.failedMsg
+  const desc = task.failedMsg
     ? L.acCardFailedDesc
       .replaceAll('{title}', taskTitle(task.sessionId))
       .replaceAll('{mins}', String(mins))
       .replaceAll('{msg}', String(task.failedMsg).slice(0, 60))
     : stuckDesc(task, mins);
-  const row = document.createElement('div');
-  row.style.cssText = 'display:flex;gap:8px;margin-top:10px';
-  const mkBtn = (label, primary) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.textContent = label;
-    b.style.cssText = primary
-      ? 'cursor:pointer;border:none;border-radius:8px;padding:5px 12px;background:var(--color-primary, #4a7cf7);color:var(--color-primary-foreground, #fff);font-size:12px'
-      : 'cursor:pointer;border-radius:8px;padding:5px 12px;background:transparent;border:1px solid var(--color-border, #666);color:inherit;font-size:12px';
-    return b;
-  };
-  const jump = mkBtn(L.acCardJump, false);
-  jump.addEventListener('click', () => {
-    switchToTask(task.sessionId);
-    // 卡片留着：看完任务再决定“继续”还是“知道了”
-  });
-  const fix = mkBtn(L.acCardContinue, true);
-  fix.addEventListener('click', () => {
-    fix.disabled = true;
-    if (task.failedMsg) {
-      // 失败会话：走无头续接，不切界面
-      void (async () => {
-        const cfg = await getConfig();
-        const r = await rpc('/ac-continue', { method: 'POST', body: { sessionId: task.sessionId, text: continueTextFor(cfg.continueText) } });
-        if (r.ok) {
+  // 右下角被别的卡片占着时由 showCornerCard 排队，前面的关掉后自动弹出。
+  // 说明文字按调用时的任务状态生成，和显示中的卡片一样不随后续扫描更新
+  stuckCard = showCornerCard({
+    key: 'stuck',
+    closable: false, // 按钮里已经有“知道了”，不再画右上角的 ×
+    kind: 'plain', // 标题前不画图标
+    title,
+    desc,
+    actions: [
+      // 卡片留着：看完任务再决定“继续”还是“知道了”
+      { label: L.acCardJump, onClick: () => switchToTask(task.sessionId) },
+      {
+        label: L.acCardContinue,
+        primary: true,
+        onClick: (card, btn) => {
+          btn.disabled = true;
+          if (task.failedMsg) {
+            // 失败会话：走无头续接，不切界面
+            void (async () => {
+              const cfg = await getConfig();
+              const r = await rpc('/ac-continue', { method: 'POST', body: { sessionId: task.sessionId, text: continueTextFor(cfg.continueText) } });
+              if (r.ok) {
+                dequeueStuck(task);
+                closeStuckCard();
+              } else {
+                btn.disabled = false;
+                card.setDesc(L.acCardContinueStartFailed + (errText(r) || 'unknown'));
+              }
+            })();
+            return;
+          }
+          void (async () => {
+            const ok = await rescueStuck(task);
+            if (ok) {
+              dequeueStuck(task);
+              closeStuckCard();
+            } else {
+              btn.disabled = false;
+              card.setDesc(L.acCardHeadlessFailed);
+            }
+          })();
+        },
+      },
+      {
+        label: L.acCardDismiss,
+        onClick: () => {
           dequeueStuck(task);
           closeStuckCard();
-        } else {
-          fix.disabled = false;
-          desc.textContent = L.acCardContinueStartFailed + (errText(r) || 'unknown');
-        }
-      })();
-      return;
-    }
-    void (async () => {
-      const ok = await rescueStuck(task);
-      if (ok) {
-        dequeueStuck(task);
-        closeStuckCard();
-      } else {
-        fix.disabled = false;
-        desc.textContent = L.acCardHeadlessFailed;
-      }
-    })();
+        },
+      },
+    ],
   });
-  const dismiss = mkBtn(L.acCardDismiss, false);
-  dismiss.addEventListener('click', () => {
-    dequeueStuck(task);
-    closeStuckCard();
-  });
-  row.append(jump, fix, dismiss);
-  card.append(title, desc, row);
-  (document.body || document.documentElement).append(card);
-  stuckCardEl = card;
 }
 
 async function stuckTick() {
@@ -590,9 +579,9 @@ async function stuckTick() {
   // 每轮复核：任务已终结（比如刚被手动停掉）或会话恢复活跃的条目丢掉；
   // 正在显示的那张卡如果已过期，先关掉再弹下一张
   const removedCurrent = pruneStuckQueue(res, threshold);
-  if (removedCurrent && stuckCardEl) {
-    stuckCardEl.remove();
-    stuckCardEl = null;
+  if (removedCurrent && stuckCard) {
+    stuckCard.close();
+    stuckCard = null;
   }
   showNextStuckCard();
 }

@@ -10438,42 +10438,156 @@
     document.body.append(wrap);
     toastTimer = setTimeout(() => wrap.remove(), v.ms);
   }
-  function showCornerCard({ position = "br", title, desc, actions = [], kind = "info" } = {}) {
-    cornerCards.get(position)?.remove();
+  function cornerBusy(position) {
+    return !!document.querySelector(`[data-zcodepro-corner="${position}"]`);
+  }
+  function showCornerCard(spec = {}) {
+    const card = {
+      spec: { ...spec, position: CORNER_POS[spec.position] ? spec.position : "br" },
+      el: null,
+      // 卡片元素；排队中还没画出来
+      descEl: null,
+      queued: false,
+      get isOpen() {
+        return !!this.el && this.el.isConnected;
+      },
+      close() {
+        closeCard(this);
+      },
+      setDesc(text) {
+        this.spec.desc = text;
+        renderCornerDesc(this);
+      }
+    };
+    if (cornerBusy(card.spec.position)) {
+      const i = card.spec.key ? cornerQueue.findIndex((c) => c.spec.key === card.spec.key) : -1;
+      if (i >= 0) {
+        cornerQueue[i].queued = false;
+        cornerQueue[i] = card;
+      } else cornerQueue.push(card);
+      card.queued = true;
+      if (!cornerQueueWatch.timer) cornerQueueWatch.timer = setInterval(drainCornerQueue, 1e3);
+    } else {
+      mountCornerCard(card);
+    }
+    return card;
+  }
+  function mountCornerCard(card) {
+    const { position, title, desc, actions = [], kind = "info", closable = true } = card.spec;
     const glyph = { success: "\u2713", warning: "\uFF01", error: "\u2715", info: "\u24D8" }[kind] || "";
-    const pos = CORNER_POS[position] || CORNER_POS.br;
-    const card = h("div", {
+    const el = h("div", {
       class: "zcodepro-corner-card",
       "data-zcodepro-corner": position,
-      style: `position:fixed;${pos}z-index:2147483000;max-width:360px;padding:12px;border-radius:12px;border:1px solid var(--color-border, #3f3f46);background:var(--color-popover, #1f1f23);color:var(--color-foreground, #eee);font-size:13px;line-height:1.5;box-shadow:0 4px 24px rgba(0,0,0,.4);animation:zcodepro-fade-in .18s ease;`
+      style: `position:fixed;${CORNER_POS[position]}z-index:2147483000;max-width:360px;padding:12px;border-radius:12px;border:1px solid var(--color-border, #3f3f46);background:var(--color-popover, #1f1f23);color:var(--color-foreground, #eee);font-size:13px;line-height:1.5;box-shadow:0 4px 24px rgba(0,0,0,.4);animation:zcodepro-fade-in .18s ease;`
     });
     const head = h("div", { style: "display:flex;align-items:flex-start;gap:6px;font-weight:600;margin-bottom:4px;" });
     if (glyph) head.append(h("span", { style: "flex:none;" }, glyph));
-    head.append(h("span", { style: "flex:1;min-width:0;" }, String(title ?? "")));
-    const close = h("button", {
-      type: "button",
-      "aria-label": "\u5173\u95ED",
-      style: "flex:none;cursor:pointer;border:none;background:transparent;color:inherit;opacity:.6;font-size:14px;line-height:1;padding:0 2px;",
-      onclick: () => closeCornerCard(position)
-    }, "\xD7");
-    head.append(close);
-    card.append(head);
-    if (desc) card.append(h("div", { style: "opacity:.85;white-space:pre-wrap;" }, String(desc)));
+    head.append(h("span", { style: "flex:1;min-width:0;overflow-wrap:anywhere;" }, String(title ?? "")));
+    if (closable) {
+      head.append(h("button", {
+        type: "button",
+        "aria-label": "\u5173\u95ED",
+        style: "flex:none;cursor:pointer;border:none;background:transparent;color:inherit;opacity:.6;font-size:14px;line-height:1;padding:0 2px;",
+        onclick: () => card.close()
+      }, "\xD7"));
+    }
+    el.append(head);
+    card.descEl = h("div", { style: "opacity:.85;white-space:pre-wrap;overflow-wrap:anywhere;" });
+    el.append(card.descEl);
+    renderCornerDesc(card);
     const usable = actions.filter((a) => a && typeof a.onClick === "function");
     if (usable.length) {
       const row = h("div", { style: "display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;" });
       for (const a of usable) {
-        row.append(h("button", {
+        const btn = h("button", {
           type: "button",
           style: a.primary ? "cursor:pointer;border:none;border-radius:8px;padding:5px 12px;background:var(--color-primary, #4a7cf7);color:var(--color-primary-foreground, #fff);font-size:12px;" : "cursor:pointer;border-radius:8px;padding:5px 12px;background:transparent;border:1px solid var(--color-border, #666);color:inherit;font-size:12px;",
-          onclick: () => a.onClick()
-        }, String(a.label ?? "")));
+          onclick: () => a.onClick(card, btn)
+        }, String(a.label ?? ""));
+        row.append(btn);
       }
-      card.append(row);
+      el.append(row);
     }
-    document.body.append(card);
-    cornerCards.set(position, card);
-    return { close: () => closeCornerCard(position) };
+    document.body.append(el);
+    card.el = el;
+    if (position === "br") keepCardClearOfComposer(el);
+    if (typeof card.spec.onShow === "function") card.spec.onShow(card);
+  }
+  function renderCornerDesc(card) {
+    if (!card.descEl) return;
+    const text = String(card.spec.desc ?? "");
+    card.descEl.textContent = text;
+    card.descEl.style.display = text ? "" : "none";
+  }
+  function closeCard(card) {
+    if (card.queued) {
+      const i = cornerQueue.indexOf(card);
+      if (i >= 0) cornerQueue.splice(i, 1);
+      card.queued = false;
+    } else {
+      card.el?.remove();
+    }
+    drainCornerQueue();
+  }
+  function drainCornerQueue() {
+    for (let i = 0; i < cornerQueue.length; ) {
+      const next = cornerQueue[i];
+      if (cornerBusy(next.spec.position)) {
+        i += 1;
+        continue;
+      }
+      cornerQueue.splice(i, 1);
+      next.queued = false;
+      mountCornerCard(next);
+    }
+    if (!cornerQueue.length && cornerQueueWatch.timer) {
+      clearInterval(cornerQueueWatch.timer);
+      cornerQueueWatch.timer = null;
+    }
+  }
+  function composerBox() {
+    const el = document.querySelector("[data-composer-layout]") || document.querySelector('[data-testid="v4-composer"]');
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0 ? r : null;
+  }
+  function boxesOverlap(a, b) {
+    return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+  }
+  function repositionBrCards() {
+    for (const card of brCards) {
+      if (!card.isConnected) {
+        brCards.delete(card);
+        continue;
+      }
+      const r = card.getBoundingClientRect();
+      const atCorner = {
+        left: r.left,
+        right: r.right,
+        top: window.innerHeight - 16 - r.height,
+        bottom: window.innerHeight - 16
+      };
+      const input = composerBox();
+      if (input && boxesOverlap(atCorner, input)) {
+        const bottom = Math.min(window.innerHeight - input.top + BR_LIFT_GAP, window.innerHeight - r.height - 8);
+        card.style.bottom = `${Math.max(8, Math.round(bottom))}px`;
+      } else if (card.style.bottom !== "16px") {
+        card.style.bottom = "16px";
+      }
+    }
+    if (!brCards.size && brWatch.timer) {
+      clearInterval(brWatch.timer);
+      brWatch.timer = null;
+      window.removeEventListener("resize", repositionBrCards);
+    }
+  }
+  function keepCardClearOfComposer(card) {
+    brCards.add(card);
+    repositionBrCards();
+    if (!brWatch.timer) {
+      brWatch.timer = setInterval(repositionBrCards, 1e3);
+      window.addEventListener("resize", repositionBrCards);
+    }
   }
   function confirmTip(anchorEl, { title, desc = "", confirmLabel, onConfirm, buttons } = {}) {
     closeConfirmTip();
@@ -10542,10 +10656,6 @@
     }
     tipEl.remove();
     tipEl = null;
-  }
-  function closeCornerCard(position = "br") {
-    cornerCards.get(position)?.remove();
-    cornerCards.delete(position);
   }
   function openDialog({ title, description, onMount, onClose, width = "sm:max-w-md", overlay = "dim", draggable = false, posKey = "", resizable = false, sizeKey = "", dismissOnOutside = true, bodyClass = "", closable = false }) {
     const L = t();
@@ -11797,7 +11907,7 @@
     .zcodepro-tr-histtext { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   `));
   }
-  var toastTimer, TOAST_KINDS, cornerCards, CORNER_POS, tipEl, overlayClass, overlayClassBare, contentClass, dialogStack;
+  var toastTimer, TOAST_KINDS, cornerQueue, cornerQueueWatch, CORNER_POS, BR_LIFT_GAP, brCards, brWatch, tipEl, overlayClass, overlayClassBare, contentClass, dialogStack;
   var init_ui = __esm({
     "src/inject/ui.js"() {
       init_core();
@@ -11808,13 +11918,17 @@
         error: { name: "error", glyph: "\u2715", ms: 5e3 },
         info: { name: "info", glyph: "\u24D8", ms: 2600 }
       };
-      cornerCards = /* @__PURE__ */ new Map();
+      cornerQueue = [];
+      cornerQueueWatch = { timer: null };
       CORNER_POS = {
         bl: "left:16px;bottom:16px;",
         br: "right:16px;bottom:16px;",
         tl: "left:16px;top:16px;",
         tr: "right:16px;top:16px;"
       };
+      BR_LIFT_GAP = 8;
+      brCards = /* @__PURE__ */ new Set();
+      brWatch = { timer: null };
       tipEl = null;
       overlayClass = "fixed inset-0 isolate z-50 flex items-start justify-center bg-black/60 supports-backdrop-filter:backdrop-blur-xs duration-100 p-4 platform-linux-desktop:top-12";
       overlayClassBare = "fixed inset-0 isolate z-50 flex items-start justify-center duration-100 p-4 platform-linux-desktop:top-12";
@@ -16416,6 +16530,7 @@
 
   // src/inject/features/auto-continue.js
   init_core();
+  init_ui();
   var SCAN_MS = 2e3;
   var BANNER_SEL = '[data-testid="chat-error-banner"]';
   var STOP_SEL = '[data-testid="v4-stop"]';
@@ -16721,7 +16836,7 @@
   var failedShown = /* @__PURE__ */ new Set();
   var rescueTimes = /* @__PURE__ */ new Map();
   var stuckQueue = [];
-  var stuckCardEl = null;
+  var stuckCard = null;
   var rescueUntil = 0;
   async function rescueStuck(task) {
     rescueUntil = Date.now() + 3e4;
@@ -16783,16 +16898,16 @@
         }
       }
       if (!keep) {
-        if (i === 0 && stuckCardEl) removedCurrent = true;
+        if (i === 0 && stuckCard) removedCurrent = true;
         stuckQueue.splice(i, 1);
       }
     }
     return removedCurrent;
   }
   function closeStuckCard() {
-    if (stuckCardEl) {
-      stuckCardEl.remove();
-      stuckCardEl = null;
+    if (stuckCard) {
+      stuckCard.close();
+      stuckCard = null;
     }
     if (!stuckQueue.length) return;
     setTimeout(() => {
@@ -16830,9 +16945,9 @@
     return L.acCardStuckDesc.replaceAll("{title}", title).replaceAll("{parts}", parts.join(L.acCardPartSep));
   }
   function showNextStuckCard() {
-    if (stuckCardEl) {
-      if (stuckCardEl.isConnected) return;
-      stuckCardEl = null;
+    if (stuckCard) {
+      if (stuckCard.isOpen || stuckCard.queued) return;
+      stuckCard = null;
     }
     if (!stuckQueue.length) return;
     const task = stuckQueue[0];
@@ -16840,66 +16955,59 @@
     const mins = Math.round(task.ageSec / 60);
     const kinds = task.kinds && task.kinds.length ? task.kinds : ["terminal"];
     const more = stuckQueue.length > 1;
-    const card = document.createElement("div");
-    card.style.cssText = "position:fixed;right:16px;bottom:16px;z-index:2147483000;max-width:360px;padding:12px;border-radius:12px;border:1px solid var(--color-border, #666);background:var(--color-surface, #222);color:var(--color-foreground, #eee);font-size:13px;line-height:1.5;box-shadow:0 4px 24px rgba(0,0,0,.4)";
-    card.className = "zcodepro-corner-card";
-    card.setAttribute("data-zcodepro-corner", "br");
-    const title = document.createElement("div");
-    title.style.cssText = "font-weight:600;margin-bottom:4px";
-    title.textContent = (task.failedMsg ? L.acCardFailedTitle : kinds.map((k) => kindLabel(k)).join(L.acCardKindSep)) + (more ? L.acCardMore.replaceAll("{n}", String(stuckQueue.length - 1)) : "");
-    const desc = document.createElement("div");
-    desc.style.cssText = "opacity:.85";
-    desc.textContent = task.failedMsg ? L.acCardFailedDesc.replaceAll("{title}", taskTitle(task.sessionId)).replaceAll("{mins}", String(mins)).replaceAll("{msg}", String(task.failedMsg).slice(0, 60)) : stuckDesc(task, mins);
-    const row = document.createElement("div");
-    row.style.cssText = "display:flex;gap:8px;margin-top:10px";
-    const mkBtn = (label, primary) => {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.textContent = label;
-      b.style.cssText = primary ? "cursor:pointer;border:none;border-radius:8px;padding:5px 12px;background:var(--color-primary, #4a7cf7);color:var(--color-primary-foreground, #fff);font-size:12px" : "cursor:pointer;border-radius:8px;padding:5px 12px;background:transparent;border:1px solid var(--color-border, #666);color:inherit;font-size:12px";
-      return b;
-    };
-    const jump = mkBtn(L.acCardJump, false);
-    jump.addEventListener("click", () => {
-      switchToTask(task.sessionId);
-    });
-    const fix = mkBtn(L.acCardContinue, true);
-    fix.addEventListener("click", () => {
-      fix.disabled = true;
-      if (task.failedMsg) {
-        void (async () => {
-          const cfg2 = await getConfig2();
-          const r = await rpc("/ac-continue", { method: "POST", body: { sessionId: task.sessionId, text: continueTextFor(cfg2.continueText) } });
-          if (r.ok) {
+    const title = (task.failedMsg ? L.acCardFailedTitle : kinds.map((k) => kindLabel(k)).join(L.acCardKindSep)) + (more ? L.acCardMore.replaceAll("{n}", String(stuckQueue.length - 1)) : "");
+    const desc = task.failedMsg ? L.acCardFailedDesc.replaceAll("{title}", taskTitle(task.sessionId)).replaceAll("{mins}", String(mins)).replaceAll("{msg}", String(task.failedMsg).slice(0, 60)) : stuckDesc(task, mins);
+    stuckCard = showCornerCard({
+      key: "stuck",
+      closable: false,
+      // 按钮里已经有“知道了”，不再画右上角的 ×
+      kind: "plain",
+      // 标题前不画图标
+      title,
+      desc,
+      actions: [
+        // 卡片留着：看完任务再决定“继续”还是“知道了”
+        { label: L.acCardJump, onClick: () => switchToTask(task.sessionId) },
+        {
+          label: L.acCardContinue,
+          primary: true,
+          onClick: (card, btn) => {
+            btn.disabled = true;
+            if (task.failedMsg) {
+              void (async () => {
+                const cfg2 = await getConfig2();
+                const r = await rpc("/ac-continue", { method: "POST", body: { sessionId: task.sessionId, text: continueTextFor(cfg2.continueText) } });
+                if (r.ok) {
+                  dequeueStuck(task);
+                  closeStuckCard();
+                } else {
+                  btn.disabled = false;
+                  card.setDesc(L.acCardContinueStartFailed + (errText(r) || "unknown"));
+                }
+              })();
+              return;
+            }
+            void (async () => {
+              const ok = await rescueStuck(task);
+              if (ok) {
+                dequeueStuck(task);
+                closeStuckCard();
+              } else {
+                btn.disabled = false;
+                card.setDesc(L.acCardHeadlessFailed);
+              }
+            })();
+          }
+        },
+        {
+          label: L.acCardDismiss,
+          onClick: () => {
             dequeueStuck(task);
             closeStuckCard();
-          } else {
-            fix.disabled = false;
-            desc.textContent = L.acCardContinueStartFailed + (errText(r) || "unknown");
           }
-        })();
-        return;
-      }
-      void (async () => {
-        const ok = await rescueStuck(task);
-        if (ok) {
-          dequeueStuck(task);
-          closeStuckCard();
-        } else {
-          fix.disabled = false;
-          desc.textContent = L.acCardHeadlessFailed;
         }
-      })();
+      ]
     });
-    const dismiss = mkBtn(L.acCardDismiss, false);
-    dismiss.addEventListener("click", () => {
-      dequeueStuck(task);
-      closeStuckCard();
-    });
-    row.append(jump, fix, dismiss);
-    card.append(title, desc, row);
-    (document.body || document.documentElement).append(card);
-    stuckCardEl = card;
   }
   async function stuckTick() {
     const res = await rpc("/ac-stuck");
@@ -16957,9 +17065,9 @@
     }
     stuckQueue.sort((a, b) => b.ageSec - a.ageSec);
     const removedCurrent = pruneStuckQueue(res, threshold);
-    if (removedCurrent && stuckCardEl) {
-      stuckCardEl.remove();
-      stuckCardEl = null;
+    if (removedCurrent && stuckCard) {
+      stuckCard.close();
+      stuckCard = null;
     }
     showNextStuckCard();
   }
@@ -21970,8 +22078,7 @@
                   `${it.format} \u2192 ${outletOf(it)}${many ? ` (+${ups.length - 1})` : ""}`
                 ),
                 h("span", { class: "max-w-[40%] shrink-0 truncate text-ui-xs text-foreground-subtle/70", title: it.providers }, it.providers),
-                h("span", { class: "shrink-0 text-ui-xs " + (it.up ? "text-emerald-600" : "text-destructive") }, it.up ? L.hrInstRunning : L.hrInstStopped),
-                ...rb ? [rb] : []
+                h("span", { class: "shrink-0 text-ui-xs " + (it.up ? "text-emerald-600" : "text-destructive") }, it.up ? L.hrInstRunning : L.hrInstStopped)
               );
             }));
             hrInstList.style.display = insts.length ? "" : "none";
@@ -27208,9 +27315,6 @@
   }
   var shownAt = null;
   var shownThisLaunch = false;
-  function brOccupied() {
-    return !!document.querySelector('.zcodepro-corner-card[data-zcodepro-corner="br"]');
-  }
   async function tick8() {
     if (shownThisLaunch || alreadyShownThisLaunch()) return;
     const cfg2 = await getConfig();
@@ -27227,15 +27331,17 @@
     if (notice.at === shownAt || notice.at === readStore(SEEN_KEY2)) return;
     const card = cardOf(notice);
     if (!card) return;
-    if (brOccupied()) return;
-    shownAt = notice.at;
-    shownThisLaunch = true;
-    writeStore("local", LAUNCH_KEY, String(Date.now()));
-    writeStore("session", SEEN_KEY2, notice.at);
     showCornerCard({
       position: "br",
+      key: "hr-notice",
       ...card,
-      actions: [{ label: "\u77E5\u9053\u4E86", primary: true, onClick: () => closeCornerCard("br") }]
+      onShow: () => {
+        shownAt = notice.at;
+        shownThisLaunch = true;
+        writeStore("local", LAUNCH_KEY, String(Date.now()));
+        writeStore("session", SEEN_KEY2, notice.at);
+      },
+      actions: [{ label: "\u77E5\u9053\u4E86", primary: true, onClick: (self) => self.close() }]
     });
   }
   function startHrNotice() {
@@ -27277,48 +27383,42 @@
     const at = Date.parse(atStr);
     return Number.isFinite(at) && Date.now() - at <= MAX_AGE_MS;
   }
-  function cornerBusy() {
-    return !!document.querySelector('.zcodepro-corner-card[data-zcodepro-corner="br"]');
-  }
   var listSep = () => isCjkLocale() ? "\u3001" : ", ";
-  function showAutoUnchecked(notice, L) {
+  function cardAutoUnchecked(notice, L) {
     const items2 = (Array.isArray(notice.items) ? notice.items : []).filter((it) => it && typeof it === "object");
     const lines = items2.map((it) => L.noticeAutoUncheckedItem.replace("{name}", String(it.name || it.id || "")).replace("{url}", String(it.url || "")).replace("{chain}", String(it.chain || "")));
-    showCornerCard({
-      position: "br",
+    return {
       kind: "info",
       title: L.noticeAutoUncheckedTitle,
       desc: [L.noticeAutoUncheckedDesc, ...lines, L.noticeAutoUncheckedHow].join("\n\n"),
       actions: [{
         label: L.noticeGoChain,
         primary: true,
-        onClick: () => {
-          closeCornerCard("br");
+        onClick: (self) => {
+          self.close();
           openSettingsDialog("proxy", "vendor");
         }
       }]
-    });
+    };
   }
-  function showMigration(notice) {
+  function cardMigration(notice) {
     const cleared = Array.isArray(notice.cleared) ? notice.cleared : [];
     const rebuilt = Array.isArray(notice.rebuilt) ? notice.rebuilt : [];
     const parts = ["\u4F9B\u5E94\u5546\u4EE3\u7406\u5DF2\u6539\u4E3A\u6309\u4EE3\u7406\u94FE\u5C55\u793A\uFF0C\u539F\u6709\u914D\u7F6E\u5DF2\u91CD\u7F6E\u3002"];
     if (rebuilt.length) parts.push(`\u5DF2\u91CD\u5EFA\uFF1A${rebuilt.join("\u3001")}`);
     if (cleared.length) parts.push(`\u5DF2\u8FD8\u539F\u4E3A\u76F4\u8FDE\u6216 headroom\uFF1A${cleared.join("\u3001")}`);
     parts.push("\u8BF7\u5230 \u8BBE\u7F6E \u2192 \u4EE3\u7406 \u2192 \u4F9B\u5E94\u5546\u4EE3\u7406 \u91CD\u65B0\u914D\u7F6E\u3002");
-    showCornerCard({
-      position: "br",
+    return {
       kind: "warning",
       title: "\u4F9B\u5E94\u5546\u4EE3\u7406\u914D\u7F6E\u5DF2\u91CD\u7F6E",
       desc: parts.join("\n\n"),
-      actions: [{ label: "\u77E5\u9053\u4E86", primary: true, onClick: () => closeCornerCard("br") }]
-    });
+      actions: [{ label: "\u77E5\u9053\u4E86", primary: true, onClick: (self) => self.close() }]
+    };
   }
-  function showChainNotice(notice, L) {
-    if (notice.kind === "auto-unchecked") showAutoUnchecked(notice, L);
-    else showMigration(notice);
+  function cardOf2(notice, L) {
+    return notice.kind === "auto-unchecked" ? cardAutoUnchecked(notice, L) : cardMigration(notice);
   }
-  function showHealth(health, L) {
+  function cardHealth(health, L) {
     const items2 = (Array.isArray(health.items) ? health.items : []).filter((it) => it && typeof it === "object");
     if (!items2.length) return;
     const ports = (list) => (Array.isArray(list) ? list : []).map(String).join(listSep());
@@ -27333,41 +27433,39 @@
     const parts = [L.noticeHealthDesc, ...lines];
     if (hasHeadroom) parts.push(L.noticeHealthHint);
     const toHeadroom = hasHeadroom && items2.every((it) => it.type === "headroom" || it.type === "router");
-    showCornerCard({
-      position: "br",
+    return {
       kind: "warning",
       title: L.noticeHealthTitle,
       desc: parts.join("\n\n"),
       actions: [{
         label: toHeadroom ? L.noticeHealthGoHeadroom : L.noticeGoChain,
         primary: true,
-        onClick: () => {
-          closeCornerCard("br");
+        onClick: (self) => {
+          self.close();
           if (toHeadroom) openSettingsDialog("plugins", "headroom");
           else openSettingsDialog("proxy", "vendor");
         }
       }]
-    });
+    };
   }
-  function showTitleGen(notice, L) {
+  function cardTitleGen(notice, L) {
     const provider = String(notice.providerName || "") || L.noticeTitleGenSession;
     const item = L.noticeTitleGenItem.replace("{provider}", provider).replace("{model}", String(notice.model || "\u2014")).replace("{error}", String(notice.error || ""));
-    showCornerCard({
-      position: "br",
+    return {
       kind: "error",
       title: L.noticeTitleGenTitle,
       desc: [L.noticeTitleGenDesc, item, L.noticeTitleGenHow].join("\n\n"),
       actions: [{
         label: L.noticeTitleGenGo,
         primary: true,
-        onClick: () => {
-          closeCornerCard("br");
+        onClick: (self) => {
+          self.close();
           openSettingsDialog("agents", "titleGen");
         }
       }]
-    });
+    };
   }
-  function showToolName(notice, L) {
+  function cardToolName(notice, L) {
     const items2 = (Array.isArray(notice.items) ? notice.items : []).filter((it) => it && typeof it === "object");
     if (!items2.length) return;
     const errText2 = (raw) => {
@@ -27383,28 +27481,31 @@
     const parts = [L.noticeToolNameDesc, lines.join("\n")];
     if (cmd) parts.push(L.noticeToolNameFix, cmd, L.noticeToolNameAfter);
     else parts.push(L.noticeToolNameFixNoCmd);
-    showCornerCard({
-      position: "br",
+    return {
       kind: "warning",
       title: L.noticeToolNameTitle,
       desc: parts.join("\n\n"),
       actions: [{
         label: L.noticeToolNameGo,
         primary: true,
-        onClick: () => {
-          closeCornerCard("br");
+        onClick: (self) => {
+          self.close();
           openSettingsDialog("agents", "zcode");
         }
       }]
-    });
+    };
   }
   var KINDS = [
-    { field: "notice", seenKey: "zcodeproProxyChainNoticeSeen", show: showChainNotice },
-    { field: "health", seenKey: "zcodeproProxyHealthNoticeSeen", show: showHealth },
-    { field: "titleGen", seenKey: "zcodeproTitleGenNoticeSeen", show: showTitleGen },
-    { field: "toolName", seenKey: "zcodeproToolNameNoticeSeen", show: showToolName }
+    { field: "notice", seenKey: "zcodeproProxyChainNoticeSeen", card: cardOf2 },
+    { field: "health", seenKey: "zcodeproProxyHealthNoticeSeen", card: cardHealth },
+    { field: "titleGen", seenKey: "zcodeproTitleGenNoticeSeen", card: cardTitleGen },
+    { field: "toolName", seenKey: "zcodeproToolNameNoticeSeen", card: cardToolName }
   ];
   var shownBy = {};
+  function markSeen(kind, at) {
+    shownBy[kind.field] = at;
+    storeSet(kind.seenKey, at);
+  }
   async function tick9() {
     const cfg2 = await getConfig();
     if ((cfg2.features || {}).proxyChainNotice === false) return;
@@ -27414,10 +27515,17 @@
       const n = res[kind.field];
       if (!n || !n.at || !fresh(n.at)) continue;
       if (n.at === shownBy[kind.field] || n.at === storeGet(kind.seenKey)) continue;
-      if (cornerBusy()) return;
-      shownBy[kind.field] = n.at;
-      storeSet(kind.seenKey, n.at);
-      kind.show(n, t());
+      const content = kind.card(n, t());
+      if (!content) {
+        markSeen(kind, n.at);
+        return;
+      }
+      showCornerCard({
+        position: "br",
+        key: kind.field,
+        ...content,
+        onShow: () => markSeen(kind, n.at)
+      });
       return;
     }
   }
