@@ -7,9 +7,9 @@
 // 数据根与端口都在沙箱里（/var/tmp、197xx 段），不碰真机的 ~/.zcode 与 1873x 段。
 // 运行：node scripts/test-chain-only.mjs
 import { createHash } from 'node:crypto';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { delimiter, join } from 'node:path';
 
 import { ProviderProxyManager, isOpenCodeGoUrl, opencodeGoHeaders } from '../src/host/provider-proxy.mjs';
 import http from 'node:http';
@@ -38,11 +38,18 @@ const mkSandbox = (prefix) => {
   return root;
 };
 // 让 helper 认为装了支持链转发的 headroom 插件（它按数据根找插件登记），
-// 否则含 headroom 节点的链会被整条跳过
+// 否则含 headroom 节点的链会被整条跳过。
+// “headroom 节点可用”判定要 本体 + ensure-proxy 钩子都在：这里都放假的，
+// 含 headroom 的链才按完整拓扑对齐，测试不依赖宿主机装没装 headroom
 const fakePlugin = (root) => {
   const dir = join(root, '.zcode', 'cli', 'plugins', 'fake-headroom');
   mkdirSync(join(dir, 'hooks'), { recursive: true });
   writeFileSync(join(dir, 'hooks', 'hr-multi.mjs'), '// chainTarget\n');
+  writeFileSync(join(dir, 'hooks', 'ensure-proxy.mjs'), '// ensure\n');
+  const bin = join(root, 'fake-bin');
+  mkdirSync(bin, { recursive: true });
+  writeFileSync(join(bin, 'headroom'), '#!/bin/sh\necho headroom 0.0.0\n');
+  process.env.PATH = bin + delimiter + String(process.env.PATH || '');
   writeFileSync(join(root, '.zcode', 'cli', 'plugins', 'installed_plugins.json'), JSON.stringify({
     plugins: [{ name: 'headroom', marketplace: 'duanluan-zcode-plugins', version: '9.9.9', installPath: dir }],
   }));
@@ -285,18 +292,18 @@ section('3b. headroom 实例巡检');
   // 插件钩子用替身记录调用（noHeadroomHook 是隔离开关：不跑真正的插件）
   const calls = [];
   const recorder = async (...args) => { calls.push(args); return { ok: true }; };
+  const failHook = async () => ({ ok: false, error: 'boom' });
   const state = { noHeadroomHook: true, noToolNameCheck: true, providerProxyManager: new ProviderProxyManager() };
   assert(await runForwarderHealthCheck(state, { dataRoot: root, configFile: cf, headroomHook: recorder }) === 0, '转发器都在监听时返回 0');
   assert(calls.length === 1 && calls[0][0][0] === 'ensure', '实例掉了：让 headroom 跑了一次 ensure');
-  // 右下角提示：写了一份，类型和端口对得上，补起没有失败
+  // 右下角提示只留给补起失败：补起成功属于常规恢复（启动初期实例常要十几秒才监听），不写提示打扰
   const hnFile = join(root, 'proxy-health-notice.json');
   const readHn = () => JSON.parse(readFileSync(hnFile, 'utf8'));
-  assert(readHn().items[0].type === 'headroom' && readHn().items[0].ports.join(',') === String(DEAD)
-    && readHn().items[0].failed === undefined, '实例掉了：写了巡检提示，端口对得上');
-  // 插件补起失败：处理结果变了，要再提示一次并带上原因
-  const failHook = async () => ({ ok: false, error: 'boom' });
+  assert(!existsSync(hnFile), '补起成功：不写巡检提示');
+  // 插件补起失败：写提示，类型和端口对得上，并带上原因
   await runForwarderHealthCheck(state, { dataRoot: root, configFile: cf, headroomHook: failHook });
-  assert(readHn().items[0].failed === true && readHn().items[0].error === 'boom', '补起失败：提示里写明失败原因');
+  assert(readHn().items[0].type === 'headroom' && readHn().items[0].ports.join(',') === String(DEAD)
+    && readHn().items[0].failed === true && readHn().items[0].error === 'boom', '补起失败：提示里写明端口与失败原因');
   assert(await runForwarderHealthCheck(state, { dataRoot: root, configFile: cf }) === 0, '没传替身时巡检照常返回');
   // 实例补起来之后不再触发，巡检提示的记录也清掉（下次出问题重新提示）
   writeInstances({ [deadKey]: PORT, [liveKey]: PORT });
@@ -311,15 +318,15 @@ section('3b. headroom 实例巡检');
   const found2 = await headroomEndpointsDown(root);
   assert(found2.some((x) => x.type === 'router' && x.port === DEAD2)
     && !found2.some((x) => x.type === 'headroom'), '实例都在、只有路由器没了：只报路由器');
-  await runForwarderHealthCheck(state, { dataRoot: root, configFile: cf, headroomHook: recorder });
+  await runForwarderHealthCheck(state, { dataRoot: root, configFile: cf, headroomHook: failHook });
   const hnRouter = readHn();
-  assert(hnRouter.items.length === 1 && hnRouter.items[0].type === 'router' && hnRouter.items[0].ports[0] === DEAD2,
-    '提示里写明是路由器不在监听');
+  assert(hnRouter.items.length === 1 && hnRouter.items[0].type === 'router' && hnRouter.items[0].ports[0] === DEAD2
+    && hnRouter.items[0].failed === true, '补起失败：提示里写明是路由器不在监听');
   // 实例和路由器同时掉：一条提示里两条都写
   writeFileSync(hrFile, JSON.stringify({
     providers: [{ id: 'x' }], router: { port: DEAD2 }, instances: { [deadKey]: DEAD },
   }));
-  await runForwarderHealthCheck(state, { dataRoot: root, configFile: cf, headroomHook: recorder });
+  await runForwarderHealthCheck(state, { dataRoot: root, configFile: cf, headroomHook: failHook });
   const hnBoth = readHn();
   assert(hnBoth.items.length === 2 && hnBoth.items.some((x) => x.type === 'router')
     && hnBoth.items.some((x) => x.type === 'headroom'), '两个都掉：一条提示里都写上');

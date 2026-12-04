@@ -1773,42 +1773,32 @@ async function runProxyChainAlignment({ dataRoot, configFile, state = {}, reason
       return result;
     }
     manager.setInjector(promptInjector(state));
-    // 「默认压缩链」：装了 headroom 且 join 过供应商、但用户从没用过代理链时，
-    // 自动建一条 headroom>注入 的链把已登记供应商全勾上。这样压缩状态在链 tab
-    // 里有唯一表达：勾=压缩，取消勾=退出（取消时前端会调 restore 删登记）。
-    // 已有任何链（含停用的）就不建——用户自己在管链，别替他做主
-    if (!chains.length) {
-      const hr = readJsonFile(join(dataRoot, 'headroom.json'));
-      const registered = (Array.isArray(hr?.providers) ? hr.providers : [])
-        .map((p) => p && typeof p.id === 'string' ? p.id : '')
-        .filter(Boolean);
-      if (registered.length && headroomSupportsChainTarget()) {
-        const c = {
-          id: `chain${Date.now().toString(36)}`,
-          name: '压缩',
-          providers: registered,
-          nodes: [{ type: 'headroom' }, { type: 'inject' }],
-          enabled: true,
-        };
-        chains.push(c);
-        try {
-          await withConfigLock(configFile, () => {
-            const fresh = loadConfig(configFile);
-            if (configUnreadable) return;
-            if (!Array.isArray(fresh.proxyChains) || !fresh.proxyChains.length) {
-              fresh.proxyChains = [c];
-              saveConfig(configFile, fresh);
-            }
-          });
-          result.defaultChainCreated = 1;
-        } catch { /* 写回失败当没建过，下轮再试 */ }
-      }
-    }
+    // 这里不再自动建“默认压缩链”：预置默认链由设置弹窗负责（名字走“代理链N”
+    // 模板随界面语言、节点按插件安装态决定）。以前对齐时自动建一条“压缩”链会把
+    // 用户刚删掉的链立刻重建出来，跟用户的删除动作对着干
 
     const ports = new Map(); // chainId → 实际端口
     const returnPorts = new Map(); // chainId → 回程转发器端口（注入优先拓扑专用）
     const shimPorts = new Set(); // 兼容端口上起的转发器（迁移来的链带着的旧转发端口）
     const gatedChains = new Set(); // 插件能力不足被跳过的链（后续登记/写标/对齐都不碰）
+
+    // 插件支持链转发、但 headroom 不可用（程序未装或插件钩子未装）时，链里的
+    // headroom 节点在执行侧跳过（链配置不动、界面画删除线）：按“无 headroom 的链”
+    // 组装转发器。这里是内存过滤，不写回配置——节点留在链上，装好后自动恢复生效。
+    // 判定只看“能不能跑”，不看“有没有供应商指向 8787”：后者是链启用后的
+    // 结果而非前提——链首 headroom 的入口地址（8787）要等对齐后才写进供应商，
+    // 拿结果当前提会死锁（没人指向 8787 → 跳过 → 入口写去转发器 → 永远没人指向 8787）。
+    // 插件缺失/过旧不在这里管：那归下面的整链门控（报“去安装/去更新”），两层各管各的
+    const headroomUsable = !!headroomFindBin()
+      && !!(findMarketplaceHook('headroom', join('hooks', 'ensure-proxy.mjs'))
+        || findMarketplaceHook('headroom', join('hooks', 'ensure-proxy.sh')));
+    if (headroomSupportsChainTarget() && !headroomUsable) {
+      for (const c of chains) {
+        if (!c || !Array.isArray(c.nodes)) continue;
+        const eff = c.nodes.filter((n) => !n || n.type !== 'headroom');
+        if (eff.length !== c.nodes.length) c.nodes = eff;
+      }
+    }
 
     for (const c of chains) {
       if (!c || c.enabled === false || !Array.isArray(c.nodes) || !c.nodes.length) continue;
@@ -2309,6 +2299,18 @@ function portListening(port) {
   });
 }
 
+// headroom 插件的生命周期动作是否在跑：读插件的跨进程锁目录（holder = pid + token），
+// 持有者进程还活着就认为有动作进行中（/hr-setup、/hr-join、启停都持这把锁）
+function headroomLifecycleBusy() {
+  try {
+    const first = readFileSync(join(homedir(), '.zcode-headroom-ensure.lock', 'holder'), 'utf8').split(/\r?\n/)[0];
+    const pid = Number(first) || 0;
+    if (!pid) return false;
+    process.kill(pid, 0);
+    return true;
+  } catch { return false; }
+}
+
 // 巡检发现问题时写一份提示，页面轮询读到后在右下角弹卡片（见 proxy-chain-notice.js）。
 // 同一个问题（类型 + 端口集合 + 处理结果）连续几轮都出现时只写第一次，不每 30 秒刷一张卡；
 // 处理结果变了（比如先是让 headroom 补起、后来补起失败）算新的情况，会再提示一次。
@@ -2368,17 +2370,26 @@ export async function runForwarderHealthCheck(state = {}, ctx = {}) {
     try { if (typeof state === 'object') state.healthNoticeKey = null; } catch { /* state 不可写不影响 */ }
     return 0;
   }
+  // 插件自己的生命周期动作（/hr-setup、/hr-join、启停等）持有锁时不抢着 ensure：
+  // 切换 8787 接管者的途中端口短暂空窗是正常中间态，插手会跟它抢端口
+  //（表现为“旧实例没杀掉、新实例绑定失败”）。本轮静默跳过，下一轮再看。
+  // 只对真钩子做这个让步：测试/受控调用注入的替身钩子不受真机锁影响
+  if (typeof ctx.headroomHook !== 'function' && headroomLifecycleBusy()) return 0;
   console.log(`[zcodepro] forwarder health check: headroom has port(s) not listening (${hrDown.map((x) => `127.0.0.1:${x.port}`).join(', ')}), asking headroom to bring them up`);
   const hook = typeof ctx.headroomHook === 'function' ? ctx.headroomHook : runHeadroomHook;
   const r = await hook(['ensure'], 60000).catch((err) => ({ ok: false, error: String(err?.message || err) }));
   if (r && r.ok === false) console.error(`[zcodepro] forwarder health check: failed to bring headroom up (${r.error || r.code || 'unknown error'})`);
   const failed = !r || r.ok === false;
-  writeHealthNotice(ctx.dataRoot, state, hrDown.map((x) => ({
-    type: x.type === 'router' ? 'router' : 'headroom',
-    ports: [x.port],
-    failed,
-    error: (r && (r.error || r.code)) || '',
-  })));
+  // 补起成功属于常规的自动恢复（启动初期实例常要十几秒才监听），不弹卡打扰；
+  // 只有补起失败才提示——把卡片留给真正的异常
+  if (failed) {
+    writeHealthNotice(ctx.dataRoot, state, hrDown.map((x) => ({
+      type: x.type === 'router' ? 'router' : 'headroom',
+      ports: [x.port],
+      failed,
+      error: (r && (r.error || r.code)) || '',
+    })));
+  }
   return 0;
 }
 

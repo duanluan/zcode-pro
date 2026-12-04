@@ -1,4 +1,4 @@
-// 守护测试：src/host 发出的错误 code 必须都有 core.js errEn 表里的英文映射，
+// 守护测试：src/host 发出的错误 code 必须都有 enErrors 表里的英文映射，
 // 防止以后新加错误码漏英文文案（英文界面会直接显示 helper 的中文原文）。
 // 零依赖，node scripts/test-err-codes.mjs（或 npm test）直接跑，全绿退出码 0。
 import { readFileSync, readdirSync } from 'node:fs';
@@ -6,12 +6,13 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const core = readFileSync(join(root, 'src', 'inject', 'core.js'), 'utf8');
+// 错误码英文表在 locales/en.js 的 enErrors 导出里（语言文案收拢 locales/ 之后）
+const en = readFileSync(join(root, 'src', 'inject', 'locales', 'en.js'), 'utf8');
 
-// errEn 表：从 errEn 声明到第一个独占行的 }; 之间取键
-const start = core.indexOf('errEn');
-if (start < 0) { console.error('FAIL: core.js 里找不到 errEn 表'); process.exit(1); }
-const seg = core.slice(start, core.indexOf('\n};', start));
+// enErrors 表：从声明到第一个独占行的 }; 之间取键
+const start = en.indexOf('export const enErrors');
+if (start < 0) { console.error('FAIL: en.js 里找不到 enErrors 表'); process.exit(1); }
+const seg = en.slice(start, en.indexOf('\n};', start));
 const enKeys = new Set();
 for (const m of seg.matchAll(/^\s*'?([A-Za-z0-9._-]+)'?\s*:/gm)) enKeys.add(m[1]);
 
