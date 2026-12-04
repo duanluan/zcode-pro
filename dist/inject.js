@@ -144,11 +144,13 @@
         chainAutoUnchecked: "\u5730\u5740\u88AB\u624B\u52A8\u6539\u8FC7\uFF0C\u5DF2\u81EA\u52A8\u9000\u51FA\u94FE\uFF1A{list}",
         chainEmpty: "\u8FD8\u6CA1\u6709\u4EE3\u7406\u94FE\u3002\u70B9\u4E0B\u65B9\u201C\u65B0\u5EFA\u4EE3\u7406\u94FE\u201D\u5F00\u59CB\uFF0C\u9ED8\u8BA4\u5E26\u63D0\u793A\u8BCD\u6CE8\u5165\u8282\u70B9\uFF08\u88C5\u4E86 headroom \u63D2\u4EF6\u8FD8\u5E26\u538B\u7F29\u8282\u70B9\uFF09\u3002",
         chainAdd: "\u65B0\u5EFA\u4EE3\u7406\u94FE",
-        chainDefaultName: "\u65B0\u4EE3\u7406\u94FE",
+        chainDefaultName: "\u4EE3\u7406\u94FE{n}",
+        chainPresetName: "\u9ED8\u8BA4\u94FE",
+        chainNodeHeadroomOff: "headroom \u672A\u88C5\u6216\u672A\u542F\u7528\uFF0C\u8D70\u94FE\u65F6\u8DF3\u8FC7\u6B64\u8282\u70B9",
         chainNodePinned: "\u8FD9\u4E00\u8282\u7531\u94FE\u4E0A\u987A\u5E8F\u51B3\u5B9A\uFF0C\u7528\u4E0A\u4E0B\u7BAD\u5934\u8C03\u6574",
         chainSwitchHint: "\u5173\u6389\u540E\u6574\u6761\u94FE\u4E0D\u751F\u6548",
         chainProvidersLabel: "\u5173\u8054\u7684\u4F9B\u5E94\u5546",
-        chainNoProviders: "\u4F9B\u5E94\u5546\u5217\u8868\u8FD8\u6CA1\u52A0\u8F7D\u51FA\u6765",
+        chainNoProviders: "\u6682\u65E0\u53EF\u5173\u8054\u7684\u4F9B\u5E94\u5546\uFF1A\u5B98\u65B9\u63A5\u5165\u578B\u6216\u672A\u914D\u5730\u5740\u5BC6\u94A5\u7684\u4F9B\u5E94\u5546\u4E0D\u80FD\u5173\u8054\u4EE3\u7406\u94FE",
         chainOwnedByOther: "\u5DF2\u5173\u8054\u5230\u522B\u7684\u94FE",
         chainForwardPort: "\u8F6C\u53D1\u7AEF\u53E3",
         proxyChainInjection: "\u63D0\u793A\u8BCD\u6CE8\u5165",
@@ -767,7 +769,8 @@
         hrStopping: "\u6B63\u5728\u505C\u6B62\u538B\u7F29\u4EE3\u7406\u2026",
         hrRestarting: "\u6B63\u5728\u91CD\u542F\u538B\u7F29\u4EE3\u7406\u2026",
         hrStopped: "\u538B\u7F29\u4EE3\u7406\u5DF2\u505C\u6B62",
-        hrUsageNone: "\u5F53\u524D\u6CA1\u6709\u8D70 headroom \u7684\u4F9B\u5E94\u5546\uFF0C\u672A\u5207\u6362",
+        hrUsageNone: "\u6CA1\u6709\u53EF\u5207\u6362\u7684\u4F9B\u5E94\u5546\uFF1A\u672C\u5F00\u5173\u53EA\u6062\u590D\u6B64\u524D\u505C\u7528\u8FC7\u7684\uFF1B\u9996\u6B21\u542F\u7528\u8BF7\u8DD1 /hr-setup \u63A5\u5165\u4F9B\u5E94\u5546",
+        hrUsageDesc: "\u53EA\u5BF9\u5DF2\u63A5\u5165\u538B\u7F29\u7684\u4F9B\u5E94\u5546\u751F\u6548\uFF08\u505C\u7528\u8FD8\u539F\u76F4\u8FDE\u3001\u542F\u7528\u6062\u590D\uFF09\u3002\u9996\u6B21\u542F\u7528\u8DD1 /hr-setup\uFF1B\u5B98\u65B9\u63A5\u5165\u578B\u4F9B\u5E94\u5546\u5730\u5740\u5199\u6B7B\u3001\u6307\u4E0D\u4E86\u538B\u7F29\u4EE3\u7406\uFF0C\u9700\u81EA\u5EFA\u4F9B\u5E94\u5546\uFF1B\u63A5\u5165\u540E\u53EF\u5728\u4EE3\u7406\u94FE\u52FE\u9009\u7F16\u6392",
         headroomLoadFailed: "\u8BFB\u53D6 Headroom \u914D\u7F6E\u5931\u8D25",
         headroomStatusTitle: "\u8FD0\u884C\u72B6\u6001",
         hrInstRunning: "\u8FD0\u884C\u4E2D",
@@ -1044,11 +1047,13 @@
         chainAutoUnchecked: "Address was changed manually; left the chain automatically: {list}",
         chainEmpty: "No proxy chains yet. Use \u201CNew proxy chain\u201D below; it starts with a prompt-injection node (plus a headroom node when the headroom plugin is installed).",
         chainAdd: "New proxy chain",
-        chainDefaultName: "New chain",
+        chainDefaultName: "Proxy chain {n}",
+        chainPresetName: "Default chain",
+        chainNodeHeadroomOff: "headroom is not installed or not enabled; this node is skipped when the chain runs",
         chainNodePinned: "This hop is ordered by the chain; use the arrows to move it",
         chainSwitchHint: "Turning this off disables the whole chain",
         chainProvidersLabel: "Linked providers",
-        chainNoProviders: "The provider list has not loaded yet",
+        chainNoProviders: "No providers available to link: official sign-in providers or ones without a URL/key cannot be linked yet",
         chainOwnedByOther: "Already linked to another chain",
         chainForwardPort: "Forward port",
         proxyChainInjection: "Prompt injection",
@@ -1666,7 +1671,8 @@
         hrStopping: "Stopping compression proxy\u2026",
         hrRestarting: "Restarting compression proxy\u2026",
         hrStopped: "Compression proxy stopped",
-        hrUsageNone: "No providers route through headroom; nothing changed",
+        hrUsageNone: "No providers to switch: this toggle only restores ones previously turned off; run /hr-setup to connect providers first",
+        hrUsageDesc: "Only affects providers already connected to compression (off restores direct, on reverts). For first-time setup run /hr-setup; official sign-in providers have fixed addresses and need a self-built provider instead; once connected, you can select providers in proxy chains to orchestrate the route",
         headroomLoadFailed: "Failed to load the Headroom config",
         headroomStatusTitle: "Status",
         hrInstRunning: "running",
@@ -2056,11 +2062,13 @@
         "chainAutoUnchecked": "\u4F4F\u6240\u304C\u624B\u52D5\u3067\u5909\u66F4\u3055\u308C\u305F\u305F\u3081\u3001\u81EA\u52D5\u7684\u306B\u30C1\u30A7\u30FC\u30F3\u304B\u3089\u5916\u308C\u307E\u3057\u305F\uFF1A{list}",
         "chainEmpty": "\u4EE3\u7406\u30C1\u30A7\u30FC\u30F3\u306F\u307E\u3060\u3042\u308A\u307E\u305B\u3093\u3002\u4E0B\u306E\u300C\u65B0\u898F\u4EE3\u7406\u30C1\u30A7\u30FC\u30F3\u300D\u304B\u3089\u4F5C\u6210\u3067\u304D\u307E\u3059\u3002",
         "chainAdd": "\u65B0\u898F\u4EE3\u7406\u30C1\u30A7\u30FC\u30F3",
-        "chainDefaultName": "\u65B0\u898F\u30C1\u30A7\u30FC\u30F3",
+        "chainDefaultName": "\u30D7\u30ED\u30AD\u30B7\u30C1\u30A7\u30FC\u30F3{n}",
+        "chainPresetName": "\u30C7\u30D5\u30A9\u30EB\u30C8\u30C1\u30A7\u30FC\u30F3",
+        "chainNodeHeadroomOff": "headroom \u304C\u672A\u30A4\u30F3\u30B9\u30C8\u30FC\u30EB\u307E\u305F\u306F\u7121\u52B9\u306E\u305F\u3081\u3001\u30C1\u30A7\u30FC\u30F3\u5B9F\u884C\u6642\u306F\u3053\u306E\u30CE\u30FC\u30C9\u3092\u30B9\u30AD\u30C3\u30D7\u3057\u307E\u3059",
         "chainNodePinned": "\u3053\u306E\u6BB5\u968E\u306E\u9806\u756A\u306F\u30C1\u30A7\u30FC\u30F3\u5074\u3067\u6C7A\u307E\u308A\u307E\u3059\u3002\u77E2\u5370\u3067\u79FB\u52D5\u3067\u304D\u307E\u3059",
         "chainSwitchHint": "\u30AA\u30D5\u306B\u3059\u308B\u3068\u30C1\u30A7\u30FC\u30F3\u5168\u4F53\u304C\u7121\u52B9\u306B\u306A\u308A\u307E\u3059",
         "chainProvidersLabel": "\u95A2\u9023\u3059\u308B\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC",
-        "chainNoProviders": "\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u4E00\u89A7\u306F\u307E\u3060\u8AAD\u307F\u8FBC\u307E\u308C\u3066\u3044\u307E\u305B\u3093",
+        "chainNoProviders": "\u9023\u643A\u3067\u304D\u308B\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u304C\u3042\u308A\u307E\u305B\u3093\uFF1A\u516C\u5F0F\u30B5\u30A4\u30F3\u30A4\u30F3\u578B\u3084 URL/\u9375\u672A\u8A2D\u5B9A\u306E\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u306F\u9023\u643A\u3067\u304D\u307E\u305B\u3093",
         "chainOwnedByOther": "\u5225\u306E\u30C1\u30A7\u30FC\u30F3\u306B\u95A2\u9023\u4ED8\u304D\u6E08\u307F",
         "chainForwardPort": "\u8EE2\u9001\u30DD\u30FC\u30C8",
         "proxyChainInjection": "\u30D7\u30ED\u30F3\u30D7\u30C8\u6CE8\u5165",
@@ -2674,7 +2682,8 @@
         "hrStopping": "\u5727\u7E2E\u30D7\u30ED\u30AD\u30B7\u3092\u505C\u6B62\u3057\u3066\u3044\u307E\u3059\u2026",
         "hrRestarting": "\u5727\u7E2E\u30D7\u30ED\u30AD\u30B7\u3092\u518D\u8D77\u52D5\u3057\u3066\u3044\u307E\u3059\u2026",
         "hrStopped": "\u5727\u7E2E\u30D7\u30ED\u30AD\u30B7\u3092\u505C\u6B62\u3057\u307E\u3057\u305F",
-        "hrUsageNone": "headroom \u3092\u7D4C\u7531\u3059\u308B\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u304C\u306A\u3044\u305F\u3081\u3001\u5207\u308A\u66FF\u3048\u3066\u3044\u307E\u305B\u3093",
+        "hrUsageNone": "\u5207\u308A\u66FF\u3048\u53EF\u80FD\u306A\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u304C\u3042\u308A\u307E\u305B\u3093\uFF1A\u3053\u306E\u30B9\u30A4\u30C3\u30C1\u306F\u4EE5\u524D\u505C\u6B62\u3057\u305F\u3082\u306E\u306E\u307F\u5FA9\u5143\u3057\u307E\u3059\u3002\u521D\u56DE\u306F /hr-setup \u3067\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u3092\u63A5\u7D9A\u3057\u3066\u304F\u3060\u3055\u3044",
+        "hrUsageDesc": "\u5727\u7E2E\u306B\u63A5\u7D9A\u6E08\u307F\u306E\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u306E\u307F\u5BFE\u8C61\uFF08\u30AA\u30D5\u3067\u76F4\u63A5\u63A5\u7D9A\u306B\u623B\u3057\u3001\u30AA\u30F3\u3067\u5FA9\u5143\uFF09\u3002\u521D\u56DE\u306F /hr-setup \u3092\u5B9F\u884C\uFF1B\u516C\u5F0F\u30B5\u30A4\u30F3\u30A4\u30F3\u578B\u306F\u30A2\u30C9\u30EC\u30B9\u56FA\u5B9A\u306E\u305F\u3081\u3001\u81EA\u524D\u306E\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u304C\u5FC5\u8981\u3067\u3059\u3002\u63A5\u7D9A\u5F8C\u306F\u30D7\u30ED\u30AD\u30B7\u30C1\u30A7\u30FC\u30F3\u3067\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u3092\u9078\u3073\u7DE8\u6210\u3067\u304D\u307E\u3059",
         "headroomLoadFailed": "Headroom \u8A2D\u5B9A\u3092\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093\u3067\u3057\u305F",
         "headroomStatusTitle": "\u5B9F\u884C\u72B6\u614B",
         "hrInstRunning": "\u5B9F\u884C\u4E2D",
@@ -3062,11 +3071,13 @@
         "chainAutoUnchecked": "\uC8FC\uC18C\uAC00 \uC218\uB3D9\uC73C\uB85C \uBCC0\uACBD\uB418\uC5B4 \uC790\uB3D9\uC73C\uB85C \uCCB4\uC778\uC5D0\uC11C \uBE60\uC84C\uC2B5\uB2C8\uB2E4: {list}",
         "chainEmpty": "\uC544\uC9C1 \uD504\uB85D\uC2DC \uCCB4\uC778\uC774 \uC5C6\uC2B5\uB2C8\uB2E4. \uC544\uB798 \uC0C8 \uD504\uB85D\uC2DC \uCCB4\uC778\uC744 \uB9CC\uB4DC\uC138\uC694.",
         "chainAdd": "\uC0C8 \uD504\uB85D\uC2DC \uCCB4\uC778",
-        "chainDefaultName": "\uC0C8 \uCCB4\uC778",
+        "chainDefaultName": "\uD504\uB85D\uC2DC \uCCB4\uC778 {n}",
+        "chainPresetName": "\uAE30\uBCF8 \uCCB4\uC778",
+        "chainNodeHeadroomOff": "headroom\uC774 \uC124\uCE58\uB418\uC9C0 \uC54A\uC558\uAC70\uB098 \uBE44\uD65C\uC131\uD654\uB418\uC5B4 \uC788\uC5B4 \uCCB4\uC778 \uC2E4\uD589 \uC2DC \uC774 \uB178\uB4DC\uB97C \uAC74\uB108\uB701\uB2C8\uB2E4",
         "chainNodePinned": "\uC774 \uB2E8\uACC4\uC758 \uC21C\uC11C\uB294 \uCCB4\uC778\uC774 \uACB0\uC815\uD569\uB2C8\uB2E4. \uD654\uC0B4\uD45C\uB85C \uC62C\uAE38 \uC218 \uC788\uC2B5\uB2C8\uB2E4",
         "chainSwitchHint": "\uB044\uBA74 \uCCB4\uC778 \uC804\uCCB4\uAC00 \uC801\uC6A9\uB418\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4",
         "chainProvidersLabel": "\uC5F0\uACB0\uB41C \uACF5\uAE09\uC790",
-        "chainNoProviders": "\uACF5\uAE09\uC790 \uBAA9\uB85D\uC744 \uC544\uC9C1 \uBD88\uB7EC\uC624\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4",
+        "chainNoProviders": "\uC5F0\uACB0\uD560 \uC218 \uC788\uB294 \uACF5\uAE09\uC5C5\uCCB4\uAC00 \uC5C6\uC2B5\uB2C8\uB2E4: \uACF5\uC2DD \uB85C\uADF8\uC778\uD615 \uB610\uB294 URL/\uD0A4\uAC00 \uC5C6\uB294 \uACF5\uAE09\uC5C5\uCCB4\uB294 \uC5F0\uACB0\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4",
         "chainOwnedByOther": "\uB2E4\uB978 \uCCB4\uC778\uC5D0 \uC5F0\uACB0\uB428",
         "chainForwardPort": "\uC804\uC1A1 \uD3EC\uD2B8",
         "proxyChainInjection": "\uD504\uB86C\uD504\uD2B8 \uC8FC\uC785",
@@ -3680,7 +3691,8 @@
         "hrStopping": "\uC555\uCD95 \uD504\uB85D\uC2DC\uB97C \uC911\uC9C0\uD558\uB294 \uC911\u2026",
         "hrRestarting": "\uC555\uCD95 \uD504\uB85D\uC2DC\uB97C \uB2E4\uC2DC \uC2DC\uC791\uD558\uB294 \uC911\u2026",
         "hrStopped": "\uC555\uCD95 \uD504\uB85D\uC2DC\uAC00 \uC911\uC9C0\uB418\uC5C8\uC2B5\uB2C8\uB2E4",
-        "hrUsageNone": "headroom\uC744 \uAC70\uCE58\uB294 \uACF5\uAE09\uC790\uAC00 \uC5C6\uC5B4 \uC804\uD658\uD558\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4",
+        "hrUsageNone": "\uC804\uD658\uD560 \uACF5\uAE09\uC5C5\uCCB4\uAC00 \uC5C6\uC2B5\uB2C8\uB2E4: \uC774 \uC2A4\uC704\uCE58\uB294 \uC774\uC804\uC5D0 \uC911\uC9C0\uD55C \uC5C5\uCCB4\uB9CC \uBCF5\uC6D0\uD569\uB2C8\uB2E4. \uCC98\uC74C\uC5D0\uB294 /hr-setup\uC73C\uB85C \uACF5\uAE09\uC5C5\uCCB4\uB97C \uC5F0\uACB0\uD558\uC138\uC694",
+        "hrUsageDesc": "\uC774\uBBF8 \uC555\uCD95\uC5D0 \uC5F0\uACB0\uB41C \uACF5\uAE09\uC5C5\uCCB4\uB9CC \uB300\uC0C1(\uB044\uBA74 \uC9C1\uC804\uC73C\uB85C, \uCF1C\uBA74 \uBCF5\uC6D0). \uCC98\uC74C\uC5D0\uB294 /hr-setup \uC2E4\uD589; \uACF5\uC2DD \uB85C\uADF8\uC778\uD615\uC740 \uC8FC\uC18C\uAC00 \uACE0\uC815\uB418\uC5B4 \uC790\uCCB4 \uACF5\uAE09\uC5C5\uCCB4\uAC00 \uD544\uC694\uD569\uB2C8\uB2E4; \uC5F0\uACB0 \uD6C4 \uD504\uB85D\uC2DC \uCCB4\uC778\uC5D0\uC11C \uACF5\uAE09\uC5C5\uCCB4\uB97C \uC120\uD0DD\uD574 \uAD6C\uC131\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4",
         "headroomLoadFailed": "Headroom \uC124\uC815\uC744 \uC77D\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4",
         "headroomStatusTitle": "\uC2E4\uD589 \uC0C1\uD0DC",
         "hrInstRunning": "\uC2E4\uD589 \uC911",
@@ -4068,11 +4080,13 @@
         "chainAutoUnchecked": "\u0410\u0434\u0440\u0435\u0441 \u0431\u044B\u043B \u0438\u0437\u043C\u0435\u043D\u0451\u043D \u0432\u0440\u0443\u0447\u043D\u0443\u044E; \u043F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440 \u0430\u0432\u0442\u043E\u043C\u0430\u0442\u0438\u0447\u0435\u0441\u043A\u0438 \u0432\u044B\u0448\u0435\u043B \u0438\u0437 \u0446\u0435\u043F\u043E\u0447\u043A\u0438: {list}",
         "chainEmpty": "\u0426\u0435\u043F\u043E\u0447\u0435\u043A \u043F\u043E\u043A\u0430 \u043D\u0435\u0442. \u0421\u043E\u0437\u0434\u0430\u0439\u0442\u0435 \u043D\u0438\u0436\u0435.",
         "chainAdd": "\u041D\u043E\u0432\u0430\u044F \u0446\u0435\u043F\u043E\u0447\u043A\u0430",
-        "chainDefaultName": "\u041D\u043E\u0432\u0430\u044F \u0446\u0435\u043F\u043E\u0447\u043A\u0430",
+        "chainDefaultName": "\u0426\u0435\u043F\u043E\u0447\u043A\u0430 \u043F\u0440\u043E\u043A\u0441\u0438 {n}",
+        "chainPresetName": "\u0426\u0435\u043F\u043E\u0447\u043A\u0430 \u043F\u043E \u0443\u043C\u043E\u043B\u0447\u0430\u043D\u0438\u044E",
+        "chainNodeHeadroomOff": "headroom \u043D\u0435 \u0443\u0441\u0442\u0430\u043D\u043E\u0432\u043B\u0435\u043D \u0438\u043B\u0438 \u043D\u0435 \u0432\u043A\u043B\u044E\u0447\u0451\u043D; \u043F\u0440\u0438 \u0440\u0430\u0431\u043E\u0442\u0435 \u0446\u0435\u043F\u043E\u0447\u043A\u0438 \u044D\u0442\u043E\u0442 \u0443\u0437\u0435\u043B \u043F\u0440\u043E\u043F\u0443\u0441\u043A\u0430\u0435\u0442\u0441\u044F",
         "chainNodePinned": "\u041F\u043E\u0440\u044F\u0434\u043E\u043A \u0443\u0437\u043B\u043E\u0432 \u0437\u0430\u0434\u0430\u0451\u0442\u0441\u044F \u0446\u0435\u043F\u043E\u0447\u043A\u043E\u0439, \u043C\u0435\u043D\u044F\u0439\u0442\u0435 \u0441\u0442\u0440\u0435\u043B\u043A\u0430\u043C\u0438",
         "chainSwitchHint": "\u041F\u0440\u0438 \u043E\u0442\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u0438 \u0446\u0435\u043F\u043E\u0447\u043A\u0430 \u043D\u0435 \u0434\u0435\u0439\u0441\u0442\u0432\u0443\u0435\u0442",
         "chainProvidersLabel": "\u0421\u0432\u044F\u0437\u0430\u043D\u043D\u044B\u0435 \u043F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440\u044B",
-        "chainNoProviders": "\u0421\u043F\u0438\u0441\u043E\u043A \u043F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440\u043E\u0432 \u0435\u0449\u0451 \u043D\u0435 \u0437\u0430\u0433\u0440\u0443\u0436\u0435\u043D",
+        "chainNoProviders": "\u041D\u0435\u0442 \u043F\u043E\u0441\u0442\u0430\u0432\u0449\u0438\u043A\u043E\u0432 \u0434\u043B\u044F \u043F\u0440\u0438\u0432\u044F\u0437\u043A\u0438: \u043E\u0444\u0438\u0446\u0438\u0430\u043B\u044C\u043D\u044B\u0435 \u0438 \u0437\u0430\u043F\u0438\u0441\u0438 \u0431\u0435\u0437 URL/\u043A\u043B\u044E\u0447\u0430 \u043F\u043E\u043A\u0430 \u043D\u0435 \u043F\u043E\u0434\u0434\u0435\u0440\u0436\u0438\u0432\u0430\u044E\u0442\u0441\u044F",
         "chainOwnedByOther": "\u0423\u0436\u0435 \u0441\u0432\u044F\u0437\u0430\u043D \u0441 \u0434\u0440\u0443\u0433\u043E\u0439 \u0446\u0435\u043F\u043E\u0447\u043A\u043E\u0439",
         "chainForwardPort": "\u041F\u043E\u0440\u0442 \u043F\u0435\u0440\u0435\u0441\u044B\u043B\u043A\u0438",
         "proxyChainInjection": "\u0412\u043D\u0435\u0434\u0440\u0435\u043D\u0438\u0435 \u043F\u0440\u043E\u043C\u043F\u0442\u0430",
@@ -4686,7 +4700,8 @@
         "hrStopping": "\u041E\u0441\u0442\u0430\u043D\u043E\u0432\u043A\u0430 \u043F\u0440\u043E\u043A\u0441\u0438 \u0441\u0436\u0430\u0442\u0438\u044F\u2026",
         "hrRestarting": "\u041F\u0435\u0440\u0435\u0437\u0430\u043F\u0443\u0441\u043A \u043F\u0440\u043E\u043A\u0441\u0438 \u0441\u0436\u0430\u0442\u0438\u044F\u2026",
         "hrStopped": "\u041F\u0440\u043E\u043A\u0441\u0438 \u0441\u0436\u0430\u0442\u0438\u044F \u043E\u0441\u0442\u0430\u043D\u043E\u0432\u043B\u0435\u043D",
-        "hrUsageNone": "\u041D\u0435\u0442 \u043F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440\u043E\u0432, \u0440\u0430\u0431\u043E\u0442\u0430\u044E\u0449\u0438\u0445 \u0447\u0435\u0440\u0435\u0437 headroom; \u043F\u0435\u0440\u0435\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u0435 \u043D\u0435 \u0432\u044B\u043F\u043E\u043B\u043D\u0435\u043D\u043E",
+        "hrUsageNone": "\u041D\u0435\u0442 \u043F\u043E\u0441\u0442\u0430\u0432\u0449\u0438\u043A\u043E\u0432 \u0434\u043B\u044F \u043F\u0435\u0440\u0435\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u044F: \u044D\u0442\u043E\u0442 \u043F\u0435\u0440\u0435\u043A\u043B\u044E\u0447\u0430\u0442\u0435\u043B\u044C \u0432\u043E\u0441\u0441\u0442\u0430\u043D\u0430\u0432\u043B\u0438\u0432\u0430\u0435\u0442 \u0442\u043E\u043B\u044C\u043A\u043E \u0440\u0430\u043D\u0435\u0435 \u043E\u0442\u043A\u043B\u044E\u0447\u0451\u043D\u043D\u044B\u0435; \u0441\u043D\u0430\u0447\u0430\u043B\u0430 \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0438\u0442\u0435 \u043F\u043E\u0441\u0442\u0430\u0432\u0449\u0438\u043A\u043E\u0432 \u0447\u0435\u0440\u0435\u0437 /hr-setup",
+        "hrUsageDesc": "\u0414\u0435\u0439\u0441\u0442\u0432\u0443\u0435\u0442 \u0442\u043E\u043B\u044C\u043A\u043E \u0434\u043B\u044F \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0451\u043D\u043D\u044B\u0445 \u043A \u0441\u0436\u0430\u0442\u0438\u044E \u043F\u043E\u0441\u0442\u0430\u0432\u0449\u0438\u043A\u043E\u0432 (\u0432\u044B\u043A\u043B \u2014 \u043F\u0440\u044F\u043C\u043E\u0435 \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u0435, \u0432\u043A\u043B \u2014 \u0432\u043E\u0441\u0441\u0442\u0430\u043D\u043E\u0432\u043B\u0435\u043D\u0438\u0435). \u0412\u043F\u0435\u0440\u0432\u044B\u0435 \u0437\u0430\u043F\u0443\u0441\u0442\u0438\u0442\u0435 /hr-setup; \u0443 \u043E\u0444\u0438\u0446\u0438\u0430\u043B\u044C\u043D\u044B\u0445 \u043F\u043E\u0441\u0442\u0430\u0432\u0449\u0438\u043A\u043E\u0432 \u0430\u0434\u0440\u0435\u0441 \u0437\u0430\u0444\u0438\u043A\u0441\u0438\u0440\u043E\u0432\u0430\u043D, \u043D\u0443\u0436\u0435\u043D \u0441\u0432\u043E\u0439 \u043F\u043E\u0441\u0442\u0430\u0432\u0449\u0438\u043A; \u043F\u043E\u0441\u043B\u0435 \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u044F \u043F\u043E\u0441\u0442\u0430\u0432\u0449\u0438\u043A\u043E\u0432 \u043C\u043E\u0436\u043D\u043E \u0432\u044B\u0431\u0438\u0440\u0430\u0442\u044C \u0432 \u0446\u0435\u043F\u043E\u0447\u043A\u0430\u0445 \u043F\u0440\u043E\u043A\u0441\u0438 \u0434\u043B\u044F \u043C\u0430\u0440\u0448\u0440\u0443\u0442\u0438\u0437\u0430\u0446\u0438\u0438",
         "headroomLoadFailed": "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0437\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044C \u043A\u043E\u043D\u0444\u0438\u0433\u0443\u0440\u0430\u0446\u0438\u044E Headroom",
         "headroomStatusTitle": "\u0421\u043E\u0441\u0442\u043E\u044F\u043D\u0438\u0435",
         "hrInstRunning": "\u0440\u0430\u0431\u043E\u0442\u0430\u0435\u0442",
@@ -5074,11 +5089,13 @@
         "chainAutoUnchecked": "La direcci\xF3n se cambi\xF3 manualmente; sali\xF3 de la cadena autom\xE1ticamente: {list}",
         "chainEmpty": "Todav\xEDa no hay cadenas de proxy. Usa \u201CNueva cadena de proxy\u201D m\xE1s abajo; empieza con un nodo de inyecci\xF3n de prompt (y un nodo de headroom si el plugin headroom est\xE1 instalado).",
         "chainAdd": "Nueva cadena de proxy",
-        "chainDefaultName": "Nueva cadena",
+        "chainDefaultName": "Cadena de proxy {n}",
+        "chainPresetName": "Cadena predeterminada",
+        "chainNodeHeadroomOff": "headroom no est\xE1 instalado o activado; este nodo se omite al ejecutar la cadena",
         "chainNodePinned": "El orden de este nodo lo fija la cadena; usa las flechas para moverlo",
         "chainSwitchHint": "Al desactivarlo, la cadena entera deja de funcionar",
         "chainProvidersLabel": "Proveedores vinculados",
-        "chainNoProviders": "La lista de proveedores a\xFAn no se ha cargado",
+        "chainNoProviders": "No hay proveedores para vincular: los de acceso oficial o sin URL/clave a\xFAn no se pueden vincular",
         "chainOwnedByOther": "Ya vinculado a otra cadena",
         "chainForwardPort": "Puerto de reenv\xEDo",
         "proxyChainInjection": "Inyecci\xF3n de prompt",
@@ -5696,7 +5713,8 @@
         "hrStopping": "Deteniendo el proxy de compresi\xF3n\u2026",
         "hrRestarting": "Reiniciando el proxy de compresi\xF3n\u2026",
         "hrStopped": "Proxy de compresi\xF3n detenido",
-        "hrUsageNone": "Ning\xFAn proveedor pasa por headroom; no se cambi\xF3 nada",
+        "hrUsageNone": "No hay proveedores para alternar: este interruptor solo restaura los desactivados antes; primero conecte proveedores con /hr-setup",
+        "hrUsageDesc": "Solo afecta a proveedores ya conectados a compresi\xF3n (off restaura directo, on revierte). Para el primer uso ejecute /hr-setup; los oficiales tienen direcci\xF3n fija y requieren un proveedor propio; una vez conectado, puede seleccionar proveedores en las cadenas de proxy para orquestar",
         "headroomLoadFailed": "No se pudo cargar la configuraci\xF3n de Headroom",
         "headroomStatusTitle": "Estado",
         "hrInstRunning": "en ejecuci\xF3n",
@@ -6080,11 +6098,13 @@
         "chainAutoUnchecked": "O endere\xE7o foi alterado manualmente; saiu da cadeia automaticamente: {list}",
         "chainEmpty": "Nenhuma cadeia de proxies ainda. Use \u201CNova cadeia de proxies\u201D abaixo; ela come\xE7a com um n\xF3 de inje\xE7\xE3o de prompt (e um n\xF3 de headroom quando o plugin headroom est\xE1 instalado).",
         "chainAdd": "Nova cadeia de proxies",
-        "chainDefaultName": "Nova cadeia",
+        "chainDefaultName": "Cadeia de proxy {n}",
+        "chainPresetName": "Cadeia padr\xE3o",
+        "chainNodeHeadroomOff": "headroom n\xE3o est\xE1 instalado ou ativado; este n\xF3 \xE9 ignorado ao executar a cadeia",
         "chainNodePinned": "Este n\xF3 \xE9 ordenado pela cadeia; use as setas para mov\xEA-lo",
         "chainSwitchHint": "Desligar isto desativa a cadeia inteira",
         "chainProvidersLabel": "Provedores vinculados",
-        "chainNoProviders": "A lista de provedores ainda n\xE3o carregou",
+        "chainNoProviders": "Sem fornecedores para vincular: os de acesso oficial ou sem URL/chave ainda n\xE3o podem ser vinculados",
         "chainOwnedByOther": "J\xE1 vinculado a outra cadeia",
         "chainForwardPort": "Porta de encaminhamento",
         "proxyChainInjection": "Inje\xE7\xE3o de prompt",
@@ -6702,7 +6722,8 @@
         "hrStopping": "Parando o proxy de compress\xE3o\u2026",
         "hrRestarting": "Reiniciando o proxy de compress\xE3o\u2026",
         "hrStopped": "Proxy de compress\xE3o parado",
-        "hrUsageNone": "Nenhum provedor passa pelo headroom; nada mudou",
+        "hrUsageNone": "Sem fornecedores para alternar: este interruptor apenas restaura os desativados antes; primeiro conecte fornecedores com /hr-setup",
+        "hrUsageDesc": "S\xF3 afeta fornecedores j\xE1 conectados \xE0 compress\xE3o (desligar restaura direto, ligar reverte). Na primeira vez execute /hr-setup; os oficiais t\xEAm endere\xE7o fixo e precisam de fornecedor pr\xF3prio; depois de conectado, selecione fornecedores nas cadeias de proxy para orquestrar",
         "headroomLoadFailed": "Falha ao carregar as configura\xE7\xF5es do Headroom",
         "headroomStatusTitle": "Status",
         "hrInstRunning": "em execu\xE7\xE3o",
@@ -7086,11 +7107,13 @@
         "chainAutoUnchecked": "Alamat diubah manual, otomatis keluar dari rantai: {list}",
         "chainEmpty": "Belum ada rantai proxy. Gunakan \u201CRantai proxy baru\u201D di bawah untuk memulai; secara default sudah berisi simpul injeksi prompt (plus simpul headroom bila plugin headroom terpasang).",
         "chainAdd": "Rantai proxy baru",
-        "chainDefaultName": "Rantai baru",
+        "chainDefaultName": "Rantai proxy {n}",
+        "chainPresetName": "Rantai bawaan",
+        "chainNodeHeadroomOff": "headroom tidak terpasang atau tidak aktif; simpul ini dilewati saat rantai berjalan",
         "chainNodePinned": "Urutan simpul ini ditentukan oleh rantai; gunakan panah untuk memindahkannya",
         "chainSwitchHint": "Mematikannya menonaktifkan seluruh rantai",
         "chainProvidersLabel": "Penyedia terkait",
-        "chainNoProviders": "Daftar penyedia belum dimuat",
+        "chainNoProviders": "Tidak ada penyedia untuk ditautkan: penyedia login resmi atau tanpa URL/kunci belum bisa ditautkan",
         "chainOwnedByOther": "Sudah terkait ke rantai lain",
         "chainForwardPort": "Port penerusan",
         "proxyChainInjection": "Injeksi prompt",
@@ -7708,7 +7731,8 @@
         "hrStopping": "Menghentikan proxy kompresi\u2026",
         "hrRestarting": "Memulai ulang proxy kompresi\u2026",
         "hrStopped": "Proxy kompresi dihentikan",
-        "hrUsageNone": "Tidak ada penyedia yang lewat headroom; tidak ada yang berubah",
+        "hrUsageNone": "Tidak ada penyedia untuk dialihkan: sakelar ini hanya memulihkan yang sebelumnya dimatikan; jalankan /hr-setup untuk menghubungkan penyedia lebih dulu",
+        "hrUsageDesc": "Hanya berlaku untuk penyedia yang sudah terhubung ke kompresi (mati memulihkan langsung, hidup mengembalikan). Pertama jalankan /hr-setup; penyedia resmi beralamat tetap dan butuh penyedia sendiri; setelah terhubung, pilih penyedia di rantai proxy untuk pengaturan alur",
         "headroomLoadFailed": "Gagal memuat konfigurasi Headroom",
         "headroomStatusTitle": "Status",
         "hrInstRunning": "berjalan",
@@ -8092,11 +8116,13 @@
         "chainAutoUnchecked": "\u092A\u0924\u093E \u092E\u0948\u0928\u094D\u092F\u0941\u0905\u0932\u0940 \u092C\u0926\u0932\u093E \u0917\u092F\u093E \u0925\u093E; \u091A\u0947\u0928 \u0938\u0947 \u0905\u092A\u0928\u0947 \u0906\u092A \u092C\u093E\u0939\u0930 \u0939\u094B \u0917\u092F\u093E: {list}",
         "chainEmpty": "\u0905\u092D\u0940 \u0915\u094B\u0908 \u092A\u094D\u0930\u0949\u0915\u094D\u0938\u0940 \u091A\u0947\u0928 \u0928\u0939\u0940\u0902\u0964 \u0928\u0940\u091A\u0947 \u201C\u0928\u0908 \u092A\u094D\u0930\u0949\u0915\u094D\u0938\u0940 \u091A\u0947\u0928\u201D \u0938\u0947 \u0936\u0941\u0930\u0942 \u0915\u0930\u0947\u0902; \u0907\u0938\u092E\u0947\u0902 \u0921\u093F\u092B\u093C\u0949\u0932\u094D\u091F \u0930\u0942\u092A \u0938\u0947 \u092A\u094D\u0930\u0949\u092E\u094D\u092A\u094D\u091F \u0907\u0902\u091C\u0947\u0915\u094D\u0936\u0928 \u0928\u094B\u0921 \u0939\u094B\u0924\u093E \u0939\u0948 (headroom \u092A\u094D\u0932\u0917\u0907\u0928 \u0907\u0902\u0938\u094D\u091F\u0949\u0932 \u0939\u094B \u0924\u094B \u0915\u0902\u092A\u094D\u0930\u0947\u0936\u0928 \u0928\u094B\u0921 \u092D\u0940)\u0964",
         "chainAdd": "\u0928\u0908 \u092A\u094D\u0930\u0949\u0915\u094D\u0938\u0940 \u091A\u0947\u0928",
-        "chainDefaultName": "\u0928\u0908 \u091A\u0947\u0928",
+        "chainDefaultName": "\u092A\u094D\u0930\u0949\u0915\u094D\u0938\u0940 \u0936\u094D\u0930\u0943\u0902\u0916\u0932\u093E {n}",
+        "chainPresetName": "\u0921\u093F\u092B\u093C\u0949\u0932\u094D\u091F \u0936\u094D\u0930\u0943\u0902\u0916\u0932\u093E",
+        "chainNodeHeadroomOff": "headroom \u0907\u0902\u0938\u094D\u091F\u0949\u0932 \u0928\u0939\u0940\u0902 \u0939\u0948 \u092F\u093E \u0938\u0915\u094D\u0930\u093F\u092F \u0928\u0939\u0940\u0902 \u0939\u0948; \u091A\u0947\u0928 \u091A\u0932\u0928\u0947 \u092A\u0930 \u092F\u0939 \u0928\u094B\u0921 \u091B\u094B\u0921\u093C \u0926\u093F\u092F\u093E \u091C\u093E\u0924\u093E \u0939\u0948",
         "chainNodePinned": "\u092F\u0939 \u0939\u0949\u092A \u091A\u0947\u0928 \u0915\u0947 \u0915\u094D\u0930\u092E \u092A\u0930 \u0928\u093F\u0930\u094D\u092D\u0930 \u0939\u0948; \u0924\u0940\u0930\u094B\u0902 \u0938\u0947 \u0907\u0938\u0947 \u090A\u092A\u0930-\u0928\u0940\u091A\u0947 \u0915\u0930\u0947\u0902",
         "chainSwitchHint": "\u092C\u0902\u0926 \u0915\u0930\u0928\u0947 \u0938\u0947 \u092A\u0942\u0930\u0940 \u091A\u0947\u0928 \u0905\u0915\u094D\u0937\u092E \u0939\u094B \u091C\u093E\u0924\u0940 \u0939\u0948",
         "chainProvidersLabel": "\u091C\u0941\u0921\u093C\u0947 \u0939\u0941\u090F \u092A\u094D\u0930\u094B\u0935\u093E\u0907\u0921\u0930",
-        "chainNoProviders": "\u092A\u094D\u0930\u094B\u0935\u093E\u0907\u0921\u0930 \u0938\u0942\u091A\u0940 \u0905\u092D\u0940 \u0932\u094B\u0921 \u0928\u0939\u0940\u0902 \u0939\u0941\u0908",
+        "chainNoProviders": "\u091C\u094B\u0921\u093C\u0928\u0947 \u0915\u0947 \u0932\u093F\u090F \u0915\u094B\u0908 \u092A\u094D\u0930\u094B\u0935\u093E\u0907\u0921\u0930 \u0928\u0939\u0940\u0902: \u0906\u0927\u093F\u0915\u093E\u0930\u093F\u0915 \u0938\u093E\u0907\u0928-\u0907\u0928 \u092F\u093E URL/\u0915\u0941\u0902\u091C\u0940 \u0930\u0939\u093F\u0924 \u092A\u094D\u0930\u094B\u0935\u093E\u0907\u0921\u0930 \u0905\u092D\u0940 \u091C\u094B\u0921\u093C\u0947 \u0928\u0939\u0940\u0902 \u091C\u093E \u0938\u0915\u0924\u0947",
         "chainOwnedByOther": "\u092A\u0939\u0932\u0947 \u0938\u0947 \u0915\u093F\u0938\u0940 \u0926\u0942\u0938\u0930\u0940 \u091A\u0947\u0928 \u0938\u0947 \u091C\u0941\u0921\u093C\u093E \u0939\u0948",
         "chainForwardPort": "\u092B\u093C\u0949\u0930\u0935\u0930\u094D\u0921 \u092A\u094B\u0930\u094D\u091F",
         "proxyChainInjection": "\u092A\u094D\u0930\u0949\u092E\u094D\u092A\u094D\u091F \u0907\u0902\u091C\u0947\u0915\u094D\u0936\u0928",
@@ -8714,7 +8740,8 @@
         "hrStopping": "\u0915\u0902\u092A\u094D\u0930\u0947\u0936\u0928 \u092A\u094D\u0930\u0949\u0915\u094D\u0938\u0940 \u0930\u0941\u0915 \u0930\u0939\u0940 \u0939\u0948\u2026",
         "hrRestarting": "\u0915\u0902\u092A\u094D\u0930\u0947\u0936\u0928 \u092A\u094D\u0930\u0949\u0915\u094D\u0938\u0940 \u0930\u0940\u0938\u094D\u091F\u093E\u0930\u094D\u091F \u0939\u094B \u0930\u0939\u0940 \u0939\u0948\u2026",
         "hrStopped": "\u0915\u0902\u092A\u094D\u0930\u0947\u0936\u0928 \u092A\u094D\u0930\u0949\u0915\u094D\u0938\u0940 \u0930\u0941\u0915 \u0917\u0908",
-        "hrUsageNone": "\u0905\u092D\u0940 \u0915\u094B\u0908 \u092A\u094D\u0930\u094B\u0935\u093E\u0907\u0921\u0930 headroom \u0938\u0947 \u0928\u0939\u0940\u0902 \u0917\u0941\u091C\u093C\u0930\u0924\u093E; \u0915\u0941\u091B \u0928\u0939\u0940\u0902 \u092C\u0926\u0932\u093E",
+        "hrUsageNone": "\u0938\u094D\u0935\u093F\u091A \u0915\u0930\u0928\u0947 \u0915\u0947 \u0932\u093F\u090F \u0915\u094B\u0908 \u092A\u094D\u0930\u094B\u0935\u093E\u0907\u0921\u0930 \u0928\u0939\u0940\u0902: \u092F\u0939 \u0938\u094D\u0935\u093F\u091A \u0915\u0947\u0935\u0932 \u092A\u0939\u0932\u0947 \u092C\u0902\u0926 \u0915\u093F\u090F \u0917\u090F \u0915\u094B \u092C\u0939\u093E\u0932 \u0915\u0930\u0924\u093E \u0939\u0948; \u092A\u0939\u0932\u0947 /hr-setup \u091A\u0932\u093E\u0915\u0930 \u092A\u094D\u0930\u094B\u0935\u093E\u0907\u0921\u0930 \u091C\u094B\u0921\u093C\u0947\u0902",
+        "hrUsageDesc": "\u0915\u0947\u0935\u0932 \u0915\u0902\u092A\u094D\u0930\u0947\u0936\u0928 \u0938\u0947 \u091C\u0941\u0921\u093C\u0947 \u092A\u094D\u0930\u094B\u0935\u093E\u0907\u0921\u0930\u094B\u0902 \u092A\u0930 \u0932\u093E\u0917\u0942 (\u092C\u0902\u0926 \u0915\u0930\u0928\u0947 \u092A\u0930 \u0938\u0940\u0927\u093E, \u091A\u093E\u0932\u0942 \u0915\u0930\u0928\u0947 \u092A\u0930 \u092C\u0939\u093E\u0932). \u092A\u0939\u0932\u0940 \u092C\u093E\u0930 /hr-setup \u091A\u0932\u093E\u090F\u0901; \u0906\u0927\u093F\u0915\u093E\u0930\u093F\u0915 \u092A\u094D\u0930\u094B\u0935\u093E\u0907\u0921\u0930 \u0915\u093E \u092A\u0924\u093E \u0924\u092F \u0939\u094B\u0924\u093E \u0939\u0948, \u0938\u094D\u0935\u092F\u0902 \u0915\u093E \u092A\u094D\u0930\u094B\u0935\u093E\u0907\u0921\u0930 \u092C\u0928\u093E\u090F\u0901; \u0915\u0928\u0947\u0915\u094D\u091F \u0939\u094B\u0928\u0947 \u0915\u0947 \u092C\u093E\u0926 \u092A\u094D\u0930\u0949\u0915\u094D\u0938\u0940 \u0936\u094D\u0930\u0943\u0902\u0916\u0932\u093E \u092E\u0947\u0902 \u092A\u094D\u0930\u094B\u0935\u093E\u0907\u0921\u0930 \u091A\u0941\u0928\u0915\u0930 \u092E\u093E\u0930\u094D\u0917 \u0938\u0902\u092F\u094B\u091C\u093F\u0924 \u0915\u0930\u0947\u0902",
         "headroomLoadFailed": "Headroom \u0915\u0949\u0928\u094D\u092B\u093C\u093F\u0917 \u0932\u094B\u0921 \u0915\u0930\u0928\u0947 \u092E\u0947\u0902 \u0935\u093F\u092B\u0932",
         "headroomStatusTitle": "\u0938\u094D\u0925\u093F\u0924\u093F",
         "hrInstRunning": "\u091A\u0932 \u0930\u0939\u093E \u0939\u0948",
@@ -9098,11 +9125,13 @@
         "chainAutoUnchecked": "Adres elle de\u011Fi\u015Ftirilmi\u015F; zincirden otomatik \xE7\u0131k\u0131ld\u0131: {list}",
         "chainEmpty": "Hen\xFCz proxy zinciri yok. Ba\u015Flamak i\xE7in a\u015Fa\u011F\u0131daki \u201CYeni proxy zinciri\u201Dni kullan\u0131n; varsay\u0131lan olarak bir istem enjeksiyonu d\xFC\u011F\xFCm\xFCyle gelir (headroom eklentisi kuruluysa bir s\u0131k\u0131\u015Ft\u0131rma d\xFC\u011F\xFCm\xFC de eklenir).",
         "chainAdd": "Yeni proxy zinciri",
-        "chainDefaultName": "Yeni zincir",
+        "chainDefaultName": "Proxy zinciri {n}",
+        "chainPresetName": "Varsay\u0131lan zincir",
+        "chainNodeHeadroomOff": "headroom kurulu veya etkin de\u011Fil; zincir \xE7al\u0131\u015F\u0131rken bu d\xFC\u011F\xFCm atlan\u0131r",
         "chainNodePinned": "Bu ad\u0131m zincir s\u0131ras\u0131na g\xF6re belirlenir; oklarla ta\u015F\u0131y\u0131n",
         "chainSwitchHint": "Kapat\u0131ld\u0131\u011F\u0131nda t\xFCm zincir devre d\u0131\u015F\u0131 kal\u0131r",
         "chainProvidersLabel": "Ba\u011Fl\u0131 sa\u011Flay\u0131c\u0131lar",
-        "chainNoProviders": "Sa\u011Flay\u0131c\u0131 listesi hen\xFCz y\xFCklenmedi",
+        "chainNoProviders": "Ba\u011Flanacak sa\u011Flay\u0131c\u0131 yok: resmi giri\u015Fli veya URL/anahtar\u0131 olmayan sa\u011Flay\u0131c\u0131lar hen\xFCz ba\u011Flanamaz",
         "chainOwnedByOther": "Zaten ba\u015Fka bir zincire ba\u011Fl\u0131",
         "chainForwardPort": "\u0130letim portu",
         "proxyChainInjection": "\u0130stem enjeksiyonu",
@@ -9720,7 +9749,8 @@
         "hrStopping": "S\u0131k\u0131\u015Ft\u0131rma proxy'si durduruluyor\u2026",
         "hrRestarting": "S\u0131k\u0131\u015Ft\u0131rma proxy'si yeniden ba\u015Flat\u0131l\u0131yor\u2026",
         "hrStopped": "S\u0131k\u0131\u015Ft\u0131rma proxy'si durduruldu",
-        "hrUsageNone": "\u015Eu anda headroom \xFCzerinden ge\xE7en sa\u011Flay\u0131c\u0131 yok; hi\xE7bir \u015Fey de\u011Fi\u015Fmedi",
+        "hrUsageNone": "De\u011Fi\u015Ftirilecek sa\u011Flay\u0131c\u0131 yok: bu anahtar yaln\u0131zca \xF6nce kapat\u0131lanlar\u0131 geri y\xFCkler; \xF6nce /hr-setup ile sa\u011Flay\u0131c\u0131 ba\u011Flay\u0131n",
+        "hrUsageDesc": "Yaln\u0131zca s\u0131k\u0131\u015Ft\u0131rmaya ba\u011Fl\u0131 sa\u011Flay\u0131c\u0131lar i\xE7in ge\xE7erli (kapal\u0131 do\u011Frudan ba\u011Flar, a\xE7\u0131k geri y\xFCkler). \u0130lk kullan\u0131mda /hr-setup \xE7al\u0131\u015Ft\u0131r\u0131n; resmi sa\u011Flay\u0131c\u0131lar\u0131n adresi sabittir, kendi sa\u011Flay\u0131c\u0131n\u0131z\u0131 olu\u015Fturun; ba\u011Fland\u0131ktan sonra sa\u011Flay\u0131c\u0131lar\u0131 proxy zincirlerinde se\xE7erek d\xFCzenleyebilirsiniz",
         "headroomLoadFailed": "Headroom yap\u0131land\u0131rmas\u0131 okunamad\u0131",
         "headroomStatusTitle": "Durum",
         "hrInstRunning": "\xE7al\u0131\u015F\u0131yor",
@@ -10435,7 +10465,7 @@
       for (const a of usable) {
         row.append(h("button", {
           type: "button",
-          style: a.primary ? "cursor:pointer;border:none;border-radius:8px;padding:5px 12px;background:var(--color-brand, #4a7cf7);color:#fff;font-size:12px;" : "cursor:pointer;border-radius:8px;padding:5px 12px;background:transparent;border:1px solid var(--color-border, #666);color:inherit;font-size:12px;",
+          style: a.primary ? "cursor:pointer;border:none;border-radius:8px;padding:5px 12px;background:var(--color-primary, #4a7cf7);color:var(--color-primary-foreground, #fff);font-size:12px;" : "cursor:pointer;border-radius:8px;padding:5px 12px;background:transparent;border:1px solid var(--color-border, #666);color:inherit;font-size:12px;",
           onclick: () => a.onClick()
         }, String(a.label ?? "")));
       }
@@ -10461,7 +10491,7 @@
     const row = h("div", { style: "display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;" });
     const mkBtn = (label, primary, onClick) => h("button", {
       type: "button",
-      style: primary ? "cursor:pointer;border:none;border-radius:8px;padding:4px 10px;background:var(--color-brand, #4a7cf7);color:#fff;font-size:12px;" : "cursor:pointer;border-radius:8px;padding:4px 10px;background:transparent;border:1px solid var(--color-border, #666);color:inherit;font-size:12px;",
+      style: primary ? "cursor:pointer;border:none;border-radius:8px;padding:4px 10px;background:var(--color-primary, #4a7cf7);color:var(--color-primary-foreground, #fff);font-size:12px;" : "cursor:pointer;border-radius:8px;padding:4px 10px;background:transparent;border:1px solid var(--color-border, #666);color:inherit;font-size:12px;",
       onclick: () => {
         closeConfirmTip();
         onClick && onClick();
@@ -16826,7 +16856,7 @@
       const b = document.createElement("button");
       b.type = "button";
       b.textContent = label;
-      b.style.cssText = primary ? "cursor:pointer;border:none;border-radius:8px;padding:5px 12px;background:var(--color-brand, #4a7cf7);color:#fff;font-size:12px" : "cursor:pointer;border-radius:8px;padding:5px 12px;background:transparent;border:1px solid var(--color-border, #666);color:inherit;font-size:12px";
+      b.style.cssText = primary ? "cursor:pointer;border:none;border-radius:8px;padding:5px 12px;background:var(--color-primary, #4a7cf7);color:var(--color-primary-foreground, #fff);font-size:12px" : "cursor:pointer;border-radius:8px;padding:5px 12px;background:transparent;border:1px solid var(--color-border, #666);color:inherit;font-size:12px";
       return b;
     };
     const jump = mkBtn(L.acCardJump, false);
@@ -18060,11 +18090,11 @@
           ["agents", L.tabBehavior],
           ["perf", L.tabPerformance],
           ["shortcuts", L.tabShortcuts],
-          ["proxy", L.tabProxy],
           ["sync", L.tabSync],
           ["translate", L.tabTranslate],
           ...config.features.sessionImport !== false ? [["import", L.tabImport]] : [],
           ["plugins", L.tabPlugins],
+          ["proxy", L.tabProxy],
           // “调试”标签页只对开发模式生效的用户显示（配置开关或 ZCODEPRO_DEV=1），
           // 普通用户不可见
           ...config.devMode === true || config.devActive === true ? [["debug", L.tabDebug]] : []
@@ -19806,13 +19836,13 @@
         renderProxyScopes();
         const PROXY_SUBS = ["software", "vendor"];
         const wantedProxySub = initialTab === "proxy" && PROXY_SUBS.includes(initialSub) ? initialSub : savedSub("proxy", "");
-        let proxySubTab = PROXY_SUBS.includes(wantedProxySub) ? wantedProxySub : "software";
+        let proxySubTab = PROXY_SUBS.includes(wantedProxySub) ? wantedProxySub : "vendor";
         const proxySubTablist = h("div", { role: "tablist", "aria-orientation": "horizontal", class: "zcodepro-tablist" });
         const paneProxySoftware = h("div", { class: "mt-2" });
         const proxyChainPane = h("div", { class: "mt-2" });
         const renderProxySubTabs = () => proxySubTablist.replaceChildren(...[
-          ["software", L.proxySubSoftware],
-          ["vendor", L.proxySubVendor]
+          ["vendor", L.proxySubVendor],
+          ["software", L.proxySubSoftware]
         ].map(([id2, label]) => h("button", {
           type: "button",
           role: "tab",
@@ -19832,7 +19862,7 @@
         };
         renderProxySubTabs();
         subTabBars.proxy = proxySubTablist;
-        paneProxy.append(proxySubTablist, paneProxySoftware, proxyChainPane);
+        paneProxy.append(proxySubTablist, proxyChainPane, paneProxySoftware);
         paneProxySoftware.style.display = proxySubTab === "software" ? "" : "none";
         proxyChainPane.style.display = proxySubTab === "vendor" ? "" : "none";
         if (proxySubTab === "vendor") queueMicrotask(() => {
@@ -19855,6 +19885,7 @@
           h("div", { class: "mt-3 divide-y divide-border rounded-xl border border-border" }, proxyScopeWrap)
         );
         let chainProviders = [];
+        let chainHeadroomOff = false;
         let chainList = Array.isArray(config.proxyChains) ? JSON.parse(JSON.stringify(config.proxyChains)) : [];
         let chainShared = Array.isArray(config.sharedProxies) ? [...config.sharedProxies] : [];
         let chainLastRun = null;
@@ -20099,9 +20130,10 @@
                 }, "shrink-0")
               ];
               if (n.type === "headroom") {
+                const hrOff = chainHeadroomOff || c.enabled === false || !(c.providers || []).length || config.proxyChainEnabled !== true;
                 chainRows.push(rowEl2(
                   chainRows.length + 1,
-                  "headroom",
+                  hrOff ? h("span", { style: "text-decoration:line-through", title: L.chainNodeHeadroomOff }, "headroom") : "headroom",
                   h("span", { class: "text-ui-xs text-foreground-subtle" }, `127.0.0.1:${chainHeadroomPort}`),
                   { actions }
                 ));
@@ -20265,6 +20297,14 @@
           const autoText = auto.length ? L.chainAutoUnchecked.replace("{list}", auto.map((a) => `${providerName(a.id)} \u2192 ${a.url}`).join("\uFF1B")) : "";
           chainStatusText.textContent = errs.length ? errs.join("\uFF1B") : config.proxyChainEnabled !== true ? L.chainMasterOffHint : autoText;
         };
+        const nextChainName = (list) => {
+          const used = new Set((list || chainList).map((c) => (c.name || "").trim()));
+          for (let n = 1; n < 1e3; n += 1) {
+            const name = L.chainDefaultName.replace("{n}", String(n));
+            if (!used.has(name)) return name;
+          }
+          return L.chainDefaultName.replace("{n}", String(Date.now() % 1e5));
+        };
         proxyChainPane.append(
           // 说明放最上面（二级页签正下方）：链怎么工作 + 勾选的规则都在这一块，全页只写一次
           //（以前这两行规则挂在每条链下，几条链就重复几遍）
@@ -20293,7 +20333,7 @@
                   if (meta && meta.ok && !meta.hook) nodes = [{ type: "inject" }];
                 } catch {
                 }
-                void saveChains((fresh2) => [...fresh2, { id: id2, name: L.chainDefaultName, providers: [], nodes, enabled: true }]);
+                void saveChains((fresh2) => [...fresh2, { id: id2, name: nextChainName(fresh2), providers: [], nodes, enabled: true }]);
               })();
             }, "shrink-0", "primary")
           ),
@@ -20302,11 +20342,32 @@
         renderShared();
         renderChains();
         void (async () => {
-          const provRes = await rpc("/title-gen/providers");
+          const [provRes, meta] = await Promise.all([
+            rpc("/title-gen/providers"),
+            rpc("/headroom").catch(() => null)
+          ]);
           if (provRes.ok && Array.isArray(provRes.providers)) chainProviders = provRes.providers;
+          if (meta && meta.ok) chainHeadroomOff = !meta.hook || meta.installed === false;
           renderChains();
         })();
         void refreshChainStatus();
+        if (!chainList.length) {
+          void (async () => {
+            let nodes = [{ type: "headroom" }, { type: "inject" }];
+            try {
+              const meta = await rpc("/headroom");
+              if (meta && meta.ok && !meta.hook) nodes = [{ type: "inject" }];
+            } catch {
+            }
+            void saveChains((fresh2) => fresh2.length ? fresh2 : [{
+              id: `chain${Date.now().toString(36)}`,
+              name: L.chainPresetName,
+              providers: [],
+              nodes,
+              enabled: true
+            }]);
+          })();
+        }
         const perfToggleWrap = h("div");
         const renderPerfToggle = () => {
           const f = config.features || {};
@@ -21920,7 +21981,7 @@
           const renderHrUsageSwitch = () => {
             const usageOn = !!(headroomRes.usage && headroomRes.usage.enabled);
             hrSwitchRow.replaceChildren(
-              settingRow(L.pluginEnable, "", usageOn, async () => {
+              settingRow(L.pluginEnable, L.hrUsageDesc, usageOn, async () => {
                 const next = !usageOn;
                 const res = await rpc("/headroom", { method: "POST", body: { usage: next } });
                 if (!res.ok) {
@@ -22114,7 +22175,7 @@
               hrVersionLine,
               hrUp.state,
               hrUp.btn,
-              h("div", { class: "ml-auto shrink-0" }, hrSwitchRow)
+              h("div", { class: "ml-auto min-w-0" }, hrSwitchRow)
             ),
             h(
               "div",
@@ -22123,7 +22184,18 @@
                 "div",
                 { class: "flex flex-wrap items-center justify-between gap-2" },
                 h("span", { class: "text-ui-sm font-medium text-foreground" }, L.headroomStatusTitle),
-                h("div", { class: "flex items-center gap-1.5" }, hrRefreshBtn, hrStartBtn, hrRestartBtn, hrStopBtn)
+                h(
+                  "div",
+                  { class: "flex items-center gap-1.5" },
+                  btnSmall(L.injectGoChain, () => {
+                    showProxySub("vendor");
+                    switchTab("proxy");
+                  }, "shrink-0"),
+                  hrRefreshBtn,
+                  hrStartBtn,
+                  hrRestartBtn,
+                  hrStopBtn
+                )
               ),
               hrStatusLine,
               hrFacts,

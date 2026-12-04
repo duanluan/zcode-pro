@@ -7,7 +7,7 @@
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { delimiter, join } from 'node:path';
 
 import { normalizeChain, chainEntryType } from '../src/host/proxy-chain.mjs';
 import { ensureProxyChains } from '../src/host/helper.mjs';
@@ -250,6 +250,12 @@ await import('../src/host/provider-proxy.mjs').then(async (m) => {
   const fakePlugin = join(root5, '.zcode', 'cli', 'plugins', 'fake-headroom');
   mkdirSync(join(fakePlugin, 'hooks'), { recursive: true });
   writeFileSync(join(fakePlugin, 'hooks', 'hr-multi.mjs'), 'export const fake = 1;\n'); // 不含 chainTarget
+  // “headroom 节点可用”判定要 本体 + ensure-proxy 钩子都在：都放假的，
+  // 这个场景才是“可用但插件太旧”（否则会被当成“没装 headroom”而跳过节点，测不到版本偏斜）
+  writeFileSync(join(fakePlugin, 'hooks', 'ensure-proxy.mjs'), '// ensure\n');
+  const fakeBin5 = join(root5, 'fake-bin');
+  mkdirSync(fakeBin5, { recursive: true });
+  writeFileSync(join(fakeBin5, 'headroom'), '#!/bin/sh\necho headroom 0.0.0\n');
   writeFileSync(join(root5, '.zcode', 'cli', 'plugins', 'installed_plugins.json'), JSON.stringify({
     plugins: [{ name: 'headroom', marketplace: 'duanluan-zcode-plugins', version: '1.0.0', installPath: fakePlugin }],
   }));
@@ -272,7 +278,7 @@ await import('../src/host/provider-proxy.mjs').then(async (m) => {
   ].join('\n') + '\n');
   const child = spawnSync(process.execPath, [runner, root5, join(root5, 'zcodepro.json')], {
     encoding: 'utf8', timeout: 60000,
-    env: { ...process.env, ZCODE_DATA_BASE_DIR: root5 },
+    env: { ...process.env, ZCODE_DATA_BASE_DIR: root5, PATH: fakeBin5 + delimiter + String(process.env.PATH || '') },
   });
   let out = null;
   try {
@@ -456,11 +462,18 @@ await import('../src/host/provider-proxy.mjs').then(async (m) => {
     promptInjection: { enabled: false, text: '', subagents: false },
     sharedProxies: [], providerProxies: {},
   }, null, 2) + '\n');
-  // 插件探测按数据根找登记：登记一个支持 chainTarget 的假插件，含 headroom 的链才不被跳过
+  // 插件探测按数据根找登记：登记一个支持 chainTarget 的假插件，含 headroom 的链才不被跳过。
+  // “headroom 节点可用”判定要 本体 + ensure-proxy 钩子都在：沙箱里都放假的
   const savedEnv3 = process.env.ZCODE_DATA_BASE_DIR;
   process.env.ZCODE_DATA_BASE_DIR = root3;
   mkdirSync(join(root3, '.zcode', 'cli', 'plugins', 'fake-headroom', 'hooks'), { recursive: true });
   writeFileSync(join(root3, '.zcode', 'cli', 'plugins', 'fake-headroom', 'hooks', 'hr-multi.mjs'), '// chainTarget\n');
+  writeFileSync(join(root3, '.zcode', 'cli', 'plugins', 'fake-headroom', 'hooks', 'ensure-proxy.mjs'), '// ensure\n');
+  const fakeBin3 = join(root3, 'fake-bin');
+  mkdirSync(fakeBin3, { recursive: true });
+  writeFileSync(join(fakeBin3, 'headroom'), '#!/bin/sh\necho headroom 0.0.0\n');
+  const savedPath3 = process.env.PATH;
+  process.env.PATH = fakeBin3 + delimiter + String(savedPath3 || '');
   writeFileSync(join(root3, '.zcode', 'cli', 'plugins', 'installed_plugins.json'), JSON.stringify({
     plugins: [{ name: 'headroom', marketplace: 'duanluan-zcode-plugins', version: '9.9.9', installPath: join(root3, '.zcode', 'cli', 'plugins', 'fake-headroom') }],
   }));
@@ -468,6 +481,7 @@ await import('../src/host/provider-proxy.mjs').then(async (m) => {
   const run3 = await ensureProxyChains({ dataRoot: root3, configFile: cf3, state: state3, reason: 'test' });
   if (savedEnv3 === undefined) delete process.env.ZCODE_DATA_BASE_DIR;
   else process.env.ZCODE_DATA_BASE_DIR = savedEnv3;
+  process.env.PATH = savedPath3;
   assert(run3.errors.length === 0, `自动登记链对齐无报错（${run3.errors.join('；')}）`);
   assert(run3.autoRegistered === 1, `自动登记 1 条（实际 ${run3.autoRegistered}）`);
   const hr3 = JSON.parse(readFileSync(join(root3, 'headroom.json'), 'utf8'));
@@ -543,7 +557,7 @@ await import('../src/host/provider-proxy.mjs').then(async (m) => {
 
 
 
-// —— 默认压缩链：有登记但没有任何链 → 自动建 headroom>inject 并勾上全部 ——
+// —— 默认链不自动建：有登记但没有任何链 → helper 保持无链（预置归设置弹窗）——
 {
   const root6 = mkdtempSync(join(tmpdir(), 'zcodepro-defchain-'));
   mkdirSync(join(root6, 'v2'), { recursive: true });
@@ -565,11 +579,18 @@ await import('../src/host/provider-proxy.mjs').then(async (m) => {
     proxyChains: [], sharedProxies: [], providerProxies: {},
     promptInjection: { enabled: false, text: '', subagents: false },
   }, null, 2) + '\n');
-  // 插件探测按数据根找登记：登记支持 chainTarget 的假插件，默认压缩链才不被跳过
+  // 插件探测按数据根找登记：登记支持 chainTarget 的假插件（含 ensure-proxy 与假本体，
+  // “可用”判定两半都在），含 headroom 的链才不被跳过
   const savedEnv6 = process.env.ZCODE_DATA_BASE_DIR;
   process.env.ZCODE_DATA_BASE_DIR = root6;
   mkdirSync(join(root6, '.zcode', 'cli', 'plugins', 'fake-headroom', 'hooks'), { recursive: true });
   writeFileSync(join(root6, '.zcode', 'cli', 'plugins', 'fake-headroom', 'hooks', 'hr-multi.mjs'), '// chainTarget\n');
+  writeFileSync(join(root6, '.zcode', 'cli', 'plugins', 'fake-headroom', 'hooks', 'ensure-proxy.mjs'), '// ensure\n');
+  const fakeBin6 = join(root6, 'fake-bin');
+  mkdirSync(fakeBin6, { recursive: true });
+  writeFileSync(join(fakeBin6, 'headroom'), '#!/bin/sh\necho headroom 0.0.0\n');
+  const savedPath6 = process.env.PATH;
+  process.env.PATH = fakeBin6 + delimiter + String(savedPath6 || '');
   writeFileSync(join(root6, '.zcode', 'cli', 'plugins', 'installed_plugins.json'), JSON.stringify({
     plugins: [{ name: 'headroom', marketplace: 'duanluan-zcode-plugins', version: '9.9.9', installPath: join(root6, '.zcode', 'cli', 'plugins', 'fake-headroom') }],
   }));
@@ -577,18 +598,18 @@ await import('../src/host/provider-proxy.mjs').then(async (m) => {
   const run6 = await ensureProxyChains({ dataRoot: root6, configFile: cf6, state: state6, reason: 'test' });
   if (savedEnv6 === undefined) delete process.env.ZCODE_DATA_BASE_DIR;
   else process.env.ZCODE_DATA_BASE_DIR = savedEnv6;
-  assert(run6.defaultChainCreated === 1, `无链+有登记时建默认链（实际 ${run6.defaultChainCreated}）`);
+  process.env.PATH = savedPath6;
   const cfg6 = JSON.parse(readFileSync(cf6, 'utf8'));
-  const dc = cfg6.proxyChains[0];
-  assert(dc && dc.nodes.map((n) => n.type).join('>') === 'headroom>inject',
-    `默认链节点是 headroom>inject（实际 ${dc && dc.nodes.map((n) => n.type).join('>')}` + '）');
-  assert(JSON.stringify(dc.providers.slice().sort()) === '["p1","p2"]', `已登记供应商全部勾上（实际 ${JSON.stringify(dc.providers)}）`);
-  // baseUrl 拨到 8787（链首 headroom 完整规则）
+  assert(run6.defaultChainCreated === undefined && cfg6.proxyChains.length === 0,
+    '无链+有登记：helper 不自动建链（预置默认链归设置弹窗）');
+  // 没有链就不接管：供应商地址保持不动（指向 8787 的是 /hr-join 的存量配置，与链无关）
   const pc6 = JSON.parse(readFileSync(join(root6, 'v2', 'provider_config.json'), 'utf8'));
   const b1 = pc6.config.providerConfigRules.providerRules.find((r) => r.providerId === 'p1').config.api.baseUrl;
-  assert(b1 === 'http://127.0.0.1:8787', `供应商 baseUrl 拨到 8787（实际 ${b1}）`);
+  assert(b1 === 'http://127.0.0.1:8787', `没有链时供应商地址不动（实际 ${b1}）`);
 
-  // 已有链 → 不再建
+  // 已有链 → 不再建（回归守护：helper 永不自动建链）
+  cfg6.proxyChains = [{ id: 'preset', name: '默认链', providers: ['p1'], nodes: [{ type: 'headroom' }, { type: 'inject' }], enabled: true }];
+  writeFileSync(cf6, JSON.stringify(cfg6, null, 2) + '\n');
   const run6b = await ensureProxyChains({ dataRoot: root6, configFile: cf6, state: state6, reason: 'again' });
   const cfg6b = JSON.parse(readFileSync(cf6, 'utf8'));
   assert(run6b.defaultChainCreated === undefined && cfg6b.proxyChains.length === 1, '已有链时不建新链');

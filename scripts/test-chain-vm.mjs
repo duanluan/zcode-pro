@@ -12,7 +12,7 @@
 import http from 'node:http';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { delimiter, join } from 'node:path';
 
 import { startHelper, shutdownProxyChainRouting } from '../src/host/helper.mjs';
 
@@ -30,6 +30,11 @@ const root = mkdtempSync(join(tmpdir(), 'zcodepro-vm-'));
 process.env.ZCODE_DATA_BASE_DIR = root;
 mkdirSync(join(root, '.zcode', 'cli', 'plugins', 'fake-headroom', 'hooks'), { recursive: true });
 writeFileSync(join(root, '.zcode', 'cli', 'plugins', 'fake-headroom', 'hooks', 'hr-multi.mjs'), '// chainTarget\n');
+// “headroom 节点可用”判定要 本体 + ensure-proxy 钩子都在：沙箱里都放假的
+writeFileSync(join(root, '.zcode', 'cli', 'plugins', 'fake-headroom', 'hooks', 'ensure-proxy.mjs'), '// ensure\n');
+mkdirSync(join(root, 'fake-bin'), { recursive: true });
+writeFileSync(join(root, 'fake-bin', 'headroom'), '#!/bin/sh\necho headroom 0.0.0\n');
+process.env.PATH = join(root, 'fake-bin') + delimiter + String(process.env.PATH || '');
 writeFileSync(join(root, '.zcode', 'cli', 'plugins', 'installed_plugins.json'), JSON.stringify({
   plugins: [{ name: 'headroom', marketplace: 'duanluan-zcode-plugins', version: '9.9.9', installPath: join(root, '.zcode', 'cli', 'plugins', 'fake-headroom') }],
 }));
@@ -118,8 +123,8 @@ await sleep(5000); // startup 对齐 4 秒后跑
   assert(run.defaultChainCreated === undefined, '不触发默认链创建');
 }
 
-// ——— 场景 2：有登记无链 → 建默认链 ——
-section('2. 默认压缩链自动创建');
+// ——— 场景 2：有登记无链 → 不自动建链；按弹窗预置形状建默认链后对齐指址 ——
+section('2. 默认链：不自动创建，手动建后对齐');
 {
   // 模拟插件独立用户 join：直接写 headroom.json 登记（zcode-pro 视角等价 /hr-join 的产物）
   writeFileSync(hrFile, JSON.stringify({ providers: [
@@ -129,12 +134,19 @@ section('2. 默认压缩链自动创建');
   await saveChains([]);
   await sleep(2000);
   const cfg = await configNow();
-  const dc = (cfg.proxyChains || [])[0];
-  assert(!!dc, '自动建了默认链');
+  assert((cfg.proxyChains || []).length === 0, '有登记也无链：helper 不自动建链（预置归设置弹窗）');
+  // 预置默认链由设置弹窗负责（节点按插件装没装、名字走“默认链/代理链N”）：
+  // 这里按弹窗预置的形状建链并勾上登记供应商，验证对齐指址
+  const r = await saveChains([{ id: 'vm-default-chain', name: '默认链', providers: ['vm-a'],
+    nodes: [{ type: 'headroom' }, { type: 'inject' }], enabled: true }]);
+  assert(r.json.ok === true, '保存默认链成功');
+  await sleep(2500);
+  const cfg2 = await configNow();
+  const dc = (cfg2.proxyChains || []).find((c) => c.id === 'vm-default-chain');
+  assert(!!dc, '默认链已建');
   assert(dc.nodes.map((n) => n.type).join('>') === 'headroom>inject', `默认链节点 headroom>inject（实际 ${dc.nodes.map((n) => n.type).join('>')}`);
-  assert(JSON.stringify(dc.providers) === '["vm-a"]', `登记供应商全勾（实际 ${JSON.stringify(dc.providers)}）`);
   const pc = readJson(pcFile);
-  const ra = pc.config.providerConfigRules.providerRules.find((r) => r.providerId === 'vm-a');
+  const ra = pc.config.providerConfigRules.providerRules.find((x) => x.providerId === 'vm-a');
   const run2 = await chainStatus();
   console.log('  场景2 chainLastRun: ' + JSON.stringify(run2).slice(0, 260));
   assert(ra.config.api.baseUrl === 'http://127.0.0.1:8787', `baseUrl 拨到 8787（实际 ${ra.config.api.baseUrl}）`);

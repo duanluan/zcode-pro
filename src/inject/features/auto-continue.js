@@ -484,7 +484,7 @@ function showNextStuckCard() {
     b.type = 'button';
     b.textContent = label;
     b.style.cssText = primary
-      ? 'cursor:pointer;border:none;border-radius:8px;padding:5px 12px;background:var(--color-brand, #4a7cf7);color:#fff;font-size:12px'
+      ? 'cursor:pointer;border:none;border-radius:8px;padding:5px 12px;background:var(--color-primary, #4a7cf7);color:var(--color-primary-foreground, #fff);font-size:12px'
       : 'cursor:pointer;border-radius:8px;padding:5px 12px;background:transparent;border:1px solid var(--color-border, #666);color:inherit;font-size:12px';
     return b;
   };

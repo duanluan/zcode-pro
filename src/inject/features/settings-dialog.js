@@ -756,11 +756,11 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
         ['agents', L.tabBehavior],
         ['perf', L.tabPerformance],
         ['shortcuts', L.tabShortcuts],
-        ['proxy', L.tabProxy],
         ['sync', L.tabSync],
         ['translate', L.tabTranslate],
         ...(config.features.sessionImport !== false ? [['import', L.tabImport]] : []),
         ['plugins', L.tabPlugins],
+        ['proxy', L.tabProxy],
         // “调试”标签页只对开发模式生效的用户显示（配置开关或 ZCODEPRO_DEV=1），
         // 普通用户不可见
         ...(config.devMode === true || config.devActive === true ? [['debug', L.tabDebug]] : []),
@@ -2203,14 +2203,14 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
       const PROXY_SUBS = ['software', 'vendor'];
       // 从外面直达代理页时（比如右下角卡片的“去代理链”）用指定的二级页签，否则用记住的
       const wantedProxySub = (initialTab === 'proxy' && PROXY_SUBS.includes(initialSub)) ? initialSub : savedSub('proxy', '');
-      let proxySubTab = PROXY_SUBS.includes(wantedProxySub) ? wantedProxySub : 'software';
+      let proxySubTab = PROXY_SUBS.includes(wantedProxySub) ? wantedProxySub : 'vendor';
       const proxySubTablist = h('div', { role: 'tablist', 'aria-orientation': 'horizontal', class: 'zcodepro-tablist' });
       // mt-2 与“行为”二级 tab 保持一致：内容面板与上方 tab 栏之间留出间距
       const paneProxySoftware = h('div', { class: 'mt-2' });
       const proxyChainPane = h('div', { class: 'mt-2' });
       const renderProxySubTabs = () => proxySubTablist.replaceChildren(...[
-        ['software', L.proxySubSoftware],
         ['vendor', L.proxySubVendor],
+        ['software', L.proxySubSoftware],
       ].map(([id, label]) => h('button', {
         type: 'button', role: 'tab', class: 'zcodepro-tab',
         'aria-selected': String(proxySubTab === id),
@@ -2230,7 +2230,7 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
       };
       renderProxySubTabs();
       subTabBars.proxy = proxySubTablist;
-      paneProxy.append(proxySubTablist, paneProxySoftware, proxyChainPane);
+      paneProxy.append(proxySubTablist, proxyChainPane, paneProxySoftware);
       // 按记住的子页设置初始可见性。refreshChainStatus 定义在本段之后
       // （const 有暂时性死区），这里不能直接调；延到下一个微任务再触发
       paneProxySoftware.style.display = proxySubTab === 'software' ? '' : 'none';
@@ -2252,6 +2252,9 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
       // 关联到同一条链的供应商共用这份配置和一个转发器。
       // 只写 headroom.json 的 chainTarget，绝不改供应商 baseURL。
       let chainProviders = [];   // ZCode 供应商列表（/title-gen/providers）
+      // headroom 未装或未启用（无供应商走本地压缩代理）：链里的 headroom 节点
+      // 画删除线，走链时 helper 侧同样跳过该节点
+      let chainHeadroomOff = false;
       let chainList = Array.isArray(config.proxyChains) ? JSON.parse(JSON.stringify(config.proxyChains)) : [];
       let chainShared = Array.isArray(config.sharedProxies) ? [...config.sharedProxies] : [];
       let chainLastRun = null;
@@ -2496,7 +2499,14 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
               }, 'shrink-0'),
             ];
             if (n.type === 'headroom') {
-              chainRows.push(rowEl(chainRows.length + 1, 'headroom',
+              // 删除线 = headroom 不可用，或这条链没启用（停用/没勾供应商/总开关关）：
+              // 两种情形下走链都会跳过该节点
+              const hrOff = chainHeadroomOff || c.enabled === false
+                || !(c.providers || []).length || config.proxyChainEnabled !== true;
+              chainRows.push(rowEl(chainRows.length + 1,
+                hrOff
+                  ? h('span', { style: 'text-decoration:line-through', title: L.chainNodeHeadroomOff }, 'headroom')
+                  : 'headroom',
                 h('span', { class: 'text-ui-xs text-foreground-subtle' }, `127.0.0.1:${chainHeadroomPort}`),
                 { actions }));
               return;
@@ -2637,6 +2647,18 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
       };
 
 
+      // 新建链的默认名：“代理链1/2/…”递增，取最小未占用的序号
+      //（chainDefaultName 是带 {n} 的名字模板，各语言自带“代理链”的译名）。
+      // 以 saveChains 回调拿到的最新列表为准，快速连点两次不撞名
+      const nextChainName = (list) => {
+        const used = new Set((list || chainList).map((c) => (c.name || '').trim()));
+        for (let n = 1; n < 1000; n += 1) {
+          const name = L.chainDefaultName.replace('{n}', String(n));
+          if (!used.has(name)) return name;
+        }
+        return L.chainDefaultName.replace('{n}', String(Date.now() % 100000));
+      };
+
       proxyChainPane.append(
         // 说明放最上面（二级页签正下方）：链怎么工作 + 勾选的规则都在这一块，全页只写一次
         //（以前这两行规则挂在每条链下，几条链就重复几遍）
@@ -2661,7 +2683,7 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
                 const meta = await rpc('/headroom');
                 if (meta && meta.ok && !meta.hook) nodes = [{ type: 'inject' }];
               } catch { /* 读不到按带 headroom 的模板，节点可以随时增删 */ }
-              void saveChains((fresh) => [...fresh, { id, name: L.chainDefaultName, providers: [], nodes, enabled: true }]);
+              void saveChains((fresh) => [...fresh, { id, name: nextChainName(fresh), providers: [], nodes, enabled: true }]);
             })();
           }, 'shrink-0', 'primary')),
         chainStatusText,
@@ -2669,11 +2691,33 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
       renderShared();
       renderChains();
       void (async () => {
-        const provRes = await rpc('/title-gen/providers');
+        const [provRes, meta] = await Promise.all([
+          rpc('/title-gen/providers'),
+          rpc('/headroom').catch(() => null),
+        ]);
         if (provRes.ok && Array.isArray(provRes.providers)) chainProviders = provRes.providers;
+        // 可用性只看“装没装”（插件钩子 + 本体）：启用与否由链级状态表达，
+        // 判定不能掺“有没有供应商指向 8787”——那是链启用后的结果，会死锁
+        if (meta && meta.ok) chainHeadroomOff = !meta.hook || meta.installed === false;
         renderChains();
       })();
       void refreshChainStatus();
+      // 预置默认链：列表为空（从未建过 / 被清空）时给一条开箱可用的链。
+      // headroom 插件装了就带 headroom 节点——没装才只留提示词注入；
+      // 装了但没启用时节点画删除线、走链跳过（启用与否交给链级状态判定）
+      if (!chainList.length) {
+        void (async () => {
+          let nodes = [{ type: 'headroom' }, { type: 'inject' }];
+          try {
+            const meta = await rpc('/headroom');
+            if (meta && meta.ok && !meta.hook) nodes = [{ type: 'inject' }];
+          } catch { /* 读不到按带 headroom 的模板，节点可以随时增删 */ }
+          void saveChains((fresh) => (fresh.length ? fresh : [{
+            id: `chain${Date.now().toString(36)}`,
+            name: L.chainPresetName, providers: [], nodes, enabled: true,
+          }]));
+        })();
+      }
 
       // “性能”：空闲项目内存回收（开关 + 两个时长）与子代理活动判定时长。
       // idleReclaimStartupMinutes 允许 0（启动后立即回收一次），取值不能用
@@ -4124,7 +4168,7 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
         const renderHrUsageSwitch = () => {
           const usageOn = !!(headroomRes.usage && headroomRes.usage.enabled);
           hrSwitchRow.replaceChildren(
-            settingRow(L.pluginEnable, '', usageOn, async () => {
+            settingRow(L.pluginEnable, L.hrUsageDesc, usageOn, async () => {
               const next = !usageOn;
               const res = await rpc('/headroom', { method: 'POST', body: { usage: next } });
               if (!res.ok) {
@@ -4314,11 +4358,13 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
             : []),
           h('div', { class: 'mt-3 flex flex-wrap items-center gap-2 rounded-xl border border-border p-2' },
             hrVersionLine, hrUp.state, hrUp.btn,
-            h('div', { class: 'ml-auto shrink-0' }, hrSwitchRow)),
+            h('div', { class: 'ml-auto min-w-0' }, hrSwitchRow)),
           h('div', { class: 'mt-2 rounded-xl border border-border p-2' },
             h('div', { class: 'flex flex-wrap items-center justify-between gap-2' },
               h('span', { class: 'text-ui-sm font-medium text-foreground' }, L.headroomStatusTitle),
-              h('div', { class: 'flex items-center gap-1.5' }, hrRefreshBtn, hrStartBtn, hrRestartBtn, hrStopBtn)),
+              h('div', { class: 'flex items-center gap-1.5' },
+                btnSmall(L.injectGoChain, () => { showProxySub('vendor'); switchTab('proxy'); }, 'shrink-0'),
+                hrRefreshBtn, hrStartBtn, hrRestartBtn, hrStopBtn)),
             hrStatusLine,
             hrFacts,
             hrInstList,

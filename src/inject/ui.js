@@ -94,7 +94,7 @@ export function showCornerCard({ position = 'br', title, desc, actions = [], kin
       row.append(h('button', {
         type: 'button',
         style: a.primary
-          ? 'cursor:pointer;border:none;border-radius:8px;padding:5px 12px;background:var(--color-brand, #4a7cf7);color:#fff;font-size:12px;'
+          ? 'cursor:pointer;border:none;border-radius:8px;padding:5px 12px;background:var(--color-primary, #4a7cf7);color:var(--color-primary-foreground, #fff);font-size:12px;'
           : 'cursor:pointer;border-radius:8px;padding:5px 12px;background:transparent;border:1px solid var(--color-border, #666);color:inherit;font-size:12px;',
         onclick: () => a.onClick(),
       }, String(a.label ?? '')));
@@ -124,7 +124,7 @@ export function confirmTip(anchorEl, { title, desc = '', confirmLabel, onConfirm
   const mkBtn = (label, primary, onClick) => h('button', {
     type: 'button',
     style: primary
-      ? 'cursor:pointer;border:none;border-radius:8px;padding:4px 10px;background:var(--color-brand, #4a7cf7);color:#fff;font-size:12px;'
+      ? 'cursor:pointer;border:none;border-radius:8px;padding:4px 10px;background:var(--color-primary, #4a7cf7);color:var(--color-primary-foreground, #fff);font-size:12px;'
       : 'cursor:pointer;border-radius:8px;padding:4px 10px;background:transparent;border:1px solid var(--color-border, #666);color:inherit;font-size:12px;',
     onclick: () => { closeConfirmTip(); onClick && onClick(); },
   }, String(label));
