@@ -10601,7 +10601,7 @@
     );
     const body = h("div", { style: "padding:10px 12px;min-width:200px;max-width:300px;" });
     if (title) body.append(h("div", { style: "font-weight:600;margin-bottom:2px;" }, String(title)));
-    if (desc) body.append(h("div", { style: "opacity:.85;white-space:pre-wrap;margin-bottom:8px;" }, String(desc)));
+    if (desc) body.append(h("div", { style: "opacity:.85;white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:8px;" }, String(desc)));
     const row = h("div", { style: "display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;" });
     const mkBtn = (label, primary, onClick) => h("button", {
       type: "button",

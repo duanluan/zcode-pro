@@ -266,7 +266,8 @@ export function confirmTip(anchorEl, { title, desc = '', confirmLabel, onConfirm
     h('div', { class: 'zcodepro-tip-arrow', 'aria-hidden': 'true' }));
   const body = h('div', { style: 'padding:10px 12px;min-width:200px;max-width:300px;' });
   if (title) body.append(h('div', { style: 'font-weight:600;margin-bottom:2px;' }, String(title)));
-  if (desc) body.append(h('div', { style: 'opacity:.85;white-space:pre-wrap;margin-bottom:8px;' }, String(desc)));
+  // 说明文字与右下角卡片用同一套折行规则：没有空格的长串（文件路径这类）允许在任意处折行，不画出弹窗
+  if (desc) body.append(h('div', { style: 'opacity:.85;white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:8px;' }, String(desc)));
   const row = h('div', { style: 'display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;' });
   const mkBtn = (label, primary, onClick) => h('button', {
     type: 'button',
