@@ -4157,8 +4157,7 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
               h('span', { class: 'min-w-0 flex-1 truncate text-ui-xs text-foreground-subtle', title: outletTitle(it) },
                 `${it.format} → ${outletOf(it)}${many ? ` (+${ups.length - 1})` : ''}`),
               h('span', { class: 'max-w-[40%] shrink-0 truncate text-ui-xs text-foreground-subtle/70', title: it.providers }, it.providers),
-              h('span', { class: 'shrink-0 text-ui-xs ' + (it.up ? 'text-emerald-600' : 'text-destructive') }, it.up ? L.hrInstRunning : L.hrInstStopped),
-              ...(rb ? [rb] : []));
+              h('span', { class: 'shrink-0 text-ui-xs ' + (it.up ? 'text-emerald-600' : 'text-destructive') }, it.up ? L.hrInstRunning : L.hrInstStopped));
           }));
           hrInstList.style.display = insts.length ? '' : 'none';
           hrHintLine.textContent = s.saverHint || '';
