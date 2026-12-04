@@ -13,7 +13,7 @@
 //
 // 开关：features.hrNotice（默认开）。
 import { getConfig, rpc } from '../core.js';
-import { closeCornerCard, showCornerCard } from '../ui.js';
+import { showCornerCard } from '../ui.js';
 
 const POLL_MS = 15_000;
 // 本次启动是否已经弹过。用 localStorage 存时间戳而不是 sessionStorage 布尔值：
@@ -83,12 +83,6 @@ function cardOf(notice) {
 let shownAt = null;
 let shownThisLaunch = false;
 
-// 右下角是否已经有卡片（自动继续、代理链迁移等）。showCornerCard 会先移除同位置的
-// 旧卡片，两个提示叠着会互相覆盖，所以有别的卡片时就跳过本轮，等它关掉后再弹
-function brOccupied() {
-  return !!document.querySelector('.zcodepro-corner-card[data-zcodepro-corner="br"]');
-}
-
 async function tick() {
   if (shownThisLaunch || alreadyShownThisLaunch()) return;
   const cfg = await getConfig();
@@ -107,15 +101,20 @@ async function tick() {
   if (notice.at === shownAt || notice.at === readStore(SEEN_KEY)) return;
   const card = cardOf(notice);
   if (!card) return;
-  if (brOccupied()) return; // 让用户先处理已在的卡片，本卡留到下轮
-  shownAt = notice.at;
-  shownThisLaunch = true;
-  writeStore('local', LAUNCH_KEY, String(Date.now()));
-  writeStore('session', SEEN_KEY, notice.at);
+  // 右下角被别的卡片占着时由 showCornerCard 排队，前面的关掉后自动弹出。
+  // “已提示过”等卡片真正显示出来再记（onShow）：排队期间不算，这时页面刷新了
+  // 下次还会再弹
   showCornerCard({
     position: 'br',
+    key: 'hr-notice',
     ...card,
-    actions: [{ label: '知道了', primary: true, onClick: () => closeCornerCard('br') }],
+    onShow: () => {
+      shownAt = notice.at;
+      shownThisLaunch = true;
+      writeStore('local', LAUNCH_KEY, String(Date.now()));
+      writeStore('session', SEEN_KEY, notice.at);
+    },
+    actions: [{ label: '知道了', primary: true, onClick: (self) => self.close() }],
   });
 }
 

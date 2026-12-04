@@ -41,21 +41,33 @@ export function showToast(text, kind = 'info') {
   toastTimer = setTimeout(() => wrap.remove(), v.ms);
 }
 
-// 右下角提示卡片：固定贴在窗体右下角，用于「需要用户留意但不打断操作」的提示
-// （居中 toast 会盖住正文，且 2.6 秒自动消失，操作类提示来不及处理）。
-// 视觉与自动继续卡一致：12px 圆角、主题变量边框与底色、24px 阴影；主题变量缺失时
-// 回退字面量，跟亮/暗主题都能对上。actions 为 [{ label, primary, onClick }]，
-// 点击后不自动关闭（由调用方或用户关）。同一 position 只保留一张卡，避免叠罗马柱。
+// 角落提示卡片：固定贴在窗体角落（目前各功能都用右下角），用于“需要用户留意但不打断
+// 操作”的提示（居中 toast 会盖住正文，且 2.6 秒自动消失，操作类提示来不及处理）。
+// 所有角落卡片都从 showCornerCard 弹，调用方只管给内容，下面三件事在这里统一做：
+//   - 同一位置同一时间只放一张：位置被占时新卡片排队，前面的关掉后按先后顺序弹出
+//   - 不动别的功能的卡片：每张卡片只能由拿到它句柄的调用方关掉
+//   - 右下角的卡片避让聊天输入框（见下方 keepCardClearOfComposer）
+// 视觉：12px 圆角、主题变量边框与底色、24px 阴影；主题变量缺失时回退字面量，
+// 跟亮/暗主题都能对上。
 //
 // 底色不能用 --color-surface：该 token 在应用里是 ~3% 不透明度的着色层
 // （#0d0d0d08），拿来做卡片底会整卡透明（见下方 AlertDialog 注释）。这里用
 // --color-popover（实体底色），缺失时回退深色字面量。
-const cornerCards = new Map();
+//
+// showCornerCard({ position, title, desc, kind, actions, closable, key, onShow }) 返回卡片句柄：
+//   position  'br'（右下角，默认）| 'bl' 左下 | 'tl' 左上 | 'tr' 右上
+//   kind      success | warning | error | info：标题前画对应图标；其他值不画
+//   closable  右上角画不画 ×，默认 true。按钮里已经有“知道了”这类关闭按钮时传 false
+//   actions   [{ label, primary, onClick(card, btn) }]，点击后不自动关闭，由调用方调
+//             card.close()。btn 是被点的那个按钮，card.setDesc(text) 改说明文字
+//   key       可选。排队期间同 key 再调，替换排队的那张，不会排出两张
+//   onShow    可选。卡片真正显示出来时调一次（排队后弹出也算）。“已提示过”这类
+//             记录写在里面，被占排队期间就不算提示过
+// 句柄：card.isOpen（正在显示）、card.queued（排队中）、card.close()、card.setDesc(text)。
+const cornerQueue = []; // 位置被占时等待的卡片，先来先弹
+const cornerQueueWatch = { timer: null };
 
-// 位置表：bf=左下、br=右下、tl=左上、tr=右上
-// 同一位置只保留一张卡片（新的替换旧的）。自动继续、headroom 提示、代理链迁移说明
-// 都用 br；调用方在弹之前先用 .zcodepro-corner-card[data-zcodepro-corner="br"] 判断
-// 有没有别的卡片占着，有就等它关掉，别叠在一起互相覆盖。
+// 位置表：bl=左下、br=右下、tl=左上、tr=右上
 const CORNER_POS = {
   bl: 'left:16px;bottom:16px;',
   br: 'right:16px;bottom:16px;',
@@ -63,47 +75,182 @@ const CORNER_POS = {
   tr: 'right:16px;top:16px;',
 };
 
-export function showCornerCard({ position = 'br', title, desc, actions = [], kind = 'info' } = {}) {
-  cornerCards.get(position)?.remove();
+// 这个位置上有没有卡片。只认页面上的 data-zcodepro-corner 标记：卡片可能被界面
+// 整体重建从 DOM 里带走，模块里存着的引用会失效，查 DOM 才准
+function cornerBusy(position) {
+  return !!document.querySelector(`[data-zcodepro-corner="${position}"]`);
+}
+
+export function showCornerCard(spec = {}) {
+  // 位置只认位置表里的四个值：写错的位置按右下角处理，不然占位判断对不上，会叠卡
+  const card = {
+    spec: { ...spec, position: CORNER_POS[spec.position] ? spec.position : 'br' },
+    el: null, // 卡片元素；排队中还没画出来
+    descEl: null,
+    queued: false,
+    get isOpen() { return !!this.el && this.el.isConnected; },
+    close() { closeCard(this); },
+    setDesc(text) { this.spec.desc = text; renderCornerDesc(this); },
+  };
+  if (cornerBusy(card.spec.position)) {
+    // 同 key 的卡片已经在排队：换成这张新的，它在队列里的位置不变
+    const i = card.spec.key ? cornerQueue.findIndex((c) => c.spec.key === card.spec.key) : -1;
+    if (i >= 0) { cornerQueue[i].queued = false; cornerQueue[i] = card; }
+    else cornerQueue.push(card);
+    card.queued = true;
+    // 有卡片在排队时每秒看一次位置空了没有（见 drainCornerQueue）
+    if (!cornerQueueWatch.timer) cornerQueueWatch.timer = setInterval(drainCornerQueue, 1000);
+  } else {
+    mountCornerCard(card);
+  }
+  return card;
+}
+
+// 把卡片画出来放到页面上。卡片元素只在这里拼
+function mountCornerCard(card) {
+  const { position, title, desc, actions = [], kind = 'info', closable = true } = card.spec;
   const glyph = { success: '✓', warning: '！', error: '✕', info: 'ⓘ' }[kind] || '';
-  const pos = CORNER_POS[position] || CORNER_POS.br;
-  const card = h('div', {
+  const el = h('div', {
     class: 'zcodepro-corner-card',
     'data-zcodepro-corner': position,
-    style: `position:fixed;${pos}z-index:2147483000;max-width:360px;padding:12px;`
+    style: `position:fixed;${CORNER_POS[position]}z-index:2147483000;max-width:360px;padding:12px;`
       + `border-radius:12px;border:1px solid var(--color-border, #3f3f46);`
       + `background:var(--color-popover, #1f1f23);color:var(--color-foreground, #eee);`
       + `font-size:13px;line-height:1.5;box-shadow:0 4px 24px rgba(0,0,0,.4);animation:zcodepro-fade-in .18s ease;`,
   });
   const head = h('div', { style: 'display:flex;align-items:flex-start;gap:6px;font-weight:600;margin-bottom:4px;' });
   if (glyph) head.append(h('span', { style: 'flex:none;' }, glyph));
-  head.append(h('span', { style: 'flex:1;min-width:0;' }, String(title ?? '')));
-  const close = h('button', {
-    type: 'button',
-    'aria-label': '关闭',
-    style: 'flex:none;cursor:pointer;border:none;background:transparent;color:inherit;opacity:.6;font-size:14px;line-height:1;padding:0 2px;',
-    onclick: () => closeCornerCard(position),
-  }, '×');
-  head.append(close);
-  card.append(head);
-  if (desc) card.append(h('div', { style: 'opacity:.85;white-space:pre-wrap;' }, String(desc)));
+  // 标题里也可能有没有空格的长串（文件名、工具名），允许在任意处折行，不然会画出卡片外面
+  head.append(h('span', { style: 'flex:1;min-width:0;overflow-wrap:anywhere;' }, String(title ?? '')));
+  if (closable) {
+    head.append(h('button', {
+      type: 'button',
+      'aria-label': '关闭',
+      style: 'flex:none;cursor:pointer;border:none;background:transparent;color:inherit;opacity:.6;font-size:14px;line-height:1;padding:0 2px;',
+      onclick: () => card.close(),
+    }, '×'));
+  }
+  el.append(head);
+  // 说明元素一直都在，没文字时隐藏：setDesc 只改它的文字，不用管插在哪个位置。
+  // pre-wrap 只在空格处换行，文件路径这种没有空格的长串会画出卡片外面，所以再加 anywhere
+  card.descEl = h('div', { style: 'opacity:.85;white-space:pre-wrap;overflow-wrap:anywhere;' });
+  el.append(card.descEl);
+  renderCornerDesc(card);
   const usable = actions.filter((a) => a && typeof a.onClick === 'function');
   if (usable.length) {
     const row = h('div', { style: 'display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;' });
     for (const a of usable) {
-      row.append(h('button', {
+      const btn = h('button', {
         type: 'button',
         style: a.primary
           ? 'cursor:pointer;border:none;border-radius:8px;padding:5px 12px;background:var(--color-primary, #4a7cf7);color:var(--color-primary-foreground, #fff);font-size:12px;'
           : 'cursor:pointer;border-radius:8px;padding:5px 12px;background:transparent;border:1px solid var(--color-border, #666);color:inherit;font-size:12px;',
-        onclick: () => a.onClick(),
-      }, String(a.label ?? '')));
+        onclick: () => a.onClick(card, btn),
+      }, String(a.label ?? ''));
+      row.append(btn);
     }
-    card.append(row);
+    el.append(row);
   }
-  document.body.append(card);
-  cornerCards.set(position, card);
-  return { close: () => closeCornerCard(position) };
+  document.body.append(el);
+  card.el = el;
+  if (position === 'br') keepCardClearOfComposer(el);
+  if (typeof card.spec.onShow === 'function') card.spec.onShow(card);
+}
+
+function renderCornerDesc(card) {
+  if (!card.descEl) return; // 排队中还没画出来：文字留在 spec 里，弹出时再画
+  const text = String(card.spec.desc ?? '');
+  card.descEl.textContent = text;
+  card.descEl.style.display = text ? '' : 'none';
+}
+
+// 关卡片：只能关自己这张。排队中的卡片直接取消排队；正在显示的移出页面。
+// 关完立刻看一次队列，有等着弹的马上弹出来
+function closeCard(card) {
+  if (card.queued) {
+    const i = cornerQueue.indexOf(card);
+    if (i >= 0) cornerQueue.splice(i, 1);
+    card.queued = false;
+  } else {
+    card.el?.remove();
+  }
+  drainCornerQueue();
+}
+
+// 排队弹出：位置空出来的卡片按先后顺序弹出。closeCard 关掉卡片后立刻调一次；
+// 有卡片在排队时每秒也调一次——卡片可能被界面整体重建从 DOM 里带走，
+// 没有 close 调用，只能靠重新查 DOM 发现位置空了
+function drainCornerQueue() {
+  for (let i = 0; i < cornerQueue.length;) {
+    const next = cornerQueue[i];
+    if (cornerBusy(next.spec.position)) { i += 1; continue; }
+    cornerQueue.splice(i, 1);
+    next.queued = false;
+    mountCornerCard(next);
+  }
+  if (!cornerQueue.length && cornerQueueWatch.timer) {
+    clearInterval(cornerQueueWatch.timer);
+    cornerQueueWatch.timer = null;
+  }
+}
+
+// 右下角卡片避让聊天输入框：右下角放得下（不压住输入框）就待在原位
+//（right:16px/bottom:16px）；窗口拖窄到卡片会压住输入框时，整体抬到输入框
+// 上沿上方 8px，拖宽后自动落回右下角。每秒按当前几何重算并监听 resize：
+// 输入框是宿主界面渲染的，元素常被重建、高度随打字变化，定时重测比挂观察器稳。
+// 只管右下角（br），其他角落的位置不动。
+const BR_LIFT_GAP = 8;
+const brCards = new Set();
+const brWatch = { timer: null };
+
+function composerBox() {
+  // 视觉上的输入框圆角条（data-composer-layout）；找不到退回 composer 区域。
+  // 输入框藏起来时盒子尺寸为 0，按没有输入框处理（卡片回右下角）
+  const el = document.querySelector('[data-composer-layout]')
+    || document.querySelector('[data-testid="v4-composer"]');
+  if (!el) return null;
+  const r = el.getBoundingClientRect();
+  return r.width > 0 && r.height > 0 ? r : null;
+}
+
+function boxesOverlap(a, b) {
+  return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+}
+
+function repositionBrCards() {
+  for (const card of brCards) {
+    if (!card.isConnected) { brCards.delete(card); continue; }
+    const r = card.getBoundingClientRect();
+    // 卡片在右下角时的盒子：抬高只改 bottom，宽高和横边不变，按当前实测推算
+    const atCorner = {
+      left: r.left,
+      right: r.right,
+      top: window.innerHeight - 16 - r.height,
+      bottom: window.innerHeight - 16,
+    };
+    const input = composerBox();
+    if (input && boxesOverlap(atCorner, input)) {
+      // 抬到输入框上沿上方 8px；窗口太矮放不下时贴住窗口顶 8px
+      const bottom = Math.min(window.innerHeight - input.top + BR_LIFT_GAP, window.innerHeight - r.height - 8);
+      card.style.bottom = `${Math.max(8, Math.round(bottom))}px`;
+    } else if (card.style.bottom !== '16px') {
+      card.style.bottom = '16px';
+    }
+  }
+  if (!brCards.size && brWatch.timer) {
+    clearInterval(brWatch.timer);
+    brWatch.timer = null;
+    window.removeEventListener('resize', repositionBrCards);
+  }
+}
+
+function keepCardClearOfComposer(card) {
+  brCards.add(card);
+  repositionBrCards();
+  if (!brWatch.timer) {
+    brWatch.timer = setInterval(repositionBrCards, 1000);
+    window.addEventListener('resize', repositionBrCards);
+  }
 }
 
 // 确认小弹窗：贴在触发按钮下方、带尖角指向按钮（视觉与划词翻译面板同款）。
@@ -174,11 +321,6 @@ export function closeConfirmTip() {
   try { tipEl.__cleanup && tipEl.__cleanup(); } catch { /* ignore */ }
   tipEl.remove();
   tipEl = null;
-}
-
-export function closeCornerCard(position = 'br') {
-  cornerCards.get(position)?.remove();
-  cornerCards.delete(position);
 }
 
 // 复用应用自身 AlertDialog 的真实类名组合（逆向自 app.asar 渲染层源码）：

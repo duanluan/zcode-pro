@@ -150,13 +150,13 @@ function matchPair(src, mask, open, openCh, closeCh) {
   return -1;
 }
 
-// 截出 name 的完整源码：function 声明（去掉开头的 export）或 const 赋值语句。
-// 找不到、括号配对失败都返回 null，调用方报 FAIL 后跳过相关断言
+// 截出 name 的完整源码：function 声明（去掉开头的 export；async 函数带着 async）
+// 或 const 赋值语句。找不到、括号配对失败都返回 null，调用方报 FAIL 后跳过相关断言
 function extractBinding(src, name, mask) {
-  const fnRe = new RegExp('(?:^|[\\n;,{}])\\s*(?:export\\s+)?function\\s+' + name + '\\s*\\(');
+  const fnRe = new RegExp('(?:^|[\\n;,{}])\\s*(?:export\\s+)?(async\\s+)?function\\s+' + name + '\\s*\\(');
   const m = fnRe.exec(src);
   if (m) {
-    const start = src.indexOf('function', m.index);
+    const start = src.indexOf(m[1] ? 'async' : 'function', m.index);
     const paren = src.indexOf('(', start);
     const parenEnd = matchPair(src, mask, paren, '(', ')');
     if (parenEnd < 0) return null;
@@ -1174,6 +1174,414 @@ run('decodeProviderId', () => {
   assert(decode('custom:p%3A1:model') === 'p:1', 'custom 值解出 provider');
   assert(decode('custom:plain') === 'plain', '无模型名时整段是 provider');
   assert(decode('deepseek-v4') === null, '非 custom 值返回 null');
+});
+
+// 6. ui.js 右下角卡片避让输入框（repositionBrCards/keepCardClearOfComposer）：
+// 放得下待右下角（bottom 16px）；压住输入框时抬到输入框上沿上方 8px；
+// 拖宽后落回右下角；卡片从 DOM 移走后停止监视；窗口太矮时贴住窗口顶。
+run('keepCardClearOfComposer', () => {
+  const src = readSrc('../src/inject/ui.js');
+  const mask = makeMask(src);
+  const parts = [
+    extractBinding(src, 'BR_LIFT_GAP', mask),
+    extractBinding(src, 'brCards', mask),
+    extractBinding(src, 'brWatch', mask),
+    extractBinding(src, 'composerBox', mask),
+    extractBinding(src, 'boxesOverlap', mask),
+    extractBinding(src, 'repositionBrCards', mask),
+    extractBinding(src, 'keepCardClearOfComposer', mask),
+  ];
+  if (!parts.every(Boolean)) { assert(false, '截取 ui.js 避让函数失败'); return; }
+  // 假 window/document/定时器：卡片矩形按 style.bottom 推算（宽 300 高 120），
+  // 输入框矩形直接给定；setInterval 记下回调以便手动驱动重算
+  const win = {
+    innerWidth: 1800, innerHeight: 1000,
+    listeners: new Set(),
+    addEventListener: (ev, fn) => win.listeners.add(fn),
+    removeEventListener: (ev, fn) => win.listeners.delete(fn),
+  };
+  const inputRect = { left: 0, right: 0, top: 0, bottom: 0, width: 0, height: 0 };
+  const doc = {
+    querySelector: (sel) => (sel === '[data-composer-layout]'
+      ? { getBoundingClientRect: () => ({ ...inputRect }) }
+      : null),
+  };
+  let timerFn = null;
+  let cleared = 0;
+  const fns = new Function('document', 'window', 'setInterval', 'clearInterval',
+    parts.join('\n') + '\nreturn { repositionBrCards, keepCardClearOfComposer, brCards, brWatch };')(
+    doc, win, (fn) => { timerFn = fn; return 7; }, () => { cleared++; });
+  const mkCard = () => ({
+    isConnected: true,
+    style: { bottom: '16px' },
+    getBoundingClientRect() {
+      const b = parseFloat(this.style.bottom) || 16;
+      return {
+        left: win.innerWidth - 16 - 300, right: win.innerWidth - 16,
+        top: win.innerHeight - b - 120, bottom: win.innerHeight - b,
+        width: 300, height: 120,
+      };
+    },
+  });
+  // 宽窗：输入框居中（右缘 1200），卡片角落盒子（左缘 1484）不压输入框
+  Object.assign(inputRect, { left: 600, right: 1200, top: 800, bottom: 960, width: 600, height: 160 });
+  const card = mkCard();
+  fns.keepCardClearOfComposer(card);
+  assert(card.style.bottom === '16px', '宽窗放得下待右下角');
+  assert(typeof timerFn === 'function' && win.listeners.size === 1, '挂上定时重算与 resize 监听');
+  // 拖窄：输入框全宽（右缘 784），卡片压住输入框 → 抬到上沿上方 8px
+  win.innerWidth = 800;
+  Object.assign(inputRect, { left: 16, right: 784, top: 800, bottom: 960, width: 768, height: 160 });
+  fns.repositionBrCards();
+  assert(card.style.bottom === '208px', '压住输入框时抬到上沿上方 8px');
+  // 拖宽：落回右下角
+  win.innerWidth = 1800;
+  Object.assign(inputRect, { left: 600, right: 1200, top: 800, bottom: 960, width: 600, height: 160 });
+  fns.repositionBrCards();
+  assert(card.style.bottom === '16px', '拖宽后落回右下角');
+  // 窗口太矮：抬高会顶出窗口时贴住窗口顶 8px
+  win.innerWidth = 800;
+  win.innerHeight = 250;
+  Object.assign(inputRect, { left: 16, right: 784, top: 100, bottom: 200, width: 768, height: 100 });
+  fns.repositionBrCards();
+  assert(card.style.bottom === '122px', '窗口太矮时贴住窗口顶');
+  win.innerHeight = 1000;
+  // 输入框藏起来（盒子尺寸 0）按没有输入框处理
+  Object.assign(inputRect, { left: 0, right: 0, top: 0, bottom: 0, width: 0, height: 0 });
+  fns.repositionBrCards();
+  assert(card.style.bottom === '16px', '输入框隐藏时待右下角');
+  // 卡片从 DOM 移走后：从监视集合删除、定时器与 resize 监听收掉
+  card.isConnected = false;
+  fns.repositionBrCards();
+  assert(fns.brCards.size === 0, '移走的卡片不再监视');
+  assert(fns.brWatch.timer === null && cleared === 1, '无卡片时收掉定时器');
+  assert(win.listeners.size === 0, '无卡片时摘掉 resize 监听');
+});
+
+// 7. 角落卡片统一管理（ui.js showCornerCard）。同一位置同一时间只放一张：位置空着就
+// 立刻弹，被占就排队，前面的关掉后按先后顺序弹出；卡片被界面重建带走后位置也算空。
+// 每张卡片只能由自己的句柄关掉；动作按钮把句柄和被点的按钮交给调用方。
+run('showCornerCard 弹出/排队/关闭', () => {
+  const uiSrc = readSrc('../src/inject/ui.js');
+  const uiMask = makeMask(uiSrc);
+  const parts = [
+    extractBinding(coreSrc, 'h', coreMask),
+    extractBinding(uiSrc, 'cornerQueue', uiMask),
+    extractBinding(uiSrc, 'cornerQueueWatch', uiMask),
+    extractBinding(uiSrc, 'CORNER_POS', uiMask),
+    extractBinding(uiSrc, 'cornerBusy', uiMask),
+    extractBinding(uiSrc, 'showCornerCard', uiMask),
+    extractBinding(uiSrc, 'mountCornerCard', uiMask),
+    extractBinding(uiSrc, 'renderCornerDesc', uiMask),
+    extractBinding(uiSrc, 'closeCard', uiMask),
+    extractBinding(uiSrc, 'drainCornerQueue', uiMask),
+  ];
+  if (!parts.every(Boolean)) { assert(false, '截取 ui.js 卡片管理函数失败'); return; }
+  // 假 document：body 是根；querySelector 按 data-zcodepro-corner 标记找；元素的
+  // isConnected 按“还挂在 body 上”算；addEventListener 记下回调，用 fire('click') 触发。
+  // setInterval 记下回调手动驱动；keepCardClearOfComposer 换成记录调用的桩
+  const mkEnv = () => {
+    const body = new FakeEl('body');
+    const kept = [];
+    const doc = {
+      body,
+      createElement: (tag) => {
+        const e = new FakeEl(tag);
+        e.listeners = {};
+        e.addEventListener = (type, fn) => { (e.listeners[type] ||= []).push(fn); };
+        e.fire = (type) => { for (const fn of e.listeners[type] || []) fn({}); };
+        Object.defineProperty(e, 'isConnected', {
+          get: () => { let p = e; while (p.parentElement) p = p.parentElement; return p === body; },
+        });
+        return e;
+      },
+      createTextNode: (s) => { const n = new FakeEl('#text'); n.textContent = s; return n; },
+      querySelector: (sel) => body.querySelector(sel),
+    };
+    let timerFn = null;
+    let cleared = 0;
+    const fns = new Function('document', 'setInterval', 'clearInterval', 'keepCardClearOfComposer',
+      parts.join('\n') + '\nreturn { showCornerCard, cornerQueue, cornerQueueWatch };')(
+      doc, (fn) => { timerFn = fn; return 3; }, () => { cleared++; }, (el) => kept.push(el));
+    return {
+      fns, kept,
+      get timer() { return timerFn; },
+      get cleared() { return cleared; },
+      // 页面上带位置标记的卡片
+      shown: () => body.children.filter((c) => c.getAttribute('data-zcodepro-corner')),
+      // 卡片上文字为 label 的按钮
+      button: (card, label) => card.el.querySelectorAll('button').find((b) => b.textContent === label),
+    };
+  };
+  // 空位：立刻弹出；图标、标题、说明、按钮、右上角的 × 都画出来；交给避让输入框的函数
+  let env = mkEnv();
+  const shownA = [];
+  const a = env.fns.showCornerCard({
+    title: 'A', desc: '说明A', kind: 'warning',
+    actions: [{ label: '去', primary: true, onClick: () => {} }],
+    onShow: (c) => shownA.push(c),
+  });
+  assert(a.isOpen && !a.queued && env.shown().length === 1, '空位时立刻弹出');
+  assert(['！', 'A', '说明A', '去', '×'].every((s) => a.el.textContent.includes(s)), '画出图标、标题、说明、按钮和右上角的 ×');
+  assert(shownA.length === 1 && shownA[0] === a, '立刻弹出时 onShow 调一次并收到句柄');
+  assert(env.kept.length === 1 && env.kept[0] === a.el, '右下角的卡片交给避让输入框的函数处理');
+  // 位置被占：第二张排队，页面上还是一张，挂上每秒一次的位置检查
+  const b = env.fns.showCornerCard({ title: 'B' });
+  assert(b.queued && !b.isOpen && env.shown().length === 1, '位置被占时第二张排队');
+  assert(typeof env.timer === 'function', '有卡片排队时挂上定时检查');
+  // 关掉第一张：第二张立刻弹出；队列空了，定时检查收掉
+  a.close();
+  assert(!a.isOpen && b.isOpen && !b.queued && env.shown().length === 1, '前面的关掉后，排队的那张立刻弹出');
+  assert(env.cleared === 1 && env.fns.cornerQueueWatch.timer === null, '队列空了收掉定时检查');
+  // 右上角的 × 关掉自己这张
+  env.button(b, '×').fire('click');
+  assert(!b.isOpen && env.shown().length === 0, '点 × 关掉自己这张');
+  // 动作按钮把句柄和被点的按钮交给调用方；setDesc 改说明、卡片不自动关；
+  // closable:false 不画 ×；kind 写表外的值不画图标
+  let got = null;
+  const c = env.fns.showCornerCard({
+    title: 'C', closable: false, kind: 'plain',
+    actions: [{
+      label: '继续', primary: true,
+      onClick: (card, btn) => { got = { card, btn }; btn.disabled = true; card.setDesc('启动失败'); },
+    }],
+  });
+  assert(c.el.children[0].children.length === 1 && c.el.children[0].textContent === 'C', '不画 × 和图标时标题行只有标题');
+  env.button(c, '继续').fire('click');
+  assert(got && got.card === c && got.btn === env.button(c, '继续') && got.btn.disabled === true, 'onClick 收到句柄和被点的按钮');
+  assert(c.descEl.textContent === '启动失败' && c.isOpen, 'setDesc 改说明文字，卡片不自动关');
+  c.setDesc('');
+  assert(c.descEl.style.display === 'none', '说明清空时隐藏说明元素');
+  c.close();
+  // 排队：先来先弹；同 key 排队期间再调，换成新的那张、位置不变；排队中 setDesc
+  // 等弹出时生效；排队中的卡片 close 只是取消排队
+  const first = env.fns.showCornerCard({ title: '占位' });
+  const q1 = env.fns.showCornerCard({ title: 'Q1', key: 'k1' });
+  const q2 = env.fns.showCornerCard({ title: 'Q2' });
+  const q1b = env.fns.showCornerCard({ title: 'Q1新', key: 'k1' });
+  assert(!q1.queued && !q1.isOpen, '同 key 再调后，旧的那张不再排队');
+  assert(env.fns.cornerQueue.length === 2 && env.fns.cornerQueue[0] === q1b && env.fns.cornerQueue[1] === q2,
+    '同 key 替换排队的那张，先后顺序不变');
+  q2.setDesc('排队时改的说明');
+  first.close();
+  assert(q1b.isOpen && !q2.isOpen && q2.queued && q1b.el.textContent.includes('Q1新'), '先来先弹：排在最前的先弹出');
+  q1b.close();
+  assert(q2.isOpen && q2.descEl.textContent === '排队时改的说明', '下一张弹出，排队时改的说明生效');
+  assert(env.fns.cornerQueueWatch.timer === null, '队列空了收掉定时检查');
+  q2.close();
+  const occ = env.fns.showCornerCard({ title: '占位' });
+  const qx = env.fns.showCornerCard({ title: 'X' });
+  qx.close();
+  assert(!qx.queued && env.fns.cornerQueue.length === 0 && env.shown().length === 1 && occ.isOpen,
+    '排队中的卡片 close 只是取消排队，不影响显示中的那张');
+  assert(env.fns.cornerQueueWatch.timer === null, '取消排队后队列空了，收掉定时检查');
+  occ.close();
+  // 显示中的卡片被界面重建带走（没人调 close）：下一次定时检查发现位置空了，队首弹出
+  const gone = env.fns.showCornerCard({ title: '被带走' });
+  const qy = env.fns.showCornerCard({ title: 'Y' });
+  gone.el.remove();
+  assert(!gone.isOpen && qy.queued && env.shown().length === 0, '卡片被带走后句柄报未显示，排队的不受影响');
+  env.timer();
+  assert(qy.isOpen && env.shown().length === 1, '定时检查发现位置空了，队首弹出');
+  assert(env.fns.cornerQueueWatch.timer === null, '队列空了收掉定时检查');
+  // onShow：排队期间不调，真正弹出后才调一次
+  const shownOcc = [];
+  const occ2 = env.fns.showCornerCard({ title: '占位2', onShow: (c2) => shownOcc.push(c2) });
+  assert(occ2.queued && shownOcc.length === 0, '排队期间不调 onShow');
+  qy.close();
+  assert(occ2.isOpen && shownOcc.length === 1 && shownOcc[0] === occ2, '弹出后才调 onShow');
+  occ2.close();
+  // 位置写错按右下角处理：标记和样式都按 br，占位判断才对得上；其他位置不交避让函数
+  const bad = env.fns.showCornerCard({ title: 'P', position: 'nope' });
+  assert(bad.isOpen && bad.el.getAttribute('data-zcodepro-corner') === 'br'
+    && String(bad.el.getAttribute('style')).includes('right:16px;bottom:16px;'), '位置写错按右下角处理');
+  const bad2 = env.fns.showCornerCard({ title: 'P2', position: 'nope' });
+  assert(bad2.queued, '位置写错的卡片也按右下角算占位，不会叠上去');
+  bad2.close();
+  bad.close();
+  const keptBefore = env.kept.length;
+  const tl = env.fns.showCornerCard({ title: 'TL', position: 'tl' });
+  assert(tl.el.getAttribute('data-zcodepro-corner') === 'tl' && env.kept.length === keptBefore,
+    '非右下角的卡片不交避让输入框的函数');
+});
+
+// 8. 卡死卡改用 showCornerCard（auto-continue.js showNextStuckCard）：这里只拼标题、
+// 说明和三个按钮；句柄显示中或排队中时不重复弹，句柄失效（被界面重建带走）才再弹。
+// 按钮行为：跳转后卡片留着；继续启动失败时恢复按钮、改说明；启动成功或点“知道了”才关
+run('showNextStuckCard 改用 showCornerCard', async () => {
+  const acSrc2 = readSrc('../src/inject/features/auto-continue.js');
+  const acMask2 = makeMask(acSrc2);
+  const dequeueSrc = extractBinding(acSrc2, 'dequeueStuck', acMask2);
+  const closeSrc = extractBinding(acSrc2, 'closeStuckCard', acMask2);
+  const kindSrc = extractBinding(acSrc2, 'kindLabel', acMask2);
+  const descSrc = extractBinding(acSrc2, 'stuckDesc', acMask2);
+  const showSrc = extractBinding(acSrc2, 'showNextStuckCard', acMask2);
+  if (![dequeueSrc, closeSrc, kindSrc, descSrc, showSrc].every(Boolean)) { assert(false, '截取卡死卡相关函数失败'); return; }
+  const L = {
+    acCardKindSubagent: '子代理', acCardKindTurn: '主轮', acCardKindTerminal: '终端',
+    acCardKindSep: '/', acCardMore: '（还有{n}）', acCardFailedTitle: '回合失败',
+    acCardFailedDesc: '任务{title}：{mins}分钟前失败（{msg}）',
+    acCardStuckDesc: '任务{title}：{parts}。点知道了即可。', acCardPartSep: '；',
+    acCardTurnStalled: '主轮停了{mins}分钟', acCardSubagentSilent: '子代理{count}个没动静{mins}分钟',
+    acCardTerminalSilent: '终端{count}个没回报{mins}分钟', acCardJump: '跳转任务', acCardContinue: '继续',
+    acCardDismiss: '知道了', acCardContinueStartFailed: '续接启动失败：', acCardHeadlessFailed: '无头续接启动失败',
+  };
+  // 假 showCornerCard：记下收到的内容，返回可手动置为“显示中/排队中”的假句柄
+  const mkEnv = () => {
+    const calls = [];
+    const mkHandle = (spec) => ({
+      spec, queued: false, open: false, closed: 0, descs: [],
+      get isOpen() { return this.open; },
+      close() { this.closed += 1; this.queued = false; this.open = false; },
+      setDesc(text) { this.descs.push(text); },
+    });
+    const env = { calls, jumps: [], rescue: async () => true, rpcRes: { ok: true } };
+    env.fns = new Function(
+      't', 'taskTitle', 'showCornerCard', 'switchToTask', 'getConfig', 'rpc', 'continueTextFor', 'errText',
+      'rescueStuck', 'setTimeout', 'pruneStuckQueue', 'DEFAULTS',
+      ['let stuckCard = null;', 'let stuckQueue = [];',
+        dequeueSrc, closeSrc, kindSrc, descSrc, showSrc,
+        'return { showNextStuckCard, setQueue: (q) => { stuckQueue = q; }, getCard: () => stuckCard };',
+      ].join('\n'),
+    )(
+      () => L, () => '任务T',
+      (spec) => { const hd = mkHandle(spec); calls.push(hd); return hd; },
+      (sid) => env.jumps.push(sid),
+      async () => ({}), () => env.rpcRes, () => '继续', (r) => (r && r.error) || '',
+      (task) => env.rescue(task), () => {}, () => {}, { stuckAfterMin: 10 },
+    );
+    return env;
+  };
+  const flush = () => new Promise((r) => setTimeout(r, 0));
+  const TASK = { kinds: ['terminal'], tasks: [{ taskId: 't1' }], ageSec: 600, sessionId: 's1', taskIds: ['t1'] };
+  // 队列空：不弹
+  let env = mkEnv();
+  env.fns.showNextStuckCard();
+  assert(env.calls.length === 0, '队列空时不弹卡片');
+  // 给 showCornerCard 的内容：固定 key、不画 × 和图标、标题带队列里还有几张、三个按钮
+  env.fns.setQueue([{ ...TASK }, { ...TASK, sessionId: 's2' }]);
+  env.fns.showNextStuckCard();
+  const spec = env.calls[0] && env.calls[0].spec;
+  assert(env.calls.length === 1 && spec && spec.key === 'stuck' && spec.closable === false && spec.kind === 'plain',
+    '卡死卡的内容交给 showCornerCard：固定 key，不画 × 和图标');
+  assert(spec.title === '终端（还有1）' && spec.desc === '任务任务T：终端1个没回报10分钟。点知道了即可。', '标题和说明按任务拼出来');
+  assert(spec.actions.length === 3 && spec.actions.map((x) => x.label).join(',') === '跳转任务,继续,知道了' && spec.actions[1].primary === true,
+    '三个按钮，继续是主按钮');
+  // 句柄显示中或排队中：不重复弹
+  const handle = env.fns.getCard();
+  handle.open = true;
+  env.fns.showNextStuckCard();
+  handle.open = false;
+  handle.queued = true;
+  env.fns.showNextStuckCard();
+  assert(env.calls.length === 1, '句柄显示中或排队中时不重复弹');
+  // 句柄失效（界面重建把卡片带走了）：再弹一张
+  handle.queued = false;
+  env.fns.showNextStuckCard();
+  assert(env.calls.length === 2, '句柄失效后重新弹');
+  // 跳转任务：切到任务所在会话，卡片留着
+  const h2 = env.fns.getCard();
+  const spec2 = env.calls[1].spec;
+  spec2.actions[0].onClick();
+  assert(env.jumps[0] === 's1' && h2.closed === 0, '跳转任务后卡片留着');
+  // 继续：救援启动失败时恢复按钮、改说明，卡片不关
+  env.rescue = async () => false;
+  const btn = { disabled: false };
+  spec2.actions[1].onClick(h2, btn);
+  await flush();
+  assert(btn.disabled === false && h2.descs[0] === L.acCardHeadlessFailed && h2.closed === 0, '继续启动失败：恢复按钮、改说明，卡片不关');
+  // 继续：救援启动成功，任务出队、卡片关掉
+  env.rescue = async () => true;
+  spec2.actions[1].onClick(h2, btn);
+  await flush();
+  assert(h2.closed === 1 && env.fns.getCard() === null, '继续启动成功后关卡片');
+  // 知道了：任务出队、卡片关掉
+  env = mkEnv();
+  env.fns.setQueue([{ ...TASK }]);
+  env.fns.showNextStuckCard();
+  const h3 = env.fns.getCard();
+  env.calls[0].spec.actions[2].onClick();
+  assert(h3.closed === 1 && env.fns.getCard() === null, '点知道了后关卡片');
+  // 回合失败的会话：继续走无头续接；启动失败时把报错写进说明
+  env.fns.setQueue([{ ...TASK, failedMsg: 'boom', failedAt: 1 }]);
+  env.fns.showNextStuckCard();
+  const spec4 = env.calls[1].spec;
+  assert(spec4.title === '回合失败' && spec4.desc === '任务任务T：10分钟前失败（boom）', '回合失败的卡片标题和说明');
+  env.rpcRes = { ok: false, error: 'E1' };
+  const h4 = env.fns.getCard();
+  const btn4 = { disabled: false };
+  spec4.actions[1].onClick(h4, btn4);
+  await flush();
+  assert(btn4.disabled === false && h4.descs[0] === '续接启动失败：E1' && h4.closed === 0, '无头续接启动失败：恢复按钮、说明里带报错');
+  env.rpcRes = { ok: true };
+  spec4.actions[1].onClick(h4, btn4);
+  await flush();
+  assert(h4.closed === 1, '无头续接启动成功后关卡片');
+});
+
+// 9. 代理链提示（proxy-chain-notice.js tick）：每种提示只拼内容，弹出统一交给
+// showCornerCard；排队期间不记“已提示”，卡片真正显示出来（onShow）才记；
+// 没有可显示条目的提示不弹卡片、照样记为已提示
+run('proxy-chain-notice tick：显示出来才记已提示', async () => {
+  const src = readSrc('../src/inject/features/proxy-chain-notice.js');
+  const mask = makeMask(src);
+  const parts = ['listSep', 'MAX_AGE_MS', 'fresh', 'cardAutoUnchecked', 'cardMigration', 'cardOf', 'cardHealth',
+    'cardTitleGen', 'cardToolName', 'KINDS', 'markSeen', 'tick'].map((n) => extractBinding(src, n, mask));
+  if (!parts.every(Boolean)) { assert(false, '截取代理链提示相关函数失败'); return; }
+  const L = {
+    noticeTitleGenSession: '会话', noticeTitleGenItem: '{provider}/{model}：{error}', noticeTitleGenTitle: '起名失败',
+    noticeTitleGenDesc: '说明', noticeTitleGenHow: '怎么办', noticeTitleGenGo: '去设置',
+  };
+  const now = new Date().toISOString();
+  const res = { ok: true, health: { at: now, items: [] }, titleGen: { at: now, providerName: 'P', model: 'M', error: 'E' } };
+  const store = new Map();
+  const shown = [];
+  const fns = new Function('getConfig', 'isCjkLocale', 'rpc', 't', 'openSettingsDialog', 'showCornerCard', 'storeGet', 'storeSet',
+    ['const shownBy = {};', ...parts, 'return { tick };'].join('\n'))(
+    async () => ({}), () => false, async () => res, () => L, () => {},
+    (spec) => { shown.push(spec); return { close() {} }; },
+    (k) => store.get(k) || '', (k, v) => store.set(k, String(v)),
+  );
+  await fns.tick();
+  assert(shown.length === 0 && store.get('zcodeproProxyHealthNoticeSeen') === now, '没有条目的巡检提示不弹卡片，照样记为已提示');
+  await fns.tick();
+  assert(shown.length === 1 && shown[0].key === 'titleGen' && shown[0].kind === 'error'
+    && typeof shown[0].onShow === 'function', '任务名提示交给 showCornerCard，带固定的 key 和 onShow');
+  await fns.tick();
+  assert(shown.length === 2 && !store.get('zcodeproTitleGenNoticeSeen'), '排队期间（onShow 没调）不记已提示，下一轮再交一次');
+  shown[1].onShow();
+  await fns.tick();
+  assert(shown.length === 2 && store.get('zcodeproTitleGenNoticeSeen') === now, '显示出来后才记已提示，之后不再弹');
+});
+
+// 10. headroom 登记提示（hr-notice.js tick）：同第 9 节，显示出来才记“已提示”
+run('hr-notice tick：显示出来才记已提示', async () => {
+  const src = readSrc('../src/inject/features/hr-notice.js');
+  const mask = makeMask(src);
+  const parts = ['MAX_AGE_FIXED_MS', 'MAX_AGE_PENDING_MS', 'LAUNCH_KEY', 'SEEN_KEY', 'readStore', 'writeStore',
+    'alreadyShownThisLaunch', 'cardOf', 'tick'].map((n) => extractBinding(src, n, mask));
+  if (!parts.every(Boolean)) { assert(false, '截取 headroom 登记提示相关函数失败'); return; }
+  const local = new Map();
+  const session = new Map();
+  const notice = { at: new Date().toISOString(), fixed: [], pending: [{ name: 'S1' }] };
+  const shown = [];
+  const fns = new Function('getConfig', 'rpc', 'showCornerCard', 'localStorage', 'sessionStorage',
+    ['let shownAt = null;', 'let shownThisLaunch = false;', ...parts, 'return { tick };'].join('\n'))(
+    async () => ({}), async () => ({ ok: true, notice }),
+    (spec) => { shown.push(spec); return { close() {} }; },
+    { getItem: (k) => (local.has(k) ? local.get(k) : null), setItem: (k, v) => local.set(k, String(v)) },
+    { getItem: (k) => (session.has(k) ? session.get(k) : null), setItem: (k, v) => session.set(k, String(v)) },
+  );
+  await fns.tick();
+  assert(shown.length === 1 && shown[0].key === 'hr-notice' && shown[0].kind === 'warning'
+    && typeof shown[0].onShow === 'function', '登记提示交给 showCornerCard，带固定的 key 和 onShow');
+  assert(!local.get('zcodeproHrNoticeShownAt') && !session.get('zcodeproHrNoticeSeen'), '排队期间不记已提示');
+  await fns.tick();
+  assert(shown.length === 2, '还没显示出来时下一轮再交一次');
+  shown[1].onShow();
+  assert(session.get('zcodeproHrNoticeSeen') === notice.at && !!local.get('zcodeproHrNoticeShownAt'), '显示出来后才记已提示');
+  await fns.tick();
+  assert(shown.length === 2, '记过之后不再弹');
 });
 
 await Promise.all(pendingRuns);
