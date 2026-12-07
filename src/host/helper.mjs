@@ -12,6 +12,7 @@ import { basename, delimiter, dirname, isAbsolute, join, resolve, sep } from 'no
 import { homedir, tmpdir, userInfo } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { readSettings, remapSettingsPathsAtomic, isProjectOpenInTabs } from './settings.mjs';
+import { sanitizeAutoContinueConfig, migrateAutoContinueConfig, AUTO_CONTINUE_RHYTHMS } from './auto-continue-config.mjs';
 import { taskIndexPath, probeTaskIndexWritable, remapTaskIndexPaths, taskIndexDriverAvailable, listOverriddenTitles, listTaskWorkspaceMap, listTaskStatuses, listSessionsActivity, listSessionsTrace, listSessionModelUsage, listSessionTurnUsage, listSubagentChildrenActivity, listSessionAncestors, listWorkspaceSubagentActivity, listProjectsUnread, listWorkspaceTaskIds, setTaskTitleIfNotOverridden, setCustomSessionTitle, isTaskTitleOverridden, reconcileCustomTitles, getTaskProviderModel, listVirtualProjects, countTasks, readRecentQa } from './taskIndex.mjs';
 import { pickFolderSystem } from './pickFolder.mjs';
 import { reorderTasks } from './taskOrder.mjs';
@@ -47,9 +48,20 @@ function defaultVisionFile() {
   return join(homedir(), '.zcode', 'zcode-vision.json');
 }
 
-// 自动继续（回合失败/截断自动续接）的配置：设置页“自动继续”标签读写此文件
+// 自动继续（回合失败/截断自动续接）的配置：设置页“自动继续”标签读写此文件。
+// 走 resolveDataRootDir()（认 ZCODE_DATA_BASE_DIR）：数据根迁走时配置跟着走，
+// 测试也能用假家目录隔离——用 homedir() 的话测试会写到真实 ~/.zcode
 function defaultAutoContinueFile() {
-  return join(homedir(), '.zcode', 'auto-continue.json');
+  return join(resolveDataRootDir(), 'auto-continue.json');
+}
+// 自动继续的运行时状态（按会话的连续失败次数、每小时总量窗口）：与配置分开放，
+// 配置是人手动改的，状态是程序写的
+function defaultAutoContinueStateFile() {
+  return join(resolveDataRootDir(), 'auto-continue-state.json');
+}
+// 自动继续的记录（最近 200 条，含跳过原因）：排查“为什么它没动”用
+function defaultAutoContinueLogFile() {
+  return join(resolveDataRootDir(), 'auto-continue-log.json');
 }
 
 // rtk 插件的状态目录（钩子按 ${RTK_DIR:-~/.zcode-rtk} 解析，这里保持一致）
@@ -2549,7 +2561,7 @@ let titleGenLogRotated = false;
 // 任务名生成失败的右下角提示（页面轮询到后弹卡片，见 proxy-chain-notice.js）。
 // 同一个失败（供应商 + 模型 + 报错）24 小时内只写一次，之后还在失败就再提醒一次。
 // 返回这次有没有写（导出以便测试）
-export function noteTitleGenFailure(state, dataRoot, { providerId = '', providerName = '', model = '', error = '' } = {}) {
+export function noteTitleGenFailure(state, dataRoot, { sessId = '', providerId = '', providerName = '', model = '', error = '' } = {}) {
   const errText = titleGenErrorText(String(error || ''));
   const key = `${String(providerId || '')}|${String(model || '')}|${errText.slice(0, 200)}`;
   if (!dataRoot) return false;
@@ -2560,6 +2572,7 @@ export function noteTitleGenFailure(state, dataRoot, { providerId = '', provider
       at: new Date().toISOString(),
       kind: 'title-gen',
       key,
+      sessId: String(sessId || ''),
       providerId: String(providerId || ''),
       providerName: String(providerName || ''),
       model: String(model || ''),
@@ -2567,6 +2580,18 @@ export function noteTitleGenFailure(state, dataRoot, { providerId = '', provider
     });
     return true;
   } catch { return false; }
+}
+
+// 起名后来成功了（重试、或用户点了手动重命名），先前写下的失败提示就不再成立，删掉它，
+// 免得卡片在不存在的失败上弹出来。只删这个会话自己写的那份：提示文件是全局单份，
+// 别的会话的失败不能连带清掉。返回有没有删（导出以便测试）
+export function clearTitleGenFailure(dataRoot, sessId) {
+  if (!dataRoot || !sessId) return false;
+  const file = join(dataRoot, 'title-gen-notice.json');
+  let prev;
+  try { prev = readJsonFile(file); } catch { return false; }
+  if (!prev || prev.kind !== 'title-gen' || prev.sessId !== sessId) return false;
+  try { unlinkSync(file); return true; } catch { return false; }
 }
 
 // 报错原文形如“HTTP 400 [model=x]: {"error":{"message":"…"}}”：状态那一段留着，
@@ -3735,15 +3760,20 @@ export function startHelper({ port, token, dataRoot, state, agentsFile = default
           title = await generateTitleWith(cfg, text, dataRoot, sessId, loc);
         } catch (err) {
           titleGenLog(dataRoot, `generate-failed sess=${sessId.slice(0, 13)} err=${err?.message || err}`);
-          // 设置面板的“测试”按钮失败不弹卡片（面板自己会显示报错）；自动起名失败才弹
-          if (body?.test !== true) {
+          // 设置面板的“测试”按钮失败不弹卡片（面板自己会显示报错）；自动起名失败才弹。
+          // 注入侧还有重试（见 title-gen.js），中途那几次带 report:false：失败了不弹卡，
+          // 免得卡片在随后一次就成功了的情况下仍留在右下角
+          if (body?.test !== true && body?.report !== false) {
             noteTitleGenFailure(state, dataRoot, {
+              sessId,
               providerId: cfg.provider, model: cfg.model,
               providerName: titleGenProviderName(cfg.provider), error: String(err?.message || err),
             });
           }
           throw err; // 交给外层统一 500
         }
+        // 这次起来了：本会话先前写下的失败提示已经不成立，删掉
+        clearTitleGenFailure(dataRoot, sessId);
         let written = false;
         let store = ''; // CLI 会话库写入结果：'' 成功 | skipped 原因 | 'error'
         if (sessId && body.test !== true) {
@@ -3969,6 +3999,8 @@ export function startHelper({ port, token, dataRoot, state, agentsFile = default
           json(res, 500, { ok: false, code: r.error.code || 'index-error', error: r.error.message });
           return;
         }
+        // 手动重命名成功了：这个会话的失败提示同样不成立
+        clearTitleGenFailure(dataRoot, sessId);
         json(res, 200, { ok: true, title, written: r.written, store: r.store });
         return;
       }
@@ -4024,26 +4056,6 @@ export function startHelper({ port, token, dataRoot, state, agentsFile = default
         json(res, 200, { ok: true, config: cfg });
         return;
       }
-      // auto-continue 配置已知键按类型收窄（文件缺失/键非法 → 跳过该项，由消费方回默认）
-      function sanitizeAutoContinueConfig(raw) {
-        const out = {};
-        if (typeof raw.enabled === 'boolean') out.enabled = raw.enabled;
-        if (typeof raw.continueText === 'string') out.continueText = raw.continueText.slice(0, 2000);
-        if (raw.maxRetries !== undefined) out.maxRetries = clampInt(raw.maxRetries, 1, 50, 10);
-        // 递增倍数允许小数（1.3），不允许小于 1：1 = 不递增
-        if (raw.continueDelayFactor !== undefined) {
-          const f = typeof raw.continueDelayFactor === 'number' ? raw.continueDelayFactor : Number(raw.continueDelayFactor);
-          out.continueDelayFactor = Number.isFinite(f) ? Math.min(10, Math.max(1, Math.round(f * 100) / 100)) : 1.3;
-        }
-        if (raw.continueDelaySec !== undefined) out.continueDelaySec = clampInt(raw.continueDelaySec, 0, 3600, 120);
-        if (raw.stuckAfterMin !== undefined) out.stuckAfterMin = clampInt(raw.stuckAfterMin, 5, 720, 30);
-        if (raw.failedAfterMin !== undefined) out.failedAfterMin = clampInt(raw.failedAfterMin, 1, 60, 3);
-        if (typeof raw.failedAutoFix === 'boolean') out.failedAutoFix = raw.failedAutoFix;
-        for (const key of ['permanentPatterns', 'transientPatterns']) {
-          if (Array.isArray(raw[key])) out[key] = raw[key].filter((x) => typeof x === 'string').slice(0, 200);
-        }
-        return out;
-      }
       // 悬空任务扫描：识别三类卡死——
       // 终端：background_task.tracking.started 后一直等不到 terminal（只认 exec_*；
       //   agent_* 从不发 terminal，按 spawned/completed 单独配对）。
@@ -4056,12 +4068,16 @@ export function startHelper({ port, token, dataRoot, state, agentsFile = default
       // 由前端按配置判断。按本地日期命名的当天与前一天两份日志都扫（跨天起步的
       // 任务在昨天那份里）。
       function findStuckTasks() {
-        const dir = join(homedir(), '.zcode', 'cli', 'log');
+        // 跟数据根走（认 ZCODE_DATA_BASE_DIR）：数据根迁走时日志在那边，
+        // 用 homedir() 会去扫真实 ~/.zcode，既扫错地方又让测试无法隔离
+        const dir = join(resolveDataRootDir(), 'cli', 'log');
         const openTasks = new Map(); // exec taskId -> { taskId, sessionId, startedAt }
         const openTurns = new Map(); // `${sessionId}|${turnId}` -> { turnId, sessionId, startedAt }
         const openSubs = new Map(); // agentId -> { agentId, sessionId, startedAt }
         const lastEvent = new Map(); // sessionId -> { ts, name, toolName }
         const turnFailed = new Map(); // sessionId -> 最近一次 turn.failed（附失败消息）
+        const lastTurnOutcome = new Map(); // sessionId -> 最近一次回合结束的形态（completed / failed）
+        const lastTurnStart = new Map(); // sessionId -> 最近一次 turn.started 的时间
         const lastFailMsg = new Map(); // sessionId -> 最近一次请求失败的 statusMessage
         const lastStopMark = new Map(); // sessionId -> 最近一次 v4.stop.* 事件时间（用户点停的痕迹）
         const now = Date.now();
@@ -4112,6 +4128,9 @@ export function startHelper({ port, token, dataRoot, state, agentsFile = default
             if (line.includes('"event":"turn.started"') || line.includes('"event":"turn.completed"') || line.includes('"event":"turn.failed"') || line.includes('"event":"model.request.failed"')) {
               const p = parse();
               const turnId = p?.turnId || p?.context?.turnId;
+              if (evName === 'turn.started' && sid && (!lastTurnStart.has(sid) || ts > lastTurnStart.get(sid))) {
+                lastTurnStart.set(sid, ts);
+              }
               if (evName === 'turn.started' && sid && turnId) {
                 openTurns.set(`${sid}|${turnId}`, { turnId, sessionId: sid, startedAt: ts });
               } else if (evName === 'turn.completed' || evName === 'turn.failed') {
@@ -4126,6 +4145,15 @@ export function startHelper({ port, token, dataRoot, state, agentsFile = default
                   const stopped = lastStopMark.has(sid)
                     && Date.parse(ts) - lastStopMark.get(sid) <= 10_000;
                   turnFailed.set(sid, { sessionId: sid, failedAt: ts, message: lastFailMsg.get(sid) || '', stopped });
+                  lastTurnOutcome.set(sid, { outcome: 'failed', ts });
+                } else if (evName === 'turn.completed' && sid) {
+                  // 会话正常跑完一个回合：连续失败次数在调用方据此归零；
+                  // 同时把这条失败从「待救」里删掉——不删的话，一个会话只要历史上失败过
+                  // 一次，之后跑到天亮都会被当成「还没续上」，既弹假卡片又往已恢复的会话里
+                  // 多插一次续接（实测：07:46 失败后 3 毫秒就重开了新回合，11 小时后的扫描
+                  // 仍然把它当待救，发出了一次多余的「继续」）
+                  turnFailed.delete(sid);
+                  lastTurnOutcome.set(sid, { outcome: 'completed', ts });
                 }
               } else if (evName === 'model.request.failed' && sid && p?.context?.statusMessage) {
                 lastFailMsg.set(sid, String(p.context.statusMessage));
@@ -4162,22 +4190,35 @@ export function startHelper({ port, token, dataRoot, state, agentsFile = default
           if (busySessions.has(t.sessionId)) continue;
           addStuck('turn', { ...t, taskId: `turn:${t.turnId}` });
         }
-        // 失败会话：turn.failed 之后该会话再无实质动静（横幅规则、人工都没把它续上）。
+        // 失败会话：turn.failed 之后该会话没有再继续的样子，交给注入层按续接节奏判断。
         // 覆盖桌面当前视图之外的会话（手机端/后台的 v4 会话在界面里看不到横幅）。
-        // 静默判定留 60 秒宽限：失败瞬间会跟一大串清理事件（mcp 连接释放、生命周期
-        // 变更，实测能到 50+ 条、持续约 1 秒），把它们当“会话在动”会让这类失败永远
-        // 不进待救清单；用户点停的（stopped）不救。
+        // 这里只做两件事：算「失败距今多久」与「最后一条事件距今多久」，安静够不够久
+        // 由调用方按续接节奏（快/标准/保守/自定义）判——之前用「失败后 60 秒内不许有
+        // 事件」一刀切，遇到失败后晚到一条清理事件（实测 MCP 连接释放晚 5 分钟）就把
+        // 这次失败永久丢掉，等待参数调多小都没用。用户点停的（stopped）不救。
+        // 不按“失败距今多久”筛（2026-12-06 去掉了原来的 12 小时限制）：下午失败的会话
+        // 隔夜重启后仍要被接手。能找到多早的失败由上面读的日志决定：当天和前一天两份。
+        // 失败时间比现在还晚的（时钟回拨才会出现）不算
         const failed = [];
         for (const f of turnFailed.values()) {
           if (f.stopped) continue;
           const ageSec = Math.round((now - Date.parse(f.failedAt)) / 1000);
-          const last = lastEvent.get(f.sessionId)?.ts || f.failedAt;
-          const quietMs = Date.parse(last) - Date.parse(f.failedAt);
-          if (ageSec > 0 && ageSec < 12 * 3600 && quietMs <= 60_000) failed.push({ ...f, ageSec });
+          const lastTs = Date.parse(lastEvent.get(f.sessionId)?.ts || f.failedAt);
+          const quietSec = Math.max(0, Math.round((now - lastTs) / 1000));
+          if (ageSec > 0) failed.push({ ...f, ageSec, quietSec });
         }
         return {
           tasks: out.sort((a, b) => b.ageSec - a.ageSec),
           failed: failed.sort((a, b) => b.ageSec - a.ageSec),
+          // 最近跑完回合的会话：调用方据此把「连续失败次数」归零（会话好了就翻篇）
+          completed: [...lastTurnOutcome.entries()]
+            .filter(([, v]) => v.outcome === 'completed' && now - Date.parse(v.ts) < 12 * 3600 * 1000)
+            .map(([sessionId, v]) => ({ sessionId, completedAt: v.ts })),
+          // 最近起过回合的会话及最后一次 turn.started 的时间：调用方据此区分
+          // “续接发出后会话跑了回合（还在跑或已结束）”和“一个回合都没跑”
+          started: [...lastTurnStart.entries()]
+            .filter(([, ts]) => now - Date.parse(ts) < 12 * 3600 * 1000)
+            .map(([sessionId, startedAt]) => ({ sessionId, startedAt })),
         };
       }
       // 会话当前的权限模式存在会话库的 runtime/execution_state 条目里（切模式时原地
@@ -4205,6 +4246,66 @@ export function startHelper({ port, token, dataRoot, state, agentsFile = default
           return null;
         }
       }
+      // 会话当前选的模型。无头续接要读它：会话如果选的是 Start Plan
+      //（providerId 形如 account:bigmodel-start-plan），无头进程解析不到这个 provider
+      //——它的账号清单只认个人套餐（individual-coding-plan），Start Plan 只存在于桌面的
+      // 登录态里；CLI 报 provider-not-found 后静默退出，连 turn.started 都发不出来
+      //（2026-12-05 实测：进程启动、恢复会话、关掉 24 个 MCP、退出，全程无回合事件）。
+      // 所以这种会话不启动无头续接，直接把原因和办法告诉调用方。
+      async function readSessionModelSelection(sessionId) {
+        try {
+          const dbFile = join(resolveDataRootDir(), 'cli', 'db', 'db.sqlite');
+          if (!existsSync(dbFile)) return null;
+          const { DatabaseSync } = await import('node:sqlite');
+          const db = new DatabaseSync(dbFile, { readOnly: true, timeout: 2000 });
+          try {
+            const row = db
+              .prepare(
+                "select id, data from session_entry where session_id = ? and type = 'runtime/model_selection' order by time_created desc limit 1",
+              )
+              .get(sessionId);
+            if (!row || !row.data) return null;
+            const parsed = JSON.parse(row.data);
+            const sel = parsed && parsed.modelSelection;
+            if (!sel || typeof sel.providerId !== 'string') return null;
+            return { entryId: row.id, data: parsed, providerId: sel.providerId, modelId: sel.modelId || '' };
+          } finally {
+            db.close();
+          }
+        } catch {
+          return null;
+        }
+      }
+      // 按会话当前选的供应商把会话分两类，一次读库两份清单都算出来：
+      // - unlimited：不受次数上限约束。Start Plan 这类套餐按量计费、繁忙时只是瞬时
+      //   429（实测 GLM-5.4/5.3/5.3-Flash 都可能返回 1005 余额不足或 rate_limited），
+      //   次数上限会让它停在半路；免费额度的 BigModel 同样会反复“模型繁忙”。
+      // - inPage：只能在会话窗口里续接。无头进程的供应商清单里没有 Start Plan
+      //  （原因见 readSessionModelSelection 上面的说明），另起进程一个回合都不跑，
+      //   只能由注入层在当前打开的会话里替用户发“继续”
+      async function readProviderSessions(sessionIds) {
+        const out = { unlimited: [], inPage: [] };
+        if (!Array.isArray(sessionIds) || !sessionIds.length) return out;
+        for (const sid of sessionIds) {
+          const sel = await readSessionModelSelection(sid);
+          if (!sel) continue;
+          if (isUnlimitedProvider(sel.providerId)) out.unlimited.push(sid);
+          if (isInPageOnlyProvider(sel.providerId)) out.inPage.push(sid);
+        }
+        return out;
+      }
+      // 供应商是否属于「不限次数」：Start Plan（账号型 / builtin 型）
+      // 与 BigModel 免费档（builtin:bigmodel，apiKey 为空但走登录态）
+      function isUnlimitedProvider(providerId) {
+        const id = String(providerId || '');
+        if (/start-plan/.test(id)) return true;
+        if (id === 'builtin:bigmodel' || id === 'account:bigmodel') return true;
+        return false;
+      }
+      // 供应商是否只能在会话窗口里续接：Start Plan（账号型 / builtin 型）
+      function isInPageOnlyProvider(providerId) {
+        return /^(account|builtin):.*start-plan/.test(String(providerId || ''));
+      }
       // —— 自动继续：设置弹窗“自动继续”标签页读写 ~/.zcode/auto-continue.json
       //    （回合失败/截断自动续接的开关与文案）——
       if (req.method === 'GET' && url.pathname === '/auto-continue') {
@@ -4214,7 +4315,16 @@ export function startHelper({ port, token, dataRoot, state, agentsFile = default
           json(res, 500, { ok: false, code: 'ac-read', error: 'auto-continue.json 不是合法 JSON' });
           return;
         }
-        json(res, 200, { ok: true, config: parsed, file });
+        // 读取时顺手迁移旧键：老版本存的参数换算成自定义档，迁移结果落盘（改前留 .bak），
+        // 界面拿到的永远是当前结构
+        const { cfg, changed } = migrateAutoContinueConfig(parsed || {});
+        if (changed) {
+          try {
+            if (existsSync(file)) copyFileSync(file, file + '.bak');
+            writeFileSync(file, JSON.stringify(cfg, null, 2) + '\n', 'utf-8');
+          } catch { /* 迁移写盘失败不影响本次读取；下次 GET 再试 */ }
+        }
+        json(res, 200, { ok: true, config: cfg, file, rhythms: AUTO_CONTINUE_RHYTHMS });
         return;
       }
       if (req.method === 'POST' && url.pathname === '/auto-continue') {
@@ -4226,8 +4336,20 @@ export function startHelper({ port, token, dataRoot, state, agentsFile = default
         }
         try {
           const file = defaultAutoContinueFile();
-          // 已知键按类型收窄后与磁盘旧配置合并（面板不认识的键不动）
-          const merged = { ...(readJsonFile(file) || {}), ...sanitizeAutoContinueConfig(cfg) };
+          // 只保留白名单内的已知键：旧键（maxRetries 等）不跟着回写，写一次就清干净。
+          // 合并规则：先各自收窄、再合并——请求体里的非法值（如 rhythm: 'bogus'）收窄后
+          // 整个丢掉，于是回落到磁盘上的旧值，而不是「请求体覆盖旧值 → 收窄丢弃 →
+          // 该键变成没有」，把用户原来的设置悄悄清掉。
+          // custom 是嵌套对象，单独逐字段合并，否则只改倍数的请求会把起步等待一起冲掉
+          const disk = sanitizeAutoContinueConfig(readJsonFile(file) || {});
+          const patch = sanitizeAutoContinueConfig(cfg);
+          const merged = { ...disk, ...patch };
+          if (disk.custom || patch.custom) {
+            merged.custom = {
+              startSec: patch.custom?.startSec ?? disk.custom?.startSec ?? 120,
+              factor: patch.custom?.factor ?? disk.custom?.factor ?? 1.3,
+            };
+          }
           const tmp = file + '.tmp';
           writeFileSync(tmp, JSON.stringify(merged, null, 2) + '\n', 'utf-8');
           renameSync(tmp, file);
@@ -4238,11 +4360,154 @@ export function startHelper({ port, token, dataRoot, state, agentsFile = default
         json(res, 200, { ok: true, config: cfg });
         return;
       }
+      // —— auto-continue 续接记录：宿主持久化（注入层每轮扫描都会问一次），
+      //    GET 返回最近 20 条，POST 追加一条（含跳过原因），DELETE 清空 ——
+      if (url.pathname === '/ac-log') {
+        const file = defaultAutoContinueLogFile();
+        if (req.method === 'GET') {
+          const list = readJsonFile(file);
+          json(res, 200, { ok: true, entries: Array.isArray(list) ? list.slice(-20).reverse() : [] });
+          return;
+        }
+        if (req.method === 'DELETE') {
+          try { writeFileSync(file, '[]\n', 'utf-8'); } catch (err2) {
+            json(res, 500, { ok: false, code: 'ac-log-write', error: '清空记录失败: ' + (err2?.message || err2) });
+            return;
+          }
+          json(res, 200, { ok: true });
+          return;
+        }
+        if (req.method === 'POST') {
+          const body = await readBody(req);
+          const entry = body?.entry;
+          if (!entry || typeof entry !== 'object') {
+            json(res, 400, { ok: false, code: 'ac-log-invalid', error: '缺少 entry 对象' });
+            return;
+          }
+          const clean = {
+            at: typeof entry.at === 'string' ? entry.at.slice(0, 32) : new Date().toISOString(),
+            sessionId: typeof entry.sessionId === 'string' ? entry.sessionId.slice(0, 80) : '',
+            kind: typeof entry.kind === 'string' ? entry.kind.slice(0, 24) : '',
+            path: typeof entry.path === 'string' ? entry.path.slice(0, 24) : '',
+            result: typeof entry.result === 'string' ? entry.result.slice(0, 200) : '',
+          };
+          try {
+            const old = readJsonFile(file);
+            const list = Array.isArray(old) ? old : [];
+            list.push(clean);
+            // 滚动保留最后 200 条：只留最近的两三天，不无限长
+            const trimmed = list.slice(-200);
+            writeFileSync(file, JSON.stringify(trimmed, null, 2) + '\n', 'utf-8');
+          } catch (err2) {
+            json(res, 500, { ok: false, code: 'ac-log-write', error: '写入记录失败: ' + (err2?.message || err2) });
+            return;
+          }
+          json(res, 200, { ok: true });
+          return;
+        }
+      }
+      // —— auto-continue 运行时状态：按会话记连续失败次数、最后一次续接时间；
+      //    另记全局每小时续接时间戳（总量上限 20 次/小时）。注入层与宿主都读写 ——
+      if (url.pathname === '/ac-state') {
+        const file = defaultAutoContinueStateFile();
+        if (req.method === 'GET') {
+          const st = readJsonFile(file);
+          const sessions = st && typeof st.sessions === 'object' && st.sessions ? st.sessions : {};
+          const hourAgo = Date.now() - 3600 * 1000;
+          const stamps = (Array.isArray(st?.stamps) ? st.stamps : []).filter((t) => typeof t === 'number' && t >= hourAgo);
+          // 不间断续接：部分供应商（Start Plan / 免费额度的 BigModel）在“模型繁忙”
+          // 这类瞬时错误上会反复失败，次数上限只会让它停在半路。这里按会话当前选的
+          // 供应商判定，命中就把 unlimited 标志带给注入层，由它跳过次数/每小时上限。
+          // 判定只认供应商，不看错误内容：错误已经在注入层按永久性关键词过滤过一遍。
+          // inPage 是只能在会话窗口里续接的会话（Start Plan），注入层据此不在另起的
+          // 进程里发，改为在当前打开的会话里发。两张清单只列状态文件里已有记录的会话。
+          // 窗口内续接的会话不看上面的 unlimited：注入层按失败原因判定，只有繁忙类失败
+          // 才不计次数，其它失败照常计次数
+          let unlimitedSessions = [];
+          let inPageSessions = [];
+          try {
+            ({ unlimited: unlimitedSessions, inPage: inPageSessions } = await readProviderSessions(Object.keys(sessions)));
+          } catch { /* 判定失败就按普通会话处理 */ }
+          json(res, 200, { ok: true, sessions, stamps, unlimited: unlimitedSessions, inPage: inPageSessions });
+          return;
+        }
+        if (req.method === 'POST') {
+          const body = await readBody(req);
+          const op = body?.op;
+          let st = readJsonFile(file);
+          if (!st || typeof st !== 'object') st = {};
+          if (!st.sessions || typeof st.sessions !== 'object') st.sessions = {};
+          if (!Array.isArray(st.stamps)) st.stamps = [];
+          const nowMs = Date.now();
+          const sessionId = typeof body?.sessionId === 'string' ? body.sessionId : '';
+          if (!/^(sess_|session_|sess_subagent_)[A-Za-z0-9_-]+$/.test(sessionId) && op !== 'record-send') {
+            json(res, 400, { ok: false, code: 'ac-state-invalid', error: '缺少合法的 sessionId' });
+            return;
+          }
+          if (op === 'record-send') {
+            // 发过一次：该会话连续失败 +1（截断续写另记），同时记一笔全局时间戳。
+            // sentFor 存这次失败的时间戳，同一轮失败不重复发
+            const kind = body?.kind === 'truncation' ? 'truncation' : 'failure';
+            const cur = st.sessions[sessionId] && typeof st.sessions[sessionId] === 'object' ? st.sessions[sessionId] : {};
+            const rec = {
+              failures: Math.max(0, Math.round(Number(cur.failures) || 0)),
+              truncations: Math.max(0, Math.round(Number(cur.truncations) || 0)),
+              lastAt: nowMs,
+              sentFor: typeof body?.failedAt === 'string' ? body.failedAt.slice(0, 40) : cur.sentFor || '',
+            };
+            if (kind === 'truncation') rec.truncations += 1;
+            else rec.failures += 1;
+            st.sessions[sessionId] = rec;
+            st.stamps.push(nowMs);
+          } else if (op === 'reset') {
+            // 该会话正常完成了一个回合：连续失败与截断额度都归零
+            delete st.sessions[sessionId];
+          } else if (op === 'truncation-sent') {
+            const cur = st.sessions[sessionId] && typeof st.sessions[sessionId] === 'object' ? st.sessions[sessionId] : {};
+            st.sessions[sessionId] = {
+              failures: Math.max(0, Math.round(Number(cur.failures) || 0)),
+              truncations: Math.max(0, Math.round(Number(cur.truncations) || 0)) + 1,
+              lastAt: nowMs,
+              sentFor: typeof body?.failedAt === 'string' ? body.failedAt.slice(0, 40) : cur.sentFor || '',
+            };
+          } else {
+            json(res, 400, { ok: false, code: 'ac-state-invalid', error: '未知的 op' });
+            return;
+          }
+          // 清理：条目超过 24 小时不再保留；全局时间戳只留最近一小时
+          const dayAgo = nowMs - 24 * 3600 * 1000;
+          for (const [k, v] of Object.entries(st.sessions)) {
+            if (!v || typeof v !== 'object' || (Number(v.lastAt) || 0) < dayAgo) delete st.sessions[k];
+          }
+          const hourAgo = nowMs - 3600 * 1000;
+          st.stamps = st.stamps.filter((t) => typeof t === 'number' && t >= hourAgo);
+          try {
+            const tmp = file + '.tmp';
+            writeFileSync(tmp, JSON.stringify(st, null, 2) + '\n', 'utf-8');
+            renameSync(tmp, file);
+          } catch (err2) {
+            json(res, 500, { ok: false, code: 'ac-state-write', error: '写入状态失败: ' + (err2?.message || err2) });
+            return;
+          }
+          json(res, 200, { ok: true, sessions: st.sessions, stamps: st.stamps });
+          return;
+        }
+      }
       // —— auto-continue 看门狗：回合卡死（工具执行器悬死、无失败横幅）时的探测数据，
       //    返回悬空后台任务清单（started 后从未 terminal），注入层据此提示用户 ——
       if (req.method === 'GET' && url.pathname === '/ac-stuck') {
         const r = findStuckTasks();
-        json(res, 200, { ok: true, tasks: r.tasks, failed: r.failed });
+        // 失败会话逐个标上 inPage（只能在会话窗口里续接，Start Plan）：会话第一次失败时
+        // 状态文件里还没有它，/ac-state 的 inPage 清单里查不到；注入层从这张清单拿到
+        // 标志，就不必先被 /ac-continue 拒绝一次才知道。读不到按“不是”处理
+        for (const f of (Array.isArray(r.failed) ? r.failed : [])) {
+          if (!f || typeof f.sessionId !== 'string') continue;
+          try {
+            const sel = await readSessionModelSelection(f.sessionId);
+            f.inPage = Boolean(sel && isInPageOnlyProvider(sel.providerId));
+          } catch { f.inPage = false; }
+        }
+        json(res, 200, { ok: true, tasks: r.tasks, failed: r.failed, completed: r.completed, started: r.started });
         return;
       }
       // —— auto-continue 无头续接：用 ZCode 核心运行时的 headless 模式（--resume + -p）
@@ -4268,6 +4533,20 @@ export function startHelper({ port, token, dataRoot, state, agentsFile = default
         const sessionMode = await readSessionMode(sessionId);
         if (sessionMode === 'auto') {
           json(res, 400, { ok: false, code: 'ac-mode-unsupported', error: '会话处于 auto 权限模式（尚未实现），不自动续接' });
+          return;
+        }
+        // Start Plan 会话不启动无头续接：无头进程解析不到 Start Plan（原因见
+        // readSessionModelSelection 上面的说明），发出去也是一个回合都不跑。
+        // 明确拒绝并带上 inPage 标志：注入层据此改为在当前打开的会话里发“继续”
+        //（回合在用户自己的会话进程里跑，登录信息是现成的）；会话不在窗口里就弹卡片
+        const sel = await readSessionModelSelection(sessionId);
+        if (sel && isInPageOnlyProvider(sel.providerId)) {
+          json(res, 400, {
+            ok: false,
+            code: 'ac-provider-unsupported',
+            inPage: true,
+            error: '这个会话用的是 Start Plan，另起的续接进程里没有它的登录信息，只能在这个会话的窗口里发送“继续”。',
+          });
           return;
         }
         const spawnArgs = [bundle, '--resume', sessionId, '-p', text, '--surface', 'terminal'];

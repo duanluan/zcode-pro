@@ -157,12 +157,15 @@ async function onNewTaskRow(key) {
   // 失败静默但重试（模型调用偶发失败不应让本次会话永远失去标题）：5 秒一次
   // 错开瞬时抖动；20 秒一次兜住“会话刚建的几秒内索引模型信息未写定”
   //（实测新会话 8 秒时解析到的模型不存在，稍后即正常）
-  const callTitleGen = () => rpc('/title-gen/run', { method: 'POST', body: { sessId, text: texts.join('\n'), locale: uiLocale() } }).catch(() => null);
-  let res = await callTitleGen();
-  for (const delay of [5000, 20000]) {
+  // report 只在最后一次带上：中途失败不写右下角提示，否则随后一次成功时
+  // 那张卡片还留在界面上（本地压缩代理冷启动期间第一次必失败即是这种情况）
+  const callTitleGen = (report) => rpc('/title-gen/run', { method: 'POST', body: { sessId, text: texts.join('\n'), locale: uiLocale(), report } }).catch(() => null);
+  const retryDelays = [5000, 20000];
+  let res = await callTitleGen(false);
+  for (let i = 0; i < retryDelays.length; i++) {
     if (res && res.ok) break;
-    await sleep(delay);
-    res = await callTitleGen();
+    await sleep(retryDelays[i]);
+    res = await callTitleGen(i === retryDelays.length - 1);
   }
   // written=false 常见于用户已抢先手动重命名——尊重手动命名，不提示
   if (res && res.ok && res.written && res.title) {

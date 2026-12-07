@@ -13,7 +13,7 @@ import { join } from 'node:path';
 
 import { applyToolNameMaps } from '../src/host/tool-name-check.mjs';
 import {
-  mergePromptInjection, noteTitleGenFailure, noteToolNameUnwritable, runToolNameCheck, titleGenErrorText,
+  clearTitleGenFailure, mergePromptInjection, noteTitleGenFailure, noteToolNameUnwritable, runToolNameCheck, titleGenErrorText,
 } from '../src/host/helper.mjs';
 
 let failed = 0;
@@ -145,6 +145,14 @@ section('2. 任务名生成失败');
   await new Promise((r) => setTimeout(r, 5)); // 写入时间精确到毫秒，隔几毫秒让两次的 at 不同
   assert(noteTitleGenFailure(state, root, fail) === true && readJson(noticeFile).at !== n.at, '超过 24 小时还在失败：再提醒一次');
   assert(noteTitleGenFailure(state, root, { ...fail, error: 'HTTP 500' }) === true, '报错变了：算新的失败，重新写');
+  // 重试/手动重命名成功后要能撤回：否则卡片会在已经不存在的失败上弹出来
+  const withSess = { ...fail, sessId: 'sess_aaaaaaaa-1111-2222-3333-444444444444' };
+  assert(noteTitleGenFailure(state, root, withSess) === true, '带会话 id 的失败：写一份提示');
+  assert(readJson(noticeFile).sessId === withSess.sessId, '提示里记下了是哪个会话');
+  assert(clearTitleGenFailure(root, 'sess_bbbbbbbb-1111-2222-3333-444444444444') === false
+    && existsSync(noticeFile), '别的会话成功：不删这份提示');
+  assert(clearTitleGenFailure(root, withSess.sessId) === true && !existsSync(noticeFile), '同一个会话后来成功了：删掉提示');
+  assert(clearTitleGenFailure(root, withSess.sessId) === false && clearTitleGenFailure('', withSess.sessId) === false, '没有提示文件 / 没有数据根：不报错');
   assert(titleGenErrorText('HTTP 400 [model=x]: {"error":{"message":"bad model"}}') === 'HTTP 400 [model=x]: bad model', '从 JSON 里取出 message');
   assert(titleGenErrorText('HTTP 502 {"message":"down"}') === 'HTTP 502 down', '没有 error 字段时取顶层 message');
   assert(titleGenErrorText('fetch failed') === 'fetch failed' && titleGenErrorText('') === '', '不是 JSON 的原样返回');
