@@ -665,26 +665,44 @@
         pluginsUpdatesAvailable: "zcode-plugins \u6709 {n} \u4E2A\u63D2\u4EF6\u53EF\u66F4\u65B0\uFF08ZCode Pro \u8BBE\u7F6E \u2192 \u529F\u80FD\uFF09",
         pluginsAutoUpdated: "zcode-plugins \u63D2\u4EF6\u5DF2\u66F4\u65B0",
         tabAutoContinue: "\u81EA\u52A8\u7EE7\u7EED",
-        acDesc: "\u56DE\u5408\u56E0\u8BF7\u6C42\u6545\u969C\u5931\u8D25\uFF08\u7EA2\u8272\u62A5\u9519\u6A2A\u5E45\uFF09\u6216\u56DE\u590D\u4E2D\u9014\u622A\u65AD\u65F6\uFF0C\u81EA\u52A8\u53D1\u4E00\u6761\u7EE7\u7EED\u6307\u4EE4\u628A\u4EFB\u52A1\u63A5\u4E0A\uFF1B\u91CD\u5F00\u4F1A\u8BDD\uFF08\u542B\u91CD\u542F ZCode \u540E\uFF09\u6CA1\u505A\u5B8C\u7684\u4EFB\u52A1\u4E5F\u63A5\u4E0A\u3002\u8BA4\u8BC1\u3001\u4F59\u989D\u3001\u6A21\u578B\u4E0D\u5B58\u5728\u7B49\u6C38\u4E45\u6027\u9519\u8BEF\u548C\u624B\u52A8\u505C\u6B62\u4E0D\u6253\u6270\u3002\u914D\u7F6E\u5728 ~/.zcode/auto-continue.json\u3002",
+        acDesc: "\u56DE\u5408\u56E0\u8BF7\u6C42\u6545\u969C\u5931\u8D25\uFF08\u7EA2\u8272\u62A5\u9519\u6A2A\u5E45\uFF09\u6216\u56DE\u590D\u4E2D\u9014\u622A\u65AD\u65F6\uFF0C\u81EA\u52A8\u628A\u4EFB\u52A1\u63A5\u4E0A\uFF1A\u754C\u9762\u5916\u4F1A\u8BDD\u3001\u624B\u673A\u7AEF\u3001\u91CD\u542F ZCode \u540E\u6CA1\u505A\u5B8C\u7684\u4EFB\u52A1\u90FD\u7B97\u3002\u7EED\u63A5\u9ED8\u8BA4\u8D70\u65E0\u5934\u65B9\u5F0F\uFF0C\u4E0D\u78B0\u8F93\u5165\u6846\uFF1BStart Plan \u4F1A\u8BDD\u53EA\u80FD\u5728\u5B83\u7684\u7A97\u53E3\u91CC\u7EED\u63A5\uFF0C\u4F1A\u5728\u8F93\u5165\u6846\u91CC\u66FF\u4F60\u53D1\u201C\u7EE7\u7EED\u201D\u3002\u7528\u91CF\u7528\u5B8C\u3001\u8BA4\u8BC1\u5931\u8D25\u3001\u4F59\u989D\u4E0D\u8DB3\u8FD9\u7C7B\u91CD\u8BD5\u4E5F\u4E0D\u4F1A\u597D\u7684\u9519\u8BEF\uFF0C\u4EE5\u53CA\u624B\u52A8\u505C\u6B62\uFF0C\u4E0D\u81EA\u52A8\u7EE7\u7EED\uFF0C\u4F1A\u5F39\u4E00\u5F20\u5361\u544A\u8BC9\u4F60\u539F\u56E0\u548C\u5904\u7406\u529E\u6CD5\u3002\u914D\u7F6E\u5728 ~/.zcode/auto-continue.json\u3002",
         acEnabled: "\u542F\u7528",
         acPrompt: "\u7EE7\u7EED\u63D0\u793A\u8BCD",
-        acMaxRetries: "\u6700\u591A\u7EE7\u7EED\u6B21\u6570",
-        acMaxRetriesHint: "30 \u5206\u949F\u5185\u6700\u591A\u81EA\u52A8\u7EE7\u7EED\u51E0\u6B21\uFF0C\u5230\u4E0A\u9650\u5C31\u505C",
-        acContinueDelay: "\u7EE7\u7EED\u524D\u7B49\u5F85\uFF08\u79D2\uFF09",
-        acContinueDelayHint: "\u56DE\u5408\u5931\u8D25\u540E\u5148\u7B49\u8FD9\u4E48\u4E45\u518D\u53D1\u7EE7\u7EED\uFF0C\u8BA9\u4F9B\u5E94\u5546\u7684\u4E34\u65F6\u6545\u969C\u81EA\u5DF1\u8FC7\u53BB",
-        acContinueDelayFactor: "\u8FDE\u7EED\u5931\u8D25\u7FFB\u500D\u500D\u6570",
-        acContinueDelayFactorHint: "\u8FDE\u7EED\u5931\u8D25\u65F6\u7B49\u5F85\u65F6\u95F4\u6309\u6B64\u500D\u6570\u589E\u957F\uFF0C\u5982 1.3 \u5C31\u662F 2 \u5206\u949F\u30012.6 \u5206\u949F\u30013.4 \u5206\u949F\uFF1B\u586B 1 \u8868\u793A\u56FA\u5B9A\u4E0D\u589E\u957F",
-        acStuckAfterMin: "\u5361\u6B7B\u63D0\u793A\uFF08\u5206\u949F\uFF09",
-        acStuckAfterMinHint: "\u540E\u53F0\u4EFB\u52A1\u3001\u5B50\u4EE3\u7406\u6216\u4E3B\u56DE\u5408\u9759\u9ED8\u8FD9\u4E48\u4E45\u540E\uFF0C\u5F39\u63D0\u793A\u5361\u7247\u63D0\u9192\u4F60",
-        acFailedAfterMin: "\u5931\u8D25\u540E\u591A\u4E45\u81EA\u52A8\u7EED\uFF08\u5206\u949F\uFF09",
-        acFailedAfterMinHint: "\u56DE\u5408\u5931\u8D25\u540E\uFF0C\u9759\u9ED8\u8FD9\u4E48\u4E45\u4ECD\u6CA1\u4EBA\u5904\u7406\u5C31\u81EA\u52A8\u7EE7\u7EED",
+        acStuckAfterMin: "\u591A\u4E45\u7B97\u65E0\u54CD\u5E94\uFF08\u5206\u949F\uFF09",
+        acStuckAfterMinHint: "\u540E\u53F0\u4EFB\u52A1\u3001\u5B50\u4EE3\u7406\u6216\u4E3B\u56DE\u5408\u8FD9\u4E48\u4E45\u6CA1\u6709\u52A8\u9759\uFF0C\u5C31\u5F39\u5361\u7247\u63D0\u9192\u4F60\u3002\u53EA\u63D0\u9192\uFF0C\u4E0D\u4F1A\u81EA\u52A8\u5904\u7406",
+        acInPageGroup: "Start Plan \u4F1A\u8BDD\u7684\u7EED\u63A5",
+        acAutoSwitch: "\u4F1A\u8BDD\u4E0D\u5728\u7A97\u53E3\u91CC\u65F6\u81EA\u52A8\u5207\u8FC7\u53BB\u53D1\u9001",
+        acAutoSwitchHint: "Start Plan \u4F1A\u8BDD\u56DE\u5408\u5931\u8D25\u540E\uFF0C\u5982\u679C\u4F60\u6B63\u5F00\u7740\u522B\u7684\u4F1A\u8BDD\uFF0C\u81EA\u52A8\u5207\u8FC7\u53BB\u53D1\u201C\u7EE7\u7EED\u201D\uFF1A\u753B\u9762\u4F1A\u8DF3\u5230\u90A3\u4E2A\u4F1A\u8BDD\u4E00\u4E24\u79D2\u3002\u4F60\u6B63\u5728\u8F93\u5165\u65F6\u5148\u4E0D\u5207\uFF0C\u505C\u624B 3 \u79D2\u540E\u518D\u5207\uFF1B\u5173\u6389\u540E\u6539\u4E3A\u5F39\u5361\u7247\uFF0C\u7531\u4F60\u51B3\u5B9A",
+        acSwitchBack: "\u53D1\u5B8C\u5207\u56DE\u539F\u6765\u7684\u4F1A\u8BDD",
+        acSwitchBackHint: "\u81EA\u52A8\u5207\u8FC7\u53BB\u53D1\u5B8C\u201C\u7EE7\u7EED\u201D\u540E\uFF0C\u56DE\u5230\u4F60\u539F\u6765\u6B63\u5728\u770B\u7684\u4F1A\u8BDD\u3002\u5173\u6389\u7684\u8BDD\uFF0C\u53D1\u5B8C\u5C31\u505C\u5728\u90A3\u4E2A\u4F1A\u8BDD\u91CC",
+        "acRhythm": "\u7EED\u63A5\u8282\u594F",
+        "acRhythmHint": "\u5931\u8D25\u540E\u7B49\u591A\u4E45\u518D\u7EED\u63A5\u3002\u5FEB / \u6807\u51C6 / \u4FDD\u5B88\u662F\u4E09\u7EC4\u73B0\u6210\u7684\u7B49\u5F85\u65F6\u95F4\uFF0C\u9009\u81EA\u5B9A\u4E49\u53EF\u4EE5\u81EA\u5DF1\u586B",
+        "acRhythmFast": "\u5FEB\uFF0830 \u79D2\u8D77\u6B65\uFF0C\u6BCF\u6B21 \xD71.5\uFF09",
+        "acRhythmStandard": "\u6807\u51C6\uFF082 \u5206\u949F\u8D77\u6B65\uFF0C\u6BCF\u6B21 \xD71.5\uFF09",
+        "acRhythmSafe": "\u4FDD\u5B88\uFF085 \u5206\u949F\u8D77\u6B65\uFF0C\u6BCF\u6B21 \xD72\uFF09",
+        "acRhythmCustom": "\u81EA\u5B9A\u4E49",
+        "acCustomStart": "\u8D77\u6B65\u7B49\u5F85\uFF08\u79D2\uFF09",
+        "acCustomFactor": "\u589E\u957F\u500D\u6570",
+        "acMaxConsecutive": "\u6700\u591A\u8FDE\u7EED\u7EED\u63A5\u6B21\u6570",
+        "acMaxConsecutiveHint": "\u540C\u4E00\u4F1A\u8BDD\u8FDE\u7EED\u5931\u8D25\u591A\u5C11\u6B21\u540E\u505C\u6B62\u81EA\u52A8\u7EED\u63A5\uFF1B\u8BE5\u4F1A\u8BDD\u518D\u6B63\u5E38\u5B8C\u6210\u4E00\u4E2A\u56DE\u5408\u5C31\u91CD\u65B0\u8BA1\u6570",
+        "acStallGroup": "\u957F\u65F6\u95F4\u65E0\u54CD\u5E94\u63D0\u9192\uFF08\u53EA\u63D0\u793A\uFF0C\u4E0D\u52A8\u624B\uFF09",
+        "acLogTitle": "\u7EED\u63A5\u8BB0\u5F55",
+        "acLogEmpty": "\u8FD8\u6CA1\u6709\u8BB0\u5F55",
+        "acLogClear": "\u6E05\u7A7A\u8BB0\u5F55",
+        "acLogKindFailure": "\u5931\u8D25\u7EED\u63A5",
+        "acLogKindTruncation": "\u622A\u65AD\u7EED\u5199",
+        "acLogKindStall": "\u65E0\u54CD\u5E94\u7EED\u63A5",
+        "acLogPathHeadless": "\u65E0\u5934",
+        "acLogPathInPage": "\u7A97\u53E3\u5185",
         acLoadFailed: "\u8BFB\u53D6\u81EA\u52A8\u7EE7\u7EED\u914D\u7F6E\u5931\u8D25",
-        acCardKindSubagent: "\u5B50\u4EE3\u7406\u5361\u6B7B",
-        acCardKindTurn: "\u4E3B\u8F6E\u5361\u6B7B",
-        acCardKindTerminal: "\u7EC8\u7AEF\u5361\u6B7B",
-        acCardFailedTitle: "\u56DE\u5408\u5931\u8D25\u672A\u7EED\u4E0A",
+        acCardKindSubagent: "\u5B50\u4EE3\u7406\u65E0\u54CD\u5E94",
+        acCardKindTurn: "\u4E3B\u56DE\u5408\u65E0\u54CD\u5E94",
+        acCardKindTerminal: "\u540E\u53F0\u4EFB\u52A1\u65E0\u54CD\u5E94",
+        // 卡片说的是“这个会话的回合失败了，自动继续没有出手”，不说“没续上”：用户在这个
+        // 会话里不一定是接着前面的任务做，可能只是问了点别的
+        acCardFailedTitle: "\u56DE\u5408\u5931\u8D25\uFF0C\u6CA1\u6709\u81EA\u52A8\u7EE7\u7EED",
         acCardMore: "\uFF08\u961F\u5217\u4E2D\u8FD8\u6709 {n} \u4E2A\uFF09",
-        acCardFailedDesc: "\u4EFB\u52A1\u201C{title}\u201D{mins} \u5206\u949F\u524D\u56DE\u5408\u5931\u8D25\uFF08{msg}\uFF09\uFF0C\u4E00\u76F4\u6CA1\u4EBA\u7EED\u4E0A\u3002",
+        acCardFailedDesc: "\u4EFB\u52A1\u201C{title}\u201D{mins} \u5206\u949F\u524D\u56DE\u5408\u5931\u8D25\uFF08{msg}\uFF09\u3002\u81EA\u52A8\u7EE7\u7EED\u6CA1\u6709\u63A5\u624B\uFF0C\u4E4B\u540E\u8FD9\u4E2A\u4F1A\u8BDD\u4E5F\u6CA1\u6709\u518D\u8DD1\u8FC7\u56DE\u5408\u3002",
         acCardTerminalSilent: "{count} \u4E2A\u540E\u53F0\u7EC8\u7AEF\u4EFB\u52A1\u5DF2 {mins} \u5206\u949F\u6CA1\u6709\u56DE\u62A5",
         acCardSubagentSilent: "{count} \u4E2A\u5B50\u4EE3\u7406\u5DF2 {mins} \u5206\u949F\u6CA1\u6709\u56DE\u62A5",
         acCardTurnStalled: "\u4E3B\u56DE\u5408\u5DF2 {mins} \u5206\u949F\u6CA1\u6709\u8FDB\u5C55",
@@ -695,7 +713,13 @@
         acCardContinue: "\u7EE7\u7EED",
         acCardDismiss: "\u77E5\u9053\u4E86",
         acCardContinueStartFailed: "\u7EED\u63A5\u542F\u52A8\u5931\u8D25\uFF1A",
+        acNoTurnReason: "\u81EA\u52A8\u7EED\u63A5\u53D1\u51FA\u53BB\u4E86\uFF0C\u4F46\u4F1A\u8BDD\u6CA1\u6709\u8DD1\u56DE\u5408\uFF08\u7EED\u63A5\u8FDB\u7A0B\u53EF\u80FD\u542F\u52A8\u540E\u5C31\u9000\u51FA\u4E86\uFF09\u3002\u53EF\u4EE5\u70B9\u201C\u8DF3\u8F6C\u4EFB\u52A1\u201D\u5230\u4F1A\u8BDD\u91CC\u624B\u52A8\u7EE7\u7EED\u3002",
         acCardHeadlessFailed: "\u65E0\u5934\u7EED\u63A5\u542F\u52A8\u5931\u8D25\uFF0C\u8BF7\u7A0D\u540E\u518D\u8BD5\u6216\u624B\u52A8\u5904\u7406\u3002",
+        acInPageReason: "\u8FD9\u4E2A\u4F1A\u8BDD\u7528\u7684\u662F Start Plan\uFF0C\u53E6\u8D77\u7684\u7EED\u63A5\u8FDB\u7A0B\u91CC\u6CA1\u6709\u5B83\u7684\u767B\u5F55\u4FE1\u606F\uFF0C\u53EA\u80FD\u5728\u5B83\u7684\u4F1A\u8BDD\u7A97\u53E3\u91CC\u53D1\u9001\u201C\u7EE7\u7EED\u201D\u3002",
+        acInPageSendFailed: "\u6CA1\u80FD\u5728\u4F1A\u8BDD\u7684\u8F93\u5165\u6846\u91CC\u53D1\u51FA\u201C\u7EE7\u7EED\u201D\uFF08\u8F93\u5165\u6846\u5199\u4E0D\u8FDB\u53BB\uFF0C\u6216\u53D1\u9001\u6309\u94AE\u4E00\u76F4\u4E0D\u53EF\u70B9\uFF09\u3002\u53EF\u4EE5\u70B9\u201C\u8DF3\u8F6C\u4EFB\u52A1\u201D\u5230\u4F1A\u8BDD\u91CC\u624B\u52A8\u7EE7\u7EED\u3002",
+        acInPageNoTurnReason: "\u5DF2\u7ECF\u5728\u4F1A\u8BDD\u91CC\u70B9\u4E86\u53D1\u9001\uFF0C\u4F46 90 \u79D2\u5185\u6CA1\u6709\u770B\u5230\u65B0\u56DE\u5408\u3002\u53EF\u4EE5\u5230\u4F1A\u8BDD\u91CC\u770B\u4E00\u773C\u518D\u624B\u52A8\u7EE7\u7EED\u3002",
+        acInPageSwitchFailed: "\u6CA1\u80FD\u5207\u5230\u8FD9\u4E2A\u4F1A\u8BDD\uFF08\u4FA7\u680F\u5217\u8868\u592A\u957F\u65F6\u5B83\u53EF\u80FD\u6CA1\u6E32\u67D3\u51FA\u6765\uFF09\u3002\u8BF7\u5148\u5728\u4FA7\u680F\u70B9\u5F00\u8FD9\u4E2A\u4F1A\u8BDD\uFF0C\u518D\u70B9\u201C\u7EE7\u7EED\u201D\u3002",
+        acInPageDraft: "\u8FD9\u4E2A\u4F1A\u8BDD\u7684\u8F93\u5165\u6846\u91CC\u6709\u6CA1\u53D1\u51FA\u53BB\u7684\u5185\u5BB9\uFF0C\u6CA1\u6709\u66FF\u4F60\u53D1\u9001\u3002\u628A\u8349\u7A3F\u53D1\u51FA\u53BB\u6216\u6E05\u6389\u540E\u518D\u70B9\u201C\u7EE7\u7EED\u201D\u3002",
         tabPlugins: "\u63D2\u4EF6",
         tabVision: "Vision",
         visionDesc: "\u4E3B\u6A21\u578B\u4E0D\u652F\u6301\u56FE\u7247\u8F93\u5165\u65F6\uFF08\u5982 glm-5.3\uFF09\uFF0C\u81EA\u52A8\u628A\u6D88\u606F\u91CC\u7684\u56FE\u7247\u4EA4\u7ED9\u4E0B\u9762\u7684\u89C6\u89C9\u6A21\u578B\u8BC6\u522B\uFF0C\u628A\u63CF\u8FF0\u5E26\u7ED9\u4E3B\u6A21\u578B\uFF08zcode-vision \u63D2\u4EF6\uFF1B/vision-* \u547D\u4EE4\u7F16\u8F91\u540C\u4E00\u914D\u7F6E\uFF09\u3002",
@@ -1567,26 +1591,42 @@
         pluginsUpdatesAvailable: "{n} zcode-plugins update(s) available (ZCode Pro settings \u2192 Features)",
         pluginsAutoUpdated: "zcode-plugins updated",
         tabAutoContinue: "Auto-continue",
-        acDesc: "When a turn fails from a request error (red error banner) or a reply is cut off mid-output, automatically send a continue prompt to pick the task back up; unfinished tasks are also resumed after reopening the session (including after a ZCode restart). Permanent errors (auth, balance, missing model) and manual stops are left alone. Config lives in ~/.zcode/auto-continue.json.",
+        acDesc: "When a turn fails from a request error (red banner) or a reply is cut off mid-output, the task is picked back up automatically \u2014 including sessions outside the window, mobile, and unfinished tasks after a ZCode restart. Continue runs headless by default and leaves the composer alone; Start Plan sessions can only be continued inside their own window, so for them \u201Ccontinue\u201D is typed into the composer for you. Errors that retrying can't fix \u2014 usage limits, sign-in problems, insufficient balance \u2014 are not auto-continued; a card explains why and what you can do. Manual stops are left alone. Config lives in ~/.zcode/auto-continue.json.",
         acEnabled: "Enable",
         acPrompt: "Continue prompt",
-        acMaxRetries: "Max auto-continues",
-        acMaxRetriesHint: "How many times auto-continue may fire within 30 minutes; stops at the cap",
-        acContinueDelay: "Wait before continue (s)",
-        acContinueDelayHint: "After a failed turn, wait this long before sending continue so transient provider errors can clear",
-        acContinueDelayFactor: "Growth factor for repeat failures",
-        acContinueDelayFactorHint: "Each consecutive failure grows the wait by this factor (1.3 \u2192 2 min, 2.6 min, 3.4 min\u2026); 1 = stay fixed",
-        acStuckAfterMin: "Stuck alert (min)",
-        acStuckAfterMinHint: "A background task, subagent or main turn silent this long raises the reminder card",
-        acFailedAfterMin: "Auto-continue after failure (min)",
-        acFailedAfterMinHint: "Resume automatically when a failed turn has stayed silent this long",
+        acStuckAfterMin: "Silence threshold (minutes)",
+        acStuckAfterMinHint: "A background task, subagent or main turn with no activity for this long pops a reminder card. Notify only \u2014 nothing is handled automatically",
+        acInPageGroup: "Start Plan sessions",
+        acAutoSwitch: "Switch to the session automatically and send",
+        acAutoSwitchHint: "When a Start Plan session fails while you have another session open, switch to it and send \u201Ccontinue\u201D: the view jumps to that session for a second or two. It waits while you are typing and switches 3 seconds after you stop. Off: show a card and let you decide",
+        acSwitchBack: "Switch back afterwards",
+        acSwitchBackHint: "After the automatic switch has sent \u201Ccontinue\u201D, return to the session you were viewing. Off: stay on the session that received \u201Ccontinue\u201D",
+        "acRhythm": "Continue rhythm",
+        "acRhythmHint": "How long to wait after a failure before continuing. Fast / Standard / Safe are three ready-made waits; Custom lets you set your own",
+        "acRhythmFast": "Fast (30s start, \xD71.5 each)",
+        "acRhythmStandard": "Standard (2 min start, \xD71.5 each)",
+        "acRhythmSafe": "Safe (5 min start, \xD72 each)",
+        "acRhythmCustom": "Custom",
+        "acCustomStart": "Start wait (sec)",
+        "acCustomFactor": "Growth factor",
+        "acMaxConsecutive": "Max consecutive continues",
+        "acMaxConsecutiveHint": "Stop auto-continuing after this many failures in a row for the same session; the count resets once that session completes a turn normally",
+        "acStallGroup": "Long silence reminder (notify only, takes no action)",
+        "acLogTitle": "Continue log",
+        "acLogEmpty": "No entries yet",
+        "acLogClear": "Clear log",
+        "acLogKindFailure": "Failure continue",
+        "acLogKindTruncation": "Truncation continue",
+        "acLogKindStall": "Stall continue",
+        "acLogPathHeadless": "Headless",
+        "acLogPathInPage": "In window",
         acLoadFailed: "Failed to load the auto-continue config",
-        acCardKindSubagent: "Subagent stuck",
-        acCardKindTurn: "Main turn stuck",
-        acCardKindTerminal: "Terminal stuck",
-        acCardFailedTitle: "Turn failed, not continued",
+        acCardKindSubagent: "Subagent unresponsive",
+        acCardKindTurn: "Main turn unresponsive",
+        acCardKindTerminal: "Background task unresponsive",
+        acCardFailedTitle: "Turn failed, auto-continue held off",
         acCardMore: " ({n} more queued)",
-        acCardFailedDesc: "Task \u201C{title}\u201D failed {mins} min ago ({msg}) and was never continued.",
+        acCardFailedDesc: "Task \u201C{title}\u201D failed {mins} min ago ({msg}). Auto-continue didn't step in, and the session hasn't run a turn since.",
         acCardTerminalSilent: "{count} background terminal task(s) silent for {mins} min",
         acCardSubagentSilent: "{count} subagent(s) silent for {mins} min",
         acCardTurnStalled: "The main turn has stalled for {mins} min",
@@ -1597,7 +1637,13 @@
         acCardContinue: "Continue",
         acCardDismiss: "Dismiss",
         acCardContinueStartFailed: "Failed to start continue: ",
+        acNoTurnReason: "Automatic continue was sent, but the session did not run a turn (the continue process may have exited right after starting). Use \u201CGo to task\u201D and continue from the session yourself.",
         acCardHeadlessFailed: "Failed to start headless continue; retry later or handle manually.",
+        acInPageReason: "This session is on Start Plan. The separate continue process has no Start Plan login, so \u201Ccontinue\u201D can only be sent inside this session\u2019s window.",
+        acInPageSendFailed: "Could not send \u201Ccontinue\u201D in the session\u2019s composer (the text could not be typed, or the send button never became clickable). Use \u201CGo to task\u201D and continue from the session yourself.",
+        acInPageNoTurnReason: "Send was clicked in the session, but no new turn appeared within 90 seconds. Check the session and continue by hand.",
+        acInPageSwitchFailed: "Could not switch to this session (with a long sidebar its row may not be rendered). Open the session from the sidebar first, then click \u201CContinue\u201D.",
+        acInPageDraft: "The session\u2019s composer holds an unsent draft, so nothing was sent for you. Send or clear the draft, then click \u201CContinue\u201D.",
         tabPlugins: "Plugins",
         tabVision: "Vision",
         visionDesc: "When the main model cannot see images (e.g. glm-5.3), images in messages are recognized by the vision models below and passed to the main model as text (zcode-vision plugin; /vision-* commands edit the same file).",
@@ -1912,6 +1958,11 @@
         "same-path": "The new location is the same as the current one",
         "export-cancelled": "Canceled",
         // 自动续接（ac-*）
+        "ac-log-invalid": "continue log entry is missing or malformed",
+        "ac-log-write": "failed to write the continue log",
+        "ac-state-invalid": "invalid auto-continue state operation",
+        "ac-state-write": "failed to write auto-continue state",
+        "ac-provider-unsupported": "Automatic continue cannot be used: this session is on Start Plan and the separate continue process has no Start Plan login. \u201CContinue\u201D can only be sent inside this session\u2019s window.",
         "ac-read": "auto-continue.json is not valid JSON",
         "ac-invalid": "Missing config object",
         "ac-write": "Failed to write auto-continue.json",
@@ -2582,22 +2633,42 @@
         "pluginsUpdatesAvailable": "zcode-plugins \u306B {n} \u500B\u306E\u66F4\u65B0\u53EF\u80FD\u306A\u30D7\u30E9\u30B0\u30A4\u30F3\u304C\u3042\u308A\u307E\u3059\uFF08ZCode Pro \u8A2D\u5B9A \u2192 \u6A5F\u80FD\uFF09",
         "pluginsAutoUpdated": "zcode-plugins \u306E\u30D7\u30E9\u30B0\u30A4\u30F3\u3092\u66F4\u65B0\u3057\u307E\u3057\u305F",
         "tabAutoContinue": "\u81EA\u52D5\u7D99\u7D9A",
-        "acDesc": "\u30EA\u30AF\u30A8\u30B9\u30C8\u969C\u5BB3\u3067\u30BF\u30FC\u30F3\u304C\u5931\u6557\u3057\u305F\u5834\u5408\uFF08\u8D64\u3044\u30A8\u30E9\u30FC\u30D0\u30CA\u30FC\uFF09\u3084\u8FD4\u7B54\u304C\u9014\u4E2D\u3067\u9014\u5207\u308C\u305F\u5834\u5408\u306B\u3001\u81EA\u52D5\u3067\u7D99\u7D9A\u6307\u793A\u3092\u9001\u3063\u3066\u30BF\u30B9\u30AF\u3092\u5F15\u304D\u7D99\u304E\u307E\u3059\u3002\u30BB\u30C3\u30B7\u30E7\u30F3\u3092\u958B\u304D\u76F4\u3057\u305F\u3068\u304D\uFF08ZCode \u306E\u518D\u8D77\u52D5\u5F8C\u3092\u542B\u3080\uFF09\u306B\u672A\u5B8C\u4E86\u306E\u30BF\u30B9\u30AF\u3082\u5F15\u304D\u7D99\u304E\u307E\u3059\u3002\u8A8D\u8A3C\u3001\u6B8B\u9AD8\u3001\u30E2\u30C7\u30EB\u304C\u5B58\u5728\u3057\u306A\u3044\u5834\u5408\u306A\u3069\u306E\u6C38\u7D9A\u7684\u306A\u30A8\u30E9\u30FC\u3068\u624B\u52D5\u505C\u6B62\u306F\u5BFE\u8C61\u5916\u3067\u3059\u3002\u8A2D\u5B9A\u306F ~/.zcode/auto-continue.json \u306B\u3042\u308A\u307E\u3059\u3002",
+        "acDesc": "\u30EA\u30AF\u30A8\u30B9\u30C8\u969C\u5BB3\u3067\u30BF\u30FC\u30F3\u304C\u5931\u6557\u3057\u305F\u5834\u5408\uFF08\u8D64\u3044\u30A8\u30E9\u30FC\u30D0\u30CA\u30FC\uFF09\u3084\u8FD4\u7B54\u304C\u9014\u4E2D\u3067\u9014\u5207\u308C\u305F\u5834\u5408\u306B\u3001\u30BF\u30B9\u30AF\u3092\u81EA\u52D5\u3067\u5F15\u304D\u7D99\u304E\u307E\u3059\u3002\u753B\u9762\u306B\u958B\u3044\u3066\u3044\u306A\u3044\u30BB\u30C3\u30B7\u30E7\u30F3\u3001\u30E2\u30D0\u30A4\u30EB\u3001ZCode \u518D\u8D77\u52D5\u5F8C\u306B\u7D42\u308F\u3063\u3066\u3044\u306A\u3044\u30BF\u30B9\u30AF\u3082\u5BFE\u8C61\u3067\u3059\u3002\u7D99\u7D9A\u306F\u65E2\u5B9A\u3067\u30D8\u30C3\u30C9\u30EC\u30B9\u3067\u5B9F\u884C\u3057\u3001\u5165\u529B\u6B04\u306B\u306F\u89E6\u308C\u307E\u305B\u3093\u3002Start Plan \u306E\u30BB\u30C3\u30B7\u30E7\u30F3\u306F\u305D\u306E\u30BB\u30C3\u30B7\u30E7\u30F3\u306E\u30A6\u30A3\u30F3\u30C9\u30A6\u306E\u4E2D\u3067\u3057\u304B\u7D99\u7D9A\u3067\u304D\u306A\u3044\u305F\u3081\u3001\u305D\u306E\u5834\u5408\u306F\u5165\u529B\u6B04\u306B\u4EE3\u308F\u308A\u306B\u201C\u7D9A\u3051\u3066\u201D\u3068\u5165\u529B\u3057\u3066\u9001\u308A\u307E\u3059\u3002\u4F7F\u7528\u4E0A\u9650\u30FB\u8A8D\u8A3C\u30FB\u6B8B\u9AD8\u4E0D\u8DB3\u306A\u3069\u3001\u3084\u308A\u76F4\u3057\u3066\u3082\u76F4\u3089\u306A\u3044\u30A8\u30E9\u30FC\u306F\u81EA\u52D5\u3067\u7D99\u7D9A\u305B\u305A\u3001\u7406\u7531\u3068\u5BFE\u51E6\u3092\u30AB\u30FC\u30C9\u3067\u304A\u77E5\u3089\u305B\u3057\u307E\u3059\u3002\u624B\u52D5\u505C\u6B62\u306F\u5BFE\u8C61\u5916\u3067\u3059\u3002\u8A2D\u5B9A\u306F ~/.zcode/auto-continue.json \u306B\u3042\u308A\u307E\u3059\u3002",
         "acEnabled": "\u6709\u52B9",
         "acPrompt": "\u7D99\u7D9A\u30D7\u30ED\u30F3\u30D7\u30C8",
-        "acMaxRetries": "\u81EA\u52D5\u7D99\u7D9A\u306E\u6700\u5927\u56DE\u6570",
-        "acMaxRetriesHint": "30 \u5206\u9593\u306B\u81EA\u52D5\u7D99\u7D9A\u3067\u304D\u308B\u56DE\u6570\u306E\u4E0A\u9650\u3067\u3059\u3002\u4E0A\u9650\u306B\u9054\u3059\u308B\u3068\u505C\u6B62\u3057\u307E\u3059\u3002",
-        "acStuckAfterMin": "\u5FDC\u7B54\u505C\u6B62\u306E\u5224\u5B9A\uFF08\u5206\uFF09",
-        "acStuckAfterMinHint": "\u30D0\u30C3\u30AF\u30B0\u30E9\u30A6\u30F3\u30C9\u30BF\u30B9\u30AF\u3001\u30B5\u30D6\u30A8\u30FC\u30B8\u30A7\u30F3\u30C8\u3001\u30E1\u30A4\u30F3\u306E\u30BF\u30FC\u30F3\u304C\u3053\u306E\u6642\u9593\u3060\u3051\u9759\u304B\u306A\u3068\u304D\u306B\u30AB\u30FC\u30C9\u3067\u901A\u77E5\u3057\u307E\u3059",
-        "acFailedAfterMin": "\u5931\u6557\u5F8C\u306E\u81EA\u52D5\u7D99\u7D9A\uFF08\u5206\uFF09",
-        "acFailedAfterMinHint": "\u30BF\u30FC\u30F3\u5931\u6557\u5F8C\u3001\u3053\u306E\u6642\u9593\u3060\u3051\u9759\u304B\u306A\u307E\u307E\u3060\u3068\u81EA\u52D5\u3067\u7D99\u7D9A\u3057\u307E\u3059",
+        "acStuckAfterMin": "\u5FDC\u7B54\u306A\u3057\u3068\u5224\u5B9A\u3059\u308B\u307E\u3067\u306E\u6642\u9593\uFF08\u5206\uFF09",
+        "acStuckAfterMinHint": "\u30D0\u30C3\u30AF\u30B0\u30E9\u30A6\u30F3\u30C9\u30BF\u30B9\u30AF\u3001\u30B5\u30D6\u30A8\u30FC\u30B8\u30A7\u30F3\u30C8\u3001\u30E1\u30A4\u30F3\u30C6\u30A3\u30F3\u304C\u3053\u308C\u3060\u3051\u306E\u9593\u307E\u3063\u305F\u304F\u52D5\u304B\u306A\u3044\u3068\u304D\u306B\u30AB\u30FC\u30C9\u3067\u901A\u77E5\u3057\u307E\u3059\u3002\u901A\u77E5\u306E\u307F\u3067\u3001\u81EA\u52D5\u51E6\u7406\u306F\u884C\u3044\u307E\u305B\u3093",
+        "acInPageGroup": "Start Plan \u30BB\u30C3\u30B7\u30E7\u30F3",
+        "acAutoSwitch": "\u81EA\u52D5\u3067\u30BB\u30C3\u30B7\u30E7\u30F3\u306B\u5207\u308A\u66FF\u3048\u3066\u9001\u4FE1\u3059\u308B",
+        "acAutoSwitchHint": "Start Plan \u306E\u30BB\u30C3\u30B7\u30E7\u30F3\u304C\u5931\u6557\u3057\u305F\u3068\u304D\u3001\u5225\u306E\u30BB\u30C3\u30B7\u30E7\u30F3\u3092\u958B\u3044\u3066\u3044\u308C\u3070\u3001\u81EA\u52D5\u3067\u5207\u308A\u66FF\u3048\u3066\u7D99\u7D9A\u306E\u30E1\u30C3\u30BB\u30FC\u30B8\u3092\u9001\u308A\u307E\u3059\u3002\u753B\u9762\u304C\u305D\u306E\u30BB\u30C3\u30B7\u30E7\u30F3\u306B1\u301C2\u79D2\u79FB\u308A\u307E\u3059\u3002\u5165\u529B\u4E2D\u306F\u5F85\u3061\u3001\u6B62\u3081\u3066\u304B\u30893\u79D2\u5F8C\u306B\u5207\u308A\u66FF\u3048\u307E\u3059\u3002\u30AA\u30D5\u306B\u3059\u308B\u3068\u30AB\u30FC\u30C9\u3092\u51FA\u3057\u3001\u81EA\u5206\u3067\u6C7A\u3081\u307E\u3059",
+        "acSwitchBack": "\u9001\u3063\u305F\u3042\u3068\u5143\u306E\u30BB\u30C3\u30B7\u30E7\u30F3\u306B\u623B\u308B",
+        "acSwitchBackHint": "\u81EA\u52D5\u3067\u5207\u308A\u66FF\u3048\u3066\u7D99\u7D9A\u306E\u30E1\u30C3\u30BB\u30FC\u30B8\u3092\u9001\u3063\u305F\u3042\u3068\u3001\u3055\u304D\u307E\u3067\u898B\u3066\u3044\u305F\u30BB\u30C3\u30B7\u30E7\u30F3\u306B\u623B\u308A\u307E\u3059\u3002\u30AA\u30D5\u306B\u3059\u308B\u3068\u3001\u9001\u3063\u305F\u30BB\u30C3\u30B7\u30E7\u30F3\u306E\u307E\u307E\u6B62\u307E\u308A\u307E\u3059",
+        "acRhythm": "\u7D99\u7D9A\u306E\u30DA\u30FC\u30B9",
+        "acRhythmHint": "\u5931\u6557\u3057\u3066\u304B\u3089\u7D99\u7D9A\u3059\u308B\u307E\u3067\u306E\u5F85\u3061\u6642\u9593\u3067\u3059\u3002\u901F\u3044\uFF0F\u6A19\u6E96\uFF0F\u614E\u91CD\u306E 3 \u6BB5\u306F\u3042\u3089\u304B\u3058\u3081\u6C7A\u307E\u3063\u305F\u5F85\u3061\u6642\u9593\u3067\u3001\u30AB\u30B9\u30BF\u30E0\u3092\u9078\u3076\u3068\u81EA\u5206\u3067\u5165\u529B\u3067\u304D\u307E\u3059",
+        "acRhythmFast": "\u901F\u3044\uFF0830 \u79D2\u304B\u3089\u3001\u6BCE\u56DE \xD71.5\uFF09",
+        "acRhythmStandard": "\u6A19\u6E96\uFF082 \u5206\u304B\u3089\u3001\u6BCE\u56DE \xD71.5\uFF09",
+        "acRhythmSafe": "\u614E\u91CD\uFF085 \u5206\u304B\u3089\u3001\u6BCE\u56DE \xD72\uFF09",
+        "acRhythmCustom": "\u30AB\u30B9\u30BF\u30E0",
+        "acCustomStart": "\u521D\u56DE\u306E\u5F85\u3061\u6642\u9593\uFF08\u79D2\uFF09",
+        "acCustomFactor": "\u5897\u52A0\u500D\u7387",
+        "acMaxConsecutive": "\u6700\u5927\u9023\u7D9A\u7D99\u7D9A\u56DE\u6570",
+        "acMaxConsecutiveHint": "\u540C\u3058\u30BB\u30C3\u30B7\u30E7\u30F3\u3067\u3053\u306E\u56DE\u6570\u3060\u3051\u9023\u7D9A\u3057\u3066\u5931\u6557\u3057\u305F\u3089\u81EA\u52D5\u7D99\u7D9A\u3092\u6B62\u3081\u307E\u3059\u3002\u305D\u306E\u30BB\u30C3\u30B7\u30E7\u30F3\u304C\u6B63\u5E38\u306B\u30BF\u30FC\u30F3\u3092\u5B8C\u4E86\u3059\u308B\u3068\u56DE\u6570\u306F\u30EA\u30BB\u30C3\u30C8\u3055\u308C\u307E\u3059",
+        "acStallGroup": "\u9577\u6642\u9593\u5FDC\u7B54\u306A\u3057\u306E\u901A\u77E5\uFF08\u901A\u77E5\u306E\u307F\u3001\u81EA\u52D5\u51E6\u7406\u306A\u3057\uFF09",
+        "acLogTitle": "\u7D99\u7D9A\u306E\u8A18\u9332",
+        "acLogEmpty": "\u8A18\u9332\u306F\u307E\u3060\u3042\u308A\u307E\u305B\u3093",
+        "acLogClear": "\u8A18\u9332\u3092\u6D88\u3059",
+        "acLogKindFailure": "\u5931\u6557\u6642\u306E\u7D99\u7D9A",
+        "acLogKindTruncation": "\u9014\u5207\u308C\u306E\u7D99\u7D9A",
+        "acLogKindStall": "\u5FDC\u7B54\u306A\u3057\u306E\u7D99\u7D9A",
+        "acLogPathHeadless": "\u30D8\u30C3\u30C9\u30EC\u30B9",
+        "acLogPathInPage": "\u30A6\u30A3\u30F3\u30C9\u30A6\u5185",
         "acLoadFailed": "\u81EA\u52D5\u7D99\u7D9A\u306E\u8A2D\u5B9A\u3092\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093\u3067\u3057\u305F",
         "acCardKindSubagent": "\u30B5\u30D6\u30A8\u30FC\u30B8\u30A7\u30F3\u30C8\u5FDC\u7B54\u306A\u3057",
         "acCardKindTurn": "\u30E1\u30A4\u30F3\u306E\u30BF\u30FC\u30F3\u5FDC\u7B54\u306A\u3057",
         "acCardKindTerminal": "\u30BF\u30FC\u30DF\u30CA\u30EB\u5FDC\u7B54\u306A\u3057",
-        "acCardFailedTitle": "\u30BF\u30FC\u30F3\u5931\u6557\u30FB\u672A\u7D99\u7D9A",
+        "acCardFailedTitle": "\u30BF\u30FC\u30F3\u5931\u6557\u30FB\u81EA\u52D5\u7D99\u7D9A\u306F\u898B\u9001\u308A",
         "acCardMore": "\uFF08\u30AD\u30E5\u30FC\u306B {n} \u4EF6\u5F85\u6A5F\u4E2D\uFF09",
-        "acCardFailedDesc": "\u30BF\u30B9\u30AF\u300C{title}\u300D\u306F {mins} \u5206\u524D\u306B\u30BF\u30FC\u30F3\u304C\u5931\u6557\u3057\uFF08{msg}\uFF09\u3001\u305D\u306E\u5F8C\u3082\u7D99\u7D9A\u3055\u308C\u3066\u3044\u307E\u305B\u3093\u3002",
+        "acCardFailedDesc": "\u30BF\u30B9\u30AF\u300C{title}\u300D\u306F {mins} \u5206\u524D\u306B\u30BF\u30FC\u30F3\u304C\u5931\u6557\u3057\u307E\u3057\u305F\uFF08{msg}\uFF09\u3002\u81EA\u52D5\u7D99\u7D9A\u306F\u898B\u9001\u3089\u308C\u3001\u305D\u306E\u5F8C\u3053\u306E\u30BB\u30C3\u30B7\u30E7\u30F3\u3067\u306F\u30BF\u30FC\u30F3\u304C\u5B9F\u884C\u3055\u308C\u3066\u3044\u307E\u305B\u3093\u3002",
         "acCardTerminalSilent": "\u30D0\u30C3\u30AF\u30B0\u30E9\u30A6\u30F3\u30C9\u306E\u30BF\u30FC\u30DF\u30CA\u30EB\u30BF\u30B9\u30AF {count} \u4EF6\u304C {mins} \u5206\u9593\u5FDC\u7B54\u3057\u3066\u3044\u307E\u305B\u3093",
         "acCardSubagentSilent": "\u30B5\u30D6\u30A8\u30FC\u30B8\u30A7\u30F3\u30C8 {count} \u4EF6\u304C {mins} \u5206\u9593\u5FDC\u7B54\u3057\u3066\u3044\u307E\u305B\u3093",
         "acCardTurnStalled": "\u30E1\u30A4\u30F3\u306E\u30BF\u30FC\u30F3\u304C {mins} \u5206\u9593\u505C\u6EDE\u3057\u3066\u3044\u307E\u3059",
@@ -2608,7 +2679,13 @@
         "acCardContinue": "\u7D9A\u884C",
         "acCardDismiss": "\u9589\u3058\u308B",
         "acCardContinueStartFailed": "\u7D99\u7D9A\u306E\u958B\u59CB\u306B\u5931\u6557\u3057\u307E\u3057\u305F\uFF1A",
+        "acNoTurnReason": "\u81EA\u52D5\u7D99\u7D9A\u306F\u9001\u4FE1\u3055\u308C\u307E\u3057\u305F\u304C\u3001\u30BB\u30C3\u30B7\u30E7\u30F3\u306F\u30BF\u30FC\u30F3\u3092\u5B9F\u884C\u3057\u307E\u305B\u3093\u3067\u3057\u305F\uFF08\u7D99\u7D9A\u30D7\u30ED\u30BB\u30B9\u304C\u8D77\u52D5\u5F8C\u3059\u3050\u306B\u7D42\u4E86\u3057\u305F\u53EF\u80FD\u6027\u304C\u3042\u308A\u307E\u3059\uFF09\u3002\u300C\u30BF\u30B9\u30AF\u3078\u79FB\u52D5\u300D\u304B\u3089\u30BB\u30C3\u30B7\u30E7\u30F3\u5185\u3067\u624B\u52D5\u3067\u7D99\u7D9A\u3057\u3066\u304F\u3060\u3055\u3044\u3002",
         "acCardHeadlessFailed": "\u30D8\u30C3\u30C9\u30EC\u30B9\u7D99\u7D9A\u306E\u958B\u59CB\u306B\u5931\u6557\u3057\u307E\u3057\u305F\u3002\u5F8C\u3067\u3082\u3046\u4E00\u5EA6\u8A66\u3059\u304B\u3001\u624B\u52D5\u3067\u51E6\u7406\u3057\u3066\u304F\u3060\u3055\u3044\u3002",
+        "acInPageReason": "\u3053\u306E\u30BB\u30C3\u30B7\u30E7\u30F3\u306F Start Plan \u3092\u4F7F\u3063\u3066\u3044\u307E\u3059\u3002\u5225\u3067\u8D77\u52D5\u3059\u308B\u7D99\u7D9A\u30D7\u30ED\u30BB\u30B9\u306B\u306F\u305D\u306E\u30ED\u30B0\u30A4\u30F3\u60C5\u5831\u304C\u306A\u3044\u305F\u3081\u3001\u7D99\u7D9A\u306E\u30E1\u30C3\u30BB\u30FC\u30B8\u306F\u3053\u306E\u30BB\u30C3\u30B7\u30E7\u30F3\u306E\u30A6\u30A3\u30F3\u30C9\u30A6\u306E\u4E2D\u3067\u3057\u304B\u9001\u308C\u307E\u305B\u3093\u3002",
+        "acInPageSendFailed": "\u30BB\u30C3\u30B7\u30E7\u30F3\u306E\u5165\u529B\u6B04\u304B\u3089\u7D99\u7D9A\u306E\u30E1\u30C3\u30BB\u30FC\u30B8\u3092\u9001\u308C\u307E\u305B\u3093\u3067\u3057\u305F\uFF08\u30C6\u30AD\u30B9\u30C8\u3092\u5165\u529B\u3067\u304D\u306A\u304B\u3063\u305F\u304B\u3001\u9001\u4FE1\u30DC\u30BF\u30F3\u304C\u62BC\u305B\u308B\u72B6\u614B\u306B\u306A\u308A\u307E\u305B\u3093\u3067\u3057\u305F\uFF09\u3002\u201C\u30BF\u30B9\u30AF\u3078\u79FB\u52D5\u201D\u304B\u3089\u30BB\u30C3\u30B7\u30E7\u30F3\u5185\u3067\u624B\u52D5\u3067\u7D99\u7D9A\u3057\u3066\u304F\u3060\u3055\u3044\u3002",
+        "acInPageNoTurnReason": "\u30BB\u30C3\u30B7\u30E7\u30F3\u5185\u3067\u9001\u4FE1\u3092\u62BC\u3057\u307E\u3057\u305F\u304C\u300190 \u79D2\u4EE5\u5185\u306B\u65B0\u3057\u3044\u30BF\u30FC\u30F3\u304C\u59CB\u307E\u308A\u307E\u305B\u3093\u3067\u3057\u305F\u3002\u30BB\u30C3\u30B7\u30E7\u30F3\u3092\u78BA\u8A8D\u3057\u3066\u624B\u52D5\u3067\u7D99\u7D9A\u3057\u3066\u304F\u3060\u3055\u3044\u3002",
+        "acInPageSwitchFailed": "\u3053\u306E\u30BB\u30C3\u30B7\u30E7\u30F3\u306B\u5207\u308A\u66FF\u3048\u3089\u308C\u307E\u305B\u3093\u3067\u3057\u305F\uFF08\u30B5\u30A4\u30C9\u30D0\u30FC\u304C\u9577\u3044\u3068\u884C\u304C\u8868\u793A\u3055\u308C\u3066\u3044\u306A\u3044\u3053\u3068\u304C\u3042\u308A\u307E\u3059\uFF09\u3002\u5148\u306B\u30B5\u30A4\u30C9\u30D0\u30FC\u3067\u3053\u306E\u30BB\u30C3\u30B7\u30E7\u30F3\u3092\u958B\u3044\u3066\u304B\u3089\u201C\u7D9A\u884C\u201D\u3092\u62BC\u3057\u3066\u304F\u3060\u3055\u3044\u3002",
+        "acInPageDraft": "\u3053\u306E\u30BB\u30C3\u30B7\u30E7\u30F3\u306E\u5165\u529B\u6B04\u306B\u672A\u9001\u4FE1\u306E\u4E0B\u66F8\u304D\u304C\u3042\u308B\u305F\u3081\u3001\u9001\u4FE1\u3057\u3066\u3044\u307E\u305B\u3093\u3002\u4E0B\u66F8\u304D\u3092\u9001\u308B\u304B\u6D88\u3057\u3066\u304B\u3089\u201C\u7D9A\u884C\u201D\u3092\u62BC\u3057\u3066\u304F\u3060\u3055\u3044\u3002",
         "tabPlugins": "\u30D7\u30E9\u30B0\u30A4\u30F3",
         "tabVision": "Vision",
         "visionDesc": "\u30E1\u30A4\u30F3\u30E2\u30C7\u30EB\u304C\u753B\u50CF\u5165\u529B\u306B\u5BFE\u5FDC\u3057\u3066\u3044\u306A\u3044\u5834\u5408\uFF08glm-5.3 \u306A\u3069\uFF09\u3001\u30E1\u30C3\u30BB\u30FC\u30B8\u5185\u306E\u753B\u50CF\u3092\u4E0B\u306E\u8996\u899A\u30E2\u30C7\u30EB\u3067\u8A8D\u8B58\u3057\u3001\u305D\u306E\u8AAC\u660E\u3092\u30E1\u30A4\u30F3\u30E2\u30C7\u30EB\u306B\u6E21\u3057\u307E\u3059\uFF08zcode-vision \u30D7\u30E9\u30B0\u30A4\u30F3\u3002\u8A2D\u5B9A\u306F /vision-* \u30B3\u30DE\u30F3\u30C9\u3067\u3082\u7DE8\u96C6\u3067\u304D\u307E\u3059\uFF09\u3002",
@@ -2687,10 +2764,6 @@
         "headroomLoadFailed": "Headroom \u8A2D\u5B9A\u3092\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093\u3067\u3057\u305F",
         "headroomStatusTitle": "\u5B9F\u884C\u72B6\u614B",
         "hrInstRunning": "\u5B9F\u884C\u4E2D",
-        "acContinueDelay": "\u7D9A\u884C\u524D\u306E\u5F85\u6A5F\uFF08\u79D2\uFF09",
-        "acContinueDelayHint": "\u30BF\u30FC\u30F3\u5931\u6557\u5F8C\u3001\u3053\u306E\u6642\u9593\u3060\u3051\u5F85\u3063\u3066\u304B\u3089\u7D99\u7D9A\u3092\u9001\u308A\u307E\u3059\u3002\u4E00\u6642\u7684\u306A\u969C\u5BB3\u304C\u53CE\u307E\u308B\u306E\u3092\u5F85\u3064\u305F\u3081\u3067\u3059",
-        "acContinueDelayFactor": "\u9045\u5EF6\u306E\u5897\u52A0\u500D\u7387",
-        "acContinueDelayFactorHint": "\u9023\u7D9A\u5931\u6557\u306E\u305F\u3073\u306B\u5F85\u6A5F\u6642\u9593\u3092\u3053\u306E\u500D\u7387\u3067\u5897\u3084\u3057\u307E\u3059\uFF081.3 \u2192 2\u5206\u30012.6\u5206\u30013.4\u5206\u2026\uFF09\u30021 \u3067\u56FA\u5B9A",
         "hrInstStopped": "\u505C\u6B62",
         "hrInstChain": "\u30C1\u30A7\u30FC\u30F3",
         "hrInstUpstreams": "\u4E0A\u6D41",
@@ -2921,6 +2994,11 @@
         "protected-path": "\u62D2\u5426\u3057\u307E\u3057\u305F\u3002\u30D1\u30B9\u304C ZCode \u306E\u30C7\u30FC\u30BF\u30C7\u30A3\u30EC\u30AF\u30C8\u30EA\u5185\u3092\u6307\u3057\u3066\u3044\u307E\u3059",
         "same-path": "\u65B0\u3057\u3044\u5834\u6240\u304C\u73FE\u5728\u306E\u5834\u6240\u3068\u540C\u3058\u3067\u3059",
         "export-cancelled": "\u30AD\u30E3\u30F3\u30BB\u30EB\u3057\u307E\u3057\u305F",
+        "ac-log-invalid": "\u7D99\u7D9A\u8A18\u9332\u306E\u9805\u76EE\u304C\u4E0D\u6B63\u3067\u3059",
+        "ac-log-write": "\u7D99\u7D9A\u8A18\u9332\u306E\u66F8\u304D\u8FBC\u307F\u306B\u5931\u6557\u3057\u307E\u3057\u305F",
+        "ac-state-invalid": "\u81EA\u52D5\u7D99\u7D9A\u306E\u72B6\u614B\u64CD\u4F5C\u304C\u4E0D\u6B63\u3067\u3059",
+        "ac-state-write": "\u81EA\u52D5\u7D99\u7D9A\u306E\u72B6\u614B\u306E\u66F8\u304D\u8FBC\u307F\u306B\u5931\u6557\u3057\u307E\u3057\u305F",
+        "ac-provider-unsupported": "\u81EA\u52D5\u7D99\u7D9A\u306F\u4F7F\u3048\u307E\u305B\u3093\uFF1A\u3053\u306E\u30BB\u30C3\u30B7\u30E7\u30F3\u306F Start Plan \u3092\u4F7F\u3063\u3066\u304A\u308A\u3001\u5225\u3067\u8D77\u52D5\u3059\u308B\u7D99\u7D9A\u30D7\u30ED\u30BB\u30B9\u306B\u306F\u305D\u306E\u30ED\u30B0\u30A4\u30F3\u60C5\u5831\u304C\u3042\u308A\u307E\u305B\u3093\u3002\u7D99\u7D9A\u306E\u30E1\u30C3\u30BB\u30FC\u30B8\u306F\u3053\u306E\u30BB\u30C3\u30B7\u30E7\u30F3\u306E\u30A6\u30A3\u30F3\u30C9\u30A6\u306E\u4E2D\u3067\u3057\u304B\u9001\u308C\u307E\u305B\u3093\u3002",
         "ac-read": "auto-continue.json \u304C\u6709\u52B9\u306A JSON \u3067\u306F\u3042\u308A\u307E\u305B\u3093",
         "ac-invalid": "\u8A2D\u5B9A\u30AA\u30D6\u30B8\u30A7\u30AF\u30C8\u304C\u3042\u308A\u307E\u305B\u3093",
         "ac-write": "auto-continue.json \u306E\u66F8\u304D\u8FBC\u307F\u306B\u5931\u6557\u3057\u307E\u3057\u305F",
@@ -3591,22 +3669,42 @@
         "pluginsUpdatesAvailable": "zcode-plugins\uC5D0 \uC5C5\uB370\uC774\uD2B8 \uAC00\uB2A5\uD55C \uD50C\uB7EC\uADF8\uC778\uC774 {n}\uAC1C \uC788\uC2B5\uB2C8\uB2E4(ZCode Pro \uC124\uC815 \u2192 \uAE30\uB2A5)",
         "pluginsAutoUpdated": "zcode-plugins \uD50C\uB7EC\uADF8\uC778\uC774 \uC5C5\uB370\uC774\uD2B8\uB418\uC5C8\uC2B5\uB2C8\uB2E4",
         "tabAutoContinue": "\uC790\uB3D9 \uACC4\uC18D",
-        "acDesc": "\uC694\uCCAD \uC624\uB958\uB85C \uD134\uC774 \uC2E4\uD328\uD558\uAC70\uB098(\uBE68\uAC04 \uC624\uB958 \uBC30\uB108) \uC751\uB2F5\uC774 \uB3C4\uC911\uC5D0 \uC798\uB9B0 \uACBD\uC6B0, \uC790\uB3D9\uC73C\uB85C \uACC4\uC18D \uC9C0\uC2DC\uB97C \uBCF4\uB0B4 \uC791\uC5C5\uC744 \uC774\uC5B4\uAC11\uB2C8\uB2E4. \uC138\uC158\uC744 \uB2E4\uC2DC \uC5F4\uC5C8\uC744 \uB54C(ZCode \uC7AC\uC2DC\uC791 \uD6C4 \uD3EC\uD568) \uC644\uB8CC\uB418\uC9C0 \uC54A\uC740 \uC791\uC5C5\uB3C4 \uC774\uC5B4\uAC11\uB2C8\uB2E4. \uC778\uC99D, \uC794\uC561, \uBAA8\uB378 \uC5C6\uC74C \uB4F1 \uC601\uAD6C\uC801\uC778 \uC624\uB958\uC640 \uC218\uB3D9 \uC911\uC9C0\uB294 \uAC74\uB4DC\uB9AC\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4. \uC124\uC815\uC740 ~/.zcode/auto-continue.json\uC5D0 \uC788\uC2B5\uB2C8\uB2E4.",
+        "acDesc": "\uC694\uCCAD \uC624\uB958\uB85C \uD134\uC774 \uC2E4\uD328\uD558\uAC70\uB098(\uBE68\uAC04 \uC624\uB958 \uBC30\uB108) \uC751\uB2F5\uC774 \uB3C4\uC911\uC5D0 \uC798\uB9B0 \uACBD\uC6B0 \uC791\uC5C5\uC744 \uC790\uB3D9\uC73C\uB85C \uC774\uC5B4\uAC11\uB2C8\uB2E4. \uD654\uBA74\uC5D0 \uC5F4\uB824 \uC788\uC9C0 \uC54A\uC740 \uC138\uC158, \uBAA8\uBC14\uC77C, ZCode \uC7AC\uC2DC\uC791 \uD6C4 \uB05D\uB098\uC9C0 \uC54A\uC740 \uC791\uC5C5\uB3C4 \uD3EC\uD568\uB429\uB2C8\uB2E4. \uC774\uC5B4\uAC00\uAE30\uB294 \uAE30\uBCF8\uC73C\uB85C \uD5E4\uB4DC\uB9AC\uC2A4\uB85C \uC2E4\uD589\uB418\uBA70 \uC785\uB825\uCC3D\uC744 \uAC74\uB4DC\uB9AC\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4. Start Plan \uC138\uC158\uC740 \uADF8 \uC138\uC158 \uCC3D \uC548\uC5D0\uC11C\uB9CC \uC774\uC5B4\uAC08 \uC218 \uC788\uC5B4\uC11C, \uADF8 \uACBD\uC6B0\uC5D0\uB294 \uC785\uB825\uCC3D\uC5D0 \uB300\uC2E0 \u201C\uACC4\uC18D\u201D\uC744 \uC785\uB825\uD574 \uBCF4\uB0C5\uB2C8\uB2E4. \uC0AC\uC6A9 \uD55C\uB3C4\xB7\uC778\uC99D\xB7\uC794\uC561 \uBD80\uC871\uCC98\uB7FC \uB2E4\uC2DC \uC2DC\uB3C4\uD574\uB3C4 \uD574\uACB0\uB418\uC9C0 \uC54A\uB294 \uC624\uB958\uB294 \uC790\uB3D9\uC73C\uB85C \uC774\uC5B4\uAC00\uC9C0 \uC54A\uACE0, \uCE74\uB4DC\uB85C \uC774\uC720\uC640 \uBC29\uBC95\uC744 \uC54C\uB824 \uC90D\uB2C8\uB2E4. \uC218\uB3D9 \uC911\uC9C0\uB294 \uD574\uB2F9\uB418\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4. \uC124\uC815\uC740 ~/.zcode/auto-continue.json\uC5D0 \uC788\uC2B5\uB2C8\uB2E4.",
         "acEnabled": "\uC0AC\uC6A9",
         "acPrompt": "\uACC4\uC18D \uD504\uB86C\uD504\uD2B8",
-        "acMaxRetries": "\uCD5C\uB300 \uC790\uB3D9 \uACC4\uC18D \uD69F\uC218",
-        "acMaxRetriesHint": "30\uBD84 \uB3D9\uC548 \uC790\uB3D9 \uACC4\uC18D\uD560 \uC218 \uC788\uB294 \uCD5C\uB300 \uD69F\uC218\uC774\uBA70, \uC0C1\uD55C\uC5D0 \uB3C4\uB2EC\uD558\uBA74 \uBA48\uCDA5\uB2C8\uB2E4",
-        "acStuckAfterMin": "\uBA48\uCDA4 \uD310\uC815(\uBD84)",
-        "acStuckAfterMinHint": "\uBC31\uADF8\uB77C\uC6B4\uB4DC \uC791\uC5C5, \uC11C\uBE0C\uC5D0\uC774\uC804\uD2B8 \uB610\uB294 \uBA54\uC778 \uD134\uC774 \uC774 \uC2DC\uAC04 \uB3D9\uC548 \uC870\uC6A9\uD558\uBA74 \uCE74\uB4DC\uB85C \uC54C\uB824 \uC90D\uB2C8\uB2E4",
-        "acFailedAfterMin": "\uC2E4\uD328 \uD6C4 \uC790\uB3D9 \uACC4\uC18D(\uBD84)",
-        "acFailedAfterMinHint": "\uD134 \uC2E4\uD328 \uD6C4 \uC774 \uC2DC\uAC04 \uB3D9\uC548 \uC870\uC6A9\uD558\uBA74 \uC790\uB3D9\uC73C\uB85C \uACC4\uC18D\uD569\uB2C8\uB2E4",
+        "acStuckAfterMin": "\uC751\uB2F5 \uC5C6\uC74C \uD310\uC815 \uC2DC\uAC04(\uBD84)",
+        "acStuckAfterMinHint": "\uBC31\uADF8\uB77C\uC6B4\uB4DC \uC791\uC5C5, \uC11C\uBE0C\uC5D0\uC774\uC804\uD2B8, \uBA54\uC778 \uD134\uC774 \uC774\uB9CC\uD07C \uC6C0\uC9C1\uC774\uC9C0 \uC54A\uC73C\uBA74 \uCE74\uB4DC\uB85C \uC54C\uB824 \uC90D\uB2C8\uB2E4. \uC54C\uB9BC\uB9CC \uD558\uACE0 \uC790\uB3D9\uC73C\uB85C \uCC98\uB9AC\uD558\uC9C0\uB294 \uC54A\uC2B5\uB2C8\uB2E4",
+        "acInPageGroup": "Start Plan \uC138\uC158",
+        "acAutoSwitch": "\uC790\uB3D9\uC73C\uB85C \uC138\uC158\uC5D0 \uC804\uD658\uD574\uC11C \uBCF4\uB0B4\uAE30",
+        "acAutoSwitchHint": "Start Plan \uC138\uC158\uC774 \uC2E4\uD328\uD588\uC744 \uB54C \uB2E4\uB978 \uC138\uC158\uC744 \uC5F4\uC5B4 \uB450\uACE0 \uC788\uB2E4\uBA74 \uC790\uB3D9\uC73C\uB85C \uADF8 \uC138\uC158\uC73C\uB85C \uC804\uD658\uD574 \uACC4\uC18D \uBA54\uC2DC\uC9C0\uB97C \uBCF4\uB0C5\uB2C8\uB2E4. \uD654\uBA74\uC774 \uADF8 \uC138\uC158\uC73C\uB85C 1~2\uCD08 \uB118\uC5B4\uAC11\uB2C8\uB2E4. \uC785\uB825 \uC911\uC5D0\uB294 \uAE30\uB2E4\uB838\uB2E4\uAC00 \uBA48\uCD98 \uB4A4 3\uCD08 \uD6C4\uC5D0 \uC804\uD658\uD569\uB2C8\uB2E4. \uB044\uBA74 \uCE74\uB4DC\uB97C \uB744\uC6B0\uACE0 \uC9C1\uC811 \uC815\uD569\uB2C8\uB2E4",
+        "acSwitchBack": "\uBCF4\uB0B8 \uB4A4 \uC6D0\uB798 \uC138\uC158\uC73C\uB85C \uB3CC\uC544\uAC00\uAE30",
+        "acSwitchBackHint": "\uC790\uB3D9\uC73C\uB85C \uC804\uD658\uD574 \uACC4\uC18D \uBA54\uC2DC\uC9C0\uB97C \uBCF4\uB0B8 \uB4A4 \uC6D0\uB798 \uBCF4\uACE0 \uC788\uB358 \uC138\uC158\uC73C\uB85C \uB3CC\uC544\uAC11\uB2C8\uB2E4. \uB044\uBA74 \uBA54\uC2DC\uC9C0\uB97C \uBCF4\uB0B8 \uC138\uC158\uC5D0 \uBA38\uBB34\uB985\uB2C8\uB2E4",
+        "acRhythm": "\uC774\uC5B4\uAC00\uAE30 \uB9AC\uB4EC",
+        "acRhythmHint": "\uC2E4\uD328\uD55C \uB4A4 \uC5BC\uB9C8\uB098 \uAE30\uB2E4\uB838\uB2E4\uAC00 \uC774\uC5B4\uAC08\uC9C0 \uC815\uD569\uB2C8\uB2E4. \uBE60\uB984/\uD45C\uC900/\uC2E0\uC911\uC740 \uBBF8\uB9AC \uC815\uD574\uC9C4 \uC138 \uAC00\uC9C0 \uB300\uAE30 \uC2DC\uAC04\uC774\uACE0, \uC0AC\uC6A9\uC790 \uC9C0\uC815\uC744 \uACE0\uB974\uBA74 \uC9C1\uC811 \uC785\uB825\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4",
+        "acRhythmFast": "\uBE60\uB984(30\uCD08\uBD80\uD130, \uB9E4\uBC88 \xD71.5)",
+        "acRhythmStandard": "\uD45C\uC900(2\uBD84\uBD80\uD130, \uB9E4\uBC88 \xD71.5)",
+        "acRhythmSafe": "\uC2E0\uC911(5\uBD84\uBD80\uD130, \uB9E4\uBC88 \xD72)",
+        "acRhythmCustom": "\uC0AC\uC6A9\uC790 \uC9C0\uC815",
+        "acCustomStart": "\uCC98\uC74C \uB300\uAE30(\uCD08)",
+        "acCustomFactor": "\uC99D\uAC00 \uBC30\uC218",
+        "acMaxConsecutive": "\uCD5C\uB300 \uC5F0\uC18D \uC774\uC5B4\uAC00\uAE30 \uD69F\uC218",
+        "acMaxConsecutiveHint": "\uAC19\uC740 \uC138\uC158\uC5D0\uC11C \uC774 \uD69F\uC218\uB9CC\uD07C \uC5F0\uC18D \uC2E4\uD328\uD558\uBA74 \uC790\uB3D9 \uC774\uC5B4\uAC00\uAE30\uB97C \uBA48\uCDA5\uB2C8\uB2E4. \uADF8 \uC138\uC158\uC774 \uD134\uC744 \uC815\uC0C1 \uC644\uB8CC\uD558\uBA74 \uD69F\uC218\uAC00 \uCD08\uAE30\uD654\uB429\uB2C8\uB2E4",
+        "acStallGroup": "\uC624\uB798 \uC751\uB2F5 \uC5C6\uC74C \uC54C\uB9BC(\uC54C\uB9BC\uB9CC, \uC790\uB3D9 \uCC98\uB9AC \uC5C6\uC74C)",
+        "acLogTitle": "\uC774\uC5B4\uAC00\uAE30 \uAE30\uB85D",
+        "acLogEmpty": "\uC544\uC9C1 \uAE30\uB85D\uC774 \uC5C6\uC2B5\uB2C8\uB2E4",
+        "acLogClear": "\uAE30\uB85D \uC9C0\uC6B0\uAE30",
+        "acLogKindFailure": "\uC2E4\uD328 \uC774\uC5B4\uAC00\uAE30",
+        "acLogKindTruncation": "\uC798\uB9BC \uC774\uC5B4\uAC00\uAE30",
+        "acLogKindStall": "\uC751\uB2F5 \uC5C6\uC74C \uC774\uC5B4\uAC00\uAE30",
+        "acLogPathHeadless": "\uD5E4\uB4DC\uB9AC\uC2A4",
+        "acLogPathInPage": "\uCC3D \uC548\uC5D0\uC11C",
         "acLoadFailed": "\uC790\uB3D9 \uACC4\uC18D \uC124\uC815\uC744 \uBD88\uB7EC\uC624\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4",
         "acCardKindSubagent": "\uC11C\uBE0C\uC5D0\uC774\uC804\uD2B8 \uBA48\uCDA4",
         "acCardKindTurn": "\uBA54\uC778 \uD134 \uBA48\uCDA4",
         "acCardKindTerminal": "\uD130\uBBF8\uB110 \uBA48\uCDA4",
-        "acCardFailedTitle": "\uD134 \uC2E4\uD328, \uC774\uC5B4\uAC00\uC9C0 \uBABB\uD568",
+        "acCardFailedTitle": "\uD134 \uC2E4\uD328, \uC790\uB3D9 \uC774\uC5B4\uAC00\uAE30 \uBCF4\uB958",
         "acCardMore": " (\uB300\uAE30\uC5F4\uC5D0 {n}\uAC1C \uB354 \uC788\uC74C)",
-        "acCardFailedDesc": '\uC791\uC5C5 "{title}"\uC758 \uD134\uC774 {mins}\uBD84 \uC804\uC5D0 \uC2E4\uD328\uD588\uACE0({msg}), \uC774\uD6C4 \uC774\uC5B4\uC9C0\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4.',
+        "acCardFailedDesc": "\uC791\uC5C5 \u201C{title}\u201D\uC774(\uAC00) {mins}\uBD84 \uC804\uC5D0 \uD134 \uC2E4\uD328\uD588\uC2B5\uB2C8\uB2E4({msg}). \uC790\uB3D9 \uC774\uC5B4\uAC00\uAE30\uAC00 \uB098\uC11C\uC9C0 \uC54A\uC558\uACE0, \uC774\uD6C4 \uC774 \uC138\uC158\uC5D0\uC11C\uB294 \uD134\uC774 \uC2E4\uD589\uB418\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4.",
         "acCardTerminalSilent": "\uBC31\uADF8\uB77C\uC6B4\uB4DC \uD130\uBBF8\uB110 \uC791\uC5C5 {count}\uAC1C\uAC00 {mins}\uBD84\uC9F8 \uC751\uB2F5\uC774 \uC5C6\uC2B5\uB2C8\uB2E4",
         "acCardSubagentSilent": "\uC11C\uBE0C\uC5D0\uC774\uC804\uD2B8 {count}\uAC1C\uAC00 {mins}\uBD84\uC9F8 \uC751\uB2F5\uC774 \uC5C6\uC2B5\uB2C8\uB2E4",
         "acCardTurnStalled": "\uBA54\uC778 \uD134\uC774 {mins}\uBD84\uC9F8 \uC9C4\uD589\uB418\uC9C0 \uC54A\uACE0 \uC788\uC2B5\uB2C8\uB2E4",
@@ -3617,7 +3715,13 @@
         "acCardContinue": "\uACC4\uC18D",
         "acCardDismiss": "\uB2EB\uAE30",
         "acCardContinueStartFailed": "\uACC4\uC18D \uC2DC\uC791 \uC2E4\uD328: ",
+        "acNoTurnReason": "\uC790\uB3D9 \uACC4\uC18D\uC744 \uBCF4\uB0C8\uC9C0\uB9CC \uC138\uC158\uC774 \uD134\uC744 \uC2E4\uD589\uD558\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4(\uACC4\uC18D \uD504\uB85C\uC138\uC2A4\uAC00 \uC2DC\uC791 \uC9C1\uD6C4 \uC885\uB8CC\uB418\uC5C8\uC744 \uC218 \uC788\uC2B5\uB2C8\uB2E4). \u201C\uC791\uC5C5\uC73C\uB85C \uC774\uB3D9\u201D\uC744 \uB20C\uB7EC \uC138\uC158\uC5D0\uC11C \uC9C1\uC811 \uACC4\uC18D\uD558\uC138\uC694.",
         "acCardHeadlessFailed": "\uD5E4\uB4DC\uB9AC\uC2A4 \uACC4\uC18D\uC744 \uC2DC\uC791\uD558\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4. \uC7A0\uC2DC \uD6C4 \uB2E4\uC2DC \uC2DC\uB3C4\uD558\uAC70\uB098 \uC9C1\uC811 \uCC98\uB9AC\uD558\uC138\uC694.",
+        "acInPageReason": "\uC774 \uC138\uC158\uC740 Start Plan\uC744 \uC501\uB2C8\uB2E4. \uBCC4\uB3C4\uB85C \uC2E4\uD589\uB418\uB294 \uACC4\uC18D \uD504\uB85C\uC138\uC2A4\uC5D0\uB294 \uADF8 \uB85C\uADF8\uC778 \uC815\uBCF4\uAC00 \uC5C6\uC5B4\uC11C, \uACC4\uC18D \uBA54\uC2DC\uC9C0\uB294 \uC774 \uC138\uC158 \uCC3D \uC548\uC5D0\uC11C\uB9CC \uBCF4\uB0BC \uC218 \uC788\uC2B5\uB2C8\uB2E4.",
+        "acInPageSendFailed": "\uC138\uC158 \uC785\uB825\uCC3D\uC5D0\uC11C \uACC4\uC18D \uBA54\uC2DC\uC9C0\uB97C \uBCF4\uB0B4\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4(\uD14D\uC2A4\uD2B8\uB97C \uC785\uB825\uD558\uC9C0 \uBABB\uD588\uAC70\uB098 \uC804\uC1A1 \uBC84\uD2BC\uC774 \uB20C\uB9B4 \uC218 \uC788\uB294 \uC0C1\uD0DC\uAC00 \uB418\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4). \u201C\uC791\uC5C5\uC73C\uB85C \uC774\uB3D9\u201D\uC744 \uB20C\uB7EC \uC138\uC158\uC5D0\uC11C \uC9C1\uC811 \uACC4\uC18D\uD558\uC138\uC694.",
+        "acInPageNoTurnReason": "\uC138\uC158 \uC548\uC5D0\uC11C \uC804\uC1A1\uC744 \uB20C\uB800\uC9C0\uB9CC 90\uCD08 \uC548\uC5D0 \uC0C8 \uD134\uC774 \uC2DC\uC791\uB418\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4. \uC138\uC158\uC744 \uD655\uC778\uD55C \uB4A4 \uC9C1\uC811 \uACC4\uC18D\uD558\uC138\uC694.",
+        "acInPageSwitchFailed": "\uC774 \uC138\uC158\uC73C\uB85C \uC804\uD658\uD558\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4(\uC0AC\uC774\uB4DC\uBC14\uAC00 \uAE38\uBA74 \uD589\uC774 \uB80C\uB354\uB9C1\uB418\uC5B4 \uC788\uC9C0 \uC54A\uC744 \uC218 \uC788\uC2B5\uB2C8\uB2E4). \uBA3C\uC800 \uC0AC\uC774\uB4DC\uBC14\uC5D0\uC11C \uC774 \uC138\uC158\uC744 \uC5F0 \uB4A4 \u201C\uACC4\uC18D\u201D\uC744 \uB204\uB974\uC138\uC694.",
+        "acInPageDraft": "\uC774 \uC138\uC158\uC758 \uC785\uB825\uCC3D\uC5D0 \uBCF4\uB0B4\uC9C0 \uC54A\uC740 \uCD08\uC548\uC774 \uC788\uC5B4\uC11C \uB300\uC2E0 \uBCF4\uB0B4\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4. \uCD08\uC548\uC744 \uBCF4\uB0B4\uAC70\uB098 \uC9C0\uC6B4 \uB4A4 \u201C\uACC4\uC18D\u201D\uC744 \uB204\uB974\uC138\uC694.",
         "tabPlugins": "\uD50C\uB7EC\uADF8\uC778",
         "tabVision": "Vision",
         "visionDesc": "\uBA54\uC778 \uBAA8\uB378\uC774 \uC774\uBBF8\uC9C0 \uC785\uB825\uC744 \uC9C0\uC6D0\uD558\uC9C0 \uC54A\uB294 \uACBD\uC6B0(\uC608: glm-5.3), \uBA54\uC2DC\uC9C0\uC758 \uC774\uBBF8\uC9C0\uB97C \uC544\uB798 \uBE44\uC804 \uBAA8\uB378\uC774 \uC778\uC2DD\uD558\uC5EC \uC124\uBA85\uC744 \uBA54\uC778 \uBAA8\uB378\uC5D0 \uC804\uB2EC\uD569\uB2C8\uB2E4(zcode-vision \uD50C\uB7EC\uADF8\uC778, /vision-* \uBA85\uB839\uC73C\uB85C\uB3C4 \uAC19\uC740 \uC124\uC815\uC744 \uD3B8\uC9D1\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4).",
@@ -3696,10 +3800,6 @@
         "headroomLoadFailed": "Headroom \uC124\uC815\uC744 \uC77D\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4",
         "headroomStatusTitle": "\uC2E4\uD589 \uC0C1\uD0DC",
         "hrInstRunning": "\uC2E4\uD589 \uC911",
-        "acContinueDelay": "\uACC4\uC18D\uD558\uAE30 \uC804 \uC9C0\uC5F0(\uCD08)",
-        "acContinueDelayHint": "\uD134 \uC2E4\uD328 \uD6C4 \uC774 \uC2DC\uAC04\uB9CC\uD07C \uAE30\uB2E4\uB838\uB2E4\uAC00 \uACC4\uC18D\uC744 \uBCF4\uB0C5\uB2C8\uB2E4. \uC77C\uC2DC\uC801 \uC7A5\uC560\uAC00 \uC9C0\uB098\uAC00\uAE30\uB97C \uAE30\uB2E4\uB9BD\uB2C8\uB2E4",
-        "acContinueDelayFactor": "\uC9C0\uC5F0 \uC99D\uAC00 \uBC30\uC218",
-        "acContinueDelayFactorHint": "\uC5F0\uC18D \uC2E4\uD328 \uC2DC\uB9C8\uB2E4 \uB300\uAE30 \uC2DC\uAC04\uC5D0 \uC774 \uBC30\uC218\uB97C \uACF1\uD569\uB2C8\uB2E4(1.3 \u2192 2\uBD84, 2.6\uBD84, 3.4\uBD84\u2026). 1\uC774\uBA74 \uACE0\uC815",
         "hrInstStopped": "\uC911\uC9C0\uB428",
         "hrInstChain": "\uCCB4\uC778",
         "hrInstUpstreams": "\uC5C5\uC2A4\uD2B8\uB9BC",
@@ -3930,6 +4030,11 @@
         "protected-path": "\uAC70\uBD80\uB418\uC5C8\uC2B5\uB2C8\uB2E4. \uACBD\uB85C\uAC00 ZCode \uB370\uC774\uD130 \uB514\uB809\uD130\uB9AC \uB0B4\uBD80\uB97C \uAC00\uB9AC\uD0B5\uB2C8\uB2E4",
         "same-path": "\uC0C8 \uC704\uCE58\uAC00 \uD604\uC7AC \uC704\uCE58\uC640 \uAC19\uC2B5\uB2C8\uB2E4",
         "export-cancelled": "\uCDE8\uC18C\uD588\uC2B5\uB2C8\uB2E4",
+        "ac-log-invalid": "\uC774\uC5B4\uAC00\uAE30 \uAE30\uB85D \uD56D\uBAA9\uC774 \uC5C6\uAC70\uB098 \uD615\uC2DD\uC774 \uC798\uBABB\uB418\uC5C8\uC2B5\uB2C8\uB2E4",
+        "ac-log-write": "\uC774\uC5B4\uAC00\uAE30 \uAE30\uB85D\uC744 \uC4F0\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4",
+        "ac-state-invalid": "\uC790\uB3D9 \uC774\uC5B4\uAC00\uAE30 \uC0C1\uD0DC \uC791\uC5C5\uC774 \uC798\uBABB\uB418\uC5C8\uC2B5\uB2C8\uB2E4",
+        "ac-state-write": "\uC790\uB3D9 \uC774\uC5B4\uAC00\uAE30 \uC0C1\uD0DC\uB97C \uC4F0\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4",
+        "ac-provider-unsupported": "\uC790\uB3D9 \uACC4\uC18D\uC744 \uC4F8 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4: \uC774 \uC138\uC158\uC740 Start Plan\uC744 \uC4F0\uB294\uB370 \uBCC4\uB3C4\uB85C \uC2E4\uD589\uB418\uB294 \uACC4\uC18D \uD504\uB85C\uC138\uC2A4\uC5D0\uB294 \uADF8 \uB85C\uADF8\uC778 \uC815\uBCF4\uAC00 \uC5C6\uC2B5\uB2C8\uB2E4. \uACC4\uC18D \uBA54\uC2DC\uC9C0\uB294 \uC774 \uC138\uC158 \uCC3D \uC548\uC5D0\uC11C\uB9CC \uBCF4\uB0BC \uC218 \uC788\uC2B5\uB2C8\uB2E4.",
         "ac-read": "auto-continue.json\uC774 \uC62C\uBC14\uB978 JSON\uC774 \uC544\uB2D9\uB2C8\uB2E4",
         "ac-invalid": "\uAD6C\uC131 \uAC1D\uCCB4\uAC00 \uC5C6\uC2B5\uB2C8\uB2E4",
         "ac-write": "auto-continue.json\uC744 \uC4F0\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4",
@@ -4600,22 +4705,42 @@
         "pluginsUpdatesAvailable": "\u0412 zcode-plugins \u0434\u043E\u0441\u0442\u0443\u043F\u043D\u044B \u043E\u0431\u043D\u043E\u0432\u043B\u0435\u043D\u0438\u044F \u0434\u043B\u044F \u043F\u043B\u0430\u0433\u0438\u043D\u043E\u0432: {n} (\u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 ZCode Pro \u2192 \u0424\u0443\u043D\u043A\u0446\u0438\u0438)",
         "pluginsAutoUpdated": "\u041F\u043B\u0430\u0433\u0438\u043D\u044B zcode-plugins \u043E\u0431\u043D\u043E\u0432\u043B\u0435\u043D\u044B",
         "tabAutoContinue": "\u0410\u0432\u0442\u043E\u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0435\u043D\u0438\u0435",
-        "acDesc": "\u0415\u0441\u043B\u0438 \u0445\u043E\u0434 \u0437\u0430\u0432\u0435\u0440\u0448\u0438\u043B\u0441\u044F \u043E\u0448\u0438\u0431\u043A\u043E\u0439 \u0437\u0430\u043F\u0440\u043E\u0441\u0430 (\u043A\u0440\u0430\u0441\u043D\u044B\u0439 \u0431\u0430\u043D\u043D\u0435\u0440 \u043E\u0448\u0438\u0431\u043A\u0438) \u0438\u043B\u0438 \u043E\u0442\u0432\u0435\u0442 \u043E\u0431\u043E\u0440\u0432\u0430\u043B\u0441\u044F \u043D\u0430 \u0441\u0435\u0440\u0435\u0434\u0438\u043D\u0435, \u0430\u0432\u0442\u043E\u043C\u0430\u0442\u0438\u0447\u0435\u0441\u043A\u0438 \u043E\u0442\u043F\u0440\u0430\u0432\u043B\u044F\u0435\u0442\u0441\u044F \u043A\u043E\u043C\u0430\u043D\u0434\u0430 \u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0435\u043D\u0438\u044F, \u0447\u0442\u043E\u0431\u044B \u0432\u043E\u0437\u043E\u0431\u043D\u043E\u0432\u0438\u0442\u044C \u0437\u0430\u0434\u0430\u0447\u0443; \u043D\u0435\u0437\u0430\u0432\u0435\u0440\u0448\u0451\u043D\u043D\u044B\u0435 \u0437\u0430\u0434\u0430\u0447\u0438 \u0442\u0430\u043A\u0436\u0435 \u0432\u043E\u0437\u043E\u0431\u043D\u043E\u0432\u043B\u044F\u044E\u0442\u0441\u044F \u043F\u0440\u0438 \u043F\u043E\u0432\u0442\u043E\u0440\u043D\u043E\u043C \u043E\u0442\u043A\u0440\u044B\u0442\u0438\u0438 \u0441\u0435\u0441\u0441\u0438\u0438 (\u0432 \u0442\u043E\u043C \u0447\u0438\u0441\u043B\u0435 \u043F\u043E\u0441\u043B\u0435 \u043F\u0435\u0440\u0435\u0437\u0430\u043F\u0443\u0441\u043A\u0430 ZCode). \u041F\u043E\u0441\u0442\u043E\u044F\u043D\u043D\u044B\u0435 \u043E\u0448\u0438\u0431\u043A\u0438 (\u0430\u0443\u0442\u0435\u043D\u0442\u0438\u0444\u0438\u043A\u0430\u0446\u0438\u044F, \u0431\u0430\u043B\u0430\u043D\u0441, \u043E\u0442\u0441\u0443\u0442\u0441\u0442\u0432\u0438\u0435 \u043C\u043E\u0434\u0435\u043B\u0438) \u0438 \u0440\u0443\u0447\u043D\u0430\u044F \u043E\u0441\u0442\u0430\u043D\u043E\u0432\u043A\u0430 \u043D\u0435 \u0437\u0430\u043F\u0443\u0441\u043A\u0430\u044E\u0442 \u0430\u0432\u0442\u043E\u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0435\u043D\u0438\u0435. \u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u043D\u0430\u0445\u043E\u0434\u044F\u0442\u0441\u044F \u0432 ~/.zcode/auto-continue.json.",
+        "acDesc": "\u0415\u0441\u043B\u0438 \u0445\u043E\u0434 \u0437\u0430\u0432\u0435\u0440\u0448\u0438\u043B\u0441\u044F \u043E\u0448\u0438\u0431\u043A\u043E\u0439 \u0437\u0430\u043F\u0440\u043E\u0441\u0430 (\u043A\u0440\u0430\u0441\u043D\u044B\u0439 \u0431\u0430\u043D\u043D\u0435\u0440) \u0438\u043B\u0438 \u043E\u0442\u0432\u0435\u0442 \u043E\u0431\u0440\u0435\u0437\u0430\u043D \u043D\u0430 \u0441\u0435\u0440\u0435\u0434\u0438\u043D\u0435, \u0437\u0430\u0434\u0430\u0447\u0430 \u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0430\u0435\u0442\u0441\u044F \u0430\u0432\u0442\u043E\u043C\u0430\u0442\u0438\u0447\u0435\u0441\u043A\u0438 \u2014 \u0432\u043A\u043B\u044E\u0447\u0430\u044F \u0441\u0435\u0441\u0441\u0438\u0438 \u0432\u043D\u0435 \u043E\u043A\u043D\u0430, \u043C\u043E\u0431\u0438\u043B\u044C\u043D\u044B\u0439 \u043A\u043B\u0438\u0435\u043D\u0442 \u0438 \u043D\u0435\u0437\u0430\u0432\u0435\u0440\u0448\u0451\u043D\u043D\u044B\u0435 \u0437\u0430\u0434\u0430\u0447\u0438 \u043F\u043E\u0441\u043B\u0435 \u043F\u0435\u0440\u0435\u0437\u0430\u043F\u0443\u0441\u043A\u0430 ZCode. \u041F\u0440\u043E\u0434\u043E\u043B\u0436\u0435\u043D\u0438\u0435 \u043F\u043E \u0443\u043C\u043E\u043B\u0447\u0430\u043D\u0438\u044E \u0438\u0434\u0451\u0442 \u0432 headless-\u0440\u0435\u0436\u0438\u043C\u0435 \u0438 \u043D\u0435 \u0442\u0440\u043E\u0433\u0430\u0435\u0442 \u043F\u043E\u043B\u0435 \u0432\u0432\u043E\u0434\u0430; \u0441\u0435\u0441\u0441\u0438\u0438 Start Plan \u043C\u043E\u0436\u043D\u043E \u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u044C \u0442\u043E\u043B\u044C\u043A\u043E \u0432\u043D\u0443\u0442\u0440\u0438 \u0438\u0445 \u0441\u043E\u0431\u0441\u0442\u0432\u0435\u043D\u043D\u043E\u0433\u043E \u043E\u043A\u043D\u0430, \u043F\u043E\u044D\u0442\u043E\u043C\u0443 \u0434\u043B\u044F \u043D\u0438\u0445 \xAB\u041F\u0440\u043E\u0434\u043E\u043B\u0436\u0430\u0439\xBB \u0432\u0432\u043E\u0434\u0438\u0442\u0441\u044F \u0432 \u043F\u043E\u043B\u0435 \u0432\u0432\u043E\u0434\u0430 \u0437\u0430 \u0432\u0430\u0441. \u041E\u0448\u0438\u0431\u043A\u0438, \u043A\u043E\u0442\u043E\u0440\u044B\u0435 \u043D\u0435 \u0438\u0441\u043F\u0440\u0430\u0432\u0438\u0442\u044C \u043F\u043E\u0432\u0442\u043E\u0440\u043E\u043C \u2014 \u043B\u0438\u043C\u0438\u0442 \u0438\u0441\u043F\u043E\u043B\u044C\u0437\u043E\u0432\u0430\u043D\u0438\u044F, \u0430\u0432\u0442\u043E\u0440\u0438\u0437\u0430\u0446\u0438\u044F, \u043D\u0435\u0445\u0432\u0430\u0442\u043A\u0430 \u0441\u0440\u0435\u0434\u0441\u0442\u0432, \u2014 \u043D\u0435 \u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0430\u044E\u0442\u0441\u044F \u0430\u0432\u0442\u043E\u043C\u0430\u0442\u0438\u0447\u0435\u0441\u043A\u0438: \u043A\u0430\u0440\u0442\u043E\u0447\u043A\u0430 \u043E\u0431\u044A\u044F\u0441\u043D\u0438\u0442 \u043F\u0440\u0438\u0447\u0438\u043D\u0443 \u0438 \u0447\u0442\u043E \u043C\u043E\u0436\u043D\u043E \u0441\u0434\u0435\u043B\u0430\u0442\u044C. \u0420\u0443\u0447\u043D\u0430\u044F \u043E\u0441\u0442\u0430\u043D\u043E\u0432\u043A\u0430 \u043D\u0435 \u0437\u0430\u0442\u0440\u0430\u0433\u0438\u0432\u0430\u0435\u0442\u0441\u044F. \u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u0432 ~/.zcode/auto-continue.json.",
         "acEnabled": "\u0412\u043A\u043B\u044E\u0447\u0438\u0442\u044C",
         "acPrompt": "\u041F\u0440\u043E\u043C\u043F\u0442 \u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0435\u043D\u0438\u044F",
-        "acMaxRetries": "\u041C\u0430\u043A\u0441\u0438\u043C\u0443\u043C \u0430\u0432\u0442\u043E\u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0435\u043D\u0438\u0439",
-        "acMaxRetriesHint": "\u0421\u043A\u043E\u043B\u044C\u043A\u043E \u0440\u0430\u0437 \u0430\u0432\u0442\u043E\u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0435\u043D\u0438\u0435 \u043C\u043E\u0436\u0435\u0442 \u0441\u0440\u0430\u0431\u043E\u0442\u0430\u0442\u044C \u0437\u0430 30 \u043C\u0438\u043D\u0443\u0442; \u043F\u0440\u0438 \u0434\u043E\u0441\u0442\u0438\u0436\u0435\u043D\u0438\u0438 \u043F\u0440\u0435\u0434\u0435\u043B\u0430 \u043E\u0441\u0442\u0430\u043D\u0430\u0432\u043B\u0438\u0432\u0430\u0435\u0442\u0441\u044F",
-        "acStuckAfterMin": "\u041F\u043E\u0440\u043E\u0433 \u0437\u0430\u0432\u0438\u0441\u0430\u043D\u0438\u044F (\u043C\u0438\u043D)",
-        "acStuckAfterMinHint": "\u0415\u0441\u043B\u0438 \u0444\u043E\u043D\u043E\u0432\u0430\u044F \u0437\u0430\u0434\u0430\u0447\u0430, \u0441\u0443\u0431\u0430\u0433\u0435\u043D\u0442 \u0438\u043B\u0438 \u043E\u0441\u043D\u043E\u0432\u043D\u043E\u0439 \u0445\u043E\u0434 \u043C\u043E\u043B\u0447\u0438\u0442 \u0441\u0442\u043E\u043B\u044C\u043A\u043E \u0432\u0440\u0435\u043C\u0435\u043D\u0438, \u043F\u043E\u044F\u0432\u043B\u044F\u0435\u0442\u0441\u044F \u043A\u0430\u0440\u0442\u043E\u0447\u043A\u0430-\u043D\u0430\u043F\u043E\u043C\u0438\u043D\u0430\u043D\u0438\u0435",
-        "acFailedAfterMin": "\u0410\u0432\u0442\u043E\u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0435\u043D\u0438\u0435 \u043F\u043E\u0441\u043B\u0435 \u0441\u0431\u043E\u044F (\u043C\u0438\u043D)",
-        "acFailedAfterMinHint": "\u0427\u0435\u0440\u0435\u0437 \u0441\u043A\u043E\u043B\u044C\u043A\u043E \u0442\u0438\u0448\u0438\u043D\u044B \u043F\u043E\u0441\u043B\u0435 \u0441\u0431\u043E\u044F \u0445\u043E\u0434\u0430 \u0432\u044B\u043F\u043E\u043B\u043D\u044F\u0435\u0442\u0441\u044F \u0430\u0432\u0442\u043E\u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0435\u043D\u0438\u0435",
+        "acStuckAfterMin": "\u041F\u043E\u0440\u043E\u0433 \u043C\u043E\u043B\u0447\u0430\u043D\u0438\u044F (\u043C\u0438\u043D)",
+        "acStuckAfterMinHint": "\u0415\u0441\u043B\u0438 \u0444\u043E\u043D\u043E\u0432\u0430\u044F \u0437\u0430\u0434\u0430\u0447\u0430, \u0441\u0443\u0431\u0430\u0433\u0435\u043D\u0442 \u0438\u043B\u0438 \u043E\u0441\u043D\u043E\u0432\u043D\u043E\u0439 \u0445\u043E\u0434 \u043C\u043E\u043B\u0447\u0438\u0442 \u0441\u0442\u043E\u043B\u044C\u043A\u043E \u0432\u0440\u0435\u043C\u0435\u043D\u0438, \u043F\u043E\u044F\u0432\u0438\u0442\u0441\u044F \u043A\u0430\u0440\u0442\u043E\u0447\u043A\u0430-\u043D\u0430\u043F\u043E\u043C\u0438\u043D\u0430\u043D\u0438\u0435. \u0422\u043E\u043B\u044C\u043A\u043E \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u0435, \u043D\u0438\u0447\u0435\u0433\u043E \u043D\u0435 \u0438\u0441\u043F\u0440\u0430\u0432\u043B\u044F\u0435\u0442\u0441\u044F \u0430\u0432\u0442\u043E\u043C\u0430\u0442\u0438\u0447\u0435\u0441\u043A\u0438",
+        "acInPageGroup": "\u0421\u0435\u0441\u0441\u0438\u0438 Start Plan",
+        "acAutoSwitch": "\u0410\u0432\u0442\u043E\u043C\u0430\u0442\u0438\u0447\u0435\u0441\u043A\u0438 \u043F\u0435\u0440\u0435\u043A\u043B\u044E\u0447\u0430\u0442\u044C\u0441\u044F \u043D\u0430 \u0441\u0435\u0441\u0441\u0438\u044E \u0438 \u043E\u0442\u043F\u0440\u0430\u0432\u043B\u044F\u0442\u044C",
+        "acAutoSwitchHint": "\u0415\u0441\u043B\u0438 \u0441\u0435\u0441\u0441\u0438\u044F Start Plan \u0437\u0430\u0432\u0435\u0440\u0448\u0438\u043B\u0430\u0441\u044C \u043E\u0448\u0438\u0431\u043A\u043E\u0439, \u043F\u043E\u043A\u0430 \u043E\u0442\u043A\u0440\u044B\u0442\u0430 \u0434\u0440\u0443\u0433\u0430\u044F \u0441\u0435\u0441\u0441\u0438\u044F, \u0430\u0432\u0442\u043E\u043C\u0430\u0442\u0438\u0447\u0435\u0441\u043A\u0438 \u043F\u0435\u0440\u0435\u043A\u043B\u044E\u0447\u0438\u0442\u044C\u0441\u044F \u043D\u0430 \u043D\u0435\u0451 \u0438 \u043E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C \u0437\u0430\u043F\u0440\u043E\u0441 \u043D\u0430 \u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0435\u043D\u0438\u0435: \u044D\u043A\u0440\u0430\u043D \u043D\u0430 \u0441\u0435\u043A\u0443\u043D\u0434\u0443-\u0434\u0432\u0435 \u043F\u0435\u0440\u0435\u0439\u0434\u0451\u0442 \u043D\u0430 \u044D\u0442\u0443 \u0441\u0435\u0441\u0441\u0438\u044E. \u041F\u043E\u043A\u0430 \u0432\u044B \u043F\u0435\u0447\u0430\u0442\u0430\u0435\u0442\u0435, \u043F\u0435\u0440\u0435\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u0435 \u0436\u0434\u0451\u0442 \u0438 \u043F\u0440\u043E\u0438\u0441\u0445\u043E\u0434\u0438\u0442 \u0447\u0435\u0440\u0435\u0437 3 \u0441\u0435\u043A\u0443\u043D\u0434\u044B \u043F\u043E\u0441\u043B\u0435 \u043F\u0430\u0443\u0437\u044B. \u0412\u044B\u043A\u043B\u044E\u0447\u0435\u043D\u043E: \u043F\u043E\u044F\u0432\u043B\u044F\u0435\u0442\u0441\u044F \u043A\u0430\u0440\u0442\u043E\u0447\u043A\u0430, \u0440\u0435\u0448\u0435\u043D\u0438\u0435 \u0437\u0430 \u0432\u0430\u043C\u0438",
+        "acSwitchBack": "\u041F\u043E\u0441\u043B\u0435 \u043E\u0442\u043F\u0440\u0430\u0432\u043A\u0438 \u0432\u0435\u0440\u043D\u0443\u0442\u044C\u0441\u044F \u043E\u0431\u0440\u0430\u0442\u043D\u043E",
+        "acSwitchBackHint": "\u041F\u043E\u0441\u043B\u0435 \u0442\u043E\u0433\u043E \u043A\u0430\u043A \u0430\u0432\u0442\u043E\u043C\u0430\u0442\u0438\u0447\u0435\u0441\u043A\u043E\u0435 \u043F\u0435\u0440\u0435\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u0435 \u043E\u0442\u043F\u0440\u0430\u0432\u0438\u043B\u043E \u0437\u0430\u043F\u0440\u043E\u0441 \u043D\u0430 \u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0435\u043D\u0438\u0435, \u0432\u0435\u0440\u043D\u0443\u0442\u044C\u0441\u044F \u0432 \u0441\u0435\u0441\u0441\u0438\u044E, \u043A\u043E\u0442\u043E\u0440\u0430\u044F \u0431\u044B\u043B\u0430 \u043E\u0442\u043A\u0440\u044B\u0442\u0430. \u0412\u044B\u043A\u043B\u044E\u0447\u0435\u043D\u043E: \u043E\u0441\u0442\u0430\u0442\u044C\u0441\u044F \u0432 \u0441\u0435\u0441\u0441\u0438\u0438, \u043A\u0443\u0434\u0430 \u043E\u0442\u043F\u0440\u0430\u0432\u043B\u0435\u043D \u0437\u0430\u043F\u0440\u043E\u0441",
+        "acRhythm": "\u0420\u0438\u0442\u043C \u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0435\u043D\u0438\u044F",
+        "acRhythmHint": "\u0421\u043A\u043E\u043B\u044C\u043A\u043E \u0436\u0434\u0430\u0442\u044C \u043F\u043E\u0441\u043B\u0435 \u0441\u0431\u043E\u044F \u043F\u0435\u0440\u0435\u0434 \u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0435\u043D\u0438\u0435\u043C. \u0411\u044B\u0441\u0442\u0440\u043E / \u0421\u0442\u0430\u043D\u0434\u0430\u0440\u0442 / \u041E\u0441\u0442\u043E\u0440\u043E\u0436\u043D\u043E \u2014 \u0442\u0440\u0438 \u0433\u043E\u0442\u043E\u0432\u044B\u0445 \u043D\u0430\u0431\u043E\u0440\u0430 \u0437\u0430\u0434\u0435\u0440\u0436\u0435\u043A; \u0432 \xAB\u0421\u0432\u043E\u0438\u0445\xBB \u043C\u043E\u0436\u043D\u043E \u0437\u0430\u0434\u0430\u0442\u044C \u0447\u0438\u0441\u043B\u0430 \u0441\u0430\u043C\u043E\u043C\u0443",
+        "acRhythmFast": "\u0411\u044B\u0441\u0442\u0440\u043E (\u043E\u0442 30 \u0441, \xD71.5 \u043A\u0430\u0436\u0434\u044B\u0439 \u0440\u0430\u0437)",
+        "acRhythmStandard": "\u0421\u0442\u0430\u043D\u0434\u0430\u0440\u0442 (\u043E\u0442 2 \u043C\u0438\u043D, \xD71.5 \u043A\u0430\u0436\u0434\u044B\u0439 \u0440\u0430\u0437)",
+        "acRhythmSafe": "\u041E\u0441\u0442\u043E\u0440\u043E\u0436\u043D\u043E (\u043E\u0442 5 \u043C\u0438\u043D, \xD72 \u043A\u0430\u0436\u0434\u044B\u0439 \u0440\u0430\u0437)",
+        "acRhythmCustom": "\u0421\u0432\u043E\u0438 \u0437\u043D\u0430\u0447\u0435\u043D\u0438\u044F",
+        "acCustomStart": "\u041D\u0430\u0447\u0430\u043B\u044C\u043D\u0430\u044F \u0437\u0430\u0434\u0435\u0440\u0436\u043A\u0430 (\u0441)",
+        "acCustomFactor": "\u041C\u043D\u043E\u0436\u0438\u0442\u0435\u043B\u044C \u0440\u043E\u0441\u0442\u0430",
+        "acMaxConsecutive": "\u041C\u0430\u043A\u0441\u0438\u043C\u0443\u043C \u043F\u043E\u0434\u0440\u044F\u0434 \u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0435\u043D\u0438\u0439",
+        "acMaxConsecutiveHint": "\u041F\u043E\u0441\u043B\u0435 \u0441\u0442\u043E\u043B\u044C\u043A\u0438\u0445 \u0441\u0431\u043E\u0435\u0432 \u043F\u043E\u0434\u0440\u044F\u0434 \u0432 \u043E\u0434\u043D\u043E\u0439 \u0441\u0435\u0441\u0441\u0438\u0438 \u0430\u0432\u0442\u043E\u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0435\u043D\u0438\u0435 \u043E\u0441\u0442\u0430\u043D\u0430\u0432\u043B\u0438\u0432\u0430\u0435\u0442\u0441\u044F; \u0441\u0447\u0451\u0442\u0447\u0438\u043A \u0441\u0431\u0440\u0430\u0441\u044B\u0432\u0430\u0435\u0442\u0441\u044F, \u043A\u043E\u0433\u0434\u0430 \u0441\u0435\u0441\u0441\u0438\u044F \u043D\u043E\u0440\u043C\u0430\u043B\u044C\u043D\u043E \u0437\u0430\u0432\u0435\u0440\u0448\u0438\u0442 \u0445\u043E\u0434",
+        "acStallGroup": "\u041D\u0430\u043F\u043E\u043C\u0438\u043D\u0430\u043D\u0438\u0435 \u043E \u0434\u043E\u043B\u0433\u043E\u043C \u043C\u043E\u043B\u0447\u0430\u043D\u0438\u0438 (\u0442\u043E\u043B\u044C\u043A\u043E \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u0435, \u0431\u0435\u0437 \u0434\u0435\u0439\u0441\u0442\u0432\u0438\u0439)",
+        "acLogTitle": "\u0416\u0443\u0440\u043D\u0430\u043B \u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0435\u043D\u0438\u0439",
+        "acLogEmpty": "\u0417\u0430\u043F\u0438\u0441\u0435\u0439 \u043F\u043E\u043A\u0430 \u043D\u0435\u0442",
+        "acLogClear": "\u041E\u0447\u0438\u0441\u0442\u0438\u0442\u044C \u0436\u0443\u0440\u043D\u0430\u043B",
+        "acLogKindFailure": "\u041F\u0440\u043E\u0434\u043E\u043B\u0436\u0435\u043D\u0438\u0435 \u043F\u043E\u0441\u043B\u0435 \u0441\u0431\u043E\u044F",
+        "acLogKindTruncation": "\u041F\u0440\u043E\u0434\u043E\u043B\u0436\u0435\u043D\u0438\u0435 \u043F\u043E\u0441\u043B\u0435 \u043E\u0431\u0440\u044B\u0432\u0430",
+        "acLogKindStall": "\u041F\u0440\u043E\u0434\u043E\u043B\u0436\u0435\u043D\u0438\u0435 \u043F\u043E\u0441\u043B\u0435 \u043C\u043E\u043B\u0447\u0430\u043D\u0438\u044F",
+        "acLogPathHeadless": "Headless",
+        "acLogPathInPage": "\u0412 \u043E\u043A\u043D\u0435",
         "acLoadFailed": "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0437\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044C \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u0430\u0432\u0442\u043E\u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0435\u043D\u0438\u044F",
         "acCardKindSubagent": "\u0421\u0443\u0431\u0430\u0433\u0435\u043D\u0442 \u043E\u0441\u0442\u0430\u043D\u043E\u0432\u043B\u0435\u043D",
         "acCardKindTurn": "\u041E\u0441\u043D\u043E\u0432\u043D\u043E\u0439 \u0445\u043E\u0434 \u043E\u0441\u0442\u0430\u043D\u043E\u0432\u043B\u0435\u043D",
         "acCardKindTerminal": "\u0422\u0435\u0440\u043C\u0438\u043D\u0430\u043B \u043E\u0441\u0442\u0430\u043D\u043E\u0432\u043B\u0435\u043D",
-        "acCardFailedTitle": "\u0425\u043E\u0434 \u0437\u0430\u0432\u0435\u0440\u0448\u0438\u043B\u0441\u044F \u043E\u0448\u0438\u0431\u043A\u043E\u0439, \u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0435\u043D\u0438\u044F \u043D\u0435 \u0431\u044B\u043B\u043E",
+        "acCardFailedTitle": "\u0425\u043E\u0434 \u0437\u0430\u0432\u0435\u0440\u0448\u0438\u043B\u0441\u044F \u043E\u0448\u0438\u0431\u043A\u043E\u0439, \u0430\u0432\u0442\u043E\u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0435\u043D\u0438\u0435 \u043D\u0435 \u0441\u0440\u0430\u0431\u043E\u0442\u0430\u043B\u043E",
         "acCardMore": " (\u0435\u0449\u0451 {n} \u0432 \u043E\u0447\u0435\u0440\u0435\u0434\u0438)",
-        "acCardFailedDesc": "\u0417\u0430\u0434\u0430\u0447\u0430 \xAB{title}\xBB: \u0445\u043E\u0434 \u0437\u0430\u0432\u0435\u0440\u0448\u0438\u043B\u0441\u044F \u043E\u0448\u0438\u0431\u043A\u043E\u0439 {mins} \u043C\u0438\u043D \u043D\u0430\u0437\u0430\u0434 ({msg}), \u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0435\u043D\u0438\u044F \u043D\u0435 \u0431\u044B\u043B\u043E.",
+        "acCardFailedDesc": "\u0417\u0430\u0434\u0430\u0447\u0430 \xAB{title}\xBB: \u0441\u0431\u043E\u0439 {mins} \u043C\u0438\u043D \u043D\u0430\u0437\u0430\u0434 ({msg}). \u0410\u0432\u0442\u043E\u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0435\u043D\u0438\u0435 \u043D\u0435 \u0441\u0440\u0430\u0431\u043E\u0442\u0430\u043B\u043E, \u0438 \u0441 \u0442\u0435\u0445 \u043F\u043E\u0440 \u0432 \u0441\u0435\u0441\u0441\u0438\u0438 \u043D\u0435 \u0431\u044B\u043B\u043E \u043D\u0438 \u043E\u0434\u043D\u043E\u0433\u043E \u0445\u043E\u0434\u0430.",
         "acCardTerminalSilent": "\u0424\u043E\u043D\u043E\u0432\u044B\u0445 \u0437\u0430\u0434\u0430\u0447 \u0442\u0435\u0440\u043C\u0438\u043D\u0430\u043B\u0430: {count}; \u043D\u0435\u0442 \u043E\u0442\u043A\u043B\u0438\u043A\u0430 {mins} \u043C\u0438\u043D",
         "acCardSubagentSilent": "\u0421\u0443\u0431\u0430\u0433\u0435\u043D\u0442\u043E\u0432: {count}; \u043D\u0435\u0442 \u043E\u0442\u043A\u043B\u0438\u043A\u0430 {mins} \u043C\u0438\u043D",
         "acCardTurnStalled": "\u041E\u0441\u043D\u043E\u0432\u043D\u043E\u0439 \u0445\u043E\u0434 \u043D\u0435 \u043F\u0440\u043E\u0434\u0432\u0438\u0433\u0430\u0435\u0442\u0441\u044F \u0443\u0436\u0435 {mins} \u043C\u0438\u043D",
@@ -4626,7 +4751,13 @@
         "acCardContinue": "\u041F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u044C",
         "acCardDismiss": "\u0417\u0430\u043A\u0440\u044B\u0442\u044C",
         "acCardContinueStartFailed": "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0437\u0430\u043F\u0443\u0441\u0442\u0438\u0442\u044C \u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0435\u043D\u0438\u0435: ",
+        "acNoTurnReason": "\u0410\u0432\u0442\u043E\u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0435\u043D\u0438\u0435 \u043E\u0442\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u043E, \u043D\u043E \u0441\u0435\u0441\u0441\u0438\u044F \u043D\u0435 \u0432\u044B\u043F\u043E\u043B\u043D\u0438\u043B\u0430 \u0445\u043E\u0434 (\u043F\u0440\u043E\u0446\u0435\u0441\u0441 \u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0435\u043D\u0438\u044F \u043C\u043E\u0433 \u0437\u0430\u0432\u0435\u0440\u0448\u0438\u0442\u044C\u0441\u044F \u0441\u0440\u0430\u0437\u0443 \u043F\u043E\u0441\u043B\u0435 \u0437\u0430\u043F\u0443\u0441\u043A\u0430). \u041D\u0430\u0436\u043C\u0438\u0442\u0435 \xAB\u041F\u0435\u0440\u0435\u0439\u0442\u0438 \u043A \u0437\u0430\u0434\u0430\u0447\u0435\xBB \u0438 \u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u0435 \u0432\u0440\u0443\u0447\u043D\u0443\u044E \u0432\u043D\u0443\u0442\u0440\u0438 \u0441\u0435\u0441\u0441\u0438\u0438.",
         "acCardHeadlessFailed": "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0437\u0430\u043F\u0443\u0441\u0442\u0438\u0442\u044C \u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0435\u043D\u0438\u0435 \u0432 headless-\u0440\u0435\u0436\u0438\u043C\u0435; \u043F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u0435 \u043F\u043E\u0437\u0436\u0435 \u0438\u043B\u0438 \u043E\u0431\u0440\u0430\u0431\u043E\u0442\u0430\u0439\u0442\u0435 \u0432\u0440\u0443\u0447\u043D\u0443\u044E.",
+        "acInPageReason": "\u042D\u0442\u0430 \u0441\u0435\u0441\u0441\u0438\u044F \u0440\u0430\u0431\u043E\u0442\u0430\u0435\u0442 \u0447\u0435\u0440\u0435\u0437 Start Plan. \u0423 \u043E\u0442\u0434\u0435\u043B\u044C\u043D\u043E \u0437\u0430\u043F\u0443\u0449\u0435\u043D\u043D\u043E\u0433\u043E \u043F\u0440\u043E\u0446\u0435\u0441\u0441\u0430 \u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0435\u043D\u0438\u044F \u043D\u0435\u0442 \u0435\u0433\u043E \u043B\u043E\u0433\u0438\u043D\u0430, \u043F\u043E\u044D\u0442\u043E\u043C\u0443 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0435 \u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0435\u043D\u0438\u044F \u043C\u043E\u0436\u043D\u043E \u043E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C \u0442\u043E\u043B\u044C\u043A\u043E \u0432\u043D\u0443\u0442\u0440\u0438 \u043E\u043A\u043D\u0430 \u044D\u0442\u043E\u0439 \u0441\u0435\u0441\u0441\u0438\u0438.",
+        "acInPageSendFailed": "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0435 \u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0435\u043D\u0438\u044F \u0432 \u043F\u043E\u043B\u0435 \u0432\u0432\u043E\u0434\u0430 \u0441\u0435\u0441\u0441\u0438\u0438 (\u0442\u0435\u043A\u0441\u0442 \u043D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0432\u0432\u0435\u0441\u0442\u0438, \u0438\u043B\u0438 \u043A\u043D\u043E\u043F\u043A\u0430 \u043E\u0442\u043F\u0440\u0430\u0432\u043A\u0438 \u0442\u0430\u043A \u0438 \u043D\u0435 \u0441\u0442\u0430\u043B\u0430 \u0434\u043E\u0441\u0442\u0443\u043F\u043D\u043E\u0439). \u041D\u0430\u0436\u043C\u0438\u0442\u0435 \xAB\u041F\u0435\u0440\u0435\u0439\u0442\u0438 \u043A \u0437\u0430\u0434\u0430\u0447\u0435\xBB \u0438 \u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u0435 \u0432\u0440\u0443\u0447\u043D\u0443\u044E \u0432\u043D\u0443\u0442\u0440\u0438 \u0441\u0435\u0441\u0441\u0438\u0438.",
+        "acInPageNoTurnReason": "\u041E\u0442\u043F\u0440\u0430\u0432\u043A\u0430 \u0431\u044B\u043B\u0430 \u043D\u0430\u0436\u0430\u0442\u0430 \u0432 \u0441\u0435\u0441\u0441\u0438\u0438, \u043D\u043E \u0437\u0430 90 \u0441\u0435\u043A\u0443\u043D\u0434 \u043D\u0435 \u043D\u0430\u0447\u0430\u043B\u0441\u044F \u043D\u043E\u0432\u044B\u0439 \u0445\u043E\u0434. \u041F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435 \u0441\u0435\u0441\u0441\u0438\u044E \u0438 \u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u0435 \u0432\u0440\u0443\u0447\u043D\u0443\u044E.",
+        "acInPageSwitchFailed": "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043F\u0435\u0440\u0435\u043A\u043B\u044E\u0447\u0438\u0442\u044C\u0441\u044F \u043D\u0430 \u044D\u0442\u0443 \u0441\u0435\u0441\u0441\u0438\u044E (\u043F\u0440\u0438 \u0434\u043B\u0438\u043D\u043D\u043E\u0439 \u0431\u043E\u043A\u043E\u0432\u043E\u0439 \u043F\u0430\u043D\u0435\u043B\u0438 \u0435\u0451 \u0441\u0442\u0440\u043E\u043A\u0430 \u043C\u043E\u0436\u0435\u0442 \u0431\u044B\u0442\u044C \u043D\u0435 \u043E\u0442\u0440\u0438\u0441\u043E\u0432\u0430\u043D\u0430). \u0421\u043D\u0430\u0447\u0430\u043B\u0430 \u043E\u0442\u043A\u0440\u043E\u0439\u0442\u0435 \u0441\u0435\u0441\u0441\u0438\u044E \u0432 \u0431\u043E\u043A\u043E\u0432\u043E\u0439 \u043F\u0430\u043D\u0435\u043B\u0438, \u0437\u0430\u0442\u0435\u043C \u043D\u0430\u0436\u043C\u0438\u0442\u0435 \xAB\u041F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u044C\xBB.",
+        "acInPageDraft": "\u0412 \u043F\u043E\u043B\u0435 \u0432\u0432\u043E\u0434\u0430 \u0441\u0435\u0441\u0441\u0438\u0438 \u0435\u0441\u0442\u044C \u043D\u0435\u043E\u0442\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u043D\u044B\u0439 \u0447\u0435\u0440\u043D\u043E\u0432\u0438\u043A, \u043F\u043E\u044D\u0442\u043E\u043C\u0443 \u0437\u0430 \u0432\u0430\u0441 \u043D\u0438\u0447\u0435\u0433\u043E \u043D\u0435 \u043E\u0442\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u043E. \u041E\u0442\u043F\u0440\u0430\u0432\u044C\u0442\u0435 \u0438\u043B\u0438 \u0443\u0434\u0430\u043B\u0438\u0442\u0435 \u0447\u0435\u0440\u043D\u043E\u0432\u0438\u043A \u0438 \u043D\u0430\u0436\u043C\u0438\u0442\u0435 \xAB\u041F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u044C\xBB.",
         "tabPlugins": "\u041F\u043B\u0430\u0433\u0438\u043D\u044B",
         "tabVision": "Vision",
         "visionDesc": "\u0415\u0441\u043B\u0438 \u043E\u0441\u043D\u043E\u0432\u043D\u0430\u044F \u043C\u043E\u0434\u0435\u043B\u044C \u043D\u0435 \u043F\u043E\u0434\u0434\u0435\u0440\u0436\u0438\u0432\u0430\u0435\u0442 \u0432\u0432\u043E\u0434 \u0438\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u0439 (\u043D\u0430\u043F\u0440\u0438\u043C\u0435\u0440, glm-5.3), \u0438\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u044F \u0438\u0437 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0439 \u0440\u0430\u0441\u043F\u043E\u0437\u043D\u0430\u044E\u0442\u0441\u044F \u0432\u0438\u0437\u0443\u0430\u043B\u044C\u043D\u044B\u043C\u0438 \u043C\u043E\u0434\u0435\u043B\u044F\u043C\u0438 \u043D\u0438\u0436\u0435, \u0430 \u043E\u043F\u0438\u0441\u0430\u043D\u0438\u0435 \u043F\u0435\u0440\u0435\u0434\u0430\u0451\u0442\u0441\u044F \u043E\u0441\u043D\u043E\u0432\u043D\u043E\u0439 \u043C\u043E\u0434\u0435\u043B\u0438 (\u043F\u043B\u0430\u0433\u0438\u043D zcode-vision; \u043A\u043E\u043C\u0430\u043D\u0434\u044B /vision-* \u0440\u0435\u0434\u0430\u043A\u0442\u0438\u0440\u0443\u044E\u0442 \u0442\u0443 \u0436\u0435 \u043A\u043E\u043D\u0444\u0438\u0433\u0443\u0440\u0430\u0446\u0438\u044E).",
@@ -4705,10 +4836,6 @@
         "headroomLoadFailed": "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0437\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044C \u043A\u043E\u043D\u0444\u0438\u0433\u0443\u0440\u0430\u0446\u0438\u044E Headroom",
         "headroomStatusTitle": "\u0421\u043E\u0441\u0442\u043E\u044F\u043D\u0438\u0435",
         "hrInstRunning": "\u0440\u0430\u0431\u043E\u0442\u0430\u0435\u0442",
-        "acContinueDelay": "\u0417\u0430\u0434\u0435\u0440\u0436\u043A\u0430 \u043F\u0435\u0440\u0435\u0434 \u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0435\u043D\u0438\u0435\u043C (\u0441)",
-        "acContinueDelayHint": "\u041F\u043E\u0441\u043B\u0435 \u0441\u0431\u043E\u044F \u0445\u043E\u0434\u0430 \u043F\u043E\u0434\u043E\u0436\u0434\u0430\u0442\u044C \u044D\u0442\u043E \u0432\u0440\u0435\u043C\u044F \u043F\u0435\u0440\u0435\u0434 \u043E\u0442\u043F\u0440\u0430\u0432\u043A\u043E\u0439 \u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0435\u043D\u0438\u044F, \u0447\u0442\u043E\u0431\u044B \u0432\u0440\u0435\u043C\u0435\u043D\u043D\u044B\u0439 \u0441\u0431\u043E\u0439 \u043F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440\u0430 \u043F\u0440\u043E\u0448\u0451\u043B \u0441\u0430\u043C",
-        "acContinueDelayFactor": "\u041C\u043D\u043E\u0436\u0438\u0442\u0435\u043B\u044C \u0440\u043E\u0441\u0442\u0430 \u0437\u0430\u0434\u0435\u0440\u0436\u043A\u0438",
-        "acContinueDelayFactorHint": "\u041F\u0440\u0438 \u043A\u0430\u0436\u0434\u043E\u0439 \u043D\u0435\u0443\u0434\u0430\u0447\u0435 \u043F\u043E\u0434\u0440\u044F\u0434 \u0437\u0430\u0434\u0435\u0440\u0436\u043A\u0430 \u0443\u043C\u043D\u043E\u0436\u0430\u0435\u0442\u0441\u044F \u043D\u0430 \u044D\u0442\u043E\u0442 \u043C\u043D\u043E\u0436\u0438\u0442\u0435\u043B\u044C (1,3 \u2192 2 \u043C\u0438\u043D, 2,6 \u043C\u0438\u043D, 3,4 \u043C\u0438\u043D\u2026). 1 = \u0431\u0435\u0437 \u0440\u043E\u0441\u0442\u0430",
         "hrInstStopped": "\u043D\u0435 \u0440\u0430\u0431\u043E\u0442\u0430\u0435\u0442",
         "hrInstChain": "\u0446\u0435\u043F\u043E\u0447\u043A\u0430",
         "hrInstUpstreams": "\u0432\u044B\u0448\u0435\u0441\u0442\u043E\u044F\u0449\u0438\u0435",
@@ -4939,6 +5066,11 @@
         "protected-path": "\u041E\u0442\u043A\u0430\u0437\u0430\u043D\u043E: \u043F\u0443\u0442\u044C \u0443\u043A\u0430\u0437\u044B\u0432\u0430\u0435\u0442 \u0432\u043D\u0443\u0442\u0440\u044C \u043A\u0430\u0442\u0430\u043B\u043E\u0433\u0430 \u0434\u0430\u043D\u043D\u044B\u0445 ZCode",
         "same-path": "\u041D\u043E\u0432\u043E\u0435 \u0440\u0430\u0441\u043F\u043E\u043B\u043E\u0436\u0435\u043D\u0438\u0435 \u0441\u043E\u0432\u043F\u0430\u0434\u0430\u0435\u0442 \u0441 \u0442\u0435\u043A\u0443\u0449\u0438\u043C",
         "export-cancelled": "\u041E\u0442\u043C\u0435\u043D\u0435\u043D\u043E",
+        "ac-log-invalid": "\u0437\u0430\u043F\u0438\u0441\u044C \u0436\u0443\u0440\u043D\u0430\u043B\u0430 \u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0435\u043D\u0438\u0439 \u043E\u0442\u0441\u0443\u0442\u0441\u0442\u0432\u0443\u0435\u0442 \u0438\u043B\u0438 \u043F\u043E\u0432\u0440\u0435\u0436\u0434\u0435\u043D\u0430",
+        "ac-log-write": "\u043D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0437\u0430\u043F\u0438\u0441\u0430\u0442\u044C \u0436\u0443\u0440\u043D\u0430\u043B \u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0435\u043D\u0438\u0439",
+        "ac-state-invalid": "\u043D\u0435\u0434\u043E\u043F\u0443\u0441\u0442\u0438\u043C\u0430\u044F \u043E\u043F\u0435\u0440\u0430\u0446\u0438\u044F \u0441\u043E\u0441\u0442\u043E\u044F\u043D\u0438\u044F \u0430\u0432\u0442\u043E\u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0435\u043D\u0438\u044F",
+        "ac-state-write": "\u043D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0437\u0430\u043F\u0438\u0441\u0430\u0442\u044C \u0441\u043E\u0441\u0442\u043E\u044F\u043D\u0438\u0435 \u0430\u0432\u0442\u043E\u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0435\u043D\u0438\u044F",
+        "ac-provider-unsupported": "\u0410\u0432\u0442\u043E\u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0435\u043D\u0438\u0435 \u043D\u0435\u0434\u043E\u0441\u0442\u0443\u043F\u043D\u043E: \u0441\u0435\u0441\u0441\u0438\u044F \u0440\u0430\u0431\u043E\u0442\u0430\u0435\u0442 \u0447\u0435\u0440\u0435\u0437 Start Plan, \u0430 \u0443 \u043E\u0442\u0434\u0435\u043B\u044C\u043D\u043E \u0437\u0430\u043F\u0443\u0449\u0435\u043D\u043D\u043E\u0433\u043E \u043F\u0440\u043E\u0446\u0435\u0441\u0441\u0430 \u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0435\u043D\u0438\u044F \u043D\u0435\u0442 \u0435\u0433\u043E \u043B\u043E\u0433\u0438\u043D\u0430. \u0421\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0435 \u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0435\u043D\u0438\u044F \u043C\u043E\u0436\u043D\u043E \u043E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C \u0442\u043E\u043B\u044C\u043A\u043E \u0432\u043D\u0443\u0442\u0440\u0438 \u043E\u043A\u043D\u0430 \u044D\u0442\u043E\u0439 \u0441\u0435\u0441\u0441\u0438\u0438.",
         "ac-read": "\u0424\u0430\u0439\u043B auto-continue.json \u043D\u0435 \u044F\u0432\u043B\u044F\u0435\u0442\u0441\u044F \u043A\u043E\u0440\u0440\u0435\u043A\u0442\u043D\u044B\u043C JSON",
         "ac-invalid": "\u041E\u0442\u0441\u0443\u0442\u0441\u0442\u0432\u0443\u0435\u0442 \u043E\u0431\u044A\u0435\u043A\u0442 \u043A\u043E\u043D\u0444\u0438\u0433\u0443\u0440\u0430\u0446\u0438\u0438",
         "ac-write": "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0437\u0430\u043F\u0438\u0441\u0430\u0442\u044C auto-continue.json",
@@ -5609,26 +5741,42 @@
         "pluginsUpdatesAvailable": "Hay {n} actualizaci\xF3n(es) de zcode-plugins disponible(s) (configuraci\xF3n de ZCode Pro \u2192 Funciones)",
         "pluginsAutoUpdated": "zcode-plugins actualizado",
         "tabAutoContinue": "Continuaci\xF3n autom\xE1tica",
-        "acDesc": "Cuando un turno falla por un error de petici\xF3n (banner de error rojo) o una respuesta se corta a mitad, se env\xEDa autom\xE1ticamente un prompt de continuaci\xF3n para retomar la tarea; las tareas sin terminar tambi\xE9n se reanudan al reabrir la sesi\xF3n (incluso tras reiniciar ZCode). Los errores permanentes (autenticaci\xF3n, saldo, modelo inexistente) y las paradas manuales no se tocan. La configuraci\xF3n est\xE1 en ~/.zcode/auto-continue.json.",
+        "acDesc": "Cuando un turno falla por un error de petici\xF3n (banner rojo) o una respuesta se corta a mitad, la tarea se retoma autom\xE1ticamente: tambi\xE9n sesiones fuera de la ventana, el m\xF3vil y tareas sin terminar tras reiniciar ZCode. La continuaci\xF3n va en modo headless de forma predeterminada y no toca el campo de entrada; las sesiones de Start Plan solo se pueden continuar dentro de su propia ventana, as\xED que en ellas el aviso de continuar se escribe en el campo de entrada por ti. Los errores que no se arreglan reintentando \u2014l\xEDmite de uso, autenticaci\xF3n, saldo insuficiente\u2014 no se contin\xFAan solos; una tarjeta te dice el motivo y qu\xE9 puedes hacer. Las paradas manuales no se tocan. La configuraci\xF3n est\xE1 en ~/.zcode/auto-continue.json.",
         "acEnabled": "Activar",
         "acPrompt": "Prompt de continuaci\xF3n",
-        "acMaxRetries": "M\xE1ximo de continuaciones autom\xE1ticas",
-        "acMaxRetriesHint": "Cu\xE1ntas veces puede actuar la continuaci\xF3n autom\xE1tica en 30 minutos; se detiene al llegar al l\xEDmite",
-        "acContinueDelay": "Espera antes de continuar (s)",
-        "acContinueDelayHint": "Tras un turno fallido, espera este tiempo antes de enviar la continuaci\xF3n para que los errores transitorios del proveedor se resuelvan",
-        "acContinueDelayFactor": "Factor de crecimiento ante fallos repetidos",
-        "acContinueDelayFactorHint": "Cada fallo consecutivo multiplica la espera por este factor (1.3 \u2192 2 min, 2.6 min, 3.4 min\u2026); 1 = espera fija",
-        "acStuckAfterMin": "Aviso de bloqueo (min)",
-        "acStuckAfterMinHint": "Una tarea en segundo plano, un subagente o el turno principal en silencio durante este tiempo muestra la tarjeta de aviso",
-        "acFailedAfterMin": "Continuaci\xF3n autom\xE1tica tras fallo (min)",
-        "acFailedAfterMinHint": "Reanuda autom\xE1ticamente cuando un turno fallido lleva en silencio este tiempo",
+        "acStuckAfterMin": "Umbral de silencio (min)",
+        "acStuckAfterMinHint": "Si una tarea en segundo plano, un subagente o el turno principal lleva este tiempo sin actividad, aparece una tarjeta de aviso. Solo avisa; no se resuelve nada autom\xE1ticamente",
+        "acInPageGroup": "Sesiones de Start Plan",
+        "acAutoSwitch": "Cambiar a la sesi\xF3n y enviar autom\xE1ticamente",
+        "acAutoSwitchHint": "Cuando una sesi\xF3n de Start Plan falla mientras tienes abierta otra sesi\xF3n, cambia a ella y env\xEDa el aviso de continuar: la vista salta a esa sesi\xF3n uno o dos segundos. Espera mientras escribes y cambia 3 segundos despu\xE9s de que pares. Desactivado: muestra una tarjeta y decides t\xFA",
+        "acSwitchBack": "Volver despu\xE9s",
+        "acSwitchBackHint": "Tras el cambio autom\xE1tico y el env\xEDo del aviso de continuar, vuelve a la sesi\xF3n que estabas viendo. Desactivado: se queda en la sesi\xF3n que recibi\xF3 el aviso",
+        "acRhythm": "Ritmo de continuaci\xF3n",
+        "acRhythmHint": "Cu\xE1nto esperar tras un fallo antes de continuar. R\xE1pido / Est\xE1ndar / Seguro son tres esperas ya definidas; Personalizado permite poner tus propios n\xFAmeros",
+        "acRhythmFast": "R\xE1pido (30 s inicial, \xD71.5 cada vez)",
+        "acRhythmStandard": "Est\xE1ndar (2 min inicial, \xD71.5 cada vez)",
+        "acRhythmSafe": "Seguro (5 min inicial, \xD72 cada vez)",
+        "acRhythmCustom": "Personalizado",
+        "acCustomStart": "Espera inicial (s)",
+        "acCustomFactor": "Factor de crecimiento",
+        "acMaxConsecutive": "M\xE1ximo de continuaciones seguidas",
+        "acMaxConsecutiveHint": "Tras estos fallos seguidos en la misma sesi\xF3n se detiene la continuaci\xF3n autom\xE1tica; el contador vuelve a cero cuando esa sesi\xF3n completa un turno con normalidad",
+        "acStallGroup": "Aviso de silencio prolongado (solo avisa, no act\xFAa)",
+        "acLogTitle": "Registro de continuaciones",
+        "acLogEmpty": "Todav\xEDa no hay registros",
+        "acLogClear": "Borrar registro",
+        "acLogKindFailure": "Continuaci\xF3n por fallo",
+        "acLogKindTruncation": "Continuaci\xF3n por corte",
+        "acLogKindStall": "Continuaci\xF3n por silencio",
+        "acLogPathHeadless": "Headless",
+        "acLogPathInPage": "En ventana",
         "acLoadFailed": "No se pudo cargar la configuraci\xF3n de la continuaci\xF3n autom\xE1tica",
         "acCardKindSubagent": "Subagente bloqueado",
         "acCardKindTurn": "Turno principal bloqueado",
         "acCardKindTerminal": "Terminal bloqueada",
-        "acCardFailedTitle": "Turno fallido, sin continuar",
+        "acCardFailedTitle": "Turno fallido, la continuaci\xF3n autom\xE1tica no intervino",
         "acCardMore": " ({n} m\xE1s en cola)",
-        "acCardFailedDesc": "La tarea \u201C{title}\u201D fall\xF3 hace {mins} min ({msg}) y nunca se continu\xF3.",
+        "acCardFailedDesc": "La tarea \xAB{title}\xBB fall\xF3 hace {mins} min ({msg}). La continuaci\xF3n autom\xE1tica no intervino y la sesi\xF3n no ha ejecutado ning\xFAn turno desde entonces.",
         "acCardTerminalSilent": "{count} tarea(s) de terminal en segundo plano sin respuesta durante {mins} min",
         "acCardSubagentSilent": "{count} subagente(s) sin respuesta durante {mins} min",
         "acCardTurnStalled": "El turno principal lleva {mins} min sin avanzar",
@@ -5639,7 +5787,13 @@
         "acCardContinue": "Continuar",
         "acCardDismiss": "Descartar",
         "acCardContinueStartFailed": "No se pudo iniciar la continuaci\xF3n: ",
+        "acNoTurnReason": "La continuaci\xF3n autom\xE1tica se envi\xF3, pero la sesi\xF3n no ejecut\xF3 ning\xFAn turno (el proceso de continuaci\xF3n puede haber terminado justo despu\xE9s de iniciarse). Usa \u201CIr a la tarea\u201D y contin\xFAa desde la sesi\xF3n t\xFA mismo.",
         "acCardHeadlessFailed": "No se pudo iniciar la continuaci\xF3n sin interfaz; reintenta m\xE1s tarde o resu\xE9lvelo manualmente.",
+        "acInPageReason": "Esta sesi\xF3n usa Start Plan. El proceso de continuaci\xF3n independiente no tiene su inicio de sesi\xF3n, as\xED que el aviso de continuar solo se puede enviar dentro de la ventana de esta sesi\xF3n.",
+        "acInPageSendFailed": "No se pudo enviar el aviso de continuar desde el campo de entrada de la sesi\xF3n (no se pudo escribir el texto o el bot\xF3n de enviar nunca qued\xF3 disponible). Usa \u201CIr a la tarea\u201D y contin\xFAa desde la sesi\xF3n t\xFA mismo.",
+        "acInPageNoTurnReason": "Se puls\xF3 enviar en la sesi\xF3n, pero no apareci\xF3 ning\xFAn turno nuevo en 90 segundos. Revisa la sesi\xF3n y contin\xFAa a mano.",
+        "acInPageSwitchFailed": "No se pudo cambiar a esta sesi\xF3n (con una barra lateral muy larga su fila puede no estar renderizada). Abre la sesi\xF3n desde la barra lateral y luego pulsa \u201CContinuar\u201D.",
+        "acInPageDraft": "El campo de entrada de la sesi\xF3n tiene un borrador sin enviar, as\xED que no se envi\xF3 nada por ti. Env\xEDa o borra el borrador y luego pulsa \u201CContinuar\u201D.",
         "tabPlugins": "Plugins",
         "tabVision": "Visi\xF3n",
         "visionDesc": "Cuando el modelo principal no puede ver im\xE1genes (p. ej., glm-5.3), los modelos visuales de abajo reconocen las im\xE1genes de los mensajes y se las pasan al modelo principal como texto (plugin zcode-vision; los comandos /vision-* editan el mismo archivo).",
@@ -5949,6 +6103,11 @@
         "protected-path": "Rechazado: la ruta apunta dentro del directorio de datos de ZCode",
         "same-path": "La nueva ubicaci\xF3n es la misma que la actual",
         "export-cancelled": "Cancelado",
+        "ac-log-invalid": "falta la entrada del registro o su formato es inv\xE1lido",
+        "ac-log-write": "no se pudo escribir el registro de continuaciones",
+        "ac-state-invalid": "operaci\xF3n de estado de continuaci\xF3n inv\xE1lida",
+        "ac-state-write": "no se pudo escribir el estado de continuaci\xF3n",
+        "ac-provider-unsupported": "La continuaci\xF3n autom\xE1tica no est\xE1 disponible: esta sesi\xF3n usa Start Plan y el proceso de continuaci\xF3n independiente no tiene su inicio de sesi\xF3n. El aviso de continuar solo se puede enviar dentro de la ventana de esta sesi\xF3n.",
         "ac-read": "auto-continue.json no es JSON v\xE1lido",
         "ac-invalid": "Falta el objeto de configuraci\xF3n",
         "ac-write": "No se pudo escribir auto-continue.json",
@@ -6618,26 +6777,42 @@
         "pluginsUpdatesAvailable": "{n} atualiza\xE7\xE3o(\xF5es) de zcode-plugins dispon\xEDvel(is) (configura\xE7\xF5es do ZCode Pro \u2192 Recursos)",
         "pluginsAutoUpdated": "zcode-plugins atualizado",
         "tabAutoContinue": "Continua\xE7\xE3o autom\xE1tica",
-        "acDesc": "Quando uma rodada falha por erro de requisi\xE7\xE3o (faixa de erro vermelha) ou a resposta \xE9 cortada no meio, envia automaticamente um prompt de continua\xE7\xE3o para retomar a tarefa; tarefas n\xE3o terminadas tamb\xE9m s\xE3o retomadas ao reabrir a sess\xE3o (inclusive ap\xF3s reiniciar o ZCode). Erros permanentes (autentica\xE7\xE3o, saldo, modelo inexistente) e paradas manuais n\xE3o s\xE3o incomodados. As configura\xE7\xF5es ficam em ~/.zcode/auto-continue.json.",
+        "acDesc": "Quando uma rodada falha por erro de requisi\xE7\xE3o (faixa vermelha) ou uma resposta \xE9 cortada no meio, a tarefa \xE9 retomada automaticamente: inclui sess\xF5es fora da janela, celular e tarefas inacabadas ap\xF3s reiniciar o ZCode. A continua\xE7\xE3o roda em modo headless por padr\xE3o e n\xE3o mexe no campo de entrada; sess\xF5es do Start Plan s\xF3 podem ser continuadas dentro da pr\xF3pria janela, ent\xE3o nelas o aviso de continuar \xE9 digitado no campo de entrada por voc\xEA. Erros que tentar de novo n\xE3o resolve \u2014 limite de uso, autentica\xE7\xE3o, saldo insuficiente \u2014 n\xE3o s\xE3o continuados automaticamente; um cart\xE3o explica o motivo e o que fazer. Paradas manuais n\xE3o s\xE3o tratadas. A configura\xE7\xE3o fica em ~/.zcode/auto-continue.json.",
         "acEnabled": "Ativar",
         "acPrompt": "Prompt de continua\xE7\xE3o",
-        "acMaxRetries": "M\xE1ximo de continua\xE7\xF5es autom\xE1ticas",
-        "acMaxRetriesHint": "Quantas vezes a continua\xE7\xE3o autom\xE1tica pode disparar em 30 minutos; para no limite",
-        "acContinueDelay": "Espera antes de continuar (s)",
-        "acContinueDelayHint": "Ap\xF3s uma rodada falhar, espera esse tempo antes de enviar a continua\xE7\xE3o para que erros transit\xF3rios do provedor se resolvam",
-        "acContinueDelayFactor": "Fator de crescimento para falhas repetidas",
-        "acContinueDelayFactorHint": "Cada falha consecutiva multiplica a espera por este fator (1.3 \u2192 2 min, 2.6 min, 3.4 min\u2026); 1 = mant\xE9m fixo",
-        "acStuckAfterMin": "Alerta de travamento (min)",
-        "acStuckAfterMinHint": "Uma tarefa em segundo plano, um subagente ou a rodada principal em sil\xEAncio por esse tempo levanta o cart\xE3o de lembrete",
-        "acFailedAfterMin": "Continua\xE7\xE3o autom\xE1tica ap\xF3s falha (min)",
-        "acFailedAfterMinHint": "Retoma automaticamente quando uma rodada falhada permanece em sil\xEAncio por esse tempo",
+        "acStuckAfterMin": "Limite de sil\xEAncio (min)",
+        "acStuckAfterMinHint": "Se uma tarefa em segundo plano, um subagente ou a rodada principal ficar este tempo sem atividade, aparece um cart\xE3o de aviso. S\xF3 avisa; nada \xE9 resolvido automaticamente",
+        "acInPageGroup": "Sess\xF5es do Start Plan",
+        "acAutoSwitch": "Trocar para a sess\xE3o e enviar automaticamente",
+        "acAutoSwitchHint": "Quando uma sess\xE3o do Start Plan falha e voc\xEA est\xE1 com outra sess\xE3o aberta, troca para ela e envia o aviso de continuar: a tela pula para essa sess\xE3o por um ou dois segundos. Espera enquanto voc\xEA digita e troca 3 segundos depois que voc\xEA para. Desligado: mostra um cart\xE3o e voc\xEA decide",
+        "acSwitchBack": "Voltar depois",
+        "acSwitchBackHint": "Depois que a troca autom\xE1tica enviar o aviso de continuar, volta para a sess\xE3o que voc\xEA estava vendo. Desligado: fica na sess\xE3o que recebeu o aviso",
+        "acRhythm": "Ritmo de continua\xE7\xE3o",
+        "acRhythmHint": "Quanto esperar ap\xF3s uma falha antes de continuar. R\xE1pido / Padr\xE3o / Seguro s\xE3o tr\xEAs esperas prontas; Personalizado permite preencher os seus n\xFAmeros",
+        "acRhythmFast": "R\xE1pido (30 s inicial, \xD71.5 a cada vez)",
+        "acRhythmStandard": "Padr\xE3o (2 min inicial, \xD71.5 a cada vez)",
+        "acRhythmSafe": "Seguro (5 min inicial, \xD72 a cada vez)",
+        "acRhythmCustom": "Personalizado",
+        "acCustomStart": "Espera inicial (s)",
+        "acCustomFactor": "Fator de crescimento",
+        "acMaxConsecutive": "M\xE1ximo de continua\xE7\xF5es seguidas",
+        "acMaxConsecutiveHint": "Ap\xF3s esta quantidade de falhas seguidas na mesma sess\xE3o a continua\xE7\xE3o autom\xE1tica para; a contagem zera quando essa sess\xE3o conclui uma rodada normalmente",
+        "acStallGroup": "Aviso de sil\xEAncio prolongado (s\xF3 avisa, n\xE3o age)",
+        "acLogTitle": "Registro de continua\xE7\xF5es",
+        "acLogEmpty": "Ainda sem registros",
+        "acLogClear": "Limpar registro",
+        "acLogKindFailure": "Continua\xE7\xE3o por falha",
+        "acLogKindTruncation": "Continua\xE7\xE3o por corte",
+        "acLogKindStall": "Continua\xE7\xE3o por sil\xEAncio",
+        "acLogPathHeadless": "Headless",
+        "acLogPathInPage": "Na janela",
         "acLoadFailed": "Falha ao carregar as configura\xE7\xF5es de continua\xE7\xE3o autom\xE1tica",
         "acCardKindSubagent": "Subagente travado",
         "acCardKindTurn": "Rodada principal travada",
         "acCardKindTerminal": "Terminal travado",
-        "acCardFailedTitle": "Rodada falhou, sem continua\xE7\xE3o",
+        "acCardFailedTitle": "Rodada falhou, a continua\xE7\xE3o autom\xE1tica n\xE3o agiu",
         "acCardMore": " (mais {n} na fila)",
-        "acCardFailedDesc": "A tarefa \u201C{title}\u201D falhou h\xE1 {mins} min ({msg}) e nunca foi continuada.",
+        "acCardFailedDesc": "A tarefa \xAB{title}\xBB falhou h\xE1 {mins} min ({msg}). A continua\xE7\xE3o autom\xE1tica n\xE3o agiu, e desde ent\xE3o a sess\xE3o n\xE3o executou nenhuma rodada.",
         "acCardTerminalSilent": "{count} tarefa(s) de terminal em segundo plano sem retorno h\xE1 {mins} min",
         "acCardSubagentSilent": "{count} subagente(s) sem retorno h\xE1 {mins} min",
         "acCardTurnStalled": "A rodada principal parou h\xE1 {mins} min",
@@ -6648,7 +6823,13 @@
         "acCardContinue": "Continuar",
         "acCardDismiss": "Dispensar",
         "acCardContinueStartFailed": "Falha ao iniciar a continua\xE7\xE3o: ",
+        "acNoTurnReason": "A continua\xE7\xE3o autom\xE1tica foi enviada, mas a sess\xE3o n\xE3o executou nenhum turno (o processo de continua\xE7\xE3o pode ter encerrado logo ap\xF3s iniciar). Use \u201CIr para a tarefa\u201D e continue pela sess\xE3o voc\xEA mesmo.",
         "acCardHeadlessFailed": "Falha ao iniciar a continua\xE7\xE3o headless; tente mais tarde ou trate manualmente.",
+        "acInPageReason": "Esta sess\xE3o usa o Start Plan. O processo de continua\xE7\xE3o separado n\xE3o tem o login dele, ent\xE3o o aviso de continuar s\xF3 pode ser enviado dentro da janela desta sess\xE3o.",
+        "acInPageSendFailed": "N\xE3o foi poss\xEDvel enviar o aviso de continuar no campo de entrada da sess\xE3o (o texto n\xE3o p\xF4de ser digitado, ou o bot\xE3o de enviar nunca ficou clic\xE1vel). Use \u201CIr para a tarefa\u201D e continue pela sess\xE3o voc\xEA mesmo.",
+        "acInPageNoTurnReason": "O envio foi acionado na sess\xE3o, mas nenhum turno novo come\xE7ou em 90 segundos. Confira a sess\xE3o e continue manualmente.",
+        "acInPageSwitchFailed": "N\xE3o foi poss\xEDvel mudar para esta sess\xE3o (com uma barra lateral longa, a linha dela pode n\xE3o estar renderizada). Abra a sess\xE3o pela barra lateral primeiro e depois clique em \u201CContinuar\u201D.",
+        "acInPageDraft": "O campo de entrada da sess\xE3o tem um rascunho n\xE3o enviado, ent\xE3o nada foi enviado por voc\xEA. Envie ou apague o rascunho e depois clique em \u201CContinuar\u201D.",
         "tabPlugins": "Plugins",
         "tabVision": "Vision",
         "visionDesc": "Quando o modelo principal n\xE3o v\xEA imagens (ex.: glm-5.3), as imagens das mensagens s\xE3o reconhecidas pelos modelos de vis\xE3o abaixo e passadas ao modelo principal como texto (plugin zcode-vision; os comandos /vision-* editam o mesmo arquivo).",
@@ -6958,6 +7139,11 @@
         "protected-path": "Recusado: o caminho aponta para dentro do diret\xF3rio de dados do ZCode",
         "same-path": "O novo local \xE9 o mesmo do atual",
         "export-cancelled": "Cancelado",
+        "ac-log-invalid": "falta a entrada do registro ou o formato \xE9 inv\xE1lido",
+        "ac-log-write": "n\xE3o foi poss\xEDvel gravar o registro de continua\xE7\xF5es",
+        "ac-state-invalid": "opera\xE7\xE3o de estado de continua\xE7\xE3o inv\xE1lida",
+        "ac-state-write": "n\xE3o foi poss\xEDvel gravar o estado de continua\xE7\xE3o",
+        "ac-provider-unsupported": "A continua\xE7\xE3o autom\xE1tica n\xE3o est\xE1 dispon\xEDvel: esta sess\xE3o usa o Start Plan e o processo de continua\xE7\xE3o separado n\xE3o tem o login dele. O aviso de continuar s\xF3 pode ser enviado dentro da janela desta sess\xE3o.",
         "ac-read": "auto-continue.json n\xE3o \xE9 um JSON v\xE1lido",
         "ac-invalid": "Objeto de configura\xE7\xE3o ausente",
         "ac-write": "Falha ao gravar auto-continue.json",
@@ -7627,26 +7813,42 @@
         "pluginsUpdatesAvailable": "Ada {n} pembaruan zcode-plugins (pengaturan ZCode Pro \u2192 Fitur)",
         "pluginsAutoUpdated": "zcode-plugins diperbarui",
         "tabAutoContinue": "Lanjut otomatis",
-        "acDesc": "Saat sebuah giliran gagal karena galat permintaan (banner galat merah) atau jawaban terpotong di tengah, otomatis mengirim instruksi lanjut untuk melanjutkan tugas; tugas yang belum selesai juga dilanjutkan kembali setelah sesi dibuka ulang (termasuk setelah restart ZCode). Galat permanen (autentikasi, saldo, model tidak ada) dan penghentian manual dibiarkan. Konfigurasi tersimpan di ~/.zcode/auto-continue.json.",
+        "acDesc": "Saat sebuah giliran gagal karena galat permintaan (banner merah) atau jawaban terpotong di tengah, tugas dilanjutkan otomatis: termasuk sesi di luar jendela, ponsel, dan tugas yang belum selesai setelah ZCode dimulai ulang. Lanjutan secara bawaan berjalan headless dan tidak menyentuh kolom input; sesi Start Plan hanya bisa dilanjutkan di jendelanya sendiri, jadi untuk sesi itu pesan lanjut diketikkan ke kolom input untuk Anda. Galat yang tidak hilang dengan mencoba lagi \u2014 batas pemakaian, autentikasi, saldo kurang \u2014 tidak dilanjutkan otomatis; kartu menjelaskan penyebab dan langkah yang bisa dilakukan. Penghentian manual tidak ditangani. Konfigurasi ada di ~/.zcode/auto-continue.json.",
         "acEnabled": "Aktifkan",
         "acPrompt": "Prompt lanjut",
-        "acMaxRetries": "Maksimum lanjut otomatis",
-        "acMaxRetriesHint": "Berapa kali lanjut otomatis boleh berjalan dalam 30 menit; berhenti pada batasnya",
-        "acContinueDelay": "Tunggu sebelum lanjut (dtk)",
-        "acContinueDelayHint": "Setelah giliran gagal, tunggu selama ini sebelum mengirim lanjut agar galat sementara dari penyedia bisa mereda",
-        "acContinueDelayFactor": "Faktor pertumbuhan saat gagal beruntun",
-        "acContinueDelayFactorHint": "Setiap kegagalan beruntun memperbesar waktu tunggu sebanyak faktor ini (1.3 \u2192 2 menit, 2.6 menit, 3.4 menit\u2026); 1 = tetap tidak bertambah",
-        "acStuckAfterMin": "Peringatan macet (mnt)",
-        "acStuckAfterMinHint": "Tugas latar belakang, subagen, atau giliran utama yang diam selama ini akan memunculkan kartu pengingat",
-        "acFailedAfterMin": "Lanjut otomatis setelah gagal (mnt)",
-        "acFailedAfterMinHint": "Lanjut otomatis bila giliran yang gagal tetap diam selama ini",
+        "acStuckAfterMin": "Batas diam (mnt)",
+        "acStuckAfterMinHint": "Jika tugas latar belakang, subagen, atau giliran utama tidak bergerak selama ini, kartu pengingat muncul. Hanya memberi tahu; tidak ada yang ditangani otomatis",
+        "acInPageGroup": "Sesi Start Plan",
+        "acAutoSwitch": "Otomatis berpindah ke sesi lalu mengirim",
+        "acAutoSwitchHint": "Saat sesi Start Plan gagal dan Anda sedang membuka sesi lain, otomatis berpindah ke sesi itu dan mengirim pesan lanjut: tampilan lompat ke sesi itu selama satu sampai dua detik. Saat Anda sedang mengetik, ia menunggu dan baru berpindah 3 detik setelah Anda berhenti. Jika dimatikan: muncul kartu dan Anda yang memutuskan",
+        "acSwitchBack": "Kembali ke sesi semula setelah mengirim",
+        "acSwitchBackHint": "Setelah perpindahan otomatis mengirim pesan lanjut, kembali ke sesi yang sedang Anda lihat. Jika dimatikan: tetap di sesi yang menerima pesan lanjut",
+        "acRhythm": "Irama lanjutan",
+        "acRhythmHint": "Berapa lama menunggu setelah gagal sebelum melanjutkan. Cepat / Standar / Aman adalah tiga waktu tunggu siap pakai; Kustom memungkinkan Anda mengisi angkanya sendiri",
+        "acRhythmFast": "Cepat (30 dtk awal, \xD71.5 tiap kali)",
+        "acRhythmStandard": "Standar (2 mnt awal, \xD71.5 tiap kali)",
+        "acRhythmSafe": "Aman (5 mnt awal, \xD72 tiap kali)",
+        "acRhythmCustom": "Kustom",
+        "acCustomStart": "Tunggu awal (dtk)",
+        "acCustomFactor": "Faktor pertumbuhan",
+        "acMaxConsecutive": "Maksimum lanjutan berurutan",
+        "acMaxConsecutiveHint": "Setelah sebanyak ini gagal berurutan pada sesi yang sama, lanjutan otomatis berhenti; hitungan kembali nol saat sesi itu menyelesaikan giliran dengan normal",
+        "acStallGroup": "Pengingat diam panjang (hanya memberi tahu, tidak bertindak)",
+        "acLogTitle": "Catatan lanjutan",
+        "acLogEmpty": "Belum ada catatan",
+        "acLogClear": "Hapus catatan",
+        "acLogKindFailure": "Lanjutan karena gagal",
+        "acLogKindTruncation": "Lanjutan karena terpotong",
+        "acLogKindStall": "Lanjutan karena diam",
+        "acLogPathHeadless": "Headless",
+        "acLogPathInPage": "Di jendela",
         "acLoadFailed": "Gagal memuat konfigurasi lanjut otomatis",
         "acCardKindSubagent": "Subagen macet",
         "acCardKindTurn": "Giliran utama macet",
         "acCardKindTerminal": "Terminal macet",
-        "acCardFailedTitle": "Giliran gagal, tidak dilanjutkan",
+        "acCardFailedTitle": "Giliran gagal, lanjutan otomatis tidak bertindak",
         "acCardMore": " ({n} lagi dalam antrean)",
-        "acCardFailedDesc": "Tugas \u201C{title}\u201D gagal {mins} menit lalu ({msg}) dan tidak pernah dilanjutkan.",
+        "acCardFailedDesc": "Tugas \u201C{title}\u201D gagal {mins} mnt lalu ({msg}). Lanjutan otomatis tidak bertindak, dan sejak itu sesi ini tidak menjalankan giliran apa pun.",
         "acCardTerminalSilent": "{count} tugas terminal latar belakang sudah {mins} menit tidak memberi kabar",
         "acCardSubagentSilent": "{count} subagen sudah {mins} menit tidak memberi kabar",
         "acCardTurnStalled": "Giliran utama sudah {mins} menit tidak ada kemajuan",
@@ -7657,7 +7859,13 @@
         "acCardContinue": "Lanjut",
         "acCardDismiss": "Abaikan",
         "acCardContinueStartFailed": "Gagal memulai lanjut: ",
+        "acNoTurnReason": "Lanjut otomatis sudah dikirim, tetapi sesi tidak menjalankan giliran (proses lanjut mungkin langsung berhenti setelah dimulai). Gunakan \u201CBuka tugas\u201D lalu lanjutkan sendiri dari sesi.",
         "acCardHeadlessFailed": "Gagal memulai lanjut headless; coba lagi nanti atau tangani secara manual.",
+        "acInPageReason": "Sesi ini memakai Start Plan. Proses lanjut terpisah tidak punya login-nya, jadi pesan lanjut hanya bisa dikirim di jendela sesi ini.",
+        "acInPageSendFailed": "Pesan lanjut tidak terkirim dari kolom input sesi (teks tidak bisa dimasukkan, atau tombol kirim tidak pernah bisa diklik). Gunakan \u201CBuka tugas\u201D lalu lanjutkan sendiri dari sesi.",
+        "acInPageNoTurnReason": "Tombol kirim sudah ditekan di sesi, tetapi tidak ada giliran baru dalam 90 detik. Periksa sesinya lalu lanjutkan secara manual.",
+        "acInPageSwitchFailed": "Tidak bisa berpindah ke sesi ini (di daftar samping yang panjang barisnya mungkin belum dirender). Buka sesi ini dari daftar samping dulu, lalu klik \u201CLanjut\u201D.",
+        "acInPageDraft": "Kolom input sesi ini berisi draf yang belum terkirim, jadi tidak ada yang dikirimkan untuk Anda. Kirim atau hapus drafnya, lalu klik \u201CLanjut\u201D.",
         "tabPlugins": "Plugin",
         "tabVision": "Vision",
         "visionDesc": "Saat model utama tidak bisa melihat gambar (misalnya glm-5.3), gambar dalam pesan otomatis dikenali oleh model vision di bawah lalu disampaikan ke model utama sebagai teks (plugin zcode-vision; perintah /vision-* menyunting berkas konfigurasi yang sama).",
@@ -7967,6 +8175,11 @@
         "protected-path": "Ditolak: jalur mengarah ke dalam direktori data ZCode",
         "same-path": "Lokasi baru sama dengan lokasi saat ini",
         "export-cancelled": "Dibatalkan",
+        "ac-log-invalid": "entri catatan lanjutan tidak ada atau formatnya salah",
+        "ac-log-write": "gagal menulis catatan lanjutan",
+        "ac-state-invalid": "operasi status lanjutan tidak valid",
+        "ac-state-write": "gagal menulis status lanjutan",
+        "ac-provider-unsupported": "Lanjut otomatis tidak bisa dipakai: sesi ini memakai Start Plan dan proses lanjut terpisah tidak punya login-nya. Pesan lanjut hanya bisa dikirim di jendela sesi ini.",
         "ac-read": "auto-continue.json bukan JSON yang valid",
         "ac-invalid": "Objek konfigurasi tidak ada",
         "ac-write": "Gagal menulis auto-continue.json",
@@ -8636,26 +8849,42 @@
         "pluginsUpdatesAvailable": "{n} zcode-plugins \u0905\u092A\u0921\u0947\u091F \u0909\u092A\u0932\u092C\u094D\u0927 \u0939\u0948\u0902 (ZCode Pro \u0938\u0947\u091F\u093F\u0902\u0917\u094D\u0938 \u2192 \u092B\u093C\u0940\u091A\u0930)",
         "pluginsAutoUpdated": "zcode-plugins \u0905\u092A\u0921\u0947\u091F \u0939\u094B \u0917\u090F",
         "tabAutoContinue": "\u0911\u091F\u094B-\u0915\u0902\u091F\u093F\u0928\u094D\u092F\u0942",
-        "acDesc": "\u091C\u092C \u0915\u094B\u0908 \u091F\u0930\u094D\u0928 \u0930\u093F\u0915\u094D\u0935\u0947\u0938\u094D\u091F \u090F\u0930\u0930 (\u0932\u093E\u0932 \u090F\u0930\u0930 \u092C\u0948\u0928\u0930) \u0938\u0947 \u0935\u093F\u092B\u0932 \u0939\u094B\u0924\u093E \u0939\u0948 \u092F\u093E \u091C\u0935\u093E\u092C \u092C\u0940\u091A \u092E\u0947\u0902 \u0915\u091F \u091C\u093E\u0924\u093E \u0939\u0948, \u0924\u094B \u091F\u093E\u0938\u094D\u0915 \u0915\u094B \u0906\u0917\u0947 \u092C\u0922\u093C\u093E\u0928\u0947 \u0915\u0947 \u0932\u093F\u090F \u0905\u092A\u0928\u0947 \u0906\u092A \u0915\u0902\u091F\u093F\u0928\u094D\u092F\u0942 \u0928\u093F\u0930\u094D\u0926\u0947\u0936 \u092D\u0947\u091C\u093E \u091C\u093E\u0924\u093E \u0939\u0948; \u0938\u0947\u0936\u0928 \u0926\u094B\u092C\u093E\u0930\u093E \u0916\u094B\u0932\u0928\u0947 \u092A\u0930 (ZCode \u0930\u0940\u0938\u094D\u091F\u093E\u0930\u094D\u091F \u0915\u0947 \u092C\u093E\u0926 \u0938\u0939\u093F\u0924) \u0905\u0927\u0942\u0930\u0947 \u091F\u093E\u0938\u094D\u0915 \u092D\u0940 \u091C\u093E\u0930\u0940 \u0930\u0939\u0924\u0947 \u0939\u0948\u0902\u0964 \u0938\u094D\u0925\u093E\u092F\u0940 \u090F\u0930\u0930 (\u092A\u094D\u0930\u092E\u093E\u0923\u0940\u0915\u0930\u0923, \u092C\u0948\u0932\u0947\u0902\u0938, \u092E\u0949\u0921\u0932 \u0928 \u092E\u093F\u0932\u0928\u093E) \u0914\u0930 \u092E\u0948\u0928\u094D\u092F\u0941\u0905\u0932 \u0938\u094D\u091F\u0949\u092A \u092A\u0930 \u0915\u0941\u091B \u0928\u0939\u0940\u0902 \u0939\u094B\u0924\u093E\u0964 \u0915\u0949\u0928\u094D\u092B\u093C\u093F\u0917 ~/.zcode/auto-continue.json \u092E\u0947\u0902 \u0930\u0939\u0924\u093E \u0939\u0948\u0964",
+        "acDesc": "\u091C\u092C \u0915\u094B\u0908 \u091F\u0930\u094D\u0928 \u0905\u0928\u0941\u0930\u094B\u0927 \u0917\u0932\u0924\u0940 (\u0932\u093E\u0932 \u092C\u0948\u0928\u0930) \u0938\u0947 \u0935\u093F\u092B\u0932 \u0939\u094B\u0924\u093E \u0939\u0948 \u092F\u093E \u091C\u0935\u093E\u092C \u092C\u0940\u091A \u092E\u0947\u0902 \u0915\u091F \u091C\u093E\u0924\u093E \u0939\u0948, \u0915\u093E\u092E \u0905\u092A\u0928\u0947 \u0906\u092A \u0906\u0917\u0947 \u092C\u0922\u093C\u093E \u0926\u093F\u092F\u093E \u091C\u093E\u0924\u093E \u0939\u0948: \u0916\u093F\u0921\u093C\u0915\u0940 \u0915\u0947 \u092C\u093E\u0939\u0930 \u0915\u0940 \u0938\u0924\u094D\u0930\u0947\u0902, \u092E\u094B\u092C\u093E\u0907\u0932, \u0914\u0930 ZCode \u0930\u0940\u0938\u094D\u091F\u093E\u0930\u094D\u091F \u0915\u0947 \u092C\u093E\u0926 \u0905\u0927\u0942\u0930\u0947 \u0915\u093E\u092E \u092D\u0940 \u0936\u093E\u092E\u093F\u0932 \u0939\u0948\u0902\u0964 \u0906\u0917\u0947 \u092C\u0922\u093C\u093E\u0928\u093E \u0921\u093F\u092B\u093C\u0949\u0932\u094D\u091F \u0930\u0942\u092A \u0938\u0947 \u0939\u0947\u0921\u0932\u0947\u0938 \u0924\u0930\u0940\u0915\u0947 \u0938\u0947 \u091A\u0932\u0924\u093E \u0939\u0948 \u0914\u0930 \u0907\u0928\u092A\u0941\u091F \u092C\u0949\u0915\u094D\u0938 \u0915\u094B \u0928\u0939\u0940\u0902 \u091B\u0942\u0924\u093E; Start Plan \u0938\u0924\u094D\u0930\u0947\u0902 \u0905\u092A\u0928\u0940 \u0939\u0940 \u0935\u093F\u0902\u0921\u094B \u0915\u0947 \u0905\u0902\u0926\u0930 \u0939\u0940 \u0906\u0917\u0947 \u092C\u0922\u093C\u093E\u0908 \u091C\u093E \u0938\u0915\u0924\u0940 \u0939\u0948\u0902, \u0907\u0938\u0932\u093F\u090F \u0909\u0928\u092E\u0947\u0902 \u0906\u0917\u0947 \u092C\u0922\u093C\u093E\u0928\u0947 \u0915\u093E \u0938\u0902\u0926\u0947\u0936 \u0906\u092A\u0915\u0947 \u0932\u093F\u090F \u0907\u0928\u092A\u0941\u091F \u092C\u0949\u0915\u094D\u0938 \u092E\u0947\u0902 \u0932\u093F\u0916\u0915\u0930 \u092D\u0947\u091C\u093E \u091C\u093E\u0924\u093E \u0939\u0948\u0964 \u091C\u093F\u0928 \u0924\u094D\u0930\u0941\u091F\u093F\u092F\u094B\u0902 \u0915\u094B \u0926\u094B\u092C\u093E\u0930\u093E \u0915\u094B\u0936\u093F\u0936 \u0915\u0930\u0928\u0947 \u0938\u0947 \u0920\u0940\u0915 \u0928\u0939\u0940\u0902 \u0915\u093F\u092F\u093E \u091C\u093E \u0938\u0915\u0924\u093E \u2014 \u0909\u092A\u092F\u094B\u0917 \u0938\u0940\u092E\u093E, \u092A\u094D\u0930\u092E\u093E\u0923\u0940\u0915\u0930\u0923, \u092C\u0948\u0932\u0947\u0902\u0938 \u0915\u092E \u2014 \u0909\u0928\u094D\u0939\u0947\u0902 \u0905\u092A\u0928\u0947 \u0906\u092A \u0906\u0917\u0947 \u0928\u0939\u0940\u0902 \u092C\u0922\u093C\u093E\u092F\u093E \u091C\u093E\u0924\u093E; \u090F\u0915 \u0915\u093E\u0930\u094D\u0921 \u0915\u093E\u0930\u0923 \u0914\u0930 \u0909\u092A\u093E\u092F \u092C\u0924\u093E\u0924\u093E \u0939\u0948\u0964 \u092E\u0948\u0928\u094D\u092F\u0941\u0905\u0932 \u0930\u094B\u0915 \u0928\u0939\u0940\u0902 \u091B\u0947\u0921\u093C\u0940 \u091C\u093E\u0924\u0940\u0964 \u0915\u0949\u0928\u094D\u092B\u093C\u093F\u0917 ~/.zcode/auto-continue.json \u092E\u0947\u0902 \u0939\u0948\u0964",
         "acEnabled": "\u0938\u0915\u094D\u0937\u092E \u0915\u0930\u0947\u0902",
         "acPrompt": "\u0915\u0902\u091F\u093F\u0928\u094D\u092F\u0942 \u092A\u094D\u0930\u0949\u092E\u094D\u092A\u094D\u091F",
-        "acMaxRetries": "\u0905\u0927\u093F\u0915\u0924\u092E \u0911\u091F\u094B-\u0915\u0902\u091F\u093F\u0928\u094D\u092F\u0942",
-        "acMaxRetriesHint": "30 \u092E\u093F\u0928\u091F \u092E\u0947\u0902 \u0915\u093F\u0924\u0928\u0940 \u092C\u093E\u0930 \u0911\u091F\u094B-\u0915\u0902\u091F\u093F\u0928\u094D\u092F\u0942 \u091A\u0932 \u0938\u0915\u0924\u093E \u0939\u0948; \u0938\u0940\u092E\u093E \u092A\u0930 \u0930\u0941\u0915 \u091C\u093E\u0924\u093E \u0939\u0948",
-        "acContinueDelay": "\u0915\u0902\u091F\u093F\u0928\u094D\u092F\u0942 \u0938\u0947 \u092A\u0939\u0932\u0947 \u092A\u094D\u0930\u0924\u0940\u0915\u094D\u0937\u093E (\u0938\u0947)",
-        "acContinueDelayHint": "\u0935\u093F\u092B\u0932 \u091F\u0930\u094D\u0928 \u0915\u0947 \u092C\u093E\u0926 \u0915\u0902\u091F\u093F\u0928\u094D\u092F\u0942 \u092D\u0947\u091C\u0928\u0947 \u0938\u0947 \u092A\u0939\u0932\u0947 \u0907\u0924\u0928\u093E \u0907\u0902\u0924\u091C\u093C\u093E\u0930 \u0915\u0930\u0947\u0902, \u0924\u093E\u0915\u093F \u092A\u094D\u0930\u094B\u0935\u093E\u0907\u0921\u0930 \u0915\u0940 \u0905\u0938\u094D\u0925\u093E\u092F\u0940 \u0917\u0921\u093C\u092C\u0921\u093C\u0940 \u0920\u0940\u0915 \u0939\u094B \u091C\u093E\u090F",
-        "acContinueDelayFactor": "\u0932\u0917\u093E\u0924\u093E\u0930 \u0935\u093F\u092B\u0932\u0924\u093E \u0935\u0943\u0926\u094D\u0927\u093F \u0917\u0941\u0923\u0915",
-        "acContinueDelayFactorHint": "\u0932\u0917\u093E\u0924\u093E\u0930 \u0935\u093F\u092B\u0932 \u0939\u094B\u0928\u0947 \u092A\u0930 \u092A\u094D\u0930\u0924\u0940\u0915\u094D\u0937\u093E \u0907\u0938 \u0917\u0941\u0923\u0915 \u0938\u0947 \u092C\u0922\u093C\u0924\u0940 \u0939\u0948 (1.3 \u2192 2 \u092E\u093F\u0928\u091F, 2.6 \u092E\u093F\u0928\u091F, 3.4 \u092E\u093F\u0928\u091F\u2026); 1 = \u0938\u094D\u0925\u093F\u0930 \u0930\u0939\u0947",
-        "acStuckAfterMin": "\u0938\u094D\u091F\u0915 \u0905\u0932\u0930\u094D\u091F (\u092E\u093F\u0928\u091F)",
-        "acStuckAfterMinHint": "\u092C\u0948\u0915\u0917\u094D\u0930\u093E\u0909\u0902\u0921 \u091F\u093E\u0938\u094D\u0915, \u0938\u092C\u090F\u091C\u0947\u0902\u091F \u092F\u093E \u092E\u0941\u0916\u094D\u092F \u091F\u0930\u094D\u0928 \u0907\u0924\u0928\u0940 \u0926\u0947\u0930 \u091A\u0941\u092A \u0930\u0939\u0947 \u0924\u094B \u0930\u093F\u092E\u093E\u0907\u0902\u0921\u0930 \u0915\u093E\u0930\u094D\u0921 \u0926\u093F\u0916\u0947",
-        "acFailedAfterMin": "\u0935\u093F\u092B\u0932\u0924\u093E \u0915\u0947 \u092C\u093E\u0926 \u0911\u091F\u094B-\u0915\u0902\u091F\u093F\u0928\u094D\u092F\u0942 (\u092E\u093F\u0928\u091F)",
-        "acFailedAfterMinHint": "\u0935\u093F\u092B\u0932 \u091F\u0930\u094D\u0928 \u0907\u0924\u0928\u0940 \u0926\u0947\u0930 \u091A\u0941\u092A \u0930\u0939\u0947 \u0924\u094B \u0905\u092A\u0928\u0947 \u0906\u092A \u091C\u093E\u0930\u0940 \u0939\u094B \u091C\u093E\u090F",
+        "acStuckAfterMin": "\u091A\u0941\u092A\u094D\u092A\u0940 \u0915\u0940 \u0938\u0940\u092E\u093E (\u092E\u093F\u0928\u091F)",
+        "acStuckAfterMinHint": "\u092C\u0948\u0915\u0917\u094D\u0930\u093E\u0909\u0902\u0921 \u0915\u093E\u0930\u094D\u092F, \u0938\u092C\u090F\u091C\u0947\u0902\u091F \u092F\u093E \u092E\u0941\u0916\u094D\u092F \u091F\u0930\u094D\u0928 \u0907\u0924\u0928\u0940 \u0926\u0947\u0930 \u0924\u0915 \u0939\u093F\u0932\u0947 \u092C\u093F\u0928\u093E \u0930\u0939\u0947 \u0924\u094B \u090F\u0915 \u0915\u093E\u0930\u094D\u0921 \u0926\u093F\u0916\u0924\u093E \u0939\u0948\u0964 \u0915\u0947\u0935\u0932 \u0938\u0942\u091A\u0928\u093E; \u0915\u0941\u091B \u092D\u0940 \u0905\u092A\u0928\u0947 \u0906\u092A \u0920\u0940\u0915 \u0928\u0939\u0940\u0902 \u0939\u094B\u0924\u093E",
+        "acInPageGroup": "Start Plan \u0938\u0924\u094D\u0930",
+        "acAutoSwitch": "\u0938\u0924\u094D\u0930 \u092A\u0930 \u0905\u092A\u0928\u0947 \u0906\u092A \u0938\u094D\u0935\u093F\u091A \u0915\u0930\u0915\u0947 \u092D\u0947\u091C\u0947\u0902",
+        "acAutoSwitchHint": "Start Plan \u0938\u0924\u094D\u0930 \u092B\u0947\u0932 \u0939\u094B \u091C\u093E\u090F \u0914\u0930 \u0915\u094B\u0908 \u0926\u0942\u0938\u0930\u093E \u0938\u0924\u094D\u0930 \u0916\u0941\u0932\u093E \u0939\u094B, \u0924\u094B \u0909\u0938 \u092A\u0930 \u0905\u092A\u0928\u0947 \u0906\u092A \u0938\u094D\u0935\u093F\u091A \u0915\u0930\u0915\u0947 \u091C\u093E\u0930\u0940 \u0930\u0916\u0928\u0947 \u0915\u093E \u0938\u0902\u0926\u0947\u0936 \u092D\u0947\u091C \u0926\u093F\u092F\u093E \u091C\u093E\u0924\u093E \u0939\u0948: \u0938\u094D\u0915\u094D\u0930\u0940\u0928 \u090F\u0915-\u0926\u094B \u0938\u0947\u0915\u0902\u0921 \u0915\u0947 \u0932\u093F\u090F \u0909\u0938 \u0938\u0924\u094D\u0930 \u092A\u0930 \u091A\u0932\u0940 \u091C\u093E\u0924\u0940 \u0939\u0948\u0964 \u0906\u092A \u091F\u093E\u0907\u092A \u0915\u0930 \u0930\u0939\u0947 \u0939\u094B\u0902 \u0924\u094B \u0935\u0939 \u0930\u0941\u0915 \u091C\u093E\u0924\u093E \u0939\u0948 \u0914\u0930 \u0906\u092A\u0915\u0947 \u0930\u0941\u0915\u0928\u0947 \u0915\u0947 3 \u0938\u0947\u0915\u0902\u0921 \u092C\u093E\u0926 \u0938\u094D\u0935\u093F\u091A \u0915\u0930\u0924\u093E \u0939\u0948\u0964 \u092C\u0902\u0926 \u0939\u094B\u0928\u0947 \u092A\u0930 \u0915\u093E\u0930\u094D\u0921 \u0926\u093F\u0916\u0924\u093E \u0939\u0948 \u0914\u0930 \u092B\u093C\u0948\u0938\u0932\u093E \u0906\u092A \u0915\u0930\u0924\u0947 \u0939\u0948\u0902",
+        "acSwitchBack": "\u092D\u0947\u091C\u0928\u0947 \u0915\u0947 \u092C\u093E\u0926 \u0935\u093E\u092A\u0938 \u0938\u094D\u0935\u093F\u091A \u0915\u0930\u0947\u0902",
+        "acSwitchBackHint": "\u0905\u092A\u0928\u0947 \u0906\u092A \u0938\u094D\u0935\u093F\u091A \u0915\u0930\u0915\u0947 \u091C\u093E\u0930\u0940 \u0930\u0916\u0928\u0947 \u0915\u093E \u0938\u0902\u0926\u0947\u0936 \u092D\u0947\u091C\u0928\u0947 \u0915\u0947 \u092C\u093E\u0926 \u0906\u092A \u0935\u093E\u092A\u0938 \u0909\u0938 \u0938\u0924\u094D\u0930 \u092A\u0930 \u0906 \u091C\u093E\u0924\u0947 \u0939\u0948\u0902 \u091C\u094B \u0906\u092A \u0926\u0947\u0916 \u0930\u0939\u0947 \u0925\u0947\u0964 \u092C\u0902\u0926 \u0939\u094B\u0928\u0947 \u092A\u0930 \u0909\u0938\u0940 \u0938\u0924\u094D\u0930 \u092A\u0930 \u0930\u0941\u0915 \u091C\u093E\u0924\u0947 \u0939\u0948\u0902 \u091C\u093F\u0938\u0947 \u0938\u0902\u0926\u0947\u0936 \u092E\u093F\u0932\u093E",
+        "acRhythm": "\u091C\u093E\u0930\u0940 \u0930\u0916\u0928\u0947 \u0915\u0940 \u0932\u092F",
+        "acRhythmHint": "\u0935\u093F\u092B\u0932\u0924\u093E \u0915\u0947 \u092C\u093E\u0926 \u091C\u093E\u0930\u0940 \u0930\u0916\u0928\u0947 \u0938\u0947 \u092A\u0939\u0932\u0947 \u0915\u093F\u0924\u0928\u093E \u0907\u0902\u0924\u091C\u093C\u093E\u0930 \u0915\u0930\u0928\u093E \u0939\u0948\u0964 \u0924\u0947\u091C\u093C / \u092E\u093E\u0928\u0915 / \u0938\u0941\u0930\u0915\u094D\u0937\u093F\u0924 \u0924\u0940\u0928 \u0924\u0948\u092F\u093E\u0930 \u0907\u0902\u0924\u091C\u093C\u093E\u0930 \u0939\u0948\u0902; \u0915\u0938\u094D\u091F\u092E \u091A\u0941\u0928\u0928\u0947 \u092A\u0930 \u0905\u092A\u0928\u0947 \u0906\u0902\u0915\u0921\u093C\u0947 \u092D\u0930 \u0938\u0915\u0924\u0947 \u0939\u0948\u0902",
+        "acRhythmFast": "\u0924\u0947\u091C\u093C (30 \u0938\u0947\u0915\u0902\u0921 \u0936\u0941\u0930\u0941\u0906\u0924, \u0939\u0930 \u092C\u093E\u0930 \xD71.5)",
+        "acRhythmStandard": "\u092E\u093E\u0928\u0915 (2 \u092E\u093F\u0928\u091F \u0936\u0941\u0930\u0941\u0906\u0924, \u0939\u0930 \u092C\u093E\u0930 \xD71.5)",
+        "acRhythmSafe": "\u0938\u0941\u0930\u0915\u094D\u0937\u093F\u0924 (5 \u092E\u093F\u0928\u091F \u0936\u0941\u0930\u0941\u0906\u0924, \u0939\u0930 \u092C\u093E\u0930 \xD72)",
+        "acRhythmCustom": "\u0915\u0938\u094D\u091F\u092E",
+        "acCustomStart": "\u0936\u0941\u0930\u0941\u0906\u0924\u0940 \u0907\u0902\u0924\u091C\u093C\u093E\u0930 (\u0938\u0947\u0915\u0902\u0921)",
+        "acCustomFactor": "\u0935\u0943\u0926\u094D\u0927\u093F \u0917\u0941\u0923\u0915",
+        "acMaxConsecutive": "\u0905\u0927\u093F\u0915\u0924\u092E \u0932\u0917\u093E\u0924\u093E\u0930 \u091C\u093E\u0930\u0940 \u0930\u0916\u0928\u093E",
+        "acMaxConsecutiveHint": "\u090F\u0915 \u0939\u0940 \u0938\u0924\u094D\u0930 \u092E\u0947\u0902 \u0907\u0924\u0928\u0940 \u092C\u093E\u0930 \u0932\u0917\u093E\u0924\u093E\u0930 \u0935\u093F\u092B\u0932 \u0939\u094B\u0928\u0947 \u092A\u0930 \u0938\u094D\u0935\u091A\u093E\u0932\u093F\u0924 \u091C\u093E\u0930\u0940 \u0930\u0916\u0928\u093E \u0930\u0941\u0915 \u091C\u093E\u0924\u093E \u0939\u0948; \u0935\u0939 \u0938\u0924\u094D\u0930 \u0938\u093E\u092E\u093E\u0928\u094D\u092F \u0930\u0942\u092A \u0938\u0947 \u091F\u0930\u094D\u0928 \u092A\u0942\u0930\u093E \u0915\u0930\u0928\u0947 \u092A\u0930 \u0917\u093F\u0928\u0924\u0940 \u092B\u093F\u0930 \u0938\u0947 \u0936\u0941\u0930\u0942 \u0939\u094B \u091C\u093E\u0924\u0940 \u0939\u0948",
+        "acStallGroup": "\u0932\u0902\u092C\u0940 \u091A\u0941\u092A\u094D\u092A\u0940 \u0915\u0940 \u092F\u093E\u0926 \u0926\u093F\u0932\u093E\u0928\u093E (\u0915\u0947\u0935\u0932 \u0938\u0942\u091A\u0928\u093E, \u0915\u094B\u0908 \u0915\u093E\u0930\u094D\u0930\u0935\u093E\u0908 \u0928\u0939\u0940\u0902)",
+        "acLogTitle": "\u091C\u093E\u0930\u0940 \u0930\u0916\u0928\u0947 \u0915\u093E \u0930\u093F\u0915\u0949\u0930\u094D\u0921",
+        "acLogEmpty": "\u0905\u092D\u0940 \u0915\u094B\u0908 \u0930\u093F\u0915\u0949\u0930\u094D\u0921 \u0928\u0939\u0940\u0902",
+        "acLogClear": "\u0930\u093F\u0915\u0949\u0930\u094D\u0921 \u0938\u093E\u092B\u093C \u0915\u0930\u0947\u0902",
+        "acLogKindFailure": "\u0935\u093F\u092B\u0932\u0924\u093E \u092A\u0930 \u091C\u093E\u0930\u0940",
+        "acLogKindTruncation": "\u0915\u091F\u0928\u0947 \u092A\u0930 \u091C\u093E\u0930\u0940",
+        "acLogKindStall": "\u091A\u0941\u092A\u094D\u092A\u0940 \u092A\u0930 \u091C\u093E\u0930\u0940",
+        "acLogPathHeadless": "\u0939\u0947\u0921\u0932\u0947\u0938",
+        "acLogPathInPage": "\u0935\u093F\u0902\u0921\u094B \u092E\u0947\u0902",
         "acLoadFailed": "\u0911\u091F\u094B-\u0915\u0902\u091F\u093F\u0928\u094D\u092F\u0942 \u0915\u0949\u0928\u094D\u092B\u093C\u093F\u0917 \u0932\u094B\u0921 \u0915\u0930\u0928\u0947 \u092E\u0947\u0902 \u0935\u093F\u092B\u0932",
         "acCardKindSubagent": "\u0938\u092C\u090F\u091C\u0947\u0902\u091F \u0905\u091F\u0915\u093E",
         "acCardKindTurn": "\u092E\u0941\u0916\u094D\u092F \u091F\u0930\u094D\u0928 \u0905\u091F\u0915\u093E",
         "acCardKindTerminal": "\u091F\u0930\u094D\u092E\u093F\u0928\u0932 \u0905\u091F\u0915\u093E",
-        "acCardFailedTitle": "\u091F\u0930\u094D\u0928 \u0935\u093F\u092B\u0932, \u091C\u093E\u0930\u0940 \u0928\u0939\u0940\u0902 \u0939\u0941\u0906",
+        "acCardFailedTitle": "\u091F\u0930\u094D\u0928 \u0935\u093F\u092B\u0932, \u0911\u091F\u094B-\u0915\u0902\u091F\u093F\u0928\u094D\u092F\u0942 \u0928\u0947 \u0939\u093E\u0925 \u0928\u0939\u0940\u0902 \u0932\u093F\u092F\u093E",
         "acCardMore": " (\u0915\u0924\u093E\u0930 \u092E\u0947\u0902 \u0914\u0930 {n})",
-        "acCardFailedDesc": "\u091F\u093E\u0938\u094D\u0915 \u201C{title}\u201D {mins} \u092E\u093F\u0928\u091F \u092A\u0939\u0932\u0947 \u0935\u093F\u092B\u0932 \u0939\u0941\u0906 ({msg}) \u0914\u0930 \u0915\u092D\u0940 \u091C\u093E\u0930\u0940 \u0928\u0939\u0940\u0902 \u0939\u0941\u0906\u0964",
+        "acCardFailedDesc": "\u0915\u093E\u0930\u094D\u092F \u201C{title}\u201D {mins} \u092E\u093F\u0928\u091F \u092A\u0939\u0932\u0947 \u0935\u093F\u092B\u0932 \u0939\u0941\u0906 ({msg})\u0964 \u0911\u091F\u094B-\u0915\u0902\u091F\u093F\u0928\u094D\u092F\u0942 \u0928\u0947 \u0939\u093E\u0925 \u0928\u0939\u0940\u0902 \u0932\u093F\u092F\u093E, \u0914\u0930 \u0909\u0938\u0915\u0947 \u092C\u093E\u0926 \u0907\u0938 \u0938\u0924\u094D\u0930 \u092E\u0947\u0902 \u0915\u094B\u0908 \u091F\u0930\u094D\u0928 \u0928\u0939\u0940\u0902 \u091A\u0932\u093E\u0964",
         "acCardTerminalSilent": "{count} \u092C\u0948\u0915\u0917\u094D\u0930\u093E\u0909\u0902\u0921 \u091F\u0930\u094D\u092E\u093F\u0928\u0932 \u091F\u093E\u0938\u094D\u0915 {mins} \u092E\u093F\u0928\u091F \u0938\u0947 \u0915\u094B\u0908 \u0930\u093F\u092A\u094B\u0930\u094D\u091F \u0928\u0939\u0940\u0902 \u0926\u0947 \u0930\u0939\u0947",
         "acCardSubagentSilent": "{count} \u0938\u092C\u090F\u091C\u0947\u0902\u091F {mins} \u092E\u093F\u0928\u091F \u0938\u0947 \u0915\u094B\u0908 \u0930\u093F\u092A\u094B\u0930\u094D\u091F \u0928\u0939\u0940\u0902 \u0926\u0947 \u0930\u0939\u0947",
         "acCardTurnStalled": "\u092E\u0941\u0916\u094D\u092F \u091F\u0930\u094D\u0928 {mins} \u092E\u093F\u0928\u091F \u0938\u0947 \u0906\u0917\u0947 \u0928\u0939\u0940\u0902 \u092C\u0922\u093C\u093E",
@@ -8666,7 +8895,13 @@
         "acCardContinue": "\u091C\u093E\u0930\u0940 \u0930\u0916\u0947\u0902",
         "acCardDismiss": "\u0920\u0940\u0915 \u0939\u0948",
         "acCardContinueStartFailed": "\u0915\u0902\u091F\u093F\u0928\u094D\u092F\u0942 \u0936\u0941\u0930\u0942 \u0915\u0930\u0928\u0947 \u092E\u0947\u0902 \u0935\u093F\u092B\u0932: ",
+        "acNoTurnReason": "\u0938\u094D\u0935\u091A\u093E\u0932\u093F\u0924 \u091C\u093E\u0930\u0940 \u0930\u0916\u0928\u093E \u092D\u0947\u091C \u0926\u093F\u092F\u093E \u0917\u092F\u093E, \u0932\u0947\u0915\u093F\u0928 \u0938\u0924\u094D\u0930 \u0928\u0947 \u0915\u094B\u0908 \u091F\u0930\u094D\u0928 \u0928\u0939\u0940\u0902 \u091A\u0932\u093E\u092F\u093E (\u091C\u093E\u0930\u0940 \u0930\u0916\u0928\u0947 \u0915\u0940 \u092A\u094D\u0930\u0915\u094D\u0930\u093F\u092F\u093E \u0936\u0941\u0930\u0942 \u0939\u094B\u0924\u0947 \u0939\u0940 \u092C\u0902\u0926 \u0939\u094B \u0917\u0908 \u0939\u094B\u0917\u0940)\u0964 \u201C\u091F\u093E\u0938\u094D\u0915 \u092A\u0930 \u091C\u093E\u090F\u0901\u201D \u0926\u092C\u093E\u0915\u0930 \u0938\u0924\u094D\u0930 \u092E\u0947\u0902 \u0916\u0941\u0926 \u091C\u093E\u0930\u0940 \u0930\u0916\u0947\u0902\u0964",
         "acCardHeadlessFailed": "\u0939\u0947\u0921\u0932\u0947\u0938 \u0915\u0902\u091F\u093F\u0928\u094D\u092F\u0942 \u0936\u0941\u0930\u0942 \u0928\u0939\u0940\u0902 \u0939\u094B \u0938\u0915\u093E; \u092C\u093E\u0926 \u092E\u0947\u0902 \u092A\u0941\u0928\u0903 \u092A\u094D\u0930\u092F\u093E\u0938 \u0915\u0930\u0947\u0902 \u092F\u093E \u0916\u0941\u0926 \u0938\u0902\u092D\u093E\u0932\u0947\u0902\u0964",
+        "acInPageReason": "\u092F\u0939 \u0938\u0924\u094D\u0930 Start Plan \u092A\u0930 \u0939\u0948\u0964 \u0905\u0932\u0917 \u0938\u0947 \u091A\u0932\u0928\u0947 \u0935\u093E\u0932\u0940 \u091C\u093E\u0930\u0940 \u0930\u0916\u0928\u0947 \u0915\u0940 \u092A\u094D\u0930\u0915\u094D\u0930\u093F\u092F\u093E \u092E\u0947\u0902 \u0907\u0938\u0915\u093E \u0932\u0949\u0917\u093F\u0928 \u0928\u0939\u0940\u0902 \u0939\u0948, \u0907\u0938\u0932\u093F\u090F \u091C\u093E\u0930\u0940 \u0930\u0916\u0928\u0947 \u0915\u093E \u0938\u0902\u0926\u0947\u0936 \u0915\u0947\u0935\u0932 \u0907\u0938 \u0938\u0924\u094D\u0930 \u0915\u0940 \u0935\u093F\u0902\u0921\u094B \u0915\u0947 \u0905\u0902\u0926\u0930 \u0939\u0940 \u092D\u0947\u091C\u093E \u091C\u093E \u0938\u0915\u0924\u093E \u0939\u0948\u0964",
+        "acInPageSendFailed": "\u0938\u0924\u094D\u0930 \u0915\u0947 \u0907\u0928\u092A\u0941\u091F \u092C\u0949\u0915\u094D\u0938 \u0938\u0947 \u091C\u093E\u0930\u0940 \u0930\u0916\u0928\u0947 \u0915\u093E \u0938\u0902\u0926\u0947\u0936 \u0928\u0939\u0940\u0902 \u092D\u0947\u091C\u093E \u091C\u093E \u0938\u0915\u093E (\u092A\u093E\u0920 \u0932\u093F\u0916\u093E \u0928\u0939\u0940\u0902 \u0917\u092F\u093E, \u092F\u093E \u092D\u0947\u091C\u0947\u0902 \u092C\u091F\u0928 \u0915\u092D\u0940 \u0926\u092C\u0928\u0947 \u0932\u093E\u092F\u0915 \u0928\u0939\u0940\u0902 \u092C\u0928\u093E)\u0964 \u201C\u091F\u093E\u0938\u094D\u0915 \u092A\u0930 \u091C\u093E\u090F\u0901\u201D \u0926\u092C\u093E\u0915\u0930 \u0938\u0924\u094D\u0930 \u0938\u0947 \u0916\u0941\u0926 \u091C\u093E\u0930\u0940 \u0930\u0916\u0947\u0902\u0964",
+        "acInPageNoTurnReason": "\u0938\u0924\u094D\u0930 \u092E\u0947\u0902 \u092D\u0947\u091C\u0947\u0902 \u0926\u092C\u093E\u092F\u093E \u0917\u092F\u093E, \u0932\u0947\u0915\u093F\u0928 90 \u0938\u0947\u0915\u0902\u0921 \u092E\u0947\u0902 \u0915\u094B\u0908 \u0928\u092F\u093E \u091F\u0930\u094D\u0928 \u0936\u0941\u0930\u0942 \u0928\u0939\u0940\u0902 \u0939\u0941\u0906\u0964 \u0938\u0924\u094D\u0930 \u0926\u0947\u0916\u0915\u0930 \u0916\u0941\u0926 \u091C\u093E\u0930\u0940 \u0930\u0916\u0947\u0902\u0964",
+        "acInPageSwitchFailed": "\u0907\u0938 \u0938\u0924\u094D\u0930 \u092A\u0930 \u0928\u0939\u0940\u0902 \u091C\u093E\u092F\u093E \u091C\u093E \u0938\u0915\u093E (\u0938\u093E\u0907\u0921\u092C\u093E\u0930 \u0932\u0902\u092C\u093E \u0939\u094B\u0928\u0947 \u092A\u0930 \u0907\u0938\u0915\u0940 \u092A\u0902\u0915\u094D\u0924\u093F \u0936\u093E\u092F\u0926 \u0905\u092D\u0940 \u0926\u093F\u0916\u093E\u0908 \u0928\u0939\u0940\u0902 \u0917\u0908 \u0939\u0948)\u0964 \u092A\u0939\u0932\u0947 \u0938\u093E\u0907\u0921\u092C\u093E\u0930 \u0938\u0947 \u092F\u0939 \u0938\u0924\u094D\u0930 \u0916\u094B\u0932\u0947\u0902, \u092B\u093F\u0930 \u201C\u091C\u093E\u0930\u0940 \u0930\u0916\u0947\u0902\u201D \u0926\u092C\u093E\u090F\u0901\u0964",
+        "acInPageDraft": "\u0938\u0924\u094D\u0930 \u0915\u0947 \u0907\u0928\u092A\u0941\u091F \u092C\u0949\u0915\u094D\u0938 \u092E\u0947\u0902 \u092C\u093F\u0928\u093E \u092D\u0947\u091C\u093E \u0915\u094B\u0908 \u0921\u094D\u0930\u093E\u092B\u093C\u094D\u091F \u0939\u0948, \u0907\u0938\u0932\u093F\u090F \u0906\u092A\u0915\u0940 \u0913\u0930 \u0938\u0947 \u0915\u0941\u091B \u0928\u0939\u0940\u0902 \u092D\u0947\u091C\u093E \u0917\u092F\u093E\u0964 \u0921\u094D\u0930\u093E\u092B\u093C\u094D\u091F \u092D\u0947\u091C\u0947\u0902 \u092F\u093E \u0939\u091F\u093E\u090F\u0901, \u092B\u093F\u0930 \u201C\u091C\u093E\u0930\u0940 \u0930\u0916\u0947\u0902\u201D \u0926\u092C\u093E\u090F\u0901\u0964",
         "tabPlugins": "\u092A\u094D\u0932\u0917\u0907\u0928",
         "tabVision": "\u0935\u093F\u091C\u093C\u0928",
         "visionDesc": "\u091C\u092C \u092E\u0941\u0916\u094D\u092F \u092E\u0949\u0921\u0932 \u0907\u092E\u0947\u091C \u0928\u0939\u0940\u0902 \u0926\u0947\u0916 \u0938\u0915\u0924\u093E (\u091C\u0948\u0938\u0947 glm-5.3), \u0924\u094B \u0938\u0902\u0926\u0947\u0936\u094B\u0902 \u0915\u0940 \u0907\u092E\u0947\u091C \u0928\u0940\u091A\u0947 \u0915\u0947 \u0935\u093F\u091C\u093C\u0928 \u092E\u0949\u0921\u0932 \u092A\u0939\u091A\u093E\u0928\u0924\u0947 \u0939\u0948\u0902 \u0914\u0930 \u0935\u093F\u0935\u0930\u0923 \u092E\u0941\u0916\u094D\u092F \u092E\u0949\u0921\u0932 \u0915\u094B \u091F\u0947\u0915\u094D\u0938\u094D\u091F \u0915\u0947 \u0930\u0942\u092A \u092E\u0947\u0902 \u092D\u0947\u091C\u093E \u091C\u093E\u0924\u093E \u0939\u0948 (zcode-vision \u092A\u094D\u0932\u0917\u0907\u0928; /vision-* \u0915\u092E\u093E\u0902\u0921 \u0909\u0938\u0940 \u092B\u093C\u093E\u0907\u0932 \u0915\u094B \u0938\u0902\u092A\u093E\u0926\u093F\u0924 \u0915\u0930\u0924\u0947 \u0939\u0948\u0902)\u0964",
@@ -8976,6 +9211,11 @@
         "protected-path": "\u092E\u0928\u093E: \u092A\u093E\u0925 ZCode \u0921\u0947\u091F\u093E \u0921\u093E\u092F\u0930\u0947\u0915\u094D\u091F\u0930\u0940 \u0915\u0947 \u0905\u0902\u0926\u0930 \u0939\u0948",
         "same-path": "\u0928\u092F\u093E \u0938\u094D\u0925\u093E\u0928 \u092E\u094C\u091C\u0942\u0926\u093E \u091C\u0948\u0938\u093E \u0939\u0940 \u0939\u0948",
         "export-cancelled": "\u0930\u0926\u094D\u0926 \u0915\u093F\u092F\u093E \u0917\u092F\u093E",
+        "ac-log-invalid": "\u091C\u093E\u0930\u0940 \u0930\u0916\u0928\u0947 \u0915\u093E \u0930\u093F\u0915\u0949\u0930\u094D\u0921 \u092A\u094D\u0930\u0935\u093F\u0937\u094D\u091F\u093F \u0917\u093E\u092F\u092C \u092F\u093E \u0917\u0932\u0924 \u0939\u0948",
+        "ac-log-write": "\u091C\u093E\u0930\u0940 \u0930\u0916\u0928\u0947 \u0915\u093E \u0930\u093F\u0915\u0949\u0930\u094D\u0921 \u0932\u093F\u0916\u0928\u0947 \u092E\u0947\u0902 \u0935\u093F\u092B\u0932",
+        "ac-state-invalid": "\u0911\u091F\u094B-\u0915\u0902\u091F\u093F\u0928\u094D\u092F\u0942 \u0938\u094D\u0925\u093F\u0924\u093F \u0911\u092A\u0930\u0947\u0936\u0928 \u0905\u092E\u093E\u0928\u094D\u092F \u0939\u0948",
+        "ac-state-write": "\u0911\u091F\u094B-\u0915\u0902\u091F\u093F\u0928\u094D\u092F\u0942 \u0938\u094D\u0925\u093F\u0924\u093F \u0932\u093F\u0916\u0928\u0947 \u092E\u0947\u0902 \u0935\u093F\u092B\u0932",
+        "ac-provider-unsupported": "\u0938\u094D\u0935\u091A\u093E\u0932\u093F\u0924 \u091C\u093E\u0930\u0940 \u0930\u0916\u0928\u093E \u0909\u092A\u0932\u092C\u094D\u0927 \u0928\u0939\u0940\u0902 \u0939\u0948: \u092F\u0939 \u0938\u0924\u094D\u0930 Start Plan \u092A\u0930 \u0939\u0948 \u0914\u0930 \u0905\u0932\u0917 \u0938\u0947 \u091A\u0932\u0928\u0947 \u0935\u093E\u0932\u0940 \u091C\u093E\u0930\u0940 \u0930\u0916\u0928\u0947 \u0915\u0940 \u092A\u094D\u0930\u0915\u094D\u0930\u093F\u092F\u093E \u092E\u0947\u0902 \u0907\u0938\u0915\u093E \u0932\u0949\u0917\u093F\u0928 \u0928\u0939\u0940\u0902 \u0939\u0948\u0964 \u091C\u093E\u0930\u0940 \u0930\u0916\u0928\u0947 \u0915\u093E \u0938\u0902\u0926\u0947\u0936 \u0915\u0947\u0935\u0932 \u0907\u0938 \u0938\u0924\u094D\u0930 \u0915\u0940 \u0935\u093F\u0902\u0921\u094B \u0915\u0947 \u0905\u0902\u0926\u0930 \u0939\u0940 \u092D\u0947\u091C\u093E \u091C\u093E \u0938\u0915\u0924\u093E \u0939\u0948\u0964",
         "ac-read": "auto-continue.json \u092E\u093E\u0928\u094D\u092F JSON \u0928\u0939\u0940\u0902 \u0939\u0948",
         "ac-invalid": "\u0915\u0949\u0928\u094D\u092B\u093C\u093F\u0917 \u0911\u092C\u094D\u091C\u0947\u0915\u094D\u091F \u0928\u0939\u0940\u0902 \u0939\u0948",
         "ac-write": "auto-continue.json \u0932\u093F\u0916\u0928\u0947 \u092E\u0947\u0902 \u0935\u093F\u092B\u0932",
@@ -9645,26 +9885,42 @@
         "pluginsUpdatesAvailable": "{n} zcode-plugins g\xFCncellemesi var (ZCode Pro ayarlar\u0131 \u2192 \xD6zellikler)",
         "pluginsAutoUpdated": "zcode-plugins g\xFCncellendi",
         "tabAutoContinue": "Otomatik devam",
-        "acDesc": "Bir tur bir istek hatas\u0131 nedeniyle ba\u015Far\u0131s\u0131z oldu\u011Funda (k\u0131rm\u0131z\u0131 hata \u015Feridi) veya yan\u0131t yar\u0131da kesildi\u011Finde, g\xF6revi kald\u0131\u011F\u0131 yerden s\xFCrmesi i\xE7in otomatik olarak bir devam istemi g\xF6nderilir; oturum yeniden a\xE7\u0131ld\u0131\u011F\u0131nda (ZCode'u yeniden ba\u015Flatmak d\xE2hil) bitmemi\u015F g\xF6revler de s\xFCrd\xFCr\xFCl\xFCr. Kal\u0131c\u0131 hatalar (kimlik do\u011Frulama, bakiye, modelin bulunamamas\u0131) ve elle durdurmalar rahats\u0131z edilmez. Yap\u0131land\u0131rma ~/.zcode/auto-continue.json dosyas\u0131ndad\u0131r.",
+        "acDesc": "Bir tur istek hatas\u0131yla (k\u0131rm\u0131z\u0131 \u015Ferit) ba\u015Far\u0131s\u0131z oldu\u011Funda veya yan\u0131t ortas\u0131nda kesildi\u011Finde g\xF6rev otomatik olarak s\xFCrd\xFCr\xFCl\xFCr: pencere d\u0131\u015F\u0131ndaki oturumlar, mobil ve ZCode yeniden ba\u015Flat\u0131ld\u0131ktan sonra yar\u0131m kalan g\xF6revler de buna dahildir. S\xFCrd\xFCrme varsay\u0131lan olarak headless \xE7al\u0131\u015F\u0131r ve giri\u015F alan\u0131na dokunmaz; Start Plan oturumlar\u0131 yaln\u0131zca kendi penceresi i\xE7inde s\xFCrd\xFCr\xFClebilir, bu y\xFCzden bunlarda s\xFCrd\xFCrme mesaj\u0131 sizin i\xE7in giri\u015F alan\u0131na yaz\u0131l\u0131p g\xF6nderilir. Yeniden denemekle d\xFCzelmeyen hatalar \u2014 kullan\u0131m limiti, kimlik do\u011Frulama, yetersiz bakiye \u2014 otomatik s\xFCrd\xFCr\xFClmez; bir kart nedeni ve ne yapabilece\u011Finizi g\xF6sterir. Elle durdurma ele al\u0131nmaz. Ayar ~/.zcode/auto-continue.json i\xE7inde.",
         "acEnabled": "Etkinle\u015Ftir",
         "acPrompt": "Devam istemi",
-        "acMaxRetries": "Maksimum otomatik devam",
-        "acMaxRetriesHint": "30 dakika i\xE7inde en fazla ka\xE7 kez otomatik devam edilebilece\u011Fi; s\u0131n\u0131ra ula\u015F\u0131nca durur",
-        "acContinueDelay": "Devamdan \xF6nce bekleme (sn)",
-        "acContinueDelayHint": "Ba\u015Far\u0131s\u0131z turdan sonra devam g\xF6ndermeden \xF6nce bu kadar beklenir; sa\u011Flay\u0131c\u0131lar\u0131n ge\xE7ici hatalar\u0131 kendili\u011Finden ge\xE7sin",
-        "acContinueDelayFactor": "Tekrarlayan hatalarda art\u0131\u015F \xE7arpan\u0131",
-        "acContinueDelayFactorHint": "Art arda hatalarda bekleme s\xFCresi bu \xE7arpanla b\xFCy\xFCr (1.3 \u2192 2 dk, 2.6 dk, 3.4 dk\u2026); 1 = sabit kal\u0131r",
-        "acStuckAfterMin": "Tak\u0131lma uyar\u0131s\u0131 (dk)",
-        "acStuckAfterMinHint": "Bir arka plan g\xF6revi, alt ajan veya ana tur bu s\xFCre boyunca sessiz kal\u0131rsa hat\u0131rlatma kart\u0131 a\xE7\u0131l\u0131r",
-        "acFailedAfterMin": "Hata sonras\u0131 otomatik devam (dk)",
-        "acFailedAfterMinHint": "Ba\u015Far\u0131s\u0131z bir tur bu s\xFCre boyunca sessiz kal\u0131rsa kendili\u011Finden devam edilir",
+        "acStuckAfterMin": "Sessizlik e\u015Fi\u011Fi (dk)",
+        "acStuckAfterMinHint": "Arka plan g\xF6revi, alt ajan veya ana tur bu s\xFCre boyunca hi\xE7 hareket etmezse bir uyar\u0131 kart\u0131 \xE7\u0131kar. Yaln\u0131zca bildirir; hi\xE7bir \u015Fey otomatik d\xFCzeltilmez",
+        "acInPageGroup": "Start Plan oturumlar\u0131",
+        "acAutoSwitch": "Otomatik oturuma ge\xE7 ve g\xF6nder",
+        "acAutoSwitchHint": "Start Plan oturumu ba\u015Far\u0131s\u0131z olurken ba\u015Fka bir oturum a\xE7\u0131ksa otomatik olarak o oturuma ge\xE7ip devam mesaj\u0131n\u0131 g\xF6nderir: ekran bir-iki saniyeli\u011Fine o oturuma gider. Siz yazarken bekler, durduktan 3 saniye sonra ge\xE7er. Kapal\u0131yken kart \xE7\u0131kar ve karar\u0131 siz verirsiniz",
+        "acSwitchBack": "G\xF6nderdikten sonra geri d\xF6n",
+        "acSwitchBackHint": "Otomatik ge\xE7i\u015F devam mesaj\u0131n\u0131 g\xF6nderdikten sonra az \xF6nce bakt\u0131\u011F\u0131n\u0131z oturuma d\xF6ner. Kapal\u0131yken devam mesaj\u0131n\u0131n g\xF6nderildi\u011Fi oturumda kal\u0131r",
+        "acRhythm": "S\xFCrd\xFCrme ritmi",
+        "acRhythmHint": "Bir hatadan sonra s\xFCrd\xFCrmeden \xF6nce ne kadar beklenece\u011Fi. H\u0131zl\u0131 / Standart / G\xFCvenli haz\u0131r \xFC\xE7 bekleme s\xFCresidir; \xD6zel se\xE7ildi\u011Finde de\u011Ferleri kendiniz girebilirsiniz",
+        "acRhythmFast": "H\u0131zl\u0131 (30 sn ba\u015Flang\u0131\xE7, her seferinde \xD71.5)",
+        "acRhythmStandard": "Standart (2 dk ba\u015Flang\u0131\xE7, her seferinde \xD71.5)",
+        "acRhythmSafe": "G\xFCvenli (5 dk ba\u015Flang\u0131\xE7, her seferinde \xD72)",
+        "acRhythmCustom": "\xD6zel",
+        "acCustomStart": "Ba\u015Flang\u0131\xE7 beklemesi (sn)",
+        "acCustomFactor": "Art\u0131\u015F \xE7arpan\u0131",
+        "acMaxConsecutive": "En fazla art arda s\xFCrd\xFCrme",
+        "acMaxConsecutiveHint": "Ayn\u0131 oturumda bu kadar art arda hata olursa otomatik s\xFCrd\xFCrme durur; o oturum bir turu normal tamamlad\u0131\u011F\u0131nda saya\xE7 s\u0131f\u0131rlan\u0131r",
+        "acStallGroup": "Uzun sessizlik uyar\u0131s\u0131 (yaln\u0131zca bildirir, i\u015Flem yapmaz)",
+        "acLogTitle": "S\xFCrd\xFCrme kayd\u0131",
+        "acLogEmpty": "Hen\xFCz kay\u0131t yok",
+        "acLogClear": "Kayd\u0131 temizle",
+        "acLogKindFailure": "Hata sonras\u0131 s\xFCrd\xFCrme",
+        "acLogKindTruncation": "Kesilme sonras\u0131 s\xFCrd\xFCrme",
+        "acLogKindStall": "Sessizlik sonras\u0131 s\xFCrd\xFCrme",
+        "acLogPathHeadless": "Headless",
+        "acLogPathInPage": "Pencerede i\xE7inde",
         "acLoadFailed": "Otomatik devam yap\u0131land\u0131rmas\u0131 okunamad\u0131",
         "acCardKindSubagent": "Alt ajan tak\u0131ld\u0131",
         "acCardKindTurn": "Ana tur tak\u0131ld\u0131",
         "acCardKindTerminal": "Terminal tak\u0131ld\u0131",
-        "acCardFailedTitle": "Tur ba\u015Far\u0131s\u0131z, devam edilmedi",
+        "acCardFailedTitle": "Tur ba\u015Far\u0131s\u0131z, otomatik devam devreye girmedi",
         "acCardMore": " (s\u0131rada {n} tane daha)",
-        "acCardFailedDesc": "\u201C{title}\u201D g\xF6revinde {mins} dakika \xF6nce tur ba\u015Far\u0131s\u0131z oldu ({msg}) ve hi\xE7bir \u015Fekilde devam ettirilmedi.",
+        "acCardFailedDesc": "\u201C{title}\u201D g\xF6revi {mins} dk \xF6nce ba\u015Far\u0131s\u0131z oldu ({msg}). Otomatik devam devreye girmedi ve o zamandan beri bu oturumda hi\xE7 tur \xE7al\u0131\u015Fmad\u0131.",
         "acCardTerminalSilent": "{count} arka plan terminal g\xF6revi {mins} dakikad\u0131r sessiz",
         "acCardSubagentSilent": "{count} alt ajan {mins} dakikad\u0131r sessiz",
         "acCardTurnStalled": "Ana tur {mins} dakikad\u0131r ilerlemiyor",
@@ -9675,7 +9931,13 @@
         "acCardContinue": "Devam et",
         "acCardDismiss": "Kapat",
         "acCardContinueStartFailed": "Devam ba\u015Flat\u0131lamad\u0131: ",
+        "acNoTurnReason": "Otomatik devam g\xF6nderildi, ancak oturum bir tur \xE7al\u0131\u015Ft\u0131rmad\u0131 (devam s\xFCreci ba\u015Flar ba\u015Flamaz kapanm\u0131\u015F olabilir). \u201CG\xF6reve git\u201D ile oturumdan elle devam edin.",
         "acCardHeadlessFailed": "Ba\u015Fs\u0131z devam ba\u015Flat\u0131lamad\u0131; daha sonra yeniden deneyin veya elle y\xF6netin.",
+        "acInPageReason": "Bu oturum Start Plan kullan\u0131yor. Ayr\u0131 \xE7al\u0131\u015Fan devam s\xFCrecinde onun giri\u015F bilgisi olmad\u0131\u011F\u0131 i\xE7in devam mesaj\u0131 yaln\u0131zca bu oturumun penceresi i\xE7inde g\xF6nderilebilir.",
+        "acInPageSendFailed": "Devam mesaj\u0131 oturumun giri\u015F alan\u0131ndan g\xF6nderilemedi (metin yaz\u0131lamad\u0131 ya da g\xF6nder d\xFC\u011Fmesi hi\xE7 t\u0131klanabilir olmad\u0131). \u201CG\xF6reve git\u201D ile oturumdan elle devam edin.",
+        "acInPageNoTurnReason": "Oturumda g\xF6nder t\u0131kland\u0131 ancak 90 saniye i\xE7inde yeni bir tur ba\u015Flamad\u0131. Oturumu kontrol edip elle devam edin.",
+        "acInPageSwitchFailed": "Bu oturuma ge\xE7ilemedi (kenar \xE7ubu\u011Fu uzun oldu\u011Funda sat\u0131r\u0131 hen\xFCz \xE7izilmemi\u015F olabilir). \xD6nce oturumu kenar \xE7ubu\u011Fundan a\xE7\u0131n, sonra \u201CDevam et\u201De t\u0131klay\u0131n.",
+        "acInPageDraft": "Oturumun giri\u015F alan\u0131nda g\xF6nderilmemi\u015F bir taslak var, bu y\xFCzden sizin ad\u0131n\u0131za bir \u015Fey g\xF6nderilmedi. Tasla\u011F\u0131 g\xF6nderin veya temizleyin, sonra \u201CDevam et\u201De t\u0131klay\u0131n.",
         "tabPlugins": "Eklentiler",
         "tabVision": "Vision",
         "visionDesc": "Ana model g\xF6rselleri g\xF6remedi\u011Finde (\xF6rn. glm-5.3), iletilerdeki g\xF6rseller a\u015Fa\u011F\u0131daki vision modelleri taraf\u0131ndan tan\u0131n\u0131r ve ana modele metin olarak aktar\u0131l\u0131r (zcode-vision eklentisi; /vision-* komutlar\u0131 ayn\u0131 yap\u0131land\u0131rmay\u0131 d\xFCzenler).",
@@ -9985,6 +10247,11 @@
         "protected-path": "Reddedildi: yol ZCode veri dizininin i\xE7ini g\xF6steriyor",
         "same-path": "Yeni konum mevcut konumla ayn\u0131",
         "export-cancelled": "\u0130ptal edildi",
+        "ac-log-invalid": "s\xFCrd\xFCrme kayd\u0131 girdisi eksik veya bi\xE7imsiz",
+        "ac-log-write": "s\xFCrd\xFCrme kayd\u0131 yaz\u0131lamad\u0131",
+        "ac-state-invalid": "otomatik s\xFCrd\xFCrme durum i\u015Flemi ge\xE7ersiz",
+        "ac-state-write": "otomatik s\xFCrd\xFCrme durumu yaz\u0131lamad\u0131",
+        "ac-provider-unsupported": "Otomatik devam kullan\u0131lam\u0131yor: bu oturum Start Plan kullan\u0131yor ve ayr\u0131 \xE7al\u0131\u015Fan devam s\xFCrecinde onun giri\u015F bilgisi yok. Devam mesaj\u0131 yaln\u0131zca bu oturumun penceresi i\xE7inde g\xF6nderilebilir.",
         "ac-read": "auto-continue.json ge\xE7erli JSON de\u011Fil",
         "ac-invalid": "Yap\u0131land\u0131rma nesnesi eksik",
         "ac-write": "auto-continue.json yaz\u0131lamad\u0131",
@@ -16536,6 +16803,15 @@
   var STOP_SEL = '[data-testid="v4-stop"]';
   var INPUT_SEL = '[data-testid="v4-composer-input"]';
   var SEND_SEL = '[data-testid="v4-composer-send"]';
+  var ROW_SEL = '[data-testid^="v4-row-"]';
+  var RHYTHMS = {
+    fast: { startSec: 30, factor: 1.5 },
+    standard: { startSec: 120, factor: 1.5 },
+    safe: { startSec: 300, factor: 2 }
+  };
+  var TRUNCATION_LIMIT = 3;
+  var RESEND_AFTER_MS = 10 * 60 * 1e3;
+  var HOURLY_LIMIT = 20;
   var CONTINUE_TEXT_BY_LOCALE = {
     "zh-CN": "\u7EE7\u7EED",
     "en-US": "continue",
@@ -16567,14 +16843,23 @@
   var DEFAULTS = {
     enabled: true,
     continueText: "",
-    maxRetries: 10,
-    continueDelaySec: 120,
-    // 连续失败时继续延迟每次乘以这个倍数（1.3 → 2 分钟、2.6 分钟、3.4 分钟…）；
-    // 1 = 不递增。连续次数按 30 分钟窗口统计，隔久了重新从基础延迟算
-    continueDelayFactor: 1.3,
-    stuckAfterMin: 30,
-    failedAfterMin: 3,
     truncationContinueText: "",
+    // 续接节奏：fast / standard / safe / custom。预设只是把下面两个数字填好的
+    // 快捷方式，custom 用 custom.startSec 与 custom.factor
+    rhythm: "standard",
+    custom: { startSec: 120, factor: 1.3 },
+    // 同一会话连续失败多少次后停止自动续接；该会话任何回合正常完成就归零
+    maxConsecutive: 5,
+    stuckAfterMin: 30,
+    // 只能在会话窗口里续接的会话（Start Plan）不在窗口里时：自动切过去发“继续”，还是弹卡片
+    // 交给用户；自动切过去发完之后要不要切回原来正在看的会话
+    inPageAutoSwitch: true,
+    inPageSwitchBack: true,
+    // 窗口内发送前等输入框稳定的最短时间（毫秒，见 waitComposerSettled）。机器慢、切会话后
+    // 输入框换得比这个慢时，在配置文件里改大
+    inPageSettleMs: 800,
+    // 用户追加的永久性错误关键词；代码里的默认表始终生效，追加项叠加在上面
+    extraPermanentPatterns: [],
     // 永久性错误关键词（正则，命中不自动继续），与插件引擎同一份配置可覆盖
     permanentPatterns: [
       "\\b40[123]\\b",
@@ -16656,9 +16941,39 @@
     if (cachedCfg && now - cachedAt < 3e4) return cachedCfg;
     const res = await rpc("/auto-continue");
     const raw = res.ok && res.config && typeof res.config === "object" ? res.config : {};
-    cachedCfg = { ...DEFAULTS, ...raw };
+    const { permanentPatterns: legacyPatterns, extraPermanentPatterns, custom, ...rest } = raw;
+    cachedCfg = {
+      ...DEFAULTS,
+      ...rest,
+      custom: { ...DEFAULTS.custom, ...custom && typeof custom === "object" ? custom : {} },
+      extraPermanentPatterns: Array.isArray(extraPermanentPatterns) ? extraPermanentPatterns : [],
+      // 永久性错误关键词：代码默认 + 用户追加（旧 permanentPatterns 只作为过渡期的追加项，
+      // 它有内容说明用户曾自定义过；helper 迁移时已把它删掉，这里兜底读一次）
+      permanentPatterns: [
+        ...DEFAULTS.permanentPatterns,
+        ...Array.isArray(extraPermanentPatterns) ? extraPermanentPatterns : [],
+        ...Array.isArray(legacyPatterns) ? legacyPatterns.filter((p) => !DEFAULTS.permanentPatterns.includes(p)) : []
+      ]
+    };
     cachedAt = now;
     return cachedCfg;
+  }
+  function rhythmOf(cfg2) {
+    const name = cfg2.rhythm === "custom" ? "custom" : RHYTHMS[cfg2.rhythm] ? cfg2.rhythm : "standard";
+    if (name === "custom") {
+      const startSec = Number(cfg2.custom?.startSec);
+      const factor = Number(cfg2.custom?.factor);
+      return {
+        startSec: Number.isFinite(startSec) ? Math.max(0, startSec) : DEFAULTS.custom.startSec,
+        factor: Number.isFinite(factor) ? Math.max(1, factor) : DEFAULTS.custom.factor
+      };
+    }
+    return RHYTHMS[name];
+  }
+  function delayFor(n, cfg2) {
+    const { startSec, factor } = rhythmOf(cfg2);
+    const times = Math.max(1, n);
+    return Math.round(startSec * Math.pow(Math.max(1, factor), times - 1) * 1e3);
   }
   function compile(patterns) {
     return (Array.isArray(patterns) ? patterns : []).map((src) => {
@@ -16674,6 +16989,10 @@
   }
   function isCancelled(text) {
     return /\bcancel+ed?\b|已取消|已停止|手动停止|キャンセル|中止|취소|중지|отмен|остановлен/i.test(text);
+  }
+  var BUSY_RE = /繁忙|稍后重试|稍候|busy|try again later|rate[\s_-]?limit|too many requests|\b429\b|overload|high demand|混雑|混み合|혼잡|занят|перегружен|ocupado|sibuk|व्यस्त|meşgul/i;
+  function isBusy(...texts) {
+    return BUSY_RE.test(texts.filter(Boolean).join(" "));
   }
   var PERMANENT_CODES = [
     "model_config_missing",
@@ -16696,10 +17015,12 @@
     }
     return null;
   }
-  var continueTimes = [];
-  function pruneTimes() {
-    const cutoff = Date.now() - 30 * 60 * 1e3;
-    continueTimes = continueTimes.filter((t2) => t2 >= cutoff);
+  function isTrailing(el) {
+    if (!el.isConnected) return false;
+    const row = el.closest(ROW_SEL);
+    if (!row) return true;
+    const rows = document.querySelectorAll(ROW_SEL);
+    return rows.length > 0 && rows[rows.length - 1] === row;
   }
   function sleep2(ms) {
     return new Promise((resolve) => setTimeout(resolve, ms));
@@ -16746,14 +17067,15 @@
     }
     return false;
   }
-  function delayFor(dense, cfg2) {
-    const base = Math.max(0, cfg2.continueDelaySec ?? DEFAULTS.continueDelaySec);
-    const factor = Math.max(1, cfg2.continueDelayFactor ?? DEFAULTS.continueDelayFactor);
-    const times = Math.max(1, dense);
-    return Math.round(base * Math.pow(factor, times - 1) * 1e3);
+  function logEntry(entry) {
+    void rpc("/ac-log", {
+      method: "POST",
+      body: { entry: { at: (/* @__PURE__ */ new Date()).toISOString(), ...entry } }
+    }).catch(() => {
+    });
   }
   function brokenTail() {
-    const rows = [...document.querySelectorAll('[data-testid^="v4-row-"]')];
+    const rows = [...document.querySelectorAll(ROW_SEL)];
     if (!rows.length) return null;
     const last = rows[rows.length - 1];
     if (!last.className.includes("assistant") || last.dataset.zcodeproAc) return null;
@@ -16765,79 +17087,418 @@
     return null;
   }
   var inflight = false;
+  async function fetchState() {
+    const res = await rpc("/ac-state").catch(() => null);
+    if (!res || !res.ok) return null;
+    return {
+      sessions: res.sessions && typeof res.sessions === "object" ? res.sessions : {},
+      stamps: Array.isArray(res.stamps) ? res.stamps : [],
+      // 宿主按会话当前供应商判定的「不限次数」清单（Start Plan 等：
+      // 繁忙/余额告警这类瞬时错误会反复失败，次数上限只会让它停在半路）
+      unlimited: Array.isArray(res.unlimited) ? res.unlimited : [],
+      // 宿主按会话当前供应商判定的「只能在会话窗口里续接」清单（Start Plan：
+      // 另起的进程里没有它的登录信息）
+      inPage: Array.isArray(res.inPage) ? res.inPage : []
+    };
+  }
+  async function sendContinue(sessionId, text) {
+    const r = await rpc("/ac-continue", { method: "POST", body: { sessionId, text } }).catch(() => null);
+    if (!r || !r.ok) {
+      return {
+        ok: false,
+        code: r && r.code || "",
+        error: r && errText(r) || "ac-continue failed",
+        inPage: Boolean(r && r.inPage)
+      };
+    }
+    return { ok: true };
+  }
+  var SETTLE_MS_MAX = 3e4;
+  function settleMsOf(cfg2) {
+    const raw = cfg2 ? cfg2.inPageSettleMs : void 0;
+    const ok = typeof raw === "number" || typeof raw === "string" && raw.trim() !== "";
+    const n = ok ? Number(raw) : NaN;
+    return Number.isFinite(n) ? Math.min(SETTLE_MS_MAX, Math.max(0, Math.round(n))) : DEFAULTS.inPageSettleMs;
+  }
+  async function waitComposerSettled() {
+    const input = document.querySelector(INPUT_SEL);
+    if (!input) return;
+    const minMs = settleMsOf(await getConfig2().catch(() => null));
+    const t0 = Date.now();
+    let lastChange = t0;
+    const observer2 = new MutationObserver(() => {
+      lastChange = Date.now();
+    });
+    observer2.observe(input, { subtree: true, childList: true, characterData: true });
+    try {
+      while (Date.now() - t0 < Math.max(3e3, minMs + 300)) {
+        await sleep2(50);
+        const now = Date.now();
+        if (now - t0 >= minMs && now - lastChange >= 300) return;
+      }
+    } finally {
+      observer2.disconnect();
+    }
+  }
+  var inPageLock = false;
+  async function sendInPage(sessionId, text) {
+    if (inPageLock) return { ok: false, reason: "busy" };
+    if (activeSessionId() !== sessionId) return { ok: false, reason: "not-active" };
+    await waitComposerSettled();
+    if (inPageLock) return { ok: false, reason: "busy" };
+    if (activeSessionId() !== sessionId) return { ok: false, reason: "not-active" };
+    if (document.querySelector(STOP_SEL)) return { ok: false, reason: "turn-running" };
+    const input = document.querySelector(INPUT_SEL);
+    if (!input) return { ok: false, reason: "fill-failed" };
+    const current2 = (input.textContent || "").trim();
+    if (current2 && current2 !== text.trim()) return { ok: false, reason: "draft" };
+    inPageLock = true;
+    try {
+      if (!current2 && !await fillComposer(text)) return { ok: false, reason: "fill-failed" };
+      if (document.querySelector(STOP_SEL)) return { ok: false, reason: "turn-running" };
+      if (!await clickSend()) return { ok: false, reason: "send-failed" };
+      return { ok: true };
+    } finally {
+      inPageLock = false;
+    }
+  }
+  function inPageCardFor(sessionId) {
+    return stuckQueue.find((q) => q.sticky && q.inPage && q.sessionId === sessionId) || null;
+  }
+  function dropInPageCard(sessionId) {
+    const entry = stuckQueue.find((q) => q.sticky && q.inPage && q.sessionId === sessionId);
+    if (!entry) return;
+    dequeueStuck(entry);
+    if (stuckCard && stuckCardTask === entry) closeStuckCard();
+  }
+  async function settleInPage(r, { sessionId, failedAt, kind, note, bannerText = "", ageSec = 0 }) {
+    const kindName = kind === "truncation" ? "truncation" : "failure";
+    if (r.ok) {
+      await rpc("/ac-state", {
+        method: "POST",
+        body: { op: "record-send", sessionId, kind: kindName, failedAt }
+      }).catch(() => {
+      });
+      logEntry({ sessionId, kind: kindName, path: "in-page", result: `sent (${note})` });
+      rejectedSessions.delete(sessionId);
+      inPageAway.delete(sessionId);
+      dropInPageCard(sessionId);
+      const sentAt = Date.now();
+      void (async () => {
+        const verdict = await verifyContinue(sessionId, sentAt, failedAt);
+        if (verdict !== "no-turn") return;
+        await rpc("/ac-state", {
+          method: "POST",
+          body: { op: "record-send", sessionId, kind: "failure", failedAt: "" }
+        }).catch(() => {
+        });
+        logEntry({ sessionId, kind: kindName, path: "in-page", result: "no-turn: \u70B9\u4E86\u53D1\u9001\uFF0C\u4F46 90 \u79D2\u5185\u6CA1\u6709\u56DE\u5408\u4E8B\u4EF6" });
+        if (kind !== "truncation") {
+          cardForRejected(sessionId, { sessionId, failedAt, message: bannerText, ageSec }, t().acInPageNoTurnReason, true);
+          showNextStuckCard();
+        }
+      })();
+      return "sent";
+    }
+    if (r.reason === "turn-running" || r.reason === "draft" || r.reason === "busy") return "soft";
+    if (r.reason === "not-active") {
+      logEntry({ sessionId, kind: kindName, path: "in-page", result: "skip: \u4F1A\u8BDD\u5DF2\u4E0D\u5728\u7A97\u53E3\u91CC\uFF0C\u6CA1\u6709\u53D1\u9001" });
+      inPageAway.add(sessionId);
+      if (kind !== "truncation") {
+        cardForRejected(sessionId, { sessionId, failedAt, message: bannerText, ageSec }, t().acInPageReason, true);
+        showNextStuckCard();
+      }
+      return "not-active";
+    }
+    await rpc("/ac-state", {
+      method: "POST",
+      body: { op: "record-send", sessionId, kind: kindName, failedAt }
+    }).catch(() => {
+    });
+    logEntry({ sessionId, kind: kindName, path: "in-page", result: `error: \u7A97\u53E3\u5185\u53D1\u9001\u6CA1\u6210\u529F\uFF08${r.reason}\uFF09` });
+    if (kind !== "truncation") {
+      const reason = r.reason === "fill-failed" || r.reason === "send-failed" ? t().acInPageSendFailed : t().acInPageReason;
+      cardForRejected(sessionId, { sessionId, failedAt, message: bannerText, ageSec }, reason, true);
+      showNextStuckCard();
+    }
+    return "send-failed";
+  }
+  function refreshRow(sessionId) {
+    if (activeSessionId() !== sessionId) return;
+    const row = document.querySelector(`[data-testid="task-item-${sessionId}"]`);
+    if (!row) return;
+    row.click();
+  }
+  async function attemptContinue({ sessionId, kind, failedAt, text, el, bannerText = "", failedAgeSec = 0, loggedMsg = "", inPageHint = false }) {
+    const cfg2 = await getConfig2();
+    if (cfg2.enabled === false) return "disabled";
+    const state = await fetchState();
+    if (!state) return "state-unavailable";
+    const rec = state.sessions[sessionId] || {};
+    const failures = Number(rec.failures) || 0;
+    const truncations = Number(rec.truncations) || 0;
+    const unlimited = state.unlimited.includes(sessionId);
+    let inPage = inPageHint === true || state.inPage.includes(sessionId) || Boolean(inPageCardFor(sessionId));
+    const endless = inPage && isBusy(bannerText, loggedMsg);
+    const noCaps = inPage ? endless : unlimited;
+    const kindName = kind === "truncation" ? "truncation" : "failure";
+    const rejectedCard = (reason) => {
+      cardForRejected(sessionId, { sessionId, failedAt, message: bannerText, ageSec: failedAgeSec }, reason);
+      showNextStuckCard();
+    };
+    const capped = (result) => {
+      if (el.dataset.zcodeproAc !== "cap") {
+        el.dataset.zcodeproAc = "cap";
+        logEntry({ sessionId, kind: kindName, path: inPage ? "in-page" : "headless", result });
+      }
+      return "cap";
+    };
+    if (kind === "banner" && failedAt && rec.sentFor === failedAt) return "already-sent";
+    if (kind === "banner" && !noCaps && failures >= (cfg2.maxConsecutive || DEFAULTS.maxConsecutive)) {
+      return capped(`cap: \u5DF2\u6709 ${failures} \u6B21\u8FDE\u7EED\u5931\u8D25`);
+    }
+    if (kind === "truncation" && truncations >= TRUNCATION_LIMIT) {
+      return capped(`cap: \u5DF2\u6709 ${truncations} \u6B21\u622A\u65AD\u7EED\u5199`);
+    }
+    if (!noCaps && state.stamps.length >= HOURLY_LIMIT) {
+      return capped(`hourly-cap: 1 \u5C0F\u65F6 ${state.stamps.length} \u6B21`);
+    }
+    const n = kind === "banner" ? failures + 1 : 1;
+    await sleep2(endless ? rhythmOf(cfg2).startSec * 1e3 : delayFor(n, cfg2));
+    if (!el.isConnected) return "stale";
+    if (inPage && kind === "banner" && !isTrailing(el)) return "stale";
+    if (inPage && kind === "truncation") {
+      const tail = brokenTail();
+      if (!tail || tail.el !== el) return "stale";
+    }
+    if (document.querySelector(STOP_SEL)) return "turn-running";
+    if (kind === "banner" && failedAt) {
+      const now = await fetchState();
+      if (now && (now.sessions[sessionId] || {}).sentFor === failedAt) return "already-sent";
+    }
+    if (rejectedSessions.has(sessionId) && !inPage) return "rejected";
+    let r = inPage ? await sendInPage(sessionId, text) : await sendContinue(sessionId, text);
+    if (!r.ok && !inPage && r.inPage) {
+      inPage = true;
+      r = await sendInPage(sessionId, text);
+    }
+    if (inPage) {
+      const s = await settleInPage(r, {
+        sessionId,
+        failedAt,
+        kind,
+        note: kind === "banner" ? `\u7B2C ${n} \u6B21\u8FDE\u6295\uFF0C\u5728\u4F1A\u8BDD\u7A97\u53E3\u91CC\u53D1\u9001` : "\u622A\u65AD\u7EED\u5199\uFF0C\u5728\u4F1A\u8BDD\u7A97\u53E3\u91CC\u53D1\u9001",
+        bannerText,
+        ageSec: failedAgeSec
+      });
+      if (s === "sent") el.dataset.zcodeproAc = "1";
+      else if (s === "send-failed") el.dataset.zcodeproAc = "fail";
+      return s;
+    }
+    if (!r.ok) {
+      await rpc("/ac-state", {
+        method: "POST",
+        body: { op: "record-send", sessionId, kind: kind === "truncation" ? "truncation" : "failure", failedAt }
+      }).catch(() => {
+      });
+      logEntry({
+        sessionId,
+        kind: kind === "banner" ? "failure" : "truncation",
+        path: "headless",
+        result: `error: ${r.error}`
+      });
+      el.dataset.zcodeproAc = "fail";
+      if (r.code && kind === "banner") rejectedCard(r.error);
+      return "send-failed";
+    }
+    await rpc("/ac-state", {
+      method: "POST",
+      body: { op: "record-send", sessionId, kind: kind === "truncation" ? "truncation" : "failure", failedAt }
+    }).catch(() => {
+    });
+    logEntry({
+      sessionId,
+      kind: kind === "banner" ? "failure" : "truncation",
+      path: "headless",
+      result: kind === "banner" ? `sent (\u7B2C ${n} \u6B21\u8FDE\u6295)` : "sent (\u622A\u65AD\u7EED\u5199)"
+    });
+    el.dataset.zcodeproAc = "1";
+    refreshRow(sessionId);
+    const sentAt = Date.now();
+    void (async () => {
+      const verdict = await verifyContinue(sessionId, sentAt, kind === "banner" ? failedAt : "");
+      if (verdict === "no-turn") {
+        await rpc("/ac-state", {
+          method: "POST",
+          body: { op: "record-send", sessionId, kind: "failure", failedAt: "" }
+        }).catch(() => {
+        });
+        logEntry({
+          sessionId,
+          kind: kind === "banner" ? "failure" : "truncation",
+          path: "headless",
+          result: "no-turn: \u53D1\u51FA\u540E 90 \u79D2\u5185\u6CA1\u6709\u56DE\u5408\u4E8B\u4EF6\uFF08\u65E0\u5934\u8FDB\u7A0B\u53EF\u80FD\u542F\u52A8\u540E\u7ACB\u523B\u9000\u51FA\uFF09"
+        });
+        if (kind === "banner") rejectedCard(t().acNoTurnReason);
+      }
+    })();
+    return "sent";
+  }
+  var VERIFY_WAIT_MS = 90 * 1e3;
+  async function verifyContinue(sessionId, sentAt, prevFailedAt) {
+    await sleep2(VERIFY_WAIT_MS);
+    const res = await rpc("/ac-stuck").catch(() => null);
+    if (!res || !res.ok) return "unknown";
+    const done = Array.isArray(res.completed) ? res.completed.find((c) => c.sessionId === sessionId) : null;
+    if (done && Date.parse(done.completedAt) > sentAt) return "completed";
+    const failed = Array.isArray(res.failed) ? res.failed.find((f) => f.sessionId === sessionId) : null;
+    if (failed && prevFailedAt && failed.failedAt !== prevFailedAt) return "refailed";
+    const started = Array.isArray(res.started) ? res.started.find((s) => s.sessionId === sessionId) : null;
+    if (started && Date.parse(started.startedAt) > sentAt - 5e3) return "started";
+    if (!failed) return "unknown";
+    return "no-turn";
+  }
+  var bannerInfo = /* @__PURE__ */ new WeakMap();
+  var draftNoted = /* @__PURE__ */ new WeakSet();
   async function tick() {
-    if (inflight || document.querySelector(STOP_SEL) || Date.now() < rescueUntil) return;
+    if (inflight || Date.now() < rescueUntil) return;
     const banner = trailingBanner();
-    const target = banner ? { el: banner, kind: "banner" } : brokenTail();
-    if (!target) return;
-    const el = target.el;
+    if (!banner) return;
+    const el = banner;
+    if (el.dataset.zcodeproAc) return;
+    const sid = activeSessionId();
+    if (!sid) return;
     inflight = true;
     try {
       const cfg2 = await getConfig2();
       if (cfg2.enabled === false) return;
-      if (target.kind === "banner") {
-        const text = banner.innerText || "";
-        const code = banner.getAttribute("data-error-code") || "";
-        if (isPermanent(text, cfg2) || isPermanentCode(code) || isCancelled(text)) {
-          el.dataset.zcodeproAc = "skip";
-          return;
+      const text = banner.innerText || "";
+      const code = banner.getAttribute("data-error-code") || "";
+      if (isCancelled(text)) {
+        el.dataset.zcodeproAc = "skip";
+        logEntry({ sessionId: sid, kind: "failure", path: "headless", result: `skip: \u5DF2\u53D6\u6D88 ${text.slice(0, 40)}` });
+        return;
+      }
+      if (isPermanent(text, cfg2) || isPermanentCode(code)) {
+        el.dataset.zcodeproAc = "skip";
+        notePermanentHandled(sid, "");
+        logEntry({ sessionId: sid, kind: "failure", path: "headless", result: `skip: \u91CD\u8BD5\u4E5F\u4E0D\u4F1A\u597D\uFF0C\u5148\u4E0D\u7EED\u63A5 ${code || text.slice(0, 40)}` });
+        return;
+      }
+      let info = bannerInfo.get(el);
+      if (!info) {
+        const res = await rpc("/ac-stuck").catch(() => null);
+        const ok = Boolean(res && res.ok);
+        const f = ok && Array.isArray(res.failed) ? res.failed.find((x) => x.sessionId === sid) : null;
+        info = { failedAt: "", failedAgeSec: 0, loggedMsg: "", inPage: false };
+        if (f) {
+          info.failedAt = f.failedAt || "";
+          info.failedAgeSec = Number(f.ageSec) || 0;
+          info.loggedMsg = String(f.message || "");
+          info.inPage = f.inPage === true;
         }
-        const sid = activeSessionId();
-        if (sid && el.dataset.zcodeproAcLog !== "1") {
-          const res = await rpc("/ac-stuck").catch(() => null);
-          if (res && res.ok) el.dataset.zcodeproAcLog = "1";
-          const f = res && res.ok && Array.isArray(res.failed) ? res.failed.find((x) => x.sessionId === sid) : null;
-          if (f && (isPermanent(f.message || "", cfg2) || isCancelled(f.message || ""))) {
-            const dbgLog = window.__acDebug ||= [];
-            dbgLog.push(`${(/* @__PURE__ */ new Date()).toISOString().slice(11, 19)} banner skip by log: ${String(f.message).slice(0, 60)}`);
-            if (dbgLog.length > 50) dbgLog.splice(0, dbgLog.length - 50);
-            el.dataset.zcodeproAc = "skip";
-            return;
-          }
-        }
+        if (ok) bannerInfo.set(el, info);
+      }
+      if (info.loggedMsg && isCancelled(info.loggedMsg)) {
+        el.dataset.zcodeproAc = "skip";
+        logEntry({ sessionId: sid, kind: "failure", path: "headless", result: `skip: \u65E5\u5FD7\u91CC\u662F\u53D6\u6D88 ${info.loggedMsg.slice(0, 40)}` });
+        return;
+      }
+      if (info.loggedMsg && isPermanent(info.loggedMsg, cfg2)) {
+        el.dataset.zcodeproAc = "skip";
+        notePermanentHandled(sid, info.failedAt);
+        logEntry({ sessionId: sid, kind: "failure", path: "headless", result: `skip: \u65E5\u5FD7\u91CC\u662F\u91CD\u8BD5\u4E5F\u4E0D\u4F1A\u597D\u7684\u9519\u8BEF ${info.loggedMsg.slice(0, 40)}` });
+        return;
       }
       if (document.querySelector(STOP_SEL)) return;
       const input = document.querySelector(INPUT_SEL);
-      if (!input || (input.textContent || "").trim()) return;
-      pruneTimes();
-      if (continueTimes.length >= (cfg2.maxRetries || DEFAULTS.maxRetries)) {
-        el.dataset.zcodeproAc = "cap";
+      const draft = input ? (input.textContent || "").trim() : "";
+      const ownLeftover = info.inPage && draft === continueTextFor(cfg2.continueText).trim();
+      if (draft && !ownLeftover) {
+        if (!draftNoted.has(el)) {
+          draftNoted.add(el);
+          let inPage = info.inPage;
+          if (!inPage) {
+            const st = await fetchState();
+            inPage = Boolean(st && st.inPage.includes(sid));
+          }
+          logEntry({ sessionId: sid, kind: "failure", path: inPage ? "in-page" : "headless", result: "skip: \u8F93\u5165\u6846\u91CC\u6709\u8349\u7A3F" });
+        }
         return;
       }
       el.dataset.zcodeproAc = "pending";
-      await sleep2(delayFor(continueTimes.length + 1, cfg2));
-      if (!el.isConnected || document.querySelector(STOP_SEL)) {
-        el.dataset.zcodeproAc = "skip";
-        return;
-      }
-      const input2 = document.querySelector(INPUT_SEL);
-      const want = target.kind === "truncation" ? truncationTextFor(cfg2.truncationContinueText) : continueTextFor(cfg2.continueText);
-      const current2 = (input2 && input2.textContent || "").trim();
-      if (current2 && !current2.includes(want.slice(0, 10))) {
-        el.dataset.zcodeproAc = "skip";
-        return;
-      }
-      if (!current2 && !await fillComposer(want)) {
-        el.dataset.zcodeproAc = "fail";
-        return;
-      }
-      if (!await clickSend()) {
-        el.dataset.zcodeproAc = "fail";
-        return;
-      }
-      el.dataset.zcodeproAc = "1";
-      continueTimes.push(Date.now());
+      const want = continueTextFor(cfg2.continueText);
+      const r = await attemptContinue({
+        sessionId: sid,
+        kind: "banner",
+        failedAt: info.failedAt,
+        text: want,
+        el,
+        bannerText: text,
+        failedAgeSec: info.failedAgeSec,
+        loggedMsg: info.loggedMsg,
+        inPageHint: info.inPage
+      });
+      if (r === "soft") delete el.dataset.zcodeproAc;
+      else if (r === "turn-running" || r === "stale" || r === "rejected" || r === "not-active") el.dataset.zcodeproAc = "skip";
+    } finally {
+      inflight = false;
+    }
+  }
+  async function truncationTick() {
+    if (inflight || Date.now() < rescueUntil) return;
+    const target = brokenTail();
+    if (!target) return;
+    const sid = activeSessionId();
+    if (!sid) return;
+    inflight = true;
+    try {
+      const cfg2 = await getConfig2();
+      if (cfg2.enabled === false) return;
+      const want = truncationTextFor(cfg2.truncationContinueText);
+      const r = await attemptContinue({ sessionId: sid, kind: "truncation", failedAt: "", text: want, el: target.el });
+      if (r === "turn-running" || r === "stale" || r === "rejected") target.el.dataset.zcodeproAc = "skip";
     } finally {
       inflight = false;
     }
   }
   var STUCK_POLL_MS = 60 * 1e3;
   var stuckShown = /* @__PURE__ */ new Set();
-  var failedShown = /* @__PURE__ */ new Set();
-  var rescueTimes = /* @__PURE__ */ new Map();
+  var failedShownAt = /* @__PURE__ */ new Map();
+  var permanentShown = /* @__PURE__ */ new Set();
+  var permanentNotedAt = /* @__PURE__ */ new Map();
+  function notePermanentHandled(sessionId, failedAt) {
+    if (failedAt) permanentShown.add(`permanent:${sessionId}:${failedAt}`);
+    permanentNotedAt.set(sessionId, Date.now());
+  }
+  function isPermanentHandled(sessionId, failedAt) {
+    if (failedAt && permanentShown.has(`permanent:${sessionId}:${failedAt}`)) return true;
+    const noted = permanentNotedAt.get(sessionId);
+    const failedMs = Date.parse(failedAt);
+    return Boolean(noted && Number.isFinite(failedMs) && failedMs <= noted + 5e3);
+  }
+  var typingNoted = /* @__PURE__ */ new Set();
+  var lastReset = /* @__PURE__ */ new Map();
   var stuckQueue = [];
   var stuckCard = null;
+  var stuckCardTask = null;
   var rescueUntil = 0;
+  var rejectedSessions = /* @__PURE__ */ new Set();
+  var inPageAway = /* @__PURE__ */ new Set();
+  function cardForRejected(sessionId, f, reason, inPage = false) {
+    const L = t();
+    rejectedSessions.add(sessionId);
+    const raw = String(f.message || "").slice(0, 60);
+    stuckQueue.push({
+      ...f,
+      taskId: `rejected:${sessionId}`,
+      failedMsg: raw ? raw + L.acCardPartSep + reason : reason,
+      fullMsg: true,
+      sticky: true,
+      shownAt: Date.now(),
+      ...inPage ? { inPage: true } : {}
+    });
+  }
   async function rescueStuck(task) {
     rescueUntil = Date.now() + 3e4;
     const switched = switchToTask(task.sessionId);
@@ -16850,9 +17511,24 @@
       }
     }
     const cfg2 = await getConfig2();
-    const r = await rpc("/ac-continue", { method: "POST", body: { sessionId: task.sessionId, text: continueTextFor(cfg2.continueText) } });
-    if (!r.ok) rescueUntil = 0;
-    return r.ok;
+    const text = continueTextFor(cfg2.continueText);
+    const r = await rpc("/ac-continue", { method: "POST", body: { sessionId: task.sessionId, text } }).catch(() => null);
+    if (!r || !r.ok) {
+      rescueUntil = 0;
+      if (r && r.inPage) {
+        const s = await sendInPage(task.sessionId, text);
+        if (s.ok) {
+          logEntry({ sessionId: task.sessionId, kind: "stall", path: "in-page", result: "sent (\u5361\u7247\u6309\u94AE)" });
+          return { ok: true };
+        }
+        const why = s.reason === "not-active" ? t().acInPageSwitchFailed : s.reason === "draft" ? t().acInPageDraft : t().acInPageSendFailed;
+        return { ok: false, reason: why };
+      }
+      return { ok: false, reason: r && r.code && errText(r) || "" };
+    }
+    logEntry({ sessionId: task.sessionId, kind: "stall", path: "headless", result: "sent (\u624B\u52A8\u70B9\u7EE7\u7EED)" });
+    refreshRow(task.sessionId);
+    return { ok: true };
   }
   function activeSessionId() {
     const key = document.querySelector("[data-task-item-key].bg-selected")?.getAttribute("data-task-item-key") || "";
@@ -16864,14 +17540,124 @@
     row.click();
     return true;
   }
+  function taskRowRendered(sessionId) {
+    return Boolean(document.querySelector(`[data-testid="task-item-${sessionId}"]`));
+  }
+  async function switchAndWait(sessionId) {
+    if (!switchToTask(sessionId)) return false;
+    for (let i = 0; i < 15 && activeSessionId() !== sessionId; i += 1) await sleep2(200);
+    return activeSessionId() === sessionId;
+  }
+  var lastKeyAt = 0;
+  document.addEventListener("keydown", () => {
+    lastKeyAt = Date.now();
+  }, true);
+  var TYPING_QUIET_MS = 3e3;
   function taskTitle(sessionId) {
     const row = document.querySelector(`[data-testid="task-item-${sessionId}"]`);
-    const text = row ? (row.textContent || "").trim() : "";
-    return text ? text.split("\n")[0].slice(0, 30) : String(sessionId).slice(0, 20) + "\u2026";
+    if (!row) return String(sessionId).slice(0, 20) + "\u2026";
+    const tEl = row.querySelector('[class*="truncate"]');
+    const text = ((tEl ? tEl.textContent : (row.innerText || "").split("\n")[0]) || "").trim();
+    if (!text) return String(sessionId).slice(0, 20) + "\u2026";
+    return text.length > 30 ? text.slice(0, 30) + "\u2026" : text;
   }
   function dequeueStuck(task) {
     const i = stuckQueue.indexOf(task);
     if (i >= 0) stuckQueue.splice(i, 1);
+  }
+  async function continueInPageFromCard(task, text) {
+    const note = (result) => logEntry({ sessionId: task.sessionId, kind: "failure", path: "in-page", result });
+    if (!await switchAndWait(task.sessionId)) {
+      note("card: \u70B9\u4E86\u5361\u7247\u4E0A\u7684\u201C\u7EE7\u7EED\u201D\uFF0C3 \u79D2\u5185\u6CA1\u6709\u5207\u5230\u8FD9\u4E2A\u4F1A\u8BDD\uFF0C\u6CA1\u6709\u53D1\u9001");
+      return t().acInPageSwitchFailed;
+    }
+    const failedAt = typeof task.failedAt === "string" ? task.failedAt : "";
+    if (failedAt) {
+      const st = await fetchState();
+      if (st && (st.sessions[task.sessionId] || {}).sentFor === failedAt) {
+        rejectedSessions.delete(task.sessionId);
+        inPageAway.delete(task.sessionId);
+        return "";
+      }
+    }
+    const r = await sendInPage(task.sessionId, text);
+    if (r.ok) {
+      if (failedAt) {
+        await rpc("/ac-state", {
+          method: "POST",
+          body: { op: "record-send", sessionId: task.sessionId, kind: "failure", failedAt }
+        }).catch(() => {
+        });
+      }
+      rejectedSessions.delete(task.sessionId);
+      inPageAway.delete(task.sessionId);
+      logEntry({ sessionId: task.sessionId, kind: "failure", path: "in-page", result: "sent (\u5361\u7247\u6309\u94AE)" });
+      return "";
+    }
+    if (r.reason === "turn-running") {
+      note("skip: \u70B9\u4E86\u5361\u7247\u4E0A\u7684\u201C\u7EE7\u7EED\u201D\uFF0C\u8FD9\u4E2A\u4F1A\u8BDD\u5DF2\u7ECF\u6709\u56DE\u5408\u5728\u8DD1\uFF0C\u6CA1\u6709\u518D\u53D1");
+      return "";
+    }
+    if (r.reason === "not-active") {
+      note("card: \u70B9\u4E86\u5361\u7247\u4E0A\u7684\u201C\u7EE7\u7EED\u201D\uFF0C\u53D1\u9001\u4E4B\u524D\u5207\u5230\u4E86\u522B\u7684\u4F1A\u8BDD\uFF0C\u6CA1\u6709\u53D1\u9001");
+      return t().acInPageSwitchFailed;
+    }
+    if (r.reason === "draft") {
+      note("card: \u70B9\u4E86\u5361\u7247\u4E0A\u7684\u201C\u7EE7\u7EED\u201D\uFF0C\u8F93\u5165\u6846\u91CC\u6709\u6CA1\u53D1\u51FA\u53BB\u7684\u5185\u5BB9\uFF0C\u6CA1\u6709\u66FF\u4ED6\u53D1\u9001");
+      return t().acInPageDraft;
+    }
+    note(`error: \u70B9\u4E86\u5361\u7247\u4E0A\u7684\u201C\u7EE7\u7EED\u201D\uFF0C\u7A97\u53E3\u5185\u53D1\u9001\u6CA1\u6210\u529F\uFF08${r.reason}\uFF09`);
+    return t().acInPageSendFailed;
+  }
+  async function continueInPageBySwitch(f, { text, failures, cfg: cfg2, key }) {
+    const sid = f.sessionId;
+    if (Date.now() - lastKeyAt < TYPING_QUIET_MS) {
+      if (!typingNoted.has(key)) {
+        typingNoted.add(key);
+        logEntry({ sessionId: sid, kind: "failure", path: "in-page", result: "skip: \u7528\u6237\u6B63\u5728\u8F93\u5165\uFF0C\u5148\u4E0D\u5207\u5230\u8FD9\u4E2A\u4F1A\u8BDD\uFF0C\u4E0B\u4E00\u8F6E\u518D\u770B" });
+      }
+      return "typing";
+    }
+    const prev = activeSessionId();
+    inflight = true;
+    let switched = false;
+    let s = "soft";
+    let reason = "";
+    try {
+      switched = await switchAndWait(sid);
+      if (switched) {
+        const r = await sendInPage(sid, text);
+        reason = r.reason || "";
+        s = await settleInPage(r, {
+          sessionId: sid,
+          failedAt: f.failedAt,
+          kind: "banner",
+          // 弹卡片时写上失败原因（日志里记的那句），和横幅那条路的卡片一个样子
+          bannerText: String(f.message || ""),
+          note: `\u5B89\u9759 ${Math.round((f.quietSec ?? 0) / 60)} \u5206, \u7B2C ${failures + 1} \u6B21\uFF0C\u81EA\u52A8\u5207\u5230\u4F1A\u8BDD\u7A97\u53E3\u53D1\u9001`
+        });
+      }
+    } finally {
+      inflight = false;
+    }
+    failedShownAt.set(key, Date.now());
+    if (s === "soft" && reason === "busy") failedShownAt.delete(key);
+    if (!switched) {
+      logEntry({ sessionId: sid, kind: "failure", path: "in-page", result: "card: \u70B9\u4E86\u4FA7\u680F\u884C\uFF0C3 \u79D2\u5185\u6CA1\u6709\u5207\u5230\u8FD9\u4E2A\u4F1A\u8BDD" });
+    } else if (reason === "draft") {
+      logEntry({ sessionId: sid, kind: "failure", path: "in-page", result: "card: \u8F93\u5165\u6846\u91CC\u6709\u6CA1\u53D1\u51FA\u53BB\u7684\u5185\u5BB9\uFF0C\u6CA1\u6709\u66FF\u4ED6\u53D1\u9001" });
+      cardForRejected(sid, f, t().acInPageDraft, true);
+      showNextStuckCard();
+    }
+    if (switched && cfg2.inPageSwitchBack !== false && prev && prev !== sid) {
+      if (s === "sent") {
+        for (let i = 0; i < 10 && !document.querySelector(STOP_SEL); i += 1) await sleep2(200);
+      }
+      if (activeSessionId() === sid && !await switchAndWait(prev)) {
+        logEntry({ sessionId: prev, kind: "failure", path: "in-page", result: "switch-back: \u53D1\u5B8C\u6CA1\u80FD\u5207\u56DE\u539F\u6765\u6253\u5F00\u7684\u4F1A\u8BDD" });
+      }
+    }
+    return switched ? "done" : "card";
   }
   function pruneStuckQueue(scan7, threshold) {
     const alive = /* @__PURE__ */ new Map();
@@ -16882,11 +17668,15 @@
       alive.set(t2.sessionId, arr);
     }
     const failedAlive = new Set((Array.isArray(scan7?.failed) ? scan7.failed : []).map((f) => `${f.sessionId}:${f.failedAt}`));
+    const completed = Array.isArray(scan7?.completed) ? scan7.completed : [];
     let removedCurrent = false;
     for (let i = stuckQueue.length - 1; i >= 0; i -= 1) {
       const q = stuckQueue[i];
       let keep = false;
-      if (q.failedMsg) {
+      if (q.sticky) {
+        const done = completed.find((c) => c && c.sessionId === q.sessionId);
+        keep = !(done && Date.parse(done.completedAt) > (q.shownAt || 0));
+      } else if (q.failedMsg) {
         keep = failedAlive.has(`${q.sessionId}:${q.failedAt}`);
       } else {
         const remain = (alive.get(q.sessionId) || []).filter((t2) => q.taskIds.includes(t2.taskId));
@@ -16951,12 +17741,14 @@
     }
     if (!stuckQueue.length) return;
     const task = stuckQueue[0];
+    stuckCardTask = task;
     const L = t();
     const mins = Math.round(task.ageSec / 60);
     const kinds = task.kinds && task.kinds.length ? task.kinds : ["terminal"];
     const more = stuckQueue.length > 1;
     const title = (task.failedMsg ? L.acCardFailedTitle : kinds.map((k) => kindLabel(k)).join(L.acCardKindSep)) + (more ? L.acCardMore.replaceAll("{n}", String(stuckQueue.length - 1)) : "");
-    const desc = task.failedMsg ? L.acCardFailedDesc.replaceAll("{title}", taskTitle(task.sessionId)).replaceAll("{mins}", String(mins)).replaceAll("{msg}", String(task.failedMsg).slice(0, 60)) : stuckDesc(task, mins);
+    const msgText = String(task.failedMsg);
+    const desc = task.failedMsg ? L.acCardFailedDesc.replaceAll("{title}", taskTitle(task.sessionId)).replaceAll("{mins}", String(mins)).replaceAll("{msg}", task.fullMsg ? msgText : msgText.slice(0, 60)) : stuckDesc(task, mins);
     stuckCard = showCornerCard({
       key: "stuck",
       closable: false,
@@ -16976,8 +17768,21 @@
             if (task.failedMsg) {
               void (async () => {
                 const cfg2 = await getConfig2();
+                if (task.inPage) {
+                  const why = await continueInPageFromCard(task, continueTextFor(cfg2.continueText));
+                  if (why) {
+                    btn.disabled = false;
+                    card.setDesc(why);
+                  } else {
+                    dequeueStuck(task);
+                    closeStuckCard();
+                  }
+                  return;
+                }
                 const r = await rpc("/ac-continue", { method: "POST", body: { sessionId: task.sessionId, text: continueTextFor(cfg2.continueText) } });
                 if (r.ok) {
+                  logEntry({ sessionId: task.sessionId, kind: "failure", path: "headless", result: "sent (\u5361\u7247\u6309\u94AE)" });
+                  refreshRow(task.sessionId);
                   dequeueStuck(task);
                   closeStuckCard();
                 } else {
@@ -16988,13 +17793,13 @@
               return;
             }
             void (async () => {
-              const ok = await rescueStuck(task);
-              if (ok) {
+              const r = await rescueStuck(task);
+              if (r.ok) {
                 dequeueStuck(task);
                 closeStuckCard();
               } else {
                 btn.disabled = false;
-                card.setDesc(L.acCardHeadlessFailed);
+                card.setDesc(r.reason || L.acCardHeadlessFailed);
               }
             })();
           }
@@ -17011,18 +17816,22 @@
   }
   async function stuckTick() {
     const res = await rpc("/ac-stuck");
-    const dbg = (m) => {
-      const a = window.__acDebug ||= [];
-      a.push(`${(/* @__PURE__ */ new Date()).toISOString().slice(11, 19)} ${m}`);
-      if (a.length > 50) a.splice(0, a.length - 50);
-    };
-    dbg(`scan ok=${res.ok} tasks=${Array.isArray(res.tasks) ? res.tasks.length : "x"} failed=${Array.isArray(res.failed) ? res.failed.length : "x"}`);
     if (!res.ok || !Array.isArray(res.tasks)) return;
     const cfg2 = await getConfig2();
     if (cfg2.enabled === false) return;
+    if (Array.isArray(res.completed)) {
+      for (const c of res.completed) {
+        if (!c || typeof c.sessionId !== "string") continue;
+        rejectedSessions.delete(c.sessionId);
+        inPageAway.delete(c.sessionId);
+        if (lastReset.get(c.sessionId) === c.completedAt) continue;
+        lastReset.set(c.sessionId, c.completedAt);
+        void rpc("/ac-state", { method: "POST", body: { op: "reset", sessionId: c.sessionId } }).catch(() => {
+        });
+      }
+    }
     const threshold = (cfg2.stuckAfterMin || DEFAULTS.stuckAfterMin) * 60;
     for (const task of res.tasks) {
-      dbg(`task tid=${String(task.taskId).slice(0, 16)} kind=${task.kind} age=${task.ageSec} sil=${task.silenceSec} thr=${threshold} shown=${stuckShown.has(task.taskId)}`);
       if (task.ageSec < threshold || (task.silenceSec ?? 0) < threshold || stuckShown.has(task.taskId)) continue;
       stuckShown.add(task.taskId);
       const kind = task.kind || "terminal";
@@ -17036,32 +17845,137 @@
       if (!entry.kinds.includes(kind)) entry.kinds.push(kind);
       entry.ageSec = Math.max(entry.ageSec, task.ageSec);
     }
-    const failedThreshold = (cfg2.failedAfterMin ?? DEFAULTS.failedAfterMin) * 60;
+    const { startSec } = rhythmOf(cfg2);
     for (const f of Array.isArray(res.failed) ? res.failed : []) {
-      const key = `${f.sessionId}:${f.failedAt}`;
-      dbg(`entry sid=${String(f.sessionId).slice(0, 20)} age=${f.ageSec} thr=${failedThreshold} shown=${failedShown.has(key)} perm=${isPermanent(f.message || "", cfg2)} canc=${isCancelled(f.message || "")}`);
-      if (f.ageSec < failedThreshold || failedShown.has(key)) continue;
-      if (isPermanent(f.message || "", cfg2) || isCancelled(f.message || "")) continue;
+      const baseKey = `${f.sessionId}:${f.failedAt}`;
+      const lastHandled = failedShownAt.get(baseKey) || 0;
+      if (Date.now() - lastHandled < RESEND_AFTER_MS) continue;
+      const key = baseKey;
       if (String(f.sessionId).includes("subagent")) continue;
-      failedShown.add(key);
-      const times = (rescueTimes.get(f.sessionId) || []).filter((t2) => t2 >= Date.now() - 30 * 60 * 1e3);
-      dbg(`pass sid=${String(f.sessionId).slice(0, 20)} times=${times.length} autoFix=${cfg2.failedAutoFix}`);
-      if (cfg2.failedAutoFix !== false && times.length < 3) {
-        let r;
-        try {
-          r = await rpc("/ac-continue", { method: "POST", body: { sessionId: f.sessionId, text: continueTextFor(cfg2.continueText) } });
-        } catch (e) {
-          dbg(`rpc threw ${String(e).slice(0, 80)}`);
-          r = null;
-        }
-        dbg(`rpc done ok=${r ? r.ok : "null"} err=${r && r.error ? String(r.error).slice(0, 60) : "-"}`);
-        if (r && r.ok) {
-          times.push(Date.now());
-          rescueTimes.set(f.sessionId, times);
+      if (isCancelled(f.message || "")) {
+        failedShownAt.set(key, Date.now());
+        logEntry({ sessionId: f.sessionId, kind: "failure", path: "headless", result: `skip: \u5DF2\u53D6\u6D88 ${String(f.message || "").slice(0, 40)}` });
+        continue;
+      }
+      if (isPermanent(f.message || "", cfg2)) {
+        failedShownAt.set(key, Date.now());
+        const startedAfter = (Array.isArray(res.started) ? res.started : []).find((s) => s && s.sessionId === f.sessionId && Date.parse(s.startedAt) > Date.parse(f.failedAt));
+        const running = activeSessionId() === f.sessionId && Boolean(document.querySelector(STOP_SEL));
+        if (isPermanentHandled(f.sessionId, f.failedAt)) {
           continue;
         }
+        if (startedAfter || running) {
+          notePermanentHandled(f.sessionId, f.failedAt);
+          logEntry({
+            sessionId: f.sessionId,
+            kind: "failure",
+            path: "headless",
+            result: `skip: \u91CD\u8BD5\u4E5F\u4E0D\u4F1A\u597D\u7684\u9519\u8BEF\uFF0C\u4F46\u5931\u8D25\u540E\u4F1A\u8BDD\u5DF2\u5728\u8DD1\u56DE\u5408\uFF08${startedAfter ? "\u65B0\u56DE\u5408 " + startedAfter.startedAt : "\u5F53\u524D\u6709\u56DE\u5408\u5728\u8DD1"}\uFF09`
+          });
+          continue;
+        }
+        permanentShown.add(`permanent:${baseKey}`);
+        permanentNotedAt.set(f.sessionId, Date.now());
+        stuckQueue.push({ ...f, taskId: key, failedMsg: f.message || "" });
+        logEntry({ sessionId: f.sessionId, kind: "failure", path: "headless", result: `card: \u91CD\u8BD5\u4E5F\u4E0D\u4F1A\u597D\uFF0C\u5F39\u5361\u8BF4\u660E\u539F\u56E0 ${String(f.message || "").slice(0, 40)}` });
+        continue;
       }
-      stuckQueue.push({ ...f, taskId: key, failedMsg: f.message || "" });
+      const state = await fetchState();
+      if (!state) continue;
+      const rec = state.sessions[f.sessionId] || {};
+      const sentAtMs = Number(rec.lastAt) || 0;
+      const staleSent = sentAtMs > 0 && Date.now() - sentAtMs > RESEND_AFTER_MS;
+      if (rec.sentFor === f.failedAt && !staleSent) continue;
+      const failures = Number(rec.failures) || 0;
+      const unlimited = state.unlimited.includes(f.sessionId);
+      const inPageOnly = state.inPage.includes(f.sessionId) || f.inPage === true;
+      const awayCard = inPageOnly && inPageAway.has(f.sessionId);
+      const canAutoSwitch = inPageOnly && cfg2.inPageAutoSwitch !== false && taskRowRendered(f.sessionId);
+      if (rejectedSessions.has(f.sessionId) && !(awayCard && (activeSessionId() === f.sessionId || canAutoSwitch))) continue;
+      const endless = inPageOnly && isBusy(f.message);
+      const noCaps = inPageOnly ? endless : unlimited;
+      const waitSec = Math.max(startSec, Math.round((endless ? startSec * 1e3 : delayFor(failures + 1, cfg2)) / 1e3));
+      if ((f.quietSec ?? 0) < waitSec) continue;
+      if (!noCaps && failures >= (cfg2.maxConsecutive || DEFAULTS.maxConsecutive)) {
+        failedShownAt.set(key, Date.now());
+        stuckQueue.push({ ...f, taskId: key, failedMsg: f.message || "", ...inPageOnly ? { inPage: true } : {} });
+        logEntry({ sessionId: f.sessionId, kind: "failure", path: inPageOnly ? "in-page" : "headless", result: `card: \u8FDE\u7EED\u5931\u8D25 ${failures} \u6B21\u5230\u4E0A\u9650` });
+        continue;
+      }
+      if (!noCaps && state.stamps.length >= HOURLY_LIMIT) {
+        failedShownAt.set(key, Date.now());
+        logEntry({ sessionId: f.sessionId, kind: "failure", path: inPageOnly ? "in-page" : "headless", result: `hourly-cap: 1 \u5C0F\u65F6 ${state.stamps.length} \u6B21` });
+        continue;
+      }
+      const text = continueTextFor(cfg2.continueText);
+      if (inPageOnly) {
+        if (activeSessionId() !== f.sessionId) {
+          const handedOver = rejectedSessions.has(f.sessionId) && !awayCard;
+          if (canAutoSwitch && !handedOver) {
+            if (inflight) continue;
+            if (await continueInPageBySwitch(f, { text, failures, cfg: cfg2, key }) !== "card") continue;
+          }
+          if (rejectedSessions.has(f.sessionId)) continue;
+          failedShownAt.set(key, Date.now());
+          logEntry({ sessionId: f.sessionId, kind: "failure", path: "in-page", result: "card: \u4F1A\u8BDD\u4E0D\u5728\u7A97\u53E3\u91CC\uFF0C\u7EED\u63A5\u4E0D\u4E86" });
+          inPageAway.add(f.sessionId);
+          cardForRejected(f.sessionId, f, t().acInPageReason, true);
+          showNextStuckCard();
+          continue;
+        }
+        if (inflight) continue;
+        inflight = true;
+        let s = "soft";
+        try {
+          const r2 = await sendInPage(f.sessionId, text);
+          s = await settleInPage(r2, {
+            sessionId: f.sessionId,
+            failedAt: f.failedAt,
+            kind: "banner",
+            // 弹卡片时写上失败原因（日志里记的那句），和横幅那条路的卡片一个样子
+            bannerText: String(f.message || ""),
+            note: `\u5B89\u9759 ${Math.round((f.quietSec ?? 0) / 60)} \u5206, \u7B2C ${failures + 1} \u6B21\uFF0C\u5728\u4F1A\u8BDD\u7A97\u53E3\u91CC\u53D1\u9001`
+          });
+        } finally {
+          inflight = false;
+        }
+        failedShownAt.set(key, Date.now());
+        if (s === "soft") failedShownAt.delete(key);
+        continue;
+      }
+      failedShownAt.set(key, Date.now());
+      const r = await rpc("/ac-continue", { method: "POST", body: { sessionId: f.sessionId, text } }).catch(() => null);
+      if (r && r.ok) {
+        await rpc("/ac-state", {
+          method: "POST",
+          body: { op: "record-send", sessionId: f.sessionId, kind: "failure", failedAt: f.failedAt }
+        }).catch(() => {
+        });
+        logEntry({ sessionId: f.sessionId, kind: "failure", path: "headless", result: `sent (\u5B89\u9759 ${Math.round((f.quietSec ?? 0) / 60)} \u5206, \u7B2C ${failures + 1} \u6B21)` });
+        refreshRow(f.sessionId);
+        const sentAt = Date.now();
+        void (async () => {
+          if (await verifyContinue(f.sessionId, sentAt, f.failedAt) !== "no-turn") return;
+          await rpc("/ac-state", {
+            method: "POST",
+            body: { op: "record-send", sessionId: f.sessionId, kind: "failure", failedAt: "" }
+          }).catch(() => {
+          });
+          logEntry({ sessionId: f.sessionId, kind: "failure", path: "headless", result: "no-turn: \u53D1\u51FA\u540E 90 \u79D2\u5185\u6CA1\u6709\u56DE\u5408\u4E8B\u4EF6" });
+          cardForRejected(f.sessionId, f, t().acNoTurnReason);
+          showNextStuckCard();
+        })();
+      } else {
+        const reason = r && errText(r) || "ac-continue failed";
+        if (r && r.code) {
+          const why = r.inPage ? t().acInPageReason : reason;
+          cardForRejected(f.sessionId, f, why, r.inPage === true);
+          logEntry({ sessionId: f.sessionId, kind: "failure", path: r.inPage ? "in-page" : "headless", result: `card: \u5BBF\u4E3B\u62D2\u7EDD\u7EED\u63A5 ${why.slice(0, 60)}` });
+        } else {
+          stuckQueue.push({ ...f, taskId: key, failedMsg: reason });
+          logEntry({ sessionId: f.sessionId, kind: "failure", path: "headless", result: `card: \u7EED\u63A5\u53D1\u4E0D\u51FA\u53BB ${reason.slice(0, 60)}` });
+        }
+      }
     }
     stuckQueue.sort((a, b) => b.ageSec - a.ageSec);
     const removedCurrent = pruneStuckQueue(res, threshold);
@@ -17081,8 +17995,11 @@
       });
     }, SCAN_MS);
     setInterval(() => {
-      stuckTick().catch((e) => {
-        (window.__acDebug ||= []).push(`stuckTick threw ${String(e).slice(0, 100)}`);
+      truncationTick().catch(() => {
+      });
+    }, SCAN_MS);
+    setInterval(() => {
+      stuckTick().catch(() => {
       });
     }, STUCK_POLL_MS);
   }
@@ -22550,6 +23467,7 @@
         renderTitleGenPane();
         let acRes = null;
         let acCfg = null;
+        let acLog = null;
         let acSaveTimer = null;
         const persistAc = async () => {
           const res = await rpc("/auto-continue", { method: "POST", body: { config: acCfg } });
@@ -22561,6 +23479,13 @@
             void persistAc();
           }, 500);
         };
+        const RHYTHM_ORDER = ["fast", "standard", "safe", "custom"];
+        const rhythmLabels = () => ({
+          fast: L.acRhythmFast,
+          standard: L.acRhythmStandard,
+          safe: L.acRhythmSafe,
+          custom: L.acRhythmCustom
+        });
         const renderAutoContinue = () => {
           if (!acRes || !acRes.ok) {
             paneAutoContinue.replaceChildren(
@@ -22571,16 +23496,23 @@
           }
           if (!acCfg) {
             const raw = acRes.config && typeof acRes.config === "object" ? acRes.config : {};
+            const custom = raw.custom && typeof raw.custom === "object" ? raw.custom : {};
             acCfg = {
               enabled: raw.enabled !== false,
               // 空的已保存值保持为空：改其它开关时不能把当前语言的默认提示词写进配置，
               // 否则之后切换语言就不会再跟随（运行时空值才取当前语言默认）
               continueText: typeof raw.continueText === "string" && raw.continueText.trim() ? raw.continueText : "",
-              maxRetries: Number.isFinite(raw.maxRetries) ? raw.maxRetries : 10,
-              continueDelaySec: Number.isFinite(raw.continueDelaySec) ? raw.continueDelaySec : 120,
-              continueDelayFactor: Number.isFinite(raw.continueDelayFactor) ? raw.continueDelayFactor : 1.3,
+              rhythm: ["fast", "standard", "safe", "custom"].includes(raw.rhythm) ? raw.rhythm : "standard",
+              // 自定义数字独立存着：切走再切回不被预设覆盖
+              custom: {
+                startSec: Number.isFinite(custom.startSec) ? custom.startSec : 120,
+                factor: Number.isFinite(custom.factor) ? custom.factor : 1.3
+              },
+              maxConsecutive: Number.isFinite(raw.maxConsecutive) ? raw.maxConsecutive : 5,
               stuckAfterMin: Number.isFinite(raw.stuckAfterMin) ? raw.stuckAfterMin : 30,
-              failedAfterMin: Number.isFinite(raw.failedAfterMin) ? raw.failedAfterMin : 3
+              // Start Plan 会话不在窗口里时自动切过去发、发完切回来：没存过按开
+              inPageAutoSwitch: raw.inPageAutoSwitch !== false,
+              inPageSwitchBack: raw.inPageSwitchBack !== false
             };
           }
           const numRow = (labelText, hint, value, min, max, commit, step = 1) => h(
@@ -22616,6 +23548,19 @@
             acCfg.continueText = area.value;
             saveAcSoon();
           });
+          const rhythmSelect = () => {
+            const sel = h("select", { class: "h-7 rounded-lg border border-border bg-input px-1.5 text-ui-sm text-foreground outline-none" });
+            const labels = rhythmLabels();
+            for (const k of RHYTHM_ORDER) sel.append(h("option", { value: k }, labels[k]));
+            sel.value = acCfg.rhythm;
+            sel.addEventListener("change", () => {
+              acCfg.rhythm = sel.value;
+              saveAcSoon();
+              renderAutoContinue();
+            });
+            return sel;
+          };
+          const section = (title) => h("div", { class: "mt-3 mb-1.5 text-ui-xs font-medium text-foreground-subtle" }, title);
           const parts = [
             // 信息卡：一句话简介在左，启用开关右对齐（与自动重命名页同款）
             h(
@@ -22629,6 +23574,52 @@
               }))
             )
           ];
+          const rhythmRow = () => h(
+            "div",
+            { class: "p-2" },
+            h(
+              "div",
+              { class: "flex items-center gap-2" },
+              h(
+                "div",
+                { class: "min-w-0 flex-1" },
+                h("div", { class: "text-ui-sm font-medium text-foreground" }, L.acRhythm),
+                h("div", { class: "mt-0.5 text-ui-xs/relaxed text-foreground-subtle", title: L.acRhythmHint }, L.acRhythmHint)
+              ),
+              h(
+                "div",
+                { class: "shrink-0" },
+                rhythmSelect()
+              )
+            ),
+            acCfg.rhythm === "custom" ? h(
+              "div",
+              { class: "mt-2 flex flex-wrap items-center justify-end gap-3" },
+              h("span", { class: "text-ui-xs text-foreground-subtle" }, L.acCustomStart),
+              numberField({
+                value: acCfg.custom.startSec,
+                fallback: acCfg.custom.startSec,
+                min: 0,
+                max: 3600,
+                onCommit: (v) => {
+                  acCfg.custom.startSec = v;
+                  saveAcSoon();
+                }
+              }).el,
+              h("span", { class: "text-ui-xs text-foreground-subtle" }, L.acCustomFactor),
+              numberField({
+                value: acCfg.custom.factor,
+                fallback: acCfg.custom.factor,
+                min: 1,
+                max: 10,
+                step: 0.1,
+                onCommit: (v) => {
+                  acCfg.custom.factor = v;
+                  saveAcSoon();
+                }
+              }).el
+            ) : null
+          );
           parts.push(
             h(
               "div",
@@ -22639,27 +23630,93 @@
             h(
               "div",
               { class: "mt-2 divide-y divide-border rounded-xl border border-border" },
-              numRow(L.acMaxRetries, L.acMaxRetriesHint, acCfg.maxRetries, 1, 50, (v) => {
-                acCfg.maxRetries = v;
-              }),
-              numRow(L.acContinueDelay, L.acContinueDelayHint, acCfg.continueDelaySec, 0, 3600, (v) => {
-                acCfg.continueDelaySec = v;
-              }),
-              numRow(L.acContinueDelayFactor, L.acContinueDelayFactorHint, acCfg.continueDelayFactor, 1, 10, (v) => {
-                acCfg.continueDelayFactor = v;
-              }, 0.1),
-              numRow(L.acFailedAfterMin, L.acFailedAfterMinHint, acCfg.failedAfterMin, 1, 60, (v) => {
-                acCfg.failedAfterMin = v;
-              }),
+              rhythmRow(),
+              numRow(L.acMaxConsecutive, L.acMaxConsecutiveHint, acCfg.maxConsecutive, 1, 20, (v) => {
+                acCfg.maxConsecutive = v;
+              })
+            )
+          );
+          const switchRow = (labelText, hint, key) => settingRow(labelText, hint, acCfg[key] !== false, () => {
+            acCfg[key] = !(acCfg[key] !== false);
+            saveAcSoon();
+            renderAutoContinue();
+          });
+          parts.push(
+            section(L.acInPageGroup),
+            h(
+              "div",
+              { class: "divide-y divide-border rounded-xl border border-border" },
+              switchRow(L.acAutoSwitch, L.acAutoSwitchHint, "inPageAutoSwitch"),
+              switchRow(L.acSwitchBack, L.acSwitchBackHint, "inPageSwitchBack")
+            )
+          );
+          parts.push(
+            section(L.acStallGroup),
+            h(
+              "div",
+              { class: "divide-y divide-border rounded-xl border border-border" },
               numRow(L.acStuckAfterMin, L.acStuckAfterMinHint, acCfg.stuckAfterMin, 5, 720, (v) => {
                 acCfg.stuckAfterMin = v;
               })
             )
           );
+          if (acLog) {
+            const kindLabel2 = {
+              failure: L.acLogKindFailure,
+              truncation: L.acLogKindTruncation,
+              stall: L.acLogKindStall
+            };
+            const pathLabel = { headless: L.acLogPathHeadless, "in-page": L.acLogPathInPage };
+            const rows2 = Array.isArray(acLog) ? acLog.slice(0, 20) : [];
+            parts.push(
+              section(L.acLogTitle),
+              h(
+                "div",
+                { class: "rounded-xl border border-border" },
+                rows2.length ? h("div", { class: "divide-y divide-border" }, ...rows2.map((e) => h(
+                  "div",
+                  { class: "flex items-start gap-2 p-2" },
+                  h("span", { class: "shrink-0 text-ui-xs tabular-nums text-foreground-subtle" }, formatAcTime(e.at)),
+                  h(
+                    "div",
+                    { class: "min-w-0 flex-1 text-ui-xs" },
+                    h(
+                      "div",
+                      { class: "truncate text-foreground" },
+                      [kindLabel2[e.kind] || e.kind, pathLabel[e.path] || e.path].filter(Boolean).join(" \xB7 "),
+                      e.sessionId ? h("span", { class: "ml-1 text-foreground-subtle" }, e.sessionId.slice(0, 12) + "\u2026") : null
+                    ),
+                    h("div", { class: "mt-0.5 whitespace-pre-wrap break-words text-foreground-subtle" }, e.result || "")
+                  )
+                ))) : h("div", { class: "p-2 text-ui-xs text-foreground-subtle" }, L.acLogEmpty),
+                h(
+                  "div",
+                  { class: "flex justify-end border-t border-border p-2" },
+                  btnSmall(L.acLogClear, () => {
+                    void (async () => {
+                      const r = await rpc("/ac-log", { method: "DELETE" });
+                      if (r.ok) {
+                        acLog = [];
+                        renderAutoContinue();
+                      } else showToast(L.failed + ": " + errText(r), "error");
+                    })();
+                  })
+                )
+              )
+            );
+          }
           paneAutoContinue.replaceChildren(...parts);
         };
+        const formatAcTime = (iso) => {
+          const d = new Date(iso);
+          if (Number.isNaN(d.getTime())) return String(iso || "");
+          const p2 = (n) => String(n).padStart(2, "0");
+          return `${p2(d.getMonth() + 1)}-${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`;
+        };
         void (async () => {
-          acRes = await rpc("/auto-continue");
+          const [cfgRes, logRes] = await Promise.all([rpc("/auto-continue"), rpc("/ac-log").catch(() => null)]);
+          acRes = cfgRes;
+          acLog = logRes && logRes.ok && Array.isArray(logRes.entries) ? logRes.entries : null;
           renderAutoContinue();
         })();
         const subTabHost = h("div", { class: "mt-2" });
@@ -24146,12 +25203,13 @@
         }
       }
     }
-    const callTitleGen = () => rpc("/title-gen/run", { method: "POST", body: { sessId, text: texts.join("\n"), locale: uiLocale() } }).catch(() => null);
-    let res = await callTitleGen();
-    for (const delay of [5e3, 2e4]) {
+    const callTitleGen = (report) => rpc("/title-gen/run", { method: "POST", body: { sessId, text: texts.join("\n"), locale: uiLocale(), report } }).catch(() => null);
+    const retryDelays = [5e3, 2e4];
+    let res = await callTitleGen(false);
+    for (let i = 0; i < retryDelays.length; i++) {
       if (res && res.ok) break;
-      await sleep3(delay);
-      res = await callTitleGen();
+      await sleep3(retryDelays[i]);
+      res = await callTitleGen(i === retryDelays.length - 1);
     }
     if (res && res.ok && res.written && res.title) {
       setRowTitle(key, res.title);
@@ -25184,7 +26242,7 @@
   var HIDE_CLASS = "zcodepro-tb-hidden";
   var SYNC_DEBOUNCE_MS = 150;
   var SCAN_FALLBACK_MS5 = 5e3;
-  var ROW_SEL = "[data-task-item-key]";
+  var ROW_SEL2 = "[data-task-item-key]";
   var MENU_SEL = '[data-testid="task-new-button"], [data-testid="automations-open"], [data-testid="plugin-store-sidebar-open"], [data-testid="sidebar-search-open"], [data-slot="command"], [data-testid="desktop-top-nav-back"]';
   var enabled10 = true;
   var rowEl = null;
@@ -25245,7 +26303,7 @@
     const plugin = origs.plugin.getAttribute("aria-pressed") === "true";
     const palette = !!document.querySelector('[data-slot="command"]');
     let selected = false;
-    for (const el of document.querySelectorAll(ROW_SEL)) {
+    for (const el of document.querySelectorAll(ROW_SEL2)) {
       if ((el.className + "").includes("bg-selected")) {
         selected = true;
         lastSelectedKey = el.getAttribute("data-task-item-key") || lastSelectedKey;
@@ -25254,7 +26312,7 @@
     }
     let newTaskOn = false;
     if (!selected && lastSelectedKey) {
-      const stillMounted = document.querySelector(`${ROW_SEL}[data-task-item-key="${CSS.escape(lastSelectedKey)}"]`);
+      const stillMounted = document.querySelector(`${ROW_SEL2}[data-task-item-key="${CSS.escape(lastSelectedKey)}"]`);
       if (stillMounted) {
         newTaskOn = !auto && !plugin;
         lastSelectedKey = "";
@@ -25365,7 +26423,7 @@
     for (const m of muts) {
       if (m.type === "attributes") {
         const target = m.target;
-        if (target instanceof Element && (target.matches(ROW_SEL) || target.matches('[data-testid="automations-open"], [data-testid="plugin-store-sidebar-open"]') || target.matches('svg[class*="panel-left-"]'))) {
+        if (target instanceof Element && (target.matches(ROW_SEL2) || target.matches('[data-testid="automations-open"], [data-testid="plugin-store-sidebar-open"]') || target.matches('svg[class*="panel-left-"]'))) {
           return true;
         }
         continue;
@@ -25373,7 +26431,7 @@
       for (const list of [m.addedNodes, m.removedNodes]) {
         for (const n of list) {
           if (!(n instanceof Element)) continue;
-          if (n.matches(MENU_SEL) || n.matches(ROW_SEL) || n.querySelector(MENU_SEL) || n.querySelector(ROW_SEL)) return true;
+          if (n.matches(MENU_SEL) || n.matches(ROW_SEL2) || n.querySelector(MENU_SEL) || n.querySelector(ROW_SEL2)) return true;
           if (n.matches('svg[class*="panel-left-"]') || n.querySelector?.('svg[class*="panel-left-"]')) return true;
         }
       }
