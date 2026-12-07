@@ -4564,9 +4564,10 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
       renderTitleGenPane();
 
       // —— auto-continue（自动继续）设置页：回合失败/截断自动续接的开关与文案，
-      //    配置在 ~/.zcode/auto-continue.json ——
+      //    配置在 ~/.zcode/auto-continue.json。参数表见 ADR 0006——
       let acRes = null;
       let acCfg = null;
+      let acLog = null; // 续接记录（最近 20 条），点开本页时拉一次
       let acSaveTimer = null;
       const persistAc = async () => {
         const res = await rpc('/auto-continue', { method: 'POST', body: { config: acCfg } });
@@ -4576,6 +4577,14 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
         clearTimeout(acSaveTimer);
         acSaveTimer = setTimeout(() => { void persistAc(); }, 500);
       };
+      // 节奏档的显示顺序与文案
+      const RHYTHM_ORDER = ['fast', 'standard', 'safe', 'custom'];
+      const rhythmLabels = () => ({
+        fast: L.acRhythmFast,
+        standard: L.acRhythmStandard,
+        safe: L.acRhythmSafe,
+        custom: L.acRhythmCustom,
+      });
       const renderAutoContinue = () => {
         if (!acRes || !acRes.ok) {
           paneAutoContinue.replaceChildren(
@@ -4586,19 +4595,26 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
         }
         if (!acCfg) {
           const raw = acRes.config && typeof acRes.config === 'object' ? acRes.config : {};
+          const custom = raw.custom && typeof raw.custom === 'object' ? raw.custom : {};
           acCfg = {
             enabled: raw.enabled !== false,
             // 空的已保存值保持为空：改其它开关时不能把当前语言的默认提示词写进配置，
             // 否则之后切换语言就不会再跟随（运行时空值才取当前语言默认）
             continueText: typeof raw.continueText === 'string' && raw.continueText.trim() ? raw.continueText : '',
-            maxRetries: Number.isFinite(raw.maxRetries) ? raw.maxRetries : 10,
-            continueDelaySec: Number.isFinite(raw.continueDelaySec) ? raw.continueDelaySec : 120,
-            continueDelayFactor: Number.isFinite(raw.continueDelayFactor) ? raw.continueDelayFactor : 1.3,
+            rhythm: ['fast', 'standard', 'safe', 'custom'].includes(raw.rhythm) ? raw.rhythm : 'standard',
+            // 自定义数字独立存着：切走再切回不被预设覆盖
+            custom: {
+              startSec: Number.isFinite(custom.startSec) ? custom.startSec : 120,
+              factor: Number.isFinite(custom.factor) ? custom.factor : 1.3,
+            },
+            maxConsecutive: Number.isFinite(raw.maxConsecutive) ? raw.maxConsecutive : 5,
             stuckAfterMin: Number.isFinite(raw.stuckAfterMin) ? raw.stuckAfterMin : 30,
-            failedAfterMin: Number.isFinite(raw.failedAfterMin) ? raw.failedAfterMin : 3,
+            // Start Plan 会话不在窗口里时自动切过去发、发完切回来：没存过按开
+            inPageAutoSwitch: raw.inPageAutoSwitch !== false,
+            inPageSwitchBack: raw.inPageSwitchBack !== false,
           };
         }
-        // 每项独占一行：标题与说明在左，数值输入在右。step 支持小数（递增倍数 1.3）；
+        // 每项独占一行：标题与说明在左，数值输入在右。step 支持小数（增长倍数 1.3）；
         // fallback 用当前值，空输入回落到现有值而不是最小值
         const numRow = (labelText, hint, value, min, max, commit, step = 1) => h('div', {
           class: 'flex items-center gap-2 p-2',
@@ -4614,6 +4630,22 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
         const area = h('textarea', { class: 'zcodepro-textarea zcodepro-textarea-sm', rows: '3', placeholder: L.acPrompt, title: L.acPrompt });
         area.value = acCfg.continueText || defaultContinueText(); // 空值显示当前语言默认，但保存时仍为空
         area.addEventListener('input', () => { acCfg.continueText = area.value; saveAcSoon(); });
+        // 本页自己的下拉：selectField 定义在外观页的局部作用域里，这里够不着
+        const rhythmSelect = () => {
+          const sel = h('select', { class: 'h-7 rounded-lg border border-border bg-input px-1.5 text-ui-sm text-foreground outline-none' });
+          const labels = rhythmLabels();
+          for (const k of RHYTHM_ORDER) sel.append(h('option', { value: k }, labels[k]));
+          sel.value = acCfg.rhythm;
+          sel.addEventListener('change', () => {
+            acCfg.rhythm = sel.value;
+            saveAcSoon();
+            renderAutoContinue();
+          });
+          return sel;
+        };
+
+        // 分组小标题（与外观页同一个样式）
+        const section = (title) => h('div', { class: 'mt-3 mb-1.5 text-ui-xs font-medium text-foreground-subtle' }, title);
 
         const parts = [
           // 信息卡：一句话简介在左，启用开关右对齐（与自动重命名页同款）
@@ -4625,21 +4657,100 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
               renderAutoContinue();
             }))),
         ];
+        // 节奏档：下拉 + 选中「自定义」时在同位置展开两个数字
+        const rhythmRow = () => h('div', { class: 'p-2' },
+          h('div', { class: 'flex items-center gap-2' },
+            h('div', { class: 'min-w-0 flex-1' },
+              h('div', { class: 'text-ui-sm font-medium text-foreground' }, L.acRhythm),
+              h('div', { class: 'mt-0.5 text-ui-xs/relaxed text-foreground-subtle', title: L.acRhythmHint }, L.acRhythmHint)),
+            h('div', { class: 'shrink-0' },
+              rhythmSelect())),
+          acCfg.rhythm === 'custom'
+            ? h('div', { class: 'mt-2 flex flex-wrap items-center justify-end gap-3' },
+              h('span', { class: 'text-ui-xs text-foreground-subtle' }, L.acCustomStart),
+              numberField({
+                value: acCfg.custom.startSec, fallback: acCfg.custom.startSec, min: 0, max: 3600,
+                onCommit: (v) => { acCfg.custom.startSec = v; saveAcSoon(); },
+              }).el,
+              h('span', { class: 'text-ui-xs text-foreground-subtle' }, L.acCustomFactor),
+              numberField({
+                value: acCfg.custom.factor, fallback: acCfg.custom.factor, min: 1, max: 10, step: 0.1,
+                onCommit: (v) => { acCfg.custom.factor = v; saveAcSoon(); },
+              }).el)
+            : null);
+
         parts.push(
           h('div', { class: 'mt-3 rounded-xl border border-border p-2' },
             h('div', { class: 'mb-1 text-ui-xs font-medium text-foreground-subtle' }, L.acPrompt),
             area),
           h('div', { class: 'mt-2 divide-y divide-border rounded-xl border border-border' },
-            numRow(L.acMaxRetries, L.acMaxRetriesHint, acCfg.maxRetries, 1, 50, (v) => { acCfg.maxRetries = v; }),
-            numRow(L.acContinueDelay, L.acContinueDelayHint, acCfg.continueDelaySec, 0, 3600, (v) => { acCfg.continueDelaySec = v; }),
-            numRow(L.acContinueDelayFactor, L.acContinueDelayFactorHint, acCfg.continueDelayFactor, 1, 10, (v) => { acCfg.continueDelayFactor = v; }, 0.1),
-            numRow(L.acFailedAfterMin, L.acFailedAfterMinHint, acCfg.failedAfterMin, 1, 60, (v) => { acCfg.failedAfterMin = v; }),
+            rhythmRow(),
+            numRow(L.acMaxConsecutive, L.acMaxConsecutiveHint, acCfg.maxConsecutive, 1, 20, (v) => { acCfg.maxConsecutive = v; })),
+        );
+
+        // Start Plan 会话单独成组：别的会话续接时不动界面，这类会话要切到它的窗口里发
+        const switchRow = (labelText, hint, key) => settingRow(labelText, hint, acCfg[key] !== false, () => {
+          acCfg[key] = !(acCfg[key] !== false);
+          saveAcSoon();
+          renderAutoContinue();
+        });
+        parts.push(
+          section(L.acInPageGroup),
+          h('div', { class: 'divide-y divide-border rounded-xl border border-border' },
+            switchRow(L.acAutoSwitch, L.acAutoSwitchHint, 'inPageAutoSwitch'),
+            switchRow(L.acSwitchBack, L.acSwitchBackHint, 'inPageSwitchBack')),
+        );
+
+        // 无响应提醒单独成组：它只弹卡片不动手，和上面那些会动手的参数性质相反，
+        // 摆在同一组里会被当成一套东西
+        parts.push(
+          section(L.acStallGroup),
+          h('div', { class: 'divide-y divide-border rounded-xl border border-border' },
             numRow(L.acStuckAfterMin, L.acStuckAfterMinHint, acCfg.stuckAfterMin, 5, 720, (v) => { acCfg.stuckAfterMin = v; })),
         );
+
+        // 续接记录：最近 20 条，含跳过原因
+        if (acLog) {
+          const kindLabel = {
+            failure: L.acLogKindFailure,
+            truncation: L.acLogKindTruncation,
+            stall: L.acLogKindStall,
+          };
+          const pathLabel = { headless: L.acLogPathHeadless, 'in-page': L.acLogPathInPage };
+          const rows = Array.isArray(acLog) ? acLog.slice(0, 20) : [];
+          parts.push(
+            section(L.acLogTitle),
+            h('div', { class: 'rounded-xl border border-border' },
+              rows.length
+                ? h('div', { class: 'divide-y divide-border' }, ...rows.map((e) => h('div', { class: 'flex items-start gap-2 p-2' },
+                  h('span', { class: 'shrink-0 text-ui-xs tabular-nums text-foreground-subtle' }, formatAcTime(e.at)),
+                  h('div', { class: 'min-w-0 flex-1 text-ui-xs' },
+                    h('div', { class: 'truncate text-foreground' },
+                      [kindLabel[e.kind] || e.kind, pathLabel[e.path] || e.path].filter(Boolean).join(' · '),
+                      e.sessionId ? h('span', { class: 'ml-1 text-foreground-subtle' }, e.sessionId.slice(0, 12) + '…') : null),
+                    h('div', { class: 'mt-0.5 whitespace-pre-wrap break-words text-foreground-subtle' }, e.result || '')))))
+                : h('div', { class: 'p-2 text-ui-xs text-foreground-subtle' }, L.acLogEmpty),
+              h('div', { class: 'flex justify-end border-t border-border p-2' },
+                btnSmall(L.acLogClear, () => {
+                  void (async () => {
+                    const r = await rpc('/ac-log', { method: 'DELETE' });
+                    if (r.ok) { acLog = []; renderAutoContinue(); } else showToast(L.failed + ': ' + errText(r), 'error');
+                  })();
+                }))),
+          );
+        }
         paneAutoContinue.replaceChildren(...parts);
       };
+      const formatAcTime = (iso) => {
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return String(iso || '');
+        const p2 = (n) => String(n).padStart(2, '0');
+        return `${p2(d.getMonth() + 1)}-${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`;
+      };
       void (async () => {
-        acRes = await rpc('/auto-continue');
+        const [cfgRes, logRes] = await Promise.all([rpc('/auto-continue'), rpc('/ac-log').catch(() => null)]);
+        acRes = cfgRes;
+        acLog = logRes && logRes.ok && Array.isArray(logRes.entries) ? logRes.entries : null;
         renderAutoContinue();
       })();
 

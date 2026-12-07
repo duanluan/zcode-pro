@@ -2,8 +2,9 @@
 
 ## 版本号策略（重要）
 
-- 版本号四处保持一致：`package.json`、`src/host/helper.mjs` 的 `VERSION`、`zcode_pro/__init__.py` 的 `__version__`、`packaging/aur/zcodepro/PKGBUILD` 的 `pkgver`。
+- 版本号四处保持一致：`package.json`、`src/host/helper.mjs` 的 `VERSION`（从 package.json 读，不单独写值）、`zcode_pro/__init__.py` 的 `__version__`、`packaging/aur/zcodepro/PKGBUILD` 的 `pkgver`。
 - **未推送的改动不要动版本号**；决定推送（发布）时，在推送前一次性升级，同一批改动只升一次。
+- **`dist/inject.js` 只在发版提交里提交**：日常功能改动不带它（构建后留在工作区即可），到发版那一次提交再连同版本号一起提交，避免每个功能提交都夹带整份产物、把提交历史撑大。
 - **修复刚发布版本自身的问题（回归/样式补丁）时，覆盖当前版本**：同版本号重打 tag、覆盖 Release 资产、AUR 升 pkgrel，而不是新开版本号；只有面向用户的新功能/独立修复才升版本。
 - 小改（修复/优化）升 patch，新功能升 minor；以用户可感知的变化为准。
 
