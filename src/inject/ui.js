@@ -54,15 +54,21 @@ export function showToast(text, kind = 'info') {
 // （#0d0d0d08），拿来做卡片底会整卡透明（见下方 AlertDialog 注释）。这里用
 // --color-popover（实体底色），缺失时回退深色字面量。
 //
-// showCornerCard({ position, title, desc, kind, actions, closable, key, onShow }) 返回卡片句柄：
+// showCornerCard({ position, title, desc, descRich, kind, actions, closable, key, onShow }) 返回卡片句柄：
 //   position  'br'（右下角，默认）| 'bl' 左下 | 'tl' 左上 | 'tr' 右上
 //   kind      success | warning | error | info：标题前画对应图标；其他值不画
 //   closable  右上角画不画 ×，默认 true。按钮里已经有“知道了”这类关闭按钮时传 false
+//   desc      说明文字（纯文本）
+//   descRich  说明要加粗某几段时用它：形如 [{ text, bold }]，按顺序拼成一句。
+//             传了 descRich 就忽略 desc（两者都留一份是为了 setDesc 还能改回纯文本）
 //   actions   [{ label, primary, onClick(card, btn) }]，点击后不自动关闭，由调用方调
 //             card.close()。btn 是被点的那个按钮，card.setDesc(text) 改说明文字
 //   key       可选。排队期间同 key 再调，替换排队的那张，不会排出两张
 //   onShow    可选。卡片真正显示出来时调一次（排队后弹出也算）。“已提示过”这类
 //             记录写在里面，被占排队期间就不算提示过
+//   onClose   可选。卡片真正显示过、又被关掉时调一次（右上角 ×、按钮里调 close 都算）。
+//             排队中被取消不算：那张卡用户没见过。清理“已处理过”的队列条目写在这里，
+//             否则调用方每轮扫描会把同一件事重新弹一遍
 // 句柄：card.isOpen（正在显示）、card.queued（排队中）、card.close()、card.setDesc(text)。
 const cornerQueue = []; // 位置被占时等待的卡片，先来先弹
 const cornerQueueWatch = { timer: null };
@@ -90,7 +96,8 @@ export function showCornerCard(spec = {}) {
     queued: false,
     get isOpen() { return !!this.el && this.el.isConnected; },
     close() { closeCard(this); },
-    setDesc(text) { this.spec.desc = text; renderCornerDesc(this); },
+    // 改说明：默认写回纯文本，同时清掉 descRich，否则渲染时分段内容会盖过新文本
+    setDesc(text) { this.spec.desc = text; this.spec.descRich = null; renderCornerDesc(this); },
   };
   if (cornerBusy(card.spec.position)) {
     // 同 key 的卡片已经在排队：换成这张新的，它在队列里的位置不变
@@ -160,6 +167,25 @@ function mountCornerCard(card) {
 function renderCornerDesc(card) {
   if (!card.descEl) return; // 排队中还没画出来：文字留在 spec 里，弹出时再画
   const text = String(card.spec.desc ?? '');
+  // descRich：说明里要加粗某几段时给的分段内容，形如 [{ text, bold }]，空串段跳过。
+  // 加粗用 <strong>，不加粗的段仍是纯文本节点
+  const parts = Array.isArray(card.spec.descRich) ? card.spec.descRich : null;
+  if (parts) {
+    card.descEl.textContent = '';
+    let wrote = false;
+    for (const p of parts) {
+      const seg = String(p?.text ?? '');
+      if (!seg) continue;
+      wrote = true;
+      // 700 而不是 600：卡片用的是等宽中文字体（文泉驿等宽微米黑），它没有 600 这一档，
+      // 600 会被画成和 400 一样粗（实测同一段字 400/600 墨量都是 247，700 是 375）
+      card.descEl.append(p.bold
+        ? h('strong', { style: 'font-weight:700;color:var(--color-foreground, #eee);' }, seg)
+        : document.createTextNode(seg));
+    }
+    card.descEl.style.display = wrote ? '' : 'none';
+    return;
+  }
   card.descEl.textContent = text;
   card.descEl.style.display = text ? '' : 'none';
 }
@@ -175,6 +201,12 @@ function closeCard(card) {
     card.el?.remove();
   }
   drainCornerQueue();
+  // 画出来过才算用户见过：排队中被取消的那张没显示过，不通知。
+  // 只通知一次：close 可能被调用方调两次（按钮里清一遍、外层再关一遍）
+  if (card.el && !card.closeNotified && typeof card.spec.onClose === 'function') {
+    card.closeNotified = true;
+    try { card.spec.onClose(card); } catch { /* 单个回调失败不影响关卡片 */ }
+  }
 }
 
 // 排队弹出：位置空出来的卡片按先后顺序弹出。closeCard 关掉卡片后立刻调一次；

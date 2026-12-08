@@ -160,6 +160,29 @@ async function main() {
     r = await req(base, token, '/ac-state', { method: 'POST', body: { op: 'nope', sessionId: sidB } });
     assert(r.ok === false, '未知 op 被拒');
 
+    // ========== 6b. /ac-state：点过“知道了”的失败记下来，重载后不再弹 ==========
+    r = await req(base, token, '/ac-state');
+    assert(Array.isArray(r.acked) && r.acked.length === 0, '初始没有已确认的失败');
+    await req(base, token, '/ac-state', { method: 'POST', body: { op: 'ack', sessionId: sidA, failedAt: '2026-01-01T00:00:01Z' } });
+    r = await req(base, token, '/ac-state');
+    assert(r.acked.length === 1 && r.acked[0] === sidA + ':2026-01-01T00:00:01Z',
+      '确认一条失败：记成 sessionId:failedAt（实际 ' + JSON.stringify(r.acked) + '）');
+    // 同一条确认两次只留一条
+    await req(base, token, '/ac-state', { method: 'POST', body: { op: 'ack', sessionId: sidA, failedAt: '2026-01-01T00:00:01Z' } });
+    r = await req(base, token, '/ac-state');
+    assert(r.acked.length === 1, '重复确认同一条失败只记一条（实际 ' + r.acked.length + ' 条）');
+    // 不同失败时间各记一条：新的失败照样会弹
+    await req(base, token, '/ac-state', { method: 'POST', body: { op: 'ack', sessionId: sidA, failedAt: '2026-01-01T00:00:02Z' } });
+    r = await req(base, token, '/ac-state');
+    assert(r.acked.length === 2, '同一个会话不同失败时间各记一条');
+    // 空 failedAt 被拒：分不清是哪一次失败，记了会把这个会话之后的新失败也挡掉
+    r = await req(base, token, '/ac-state', { method: 'POST', body: { op: 'ack', sessionId: sidA } });
+    assert(r.ok === false && r.code === 'ac-state-invalid', '确认时不带 failedAt 被拒');
+    // 写进文件后重启 helper 还读得到（注入层每次启动从 GET 读回来）
+    await req(base, token, '/ac-state', { method: 'POST', body: { op: 'ack', sessionId: sidB, failedAt: '2026-01-01T00:00:03Z' } });
+    const stateRaw = JSON.parse(readFileSync(join(DATA_ROOT, 'auto-continue-state.json'), 'utf8'));
+    assert(Array.isArray(stateRaw.acked) && stateRaw.acked.length === 3, '确认记录落在状态文件的 acked 里（实际 ' + JSON.stringify(stateRaw.acked) + '）');
+
     // ========== 7. /ac-log：追加、滚动、清空 ==========
     r = await req(base, token, '/ac-log');
     assert(r.ok === true && r.entries.length === 0, '记录初始为空');
@@ -173,6 +196,16 @@ async function main() {
     r = await req(base, token, '/ac-log');
     assert(r.entries.length === 3, '三条记录都写进去了');
     assert(r.entries[0].result === '第 2 条', 'GET 返回最新的在前');
+    assert(r.total === 3 && r.offset === 0 && r.limit === 10, 'GET 带上总数与分页参数（实际 ' + JSON.stringify({ total: r.total, offset: r.offset, limit: r.limit }) + '）');
+
+    // 分页：offset 从最新一条往后数，limit 控制一页条数
+    r = await req(base, token, '/ac-log?offset=1&limit=1');
+    assert(r.ok === true && r.entries.length === 1 && r.entries[0].result === '第 1 条', '第二页从这个偏移往后取一条（实际 ' + JSON.stringify(r.entries.map((e) => e.result)) + '）');
+    assert(r.total === 3 && r.offset === 1 && r.limit === 1, '分页应答带回实际用的 offset 与 limit');
+    r = await req(base, token, '/ac-log?offset=99&limit=10');
+    assert(r.ok === true && r.entries.length === 0 && r.total === 3, '偏移超出范围：条目为空，总数照给');
+    r = await req(base, token, '/ac-log?offset=abc&limit=-5');
+    assert(r.ok === true && r.offset === 0 && r.limit === 10 && r.entries.length === 3, '非法分页参数回落到默认值');
 
     // 滚动上限 200
     const logFile = join(DATA_ROOT, 'auto-continue-log.json');
@@ -182,6 +215,9 @@ async function main() {
     const trimmed = JSON.parse(readFileSync(logFile, 'utf8'));
     assert(trimmed.length === 200, '记录滚动保留最后 200 条');
     assert(trimmed[trimmed.length - 1].result === 'newest', '最新一条在末尾');
+    r = await req(base, token, '/ac-log?offset=190&limit=10');
+    assert(r.total === 200 && r.entries.length === 10, '满 200 条时能翻到最后一页（实际 ' + JSON.stringify({ total: r.total, got: r.entries.length }) + '）');
+    assert(r.entries[9].result === 'r61', '最后一页的末尾是保留下来的最早一条（260 条加 1 条再截最后 200 条，从 r61 起；实际 ' + JSON.stringify(r.entries[9].result) + '）');
 
     r = await req(base, token, '/ac-log', { method: 'DELETE' });
     assert(r.ok === true, '清空记录成功');
@@ -201,7 +237,7 @@ async function main() {
     // ========== 9. /ac-stuck：结构完整 ==========
     r = await req(base, token, '/ac-stuck');
     assert(r.ok === true, '/ac-stuck 可用');
-    // started：每个会话最近一次 turn.started 的时间，注入层核对“续接发出后跑没跑回合”要用
+    // started：每个会话最近一次 turn.started 的时间，注入层核对“继续发出后跑没跑回合”要用
     assert(Array.isArray(r.tasks) && Array.isArray(r.failed) && Array.isArray(r.completed) && Array.isArray(r.started),
       '/ac-stuck 返回 tasks / failed / completed / started 四个数组');
 

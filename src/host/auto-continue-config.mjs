@@ -12,7 +12,7 @@ export const clampInt = (v, min, max, dflt) => {
 const LEGACY_DEFAULT_START_SEC = 120;
 const LEGACY_DEFAULT_FACTOR = 1.3;
 
-// 续接节奏的预设档：每档就是一组「起步等待 + 增长倍数」；custom 用用户填的两个数。
+// 继续节奏的预设档：每档就是一组「起步等待 + 增长倍数」；custom 用用户填的两个数。
 // 注入层 auto-continue.js 里有同一份（不跨层依赖），改这里要同步改那里
 export const AUTO_CONTINUE_RHYTHMS = {
   fast: { startSec: 30, factor: 1.5 },
@@ -27,7 +27,7 @@ export function sanitizeAutoContinueConfig(raw) {
   if (typeof raw.enabled === 'boolean') out.enabled = raw.enabled;
   if (typeof raw.continueText === 'string') out.continueText = raw.continueText.slice(0, 2000);
   if (typeof raw.truncationContinueText === 'string') out.truncationContinueText = raw.truncationContinueText.slice(0, 2000);
-  // 续接节奏：三档预设或 custom；custom 的两个数单独存，切走再切回不丢
+  // 继续节奏：三档预设或 custom；custom 的两个数单独存，切走再切回不丢
   if (typeof raw.rhythm === 'string' && ['fast', 'standard', 'safe', 'custom'].includes(raw.rhythm)) {
     out.rhythm = raw.rhythm;
   }
@@ -40,11 +40,11 @@ export function sanitizeAutoContinueConfig(raw) {
   }
   if (raw.maxConsecutive !== undefined) out.maxConsecutive = clampInt(raw.maxConsecutive, 1, 20, 5);
   if (raw.stuckAfterMin !== undefined) out.stuckAfterMin = clampInt(raw.stuckAfterMin, 5, 720, 30);
-  // 只能在会话窗口里续接的会话（Start Plan）不在窗口里时：自动切过去发，还是弹卡片交给用户；
+  // 只能在会话窗口里继续的会话（Start Plan）不在窗口里时：自动切过去发，还是弹卡片交给用户；
   // 自动切过去发完之后要不要切回原来正在看的会话。只收布尔值，没存过的键由注入层取默认值
   if (typeof raw.inPageAutoSwitch === 'boolean') out.inPageAutoSwitch = raw.inPageAutoSwitch;
   if (typeof raw.inPageSwitchBack === 'boolean') out.inPageSwitchBack = raw.inPageSwitchBack;
-  // 窗口内发送前等输入框稳定的最短时间（毫秒，默认 800）：只能在窗口里续接的会话切过去之后，
+  // 窗口内发送前等输入框稳定的最短时间（毫秒，默认 800）：只能在窗口里继续的会话切过去之后，
   // 读写输入框之前至少等这么久。机器慢时在配置文件里改大；0 到 30 秒之间。
   // 只认数字和数字字符串：null、空白不当成 0（那是“没配置”，按默认值）
   const settleRaw = raw.inPageSettleMs;

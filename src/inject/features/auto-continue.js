@@ -1,7 +1,7 @@
 // 回合失败自动继续：回合因请求故障直接死亡（turn.failed）时，ZCode 会话流末尾渲染
 // chat-error-banner 错误横幅（"An error occurred ... Please try again." /
 // "Turn execution failed"）。这条失败路径不触发钩子（Stop 只在正常回合结束时跑），
-// 由本特性补上：发现会话收尾处的失败就通过宿主的无头续接（--resume -p）把任务接上，
+// 由本特性补上：发现会话收尾处的失败就通过宿主的无头继续（--resume -p）把任务接上，
 // 不碰界面——正在跑的失败当场接上，重开会话（含重启 ZCode 后）留着尾巴的任务也接上，
 // 界面外会话（手机端、后台）同样适用；认证、余额、模型不存在等永久性错误和用户手动
 // 停止（cancelled）不打扰。截断的回复也会接着写。开关与文案走 ~/.zcode/auto-continue.json。
@@ -19,7 +19,7 @@ const INPUT_SEL = '[data-testid="v4-composer-input"]';
 const SEND_SEL = '[data-testid="v4-composer-send"]';
 const ROW_SEL = '[data-testid^="v4-row-"]';
 
-// 续接节奏的预设档：每档就是一组「起步等待 + 增长倍数」。与宿主
+// 继续节奏的预设档：每档就是一组「起步等待 + 增长倍数」。与宿主
 // src/host/auto-continue-config.mjs 的 AUTO_CONTINUE_RHYTHMS 保持一致
 // （两边各一份，避免注入层依赖宿主内部实现；改一处要同步改另一处，测试会比对）
 const RHYTHMS = {
@@ -29,10 +29,10 @@ const RHYTHMS = {
 };
 // 截断续写每会话的额度（内部常量，不进设置页）
 const TRUNCATION_LIMIT = 3;
-// 同一次失败重发的冷却窗口：续接发出后进程没跑起来（没有新回合事件）时，
+// 同一次失败重发的冷却窗口：继续发出后进程没跑起来（没有新回合事件）时，
 // 不能因为 sentFor 一直匹配就永远不再重试。超过这个窗口允许再发一次
 const RESEND_AFTER_MS = 10 * 60 * 1000;
-// 全局每小时续接总量上限（内部常量，不进设置页）：多会话同时卡住时的兜底
+// 全局每小时继续总量上限（内部常量，不进设置页）：多会话同时卡住时的兜底
 const HOURLY_LIMIT = 20;
 
 // 默认提示词按 ZCode 的界面语言取值（官方支持 zh-CN / en-US / ja-JP / ko-KR / ru-RU），
@@ -73,14 +73,14 @@ const DEFAULTS = {
   enabled: true,
   continueText: '',
   truncationContinueText: '',
-  // 续接节奏：fast / standard / safe / custom。预设只是把下面两个数字填好的
+  // 继续节奏：fast / standard / safe / custom。预设只是把下面两个数字填好的
   // 快捷方式，custom 用 custom.startSec 与 custom.factor
   rhythm: 'standard',
   custom: { startSec: 120, factor: 1.3 },
-  // 同一会话连续失败多少次后停止自动续接；该会话任何回合正常完成就归零
+  // 同一会话连续失败多少次后停止自动继续；该会话任何回合正常完成就归零
   maxConsecutive: 5,
   stuckAfterMin: 30,
-  // 只能在会话窗口里续接的会话（Start Plan）不在窗口里时：自动切过去发“继续”，还是弹卡片
+  // 只能在会话窗口里继续的会话（Start Plan）不在窗口里时：自动切过去发“继续”，还是弹卡片
   // 交给用户；自动切过去发完之后要不要切回原来正在看的会话
   inPageAutoSwitch: true,
   inPageSwitchBack: true,
@@ -106,7 +106,7 @@ const DEFAULTS = {
     // 英文提示，不含状态码，重试必然再失败
     'tier has been retired', 'now a paid model',
     'param incorrect', 'invalid[_ -]?request', 'invalid[_ -]?parameter', '参数(错误|不正确|无效)',
-    // 官方会把已知错误本地化后再显示；补上日/韩/俄的同类措辞，避免一直续接永久失败
+    // 官方会把已知错误本地化后再显示；补上日/韩/俄的同类措辞，避免一直继续永久失败
     '認証(に失敗|エラー|が必要)', 'ログイン.*(期限|失効|必要)', 'サインイン.*(期限|失効|必要)',
     'クォータ.*(使い切|超過|不足|上限)', '残高.*不足',
     'モデル.*(見つかりません|利用できません|利用できなく|ありません|含まれていません)', 'コンテキスト.*(長|超過|上限)',
@@ -151,7 +151,7 @@ async function getConfig() {
   return cachedCfg;
 }
 
-// 续接节奏的两个实际数字：预设档查表，custom 用用户填的值
+// 继续节奏的两个实际数字：预设档查表，custom 用用户填的值
 function rhythmOf(cfg) {
   const name = cfg.rhythm === 'custom' ? 'custom' : (RHYTHMS[cfg.rhythm] ? cfg.rhythm : 'standard');
   if (name === 'custom') {
@@ -187,7 +187,7 @@ function isCancelled(text) {
   return /\bcancel+ed?\b|已取消|已停止|手动停止|キャンセル|中止|취소|중지|отмен|остановлен/i.test(text);
 }
 
-// 供应商“繁忙”一类的瞬时失败：等一等就能接上。Start Plan 会话在窗口里续接时，
+// 供应商“繁忙”一类的瞬时失败：等一等就能接上。Start Plan 会话在窗口里继续时，
 // 只有这类失败不计次数（判定在永久性错误之后做，命中永久性错误的早就跳过了）
 const BUSY_RE = /繁忙|稍后重试|稍候|busy|try again later|rate[\s_-]?limit|too many requests|\b429\b|overload|high demand|混雑|混み合|혼잡|занят|перегружен|ocupado|sibuk|व्यस्त|meşgul/i;
 function isBusy(...texts) {
@@ -204,6 +204,17 @@ function isPermanentCode(code) {
   const s = String(code || '').trim();
   if (PERMANENT_CODES.some((n) => s === n || s.endsWith('.' + n) || s.endsWith(':' + n))) return true;
   return /(?:^|[.\-_/:])(?:401|402|403|429|1005|1006|3001|3006)$/.test(s);
+}
+
+// 请求失败的 HTTP 状态码（宿主从 model.request.failed 的 context.statusCode 带过来）：
+// 401/402/403 是认证、欠费、没权限，再重试也是同一个结果。看状态码不看正文，是因为
+// 供应商的正文说法会变（“the organization is out of credit” 不含关键词表里的任何一种
+// 措辞，2026-12-07 实测放过了 4 次必然失败的继续）。429 不在这里：它是“太忙，等会儿
+// 再来”，按临时故障处理才有意义
+const PERMANENT_STATUS = new Set([401, 402, 403]);
+function isPermanentStatus(code) {
+  const n = Number(code);
+  return Number.isFinite(n) && PERMANENT_STATUS.has(n);
 }
 
 // 会话流收尾处的失败横幅：横幅所在的行是最后一行（任务死在收尾上）才算数；
@@ -230,7 +241,7 @@ function isTrailing(el) {
   return rows.length > 0 && rows[rows.length - 1] === row;
 }
 
-// 自动继续：等待靠节奏档、计数靠宿主状态文件；发送默认走无头续接，Start Plan 会话
+// 自动继续：等待靠节奏档、计数靠宿主状态文件；发送默认走无头继续，Start Plan 会话
 // 例外——另起的进程里没有它的登录信息，改为在它自己的会话窗口里发（见 sendInPage）。
 // 老版本在这里维护「页面内存里的 30 分钟窗口 + 往输入框写继续」，两个问题：
 // 1) 窗口和指数退避相互压制（默认 2 分钟 × 1.3 时 30 分钟最多 6 次，上限填 8 碰不到）；
@@ -289,13 +300,13 @@ async function clickSend() {
   return false;
 }
 
-// 写一条续接记录（成功发送与跳过都会写）：记录是排查“为什么它没动”的唯一依据，
+// 写一条自动继续记录（成功发送与跳过都会写）：记录是排查“为什么它没动”的唯一依据，
 // 宿主持久化，刷新页面不丢
 function logEntry(entry) {
   void rpc('/ac-log', {
     method: 'POST',
     body: { entry: { at: new Date().toISOString(), ...entry } },
-  }).catch(() => { /* 记录失败不影响续接本身 */ });
+  }).catch(() => { /* 记录失败不影响继续本身 */ });
 }
 
 // 回合正常结束但收尾内容坏了（原插件 Stop 钩子角色的 DOM 版）：最后一行是长回复且
@@ -327,19 +338,22 @@ async function fetchState() {
     // 宿主按会话当前供应商判定的「不限次数」清单（Start Plan 等：
     // 繁忙/余额告警这类瞬时错误会反复失败，次数上限只会让它停在半路）
     unlimited: Array.isArray(res.unlimited) ? res.unlimited : [],
-    // 宿主按会话当前供应商判定的「只能在会话窗口里续接」清单（Start Plan：
+    // 宿主按会话当前供应商判定的「只能在会话窗口里继续」清单（Start Plan：
     // 另起的进程里没有它的登录信息）
     inPage: Array.isArray(res.inPage) ? res.inPage : [],
+    // 用户在卡片上点过“知道了”的失败（sessionId:failedAt）。宿主持久化，
+    // 重载页面、重启 ZCode 之后同一条失败不再弹卡
+    acked: Array.isArray(res.acked) ? res.acked.filter((k) => typeof k === 'string') : [],
   };
 }
 
-// 发一次续接：只走宿主的无头续接（--resume -p）。
+// 发一次继续：只走宿主的无头继续（--resume -p）。
 // 返回 { ok, error }；不碰输入框，所以不需要处理 Lexical 的异步提交与按钮状态。
 // 刻意不点停止按钮：停止按钮作用于当前打开的那个会话，而这里的 sessionId 可能是
 // 界面外的会话，点下去会停掉用户眼前的回合。失败时旧回合本来就已经结束了
 async function sendContinue(sessionId, text) {
   const r = await rpc('/ac-continue', { method: 'POST', body: { sessionId, text } }).catch(() => null);
-  // inPage：宿主说这个会话只能在它的窗口里续接（Start Plan），调用方改走窗口内发送
+  // inPage：宿主说这个会话只能在它的窗口里继续（Start Plan），调用方改走窗口内发送
   if (!r || !r.ok) {
     return {
       ok: false,
@@ -393,7 +407,7 @@ async function waitComposerSettled() {
   }
 }
 
-// 在当前打开的会话里替用户发一句“继续”。只给无头进程续接不了的会话用（Start Plan）：
+// 在当前打开的会话里替用户发一句“继续”。只给无头进程继续不了的会话用（Start Plan）：
 // 回合在用户自己的会话进程里跑，登录信息是现成的。
 // 返回 { ok: true } 或 { ok: false, reason }，reason 是：
 // not-active（当前打开的不是这个会话）/ turn-running（有回合在跑）/ draft（输入框里有
@@ -426,12 +440,12 @@ async function sendInPage(sessionId, text) {
   }
 }
 
-// 这个会话是不是有一张“只能在窗口里续接”的卡片在排队或显示着
+// 这个会话是不是有一张“只能在窗口里继续”的卡片在排队或显示着
 function inPageCardFor(sessionId) {
   return stuckQueue.find((q) => q.sticky && q.inPage && q.sessionId === sessionId) || null;
 }
 
-// 撤掉这个会话的“只能在窗口里续接”卡片：已经能在窗口里发了，不用再等用户处理
+// 撤掉这个会话的“只能在窗口里继续”卡片：已经能在窗口里发了，不用再等用户处理
 function dropInPageCard(sessionId) {
   const entry = stuckQueue.find((q) => q.sticky && q.inPage && q.sessionId === sessionId);
   if (!entry) return;
@@ -452,7 +466,7 @@ async function settleInPage(r, { sessionId, failedAt, kind, note, bannerText = '
     await rpc('/ac-state', {
       method: 'POST',
       body: { op: 'record-send', sessionId, kind: kindName, failedAt },
-    }).catch(() => { /* 计数失败不撤销已发出的续接 */ });
+    }).catch(() => { /* 计数失败不撤销已发出的继续 */ });
     logEntry({ sessionId, kind: kindName, path: 'in-page', result: `sent (${note})` });
     // 之前因为“会话不在窗口里”被记为不再自动重发：现在能在窗口里发了，限制和卡片一起撤掉
     rejectedSessions.delete(sessionId);
@@ -468,7 +482,7 @@ async function settleInPage(r, { sessionId, failedAt, kind, note, bannerText = '
       }).catch(() => { /* 记录失败不影响弹卡 */ });
       logEntry({ sessionId, kind: kindName, path: 'in-page', result: 'no-turn: 点了发送，但 90 秒内没有回合事件' });
       if (kind !== 'truncation') {
-        cardForRejected(sessionId, { sessionId, failedAt, message: bannerText, ageSec }, t().acInPageNoTurnReason, true);
+        cardForRejected(sessionId, { sessionId, failedAt, message: bannerText, ageSec }, '', true);
         showNextStuckCard();
       }
     })();
@@ -499,7 +513,7 @@ async function settleInPage(r, { sessionId, failedAt, kind, note, bannerText = '
   return 'send-failed';
 }
 
-// 续接后让界面重新加载这一行：应用宿主不轮询会话库（查过：/out/host/index.js 里
+// 继续后让界面重新加载这一行：应用宿主不轮询会话库（查过：/out/host/index.js 里
 // session_entry 零处、CLI 包无文件监听），无头写入的回合不会自己出现在界面里。
 // 只在「当前打开的就是这个会话」时点它：点侧栏行会切换会话，对界面外的会话点一下
 // 等于把用户眼前的会话顶掉
@@ -510,11 +524,11 @@ function refreshRow(sessionId) {
   row.click();
 }
 
-// 主动续接：所有续接都走这里（要么是失败横幅/失败日志，要么是截断的最后一行）
-// bannerText 是失败横幅的正文、failedAgeSec 是这次失败距今多少秒（只有失败续接传）：
-// 宿主拒绝续接、或续接发出后会话没跑回合时，它们写进卡片；loggedMsg 是日志里记的
+// 主动继续：所有继续都走这里（要么是失败横幅/失败日志，要么是截断的最后一行）
+// bannerText 是失败横幅的正文、failedAgeSec 是这次失败距今多少秒（只有失败后继续传）：
+// 宿主拒绝继续、或继续发出后会话没跑回合时，它们写进卡片；loggedMsg 是日志里记的
 // 失败原因（供应商给的提示语），用来判断是不是“繁忙”；inPageHint 是宿主在失败清单里
-// 给出的“这个会话只能在窗口里续接”的标志（这个会话第一次失败时状态文件里还没有它）
+// 给出的“这个会话只能在窗口里继续”的标志（这个会话第一次失败时状态文件里还没有它）
 async function attemptContinue({ sessionId, kind, failedAt, text, el, bannerText = '', failedAgeSec = 0, loggedMsg = '', inPageHint = false }) {
   const cfg = await getConfig();
   if (cfg.enabled === false) return 'disabled';
@@ -525,16 +539,16 @@ async function attemptContinue({ sessionId, kind, failedAt, text, el, bannerText
   const truncations = Number(rec.truncations) || 0;
   // 不限次数的会话（Start Plan 等）跳过失败次数上限；截断额度照旧
   const unlimited = state.unlimited.includes(sessionId);
-  // 只能在会话窗口里续接的会话（Start Plan）：另起进程一个回合都不跑，改为在当前
+  // 只能在会话窗口里继续的会话（Start Plan）：另起进程一个回合都不跑，改为在当前
   // 打开的会话里发。宿主状态里还没有它（这个会话第一次失败）时，由失败清单带来的
   // 标志或宿主的拒绝应答（下面）把 inPage 补上
   let inPage = inPageHint === true || state.inPage.includes(sessionId) || Boolean(inPageCardFor(sessionId));
-  // 窗口里续接时，“繁忙”这类瞬时失败一直续接：不计次数，每次只等所选节奏档的起步
+  // 窗口里继续时，“繁忙”这类瞬时失败一直继续：不计次数，每次只等所选节奏档的起步
   // 时间。其它失败照常计次数，免得遇到重试也没用的错误时在输入框里无限发“继续”
   const endless = inPage && isBusy(bannerText, loggedMsg);
   const noCaps = inPage ? endless : unlimited;
   const kindName = kind === 'truncation' ? 'truncation' : 'failure';
-  // 宿主拒绝续接、或续接发出后会话没跑回合时弹的卡片：和 stuckTick 那条路同一种
+  // 宿主拒绝继续、或继续发出后会话没跑回合时弹的卡片：和 stuckTick 那条路同一种
   //（写清原因和办法，不跟着失败条目消失，本页内这个会话不再自动重发）
   const rejectedCard = (reason) => {
     cardForRejected(sessionId, { sessionId, failedAt, message: bannerText, ageSec: failedAgeSec }, reason);
@@ -563,8 +577,8 @@ async function attemptContinue({ sessionId, kind, failedAt, text, el, bannerText
   const n = kind === 'banner' ? failures + 1 : 1;
   await sleep(endless ? rhythmOf(cfg).startSec * 1000 : delayFor(n, cfg));
   if (!el.isConnected) return 'stale';
-  // 窗口内续接看得到对话：等待期间用户自己（或点了卡片上的“继续”）已经在会话里发过
-  // 消息的话，这张横幅不再是最后一行，这次续接作废——新出现的失败由后面的扫描按新横幅
+  // 窗口内继续看得到对话：等待期间用户自己（或点了卡片上的“继续”）已经在会话里发过
+  // 消息的话，这张横幅不再是最后一行，这次继续作废——新出现的失败由后面的扫描按新横幅
   // 处理，否则会紧接着多发一句“继续”
   if (inPage && kind === 'banner' && !isTrailing(el)) return 'stale';
   // 截断续写同理：等待期间会话里有了新内容，原来那一行不再是收尾，这次作废
@@ -573,20 +587,20 @@ async function attemptContinue({ sessionId, kind, failedAt, text, el, bannerText
     if (!tail || tail.el !== el) return 'stale';
   }
   if (document.querySelector(STOP_SEL)) return 'turn-running';
-  // 等待期间卡死看门狗那条路（每 60 秒一轮）可能已经把这次失败续接出去了：再问一次
+  // 等待期间卡死看门狗那条路（每 60 秒一轮）可能已经把这次失败后继续出去了：再问一次
   // 宿主，免得同一次失败发两遍（窗口内发送会在对话里多出一条“继续”，不能重复）
   if (kind === 'banner' && failedAt) {
     const now = await fetchState();
     if (now && (now.sessions[sessionId] || {}).sentFor === failedAt) return 'already-sent';
   }
-  // 等待期间这个会话已经被另一条路（卡死看门狗）续接过、而且被宿主拒绝：卡片已经
+  // 等待期间这个会话已经被另一条路（卡死看门狗）继续过、而且被宿主拒绝：卡片已经
   // 弹过了，这里不再发第二次，免得同一个会话排两张一样的卡。
-  // 例外：这个会话只能在窗口里续接，它的卡片是因为“会话不在窗口里”或上一次没发成
+  // 例外：这个会话只能在窗口里继续，它的卡片是因为“会话不在窗口里”或上一次没发成
   // 弹的——现在横幅就在眼前，说明会话已经打开，接着在窗口里发（卡片在发送成功后撤掉）
   if (rejectedSessions.has(sessionId) && !inPage) return 'rejected';
   let r = inPage ? await sendInPage(sessionId, text) : await sendContinue(sessionId, text);
   if (!r.ok && !inPage && r.inPage) {
-    // 宿主说这个会话只能在本窗口里续接（这个会话第一次失败时宿主状态里还没有它）：
+    // 宿主说这个会话只能在本窗口里继续（这个会话第一次失败时宿主状态里还没有它）：
     // 横幅那条路上当前打开的就是它，改在这里发
     inPage = true;
     r = await sendInPage(sessionId, text);
@@ -620,7 +634,7 @@ async function attemptContinue({ sessionId, kind, failedAt, text, el, bannerText
     el.dataset.zcodeproAc = 'fail';
     // 带错误码的拒绝（会话用的是 Start Plan、权限模式不支持、找不到 CLI）不是瞬时
     // 故障，再试同样会被拒：当场弹一张写清原因和办法的卡片，这个会话在本页内不再
-    // 自动重发（卡片上的“继续”仍可手动再试）。只对失败续接做：截断续写被拒时用户
+    // 自动重发（卡片上的“继续”仍可手动再试）。只对失败后继续做：截断续写被拒时用户
     // 正看着这个会话的回答，不另弹卡
     if (r.code && kind === 'banner') rejectedCard(r.error);
     return 'send-failed';
@@ -628,7 +642,7 @@ async function attemptContinue({ sessionId, kind, failedAt, text, el, bannerText
   await rpc('/ac-state', {
     method: 'POST',
     body: { op: 'record-send', sessionId, kind: kind === 'truncation' ? 'truncation' : 'failure', failedAt },
-  }).catch(() => { /* 计数失败不撤销已发出的续接 */ });
+  }).catch(() => { /* 计数失败不撤销已发出的继续 */ });
   logEntry({
     sessionId,
     kind: kind === 'banner' ? 'failure' : 'truncation',
@@ -637,12 +651,12 @@ async function attemptContinue({ sessionId, kind, failedAt, text, el, bannerText
   });
   el.dataset.zcodeproAc = '1';
   refreshRow(sessionId);
-  // 异步核对这次续接有没有真的跑起来（不阻塞当前扫描）。没跑起来就补记一次失败，
+  // 异步核对这次继续有没有真的跑起来（不阻塞当前扫描）。没跑起来就补记一次失败，
   // 否则计数永远停在原处，会反复重试同一个必然失败的会话；卡片和 stuckTick 那条路
   // 一样当场弹出，界面上不能什么都没有
   const sentAt = Date.now();
   void (async () => {
-    // 第三个参数带上发出前的失败时间：失败时间变了说明续接跑了回合、只是又失败，
+    // 第三个参数带上发出前的失败时间：失败时间变了说明继续跑了回合、只是又失败，
     // 那是下一轮扫描的事，不算“没跑起来”
     const verdict = await verifyContinue(sessionId, sentAt, kind === 'banner' ? failedAt : '');
     if (verdict === 'no-turn') {
@@ -656,23 +670,23 @@ async function attemptContinue({ sessionId, kind, failedAt, text, el, bannerText
         path: 'headless',
         result: 'no-turn: 发出后 90 秒内没有回合事件（无头进程可能启动后立刻退出）',
       });
-      if (kind === 'banner') rejectedCard(t().acNoTurnReason);
+      if (kind === 'banner') rejectedCard('');
     }
   })();
   return 'sent';
 }
 
-// 续接发出后确认它真的跑起来了：宿主的 /ac-continue 只要 spawn 成功就回 ok，
+// 继续发出后确认它真的跑起来了：宿主的 /ac-continue 只要 spawn 成功就回 ok，
 // 但无头进程可能在恢复会话后立刻退出（模型供应商解析失败、CLI 参数变了等），
 // 一个回合事件都不产生。那种情况下计数不涨，会永远卡在同一个次数上反复重试。
 // 这里在发出后等一段时间，看该会话有没有新事件；没有就把这次记为失败。
 //
 // 判定依据：/ac-stuck 的 completed 里有发出之后的完成记录 = 成功了；失败时间
-//（failedAt）比发出前变了 = 续接跑了回合、只是又失败，交给下一轮扫描按新失败处理；
-// 发出之后这个会话有过新的 turn.started = 续接跑了回合、还在跑（不算失败）；
+//（failedAt）比发出前变了 = 继续跑了回合、只是又失败，交给下一轮扫描按新失败处理；
+// 发出之后这个会话有过新的 turn.started = 继续跑了回合、还在跑（不算失败）；
 // 以上都没有但还挂在失败清单里 = 一个回合都没跑。prevFailedAt 不传时只按“还在失败
 // 清单里”判没跑起来。
-// 只看完成记录和失败时间不够：无头续接跑起来的回合 3 秒左右就有 turn.started，但整个
+// 只看完成记录和失败时间不够：无头继续跑起来的回合 3 秒左右就有 turn.started，但整个
 // 回合常常跑好几分钟（实测 7 分多钟），90 秒时既没完成也没再失败，会被误判成没跑起来
 const VERIFY_WAIT_MS = 90 * 1000;
 async function verifyContinue(sessionId, sentAt, prevFailedAt) {
@@ -699,7 +713,7 @@ async function verifyContinue(sessionId, sentAt, prevFailedAt) {
 // 会话流收尾处的失败横幅（当前打开的会话）：横幅所在的行是最后一行才算数；
 // 排在中间的历史横幅（用户已在后面说过话）不动
 // 每张横幅对应的失败信息（宿主失败清单里那一条）。一张横幅只查一次：窗口内发送
-// 没发成、后面的扫描接着处理它时，失败时间和“是否只能在窗口里续接”还要用
+// 没发成、后面的扫描接着处理它时，失败时间和“是否只能在窗口里继续”还要用
 const bannerInfo = new WeakMap();
 // 已经记过“输入框里有草稿、这次没发”的横幅。同一张横幅每 2 秒会被扫到一次，记录只写一条
 const draftNoted = new WeakSet();
@@ -720,17 +734,17 @@ async function tick() {
     // 三种跳过要分开记：已取消（用户主动停）、永久性错误（重试无用）、代码级永久错误
     if (isCancelled(text)) {
       el.dataset.zcodeproAc = 'skip';
-      logEntry({ sessionId: sid, kind: 'failure', path: 'headless', result: `skip: 已取消 ${text.slice(0, 40)}` });
+      logEntry({ sessionId: sid, kind: 'failure', path: 'headless', result: `skip: 已取消 ${text}` });
       return;
     }
-    // 永久性错误（认证、余额、模型不存在、用量上限）：重试不会改变结果，不续接。
+    // 永久性错误（认证、余额、模型不存在、用量上限）：重试不会改变结果，不继续。
     // 横幅就在用户眼前，这一条失败已经报出来了——记一笔，卡死看门狗不再为同一条失败弹卡
     // （失败清单里的条目要等会话跑完回合才消失，不记的话 60 秒后看门狗会弹一张重复的卡）。
     // 这里放在查失败清单之前：永久性错误不需要清单里的任何信息，判掉就不该再去查一遍
     if (isPermanent(text, cfg) || isPermanentCode(code)) {
       el.dataset.zcodeproAc = 'skip';
       notePermanentHandled(sid, '');
-      logEntry({ sessionId: sid, kind: 'failure', path: 'headless', result: `skip: 重试也不会好，先不续接 ${code || text.slice(0, 40)}` });
+      logEntry({ sessionId: sid, kind: 'failure', path: 'headless', result: `skip: 重试也不会好，先不继续 ${code || text}` });
       return;
     }
     // 横幅正文常是通用文案，供应商的真实报错（计费、鉴权）收在“展开详情”
@@ -738,37 +752,38 @@ async function tick() {
     // 命中永久性错误就不继续（实测：Meta 供应商 Billing verification failed
     // 的横幅只显示通用错误，不补这一道会再撞一次同样的墙）。失败日志先于
     // 横幅落盘，一张横幅查一次就够——巡检 2 秒一轮，不设防会反复整扫日志；
-    // 查询失败不缓存（这次照常续接，下轮再查）
+    // 查询失败不缓存（这次照常继续，下轮再查）
     let info = bannerInfo.get(el);
     if (!info) {
       const res = await rpc('/ac-stuck').catch(() => null);
       const ok = Boolean(res && res.ok);
       const f = ok && Array.isArray(res.failed) ? res.failed.find((x) => x.sessionId === sid) : null;
-      info = { failedAt: '', failedAgeSec: 0, loggedMsg: '', inPage: false };
+      info = { failedAt: '', failedAgeSec: 0, loggedMsg: '', statusCode: 0, inPage: false };
       if (f) {
         info.failedAt = f.failedAt || '';
         info.failedAgeSec = Number(f.ageSec) || 0;
         info.loggedMsg = String(f.message || '');
-        // 宿主在失败清单里标明这个会话只能在窗口里续接（Start Plan）
+        info.statusCode = Number(f.statusCode) || 0;
+        // 宿主在失败清单里标明这个会话只能在窗口里继续（Start Plan）
         info.inPage = f.inPage === true;
       }
       if (ok) bannerInfo.set(el, info);
     }
     if (info.loggedMsg && isCancelled(info.loggedMsg)) {
       el.dataset.zcodeproAc = 'skip';
-      logEntry({ sessionId: sid, kind: 'failure', path: 'headless', result: `skip: 日志里是取消 ${info.loggedMsg.slice(0, 40)}` });
+      logEntry({ sessionId: sid, kind: 'failure', path: 'headless', result: `skip: 日志里是取消 ${info.loggedMsg}` });
       return;
     }
-    if (info.loggedMsg && isPermanent(info.loggedMsg, cfg)) {
+    if (info.loggedMsg && (isPermanent(info.loggedMsg, cfg) || isPermanentStatus(info.statusCode))) {
       el.dataset.zcodeproAc = 'skip';
       notePermanentHandled(sid, info.failedAt);
-      logEntry({ sessionId: sid, kind: 'failure', path: 'headless', result: `skip: 日志里是重试也不会好的错误 ${info.loggedMsg.slice(0, 40)}` });
+      logEntry({ sessionId: sid, kind: 'failure', path: 'headless', result: `skip: 日志里是重试也不会好的错误 ${info.statusCode || ''} ${info.loggedMsg}` });
       return;
     }
     if (document.querySelector(STOP_SEL)) return; // 有人重新发起回合
-    // 用户已经在输入框里起草内容：不打扰（无头续接不会覆盖他的草稿，但会插一个回合，
+    // 用户已经在输入框里起草内容：不打扰（无头继续不会覆盖他的草稿，但会插一个回合，
     // 等于把他正在写的这句挤到后面）。
-    // 例外：只能在窗口里续接的会话，输入框里正好是那句继续提示词——多半是上一次窗口内发送
+    // 例外：只能在窗口里继续的会话，输入框里正好是那句继续提示词——多半是上一次窗口内发送
     // 没发出去（发送按钮当时不可点，或点击没被界面接住）。这时和卡死看门狗、卡片两条路一样
     // 只重试发送（sendInPage 见输入框里正好是这句时不重复写入）。别的会话、别的内容照旧不打扰
     const input = document.querySelector(INPUT_SEL);
@@ -776,10 +791,10 @@ async function tick() {
     const ownLeftover = info.inPage && draft === continueTextFor(cfg.continueText).trim();
     if (draft && !ownLeftover) {
       // 一张横幅只记一次：扫描 2 秒一轮，每轮都记会把记录刷满（记录只留最近 200 条，
-      // 设置页只显示最近 20 条）
+      // 设置页分页显示）
       if (!draftNoted.has(el)) {
         draftNoted.add(el);
-        // 记录标的是这个会话续接时会走的那条路：只能在窗口里续接的会话（Start Plan）标窗口内。
+        // 记录标的是这个会话继续时会走的那条路：只能在窗口里继续的会话（Start Plan）标窗口内。
         // 不在失败清单里的会话（失败早于宿主读的日志范围，或宿主没响应），清单带不来这个标志；
         // 宿主状态里记着的这类会话在 /ac-state 的清单上，从那里补
         let inPage = info.inPage;
@@ -804,7 +819,7 @@ async function tick() {
       loggedMsg: info.loggedMsg,
       inPageHint: info.inPage,
     });
-    // 窗口内发送没发成但不赖续接（soft：有回合在跑、用户在写草稿、另一次发送正在进行）：
+    // 窗口内发送没发成但不赖继续（soft：有回合在跑、用户在写草稿、另一次发送正在进行）：
     // 撤掉处理标记，后面的扫描接着处理这张横幅（trailingBanner 只找没标记的）
     if (r === 'soft') delete el.dataset.zcodeproAc;
     else if (r === 'turn-running' || r === 'stale' || r === 'rejected' || r === 'not-active') el.dataset.zcodeproAc = 'skip';
@@ -815,7 +830,7 @@ async function tick() {
 
 // 截断续写：回合正常结束但收尾像是被掐断（代码围栏未闭合或以省略号收尾）。
 // 只看当前打开的会话——界面外会话读不到行，发现不了截断（设置页说明里写了）。
-// 额度单独一份（每会话 3 次），不占失败续接的次数。
+// 额度单独一份（每会话 3 次），不占失败后继续的次数。
 async function truncationTick() {
   if (inflight || Date.now() < rescueUntil) return;
   const target = brokenTail();
@@ -843,7 +858,7 @@ async function truncationTick() {
 const STUCK_POLL_MS = 60 * 1000;
 const stuckShown = new Set();
 // 失败条目的处理时刻（sessionId:failedAt → 毫秒）。用时间戳而不是布尔集合：
-// 续接发出去但无头进程没跑起来时不会产生新的 failedAt，永久集合会让这个会话
+// 继续发出去但无头进程没跑起来时不会产生新的 failedAt，永久集合会让这个会话
 // 再也不会被重试；超过 RESEND_AFTER_MS 允许再处理一次
 const failedShownAt = new Map();
 // 永久性错误（用量用完、认证失败…）已经弹过卡的失败（permanent:sessionId:failedAt）。
@@ -857,6 +872,28 @@ const permanentShown = new Set();
 // 失败时间不认识（失败早于宿主读的日志范围）时只按会话号记，看门狗那边按
 // “失败时间不晚于记下的时刻”认作同一条
 const permanentNotedAt = new Map();
+// 用户在卡片上点过“知道了”（或右上角 ×）的失败，键是 sessionId:failedAt。
+// 从宿主状态文件读回来：宿主的失败清单要等会话跑完新回合才消失，用量上限那种
+// 要等好几个小时，重载页面、重启 ZCode 后每次都给同一条失败弹一张一样的卡只是打扰
+const ackedFailures = new Set();
+let ackedLoaded = false;
+async function loadAckedFailures() {
+  const st = await fetchState().catch(() => null);
+  if (!st) return; // 宿主没响应：不标已加载，下一轮再读
+  ackedFailures.clear();
+  for (const k of st.acked) ackedFailures.add(k);
+  ackedLoaded = true;
+}
+function ackKey(sessionId, failedAt) {
+  return sessionId && failedAt ? `${sessionId}:${failedAt}` : '';
+}
+function markAcked(sessionId, failedAt) {
+  const key = ackKey(sessionId, failedAt);
+  if (!key) return;
+  // 先记在内存里（本页立刻生效），再写宿主：写失败只影响下次启动会不会再弹
+  ackedFailures.add(key);
+  void rpc('/ac-state', { method: 'POST', body: { op: 'ack', sessionId, failedAt } }).catch(() => {});
+}
 function notePermanentHandled(sessionId, failedAt) {
   if (failedAt) permanentShown.add(`permanent:${sessionId}:${failedAt}`);
   permanentNotedAt.set(sessionId, Date.now());
@@ -865,39 +902,44 @@ function notePermanentHandled(sessionId, failedAt) {
 // 不晚于横幅报出来的时刻；横幅显示的是这个会话的最近一条失败）
 function isPermanentHandled(sessionId, failedAt) {
   if (failedAt && permanentShown.has(`permanent:${sessionId}:${failedAt}`)) return true;
+  if (failedAt && ackedFailures.has(ackKey(sessionId, failedAt))) return true;
   const noted = permanentNotedAt.get(sessionId);
   const failedMs = Date.parse(failedAt);
   return Boolean(noted && Number.isFinite(failedMs) && failedMs <= noted + 5000);
 }
-// 已经记过“用户正在输入，先不切”的那些失败（sessionId:failedAt）：记录只留最近 20 条，
+// 已经记过“用户正在输入，先不切”的那些失败（sessionId:failedAt）：记录只留最近 200 条，
 // 看门狗每 60 秒一轮，每一轮都记会把别的记录挤掉
 const typingNoted = new Set();
 const lastReset = new Map(); // sessionId -> 已归零的那个走完回合的时间（避免每轮重复归零）
 const stuckQueue = [];
 let stuckCard = null; // 正在显示或排队中的无响应卡片（showCornerCard 返回的句柄）
 let stuckCardTask = null; // 那张卡对应的队列条目
-// 救援进行中Until：期间横幅规则暂停，避免它和救援动作同时起两路续接
+// 救援进行中Until：期间横幅规则暂停，避免它和救援动作同时起两路继续
 let rescueUntil = 0;
-// 宿主明确拒绝过续接（会话用的是 Start Plan、权限模式不支持、找不到 CLI…）、
-// 或续接发出后会话根本没跑回合的会话。再发也是同样的结果，本页生命周期内不再
+// 宿主明确拒绝过继续（会话用的是 Start Plan、权限模式不支持、找不到 CLI…）、
+// 或继续发出后会话根本没跑回合的会话。再发也是同样的结果，本页生命周期内不再
 // 自动重发（卡片上的“继续”仍可手动再试）；会话跑完新回合说明情况变了
 //（比如换了供应商），届时移出
 const rejectedSessions = new Set();
-// rejectedSessions 里卡片是因为“会话不在窗口里”弹的那些（只能在窗口里续接的会话）：
-// 用户之后切到这个会话时，限制不再成立，自动续接可以接着做
+// rejectedSessions 里卡片是因为“会话不在窗口里”弹的那些（只能在窗口里继续的会话）：
+// 用户之后切到这个会话时，限制不再成立，自动继续可以接着做
 const inPageAway = new Set();
 
 // 上面两种情况弹的卡：失败原因 + 宿主给的原因和办法，全文显示（不截到 60 字）。
 // 这张卡不跟着失败条目消失：等用户处理，会话自己跑完新回合才撤。
-// inPage：这个会话只能在窗口里续接（Start Plan），卡片上的“继续”走窗口内发送
-function cardForRejected(sessionId, f, reason, inPage = false) {
+// reason 为空时说明里只放错误原文（继续发出后没跑回合的那张卡就是这样：标题已经说清
+// “没接上”，再补一段解释只是把卡撑长）
+// inPage：这个会话只能在窗口里继续（Start Plan），卡片上的“继续”走窗口内发送
+function cardForRejected(sessionId, f, reason = '', inPage = false) {
   const L = t();
   rejectedSessions.add(sessionId);
-  const raw = String(f.message || '').slice(0, 60);
+  // 失败原因不截：这张卡标了 fullMsg，说明里要放完整原文。以前这里先 slice(0, 60)
+  // 再交给 fullMsg，卡片上的错误原文照样是半截（[1308][...][2026120），读不出信息
+  const raw = String(f.message || '');
   stuckQueue.push({
     ...f,
     taskId: `rejected:${sessionId}`,
-    failedMsg: raw ? raw + L.acCardPartSep + reason : reason,
+    failedMsg: raw ? (reason ? raw + L.acCardPartSep + reason : raw) : reason,
     fullMsg: true,
     sticky: true,
     shownAt: Date.now(),
@@ -905,9 +947,9 @@ function cardForRejected(sessionId, f, reason, inPage = false) {
   });
 }
 
-// 把无响应的任务续上：能切到目标会话就先停掉它悬着的回合，再走宿主的无头续接
-// （--resume -p）——不碰输入框，不会和别的续接动作叠“继续”。会话只能在窗口里续接时
-// （Start Plan，宿主拒绝无头续接）例外：上面已经切到它了，就在它的输入框里发。
+// 把无响应的任务续上：能切到目标会话就先停掉它悬着的回合，再走宿主的无头继续
+// （--resume -p）——不碰输入框，不会和别的继续动作叠“继续”。会话只能在窗口里继续时
+// （Start Plan，宿主拒绝无头继续）例外：上面已经切到它了，就在它的输入框里发。
 // 返回 { ok }；没续上时带 reason（卡片上原样显示）
 async function rescueStuck(task) {
   rescueUntil = Date.now() + 30000;
@@ -999,10 +1041,10 @@ function dequeueStuck(task) {
   if (i >= 0) stuckQueue.splice(i, 1);
 }
 
-// 卡片上的“继续”给只能在窗口里续接的会话用：切到那个会话，再在它的输入框里发。
+// 卡片上的“继续”给只能在窗口里继续的会话用：切到那个会话，再在它的输入框里发。
 // 成功返回空串；没发成返回要在卡片上显示的原因
 async function continueInPageFromCard(task, text) {
-  // 没发成的几种结果都记一条续接记录：卡片上的按钮点下去之后，界面上只换了一行说明，
+  // 没发成的几种结果都记一条自动继续记录：卡片上的按钮点下去之后，界面上只换了一行说明，
   // 或者卡片直接关掉，留不下别的线索；之后想知道“点了继续为什么没动”只能靠记录
   //（卡死看门狗那条路没发成时也记）
   const note = (result) => logEntry({ sessionId: task.sessionId, kind: 'failure', path: 'in-page', result });
@@ -1011,7 +1053,7 @@ async function continueInPageFromCard(task, text) {
     note('card: 点了卡片上的“继续”，3 秒内没有切到这个会话，没有发送');
     return t().acInPageSwitchFailed;
   }
-  // 带失败时间的卡片（失败会话）：切过去之后横幅那条路可能已经把这次失败续接出去了，
+  // 带失败时间的卡片（失败会话）：切过去之后横幅那条路可能已经把这次失败后继续出去了，
   // 不再发第二遍；发成功后记下这次失败已发，横幅和卡死两条路也不会再发一遍
   const failedAt = typeof task.failedAt === 'string' ? task.failedAt : '';
   if (failedAt) {
@@ -1029,7 +1071,7 @@ async function continueInPageFromCard(task, text) {
       await rpc('/ac-state', {
         method: 'POST',
         body: { op: 'record-send', sessionId: task.sessionId, kind: 'failure', failedAt },
-      }).catch(() => { /* 计数失败不撤销已发出的续接 */ });
+      }).catch(() => { /* 计数失败不撤销已发出的继续 */ });
     }
     // 能在窗口里发了，“不再自动重发”的限制撤掉（卡片由调用方撤）
     rejectedSessions.delete(task.sessionId);
@@ -1132,7 +1174,7 @@ function pruneStuckQueue(scan, threshold) {
     const q = stuckQueue[i];
     let keep = false;
     if (q.sticky) {
-      // 宿主拒绝续接 / 续接没跑起来的卡片：不跟失败条目走。会话在卡片弹出之后
+      // 宿主拒绝继续 / 继续没跑起来的卡片：不跟失败条目走。会话在卡片弹出之后
       // 跑完过新回合（用户手动续上了、换了供应商）才撤
       const done = completed.find((c) => c && c.sessionId === q.sessionId);
       keep = !(done && Date.parse(done.completedAt) > (q.shownAt || 0));
@@ -1155,7 +1197,11 @@ function pruneStuckQueue(scan, threshold) {
   return removedCurrent;
 }
 
-function closeStuckCard() {
+// 关掉当前这张卡，稍后弹下一张。expect 是调用方拿到的那张卡的句柄：按钮的处理要等宿主
+// 回话，这段时间里用户可能已经用 × 关掉它、下一张也弹出来了。当前显示的不是它时什么都
+// 不做，免得把新弹出的那张关掉
+function closeStuckCard(expect) {
+  if (expect && stuckCard && stuckCard !== expect) return;
   if (stuckCard) { stuckCard.close(); stuckCard = null; }
   if (!stuckQueue.length) return;
   // 队列是扫描快照：弹下一张前重新拉一次，任务已经结束的卡不再弹出来
@@ -1195,6 +1241,25 @@ function stuckDesc(task, mins) {
   return L.acCardStuckDesc.replaceAll('{title}', title).replaceAll('{parts}', parts.join(L.acCardPartSep));
 }
 
+// 按模板里的 {占位符} 切段：boldKeys 里的占位符对应的那段标 bold。
+// 模板本身来自语言文件，段序跟着模板走，不做额外的文字拼接
+function splitOnPlaceholders(template, values, boldKeys) {
+  const out = [];
+  const re = /\{([A-Za-z0-9_]+)\}/g;
+  let last = 0;
+  let m;
+  while ((m = re.exec(template)) !== null) {
+    const before = template.slice(last, m.index);
+    if (before) out.push({ text: before, bold: false });
+    const key = m[1];
+    out.push({ text: String(values[key] ?? ''), bold: boldKeys.includes(key) });
+    last = m.index + m[0].length;
+  }
+  const tail = template.slice(last);
+  if (tail) out.push({ text: tail, bold: false });
+  return out.filter((p) => p.text !== '');
+}
+
 function showNextStuckCard() {
   // 卡片可能被界面整体重建时从 DOM 移走而句柄还在（实测会卡死队列）：句柄失效就当作没卡
   if (stuckCard) {
@@ -1212,27 +1277,50 @@ function showNextStuckCard() {
     ? L.acCardFailedTitle
     : kinds.map((k) => kindLabel(k)).join(L.acCardKindSep))
     + (more ? L.acCardMore.replaceAll('{n}', String(stuckQueue.length - 1)) : '');
-  // 模型返回的失败原因截到 60 字，卡片放得下就行；宿主给的原因和办法（fullMsg）
-  // 是给用户看的完整说明，不截
+  // 失败卡把任务名和错误原文加粗：卡上一段话里最该先看到的就是这两样。
+  // 错误原文不截断——那串 [1308][...] 截在半路既看不出是什么错、也没有省略号，用户读不出信息。
+  // 卡片宽度固定，长串由 overflow-wrap:anywhere 折行，下面按钮跟着往下推
   const msgText = String(task.failedMsg);
-  const desc = task.failedMsg
-    ? L.acCardFailedDesc
-      .replaceAll('{title}', taskTitle(task.sessionId))
-      .replaceAll('{mins}', String(mins))
-      .replaceAll('{msg}', task.fullMsg ? msgText : msgText.slice(0, 60))
-    : stuckDesc(task, mins);
+  const rich = task.failedMsg
+    ? splitOnPlaceholders(L.acCardFailedDesc, {
+      title: taskTitle(task.sessionId),
+      mins: String(mins),
+      msg: msgText,
+    }, ['title', 'msg'])
+    : null;
+  const desc = task.failedMsg ? rich.map((p) => p.text).join('') : stuckDesc(task, mins);
   // 右下角被别的卡片占着时由 showCornerCard 排队，前面的关掉后自动弹出。
   // 说明文字按调用时的任务状态生成，和显示中的卡片一样不随后续扫描更新
   stuckCard = showCornerCard({
     key: 'stuck',
-    closable: false, // 按钮里已经有“知道了”，不再画右上角的 ×
+    // 右上角画 ×：和“知道了”一样把条目移出队列，稍后弹下一张（见下面的 onClose）
+    closable: true,
     kind: 'plain', // 标题前不画图标
     title,
     desc,
+    // 失败卡把任务名和错误原文加粗；其余卡片只有纯文本说明
+    ...(rich ? { descRich: rich } : {}),
+    // 右上角的 × 和“知道了”一样要出队：只是关掉卡片的话，下一轮扫描会把同一条
+    // 失败重新入队再弹一次。失败卡还记下“这条报过了”：宿主的失败清单要等会话跑完
+    // 新回合才消失，不记的话重载页面、重启 ZCode 后又会弹一张一样的
+    onClose: (self) => {
+      // 右上角 × 关的：用户见过并关掉了，永久性错误记下“这条报过了”。被“继续”按钮或
+      // 自动清理带走的（任务已经出队）不算用户确认过，不记
+      const dismissed = stuckQueue.includes(task);
+      dequeueStuck(task);
+      // 永久性错误的卡片重试也不会好，宿主的失败清单又要等会话跑完新回合才消失
+      //（用量上限那种要等好几个小时），不记的话重载页面、重启 ZCode 后又弹一张一样的。
+      // 次数到上限、继续发不出去那两种不记：原因可能是一时的，重开之后还该再试一次
+      if (dismissed && task.permanent && task.failedAt) markAcked(task.sessionId, task.failedAt);
+      // × 关的卡片没有人接着弹下一张（按钮里关卡片走的是 closeStuckCard，它会安排）：
+      // 这里补上，等这次关闭处理完再调，和“知道了”一样 500 毫秒后弹出下一张
+      if (dismissed) setTimeout(() => closeStuckCard(self), 0);
+    },
     actions: [
       // 卡片留着：看完任务再决定“继续”还是“知道了”
       { label: L.acCardJump, onClick: () => switchToTask(task.sessionId) },
-      {
+      // permanent 的条目不给“继续”：点了它照样会起一个回合，额度没恢复前必然再失败一次
+      ...(task.permanent ? [] : [{
         label: L.acCardContinue,
         primary: true,
         onClick: (card, btn) => {
@@ -1240,20 +1328,20 @@ function showNextStuckCard() {
           if (task.failedMsg) {
             void (async () => {
               const cfg = await getConfig();
-              // 只能在会话窗口里续接的会话（Start Plan）：切到那个会话，在它的输入框里发
+              // 只能在会话窗口里继续的会话（Start Plan）：切到那个会话，在它的输入框里发
               if (task.inPage) {
                 const why = await continueInPageFromCard(task, continueTextFor(cfg.continueText));
                 if (why) { btn.disabled = false; card.setDesc(why); }
-                else { dequeueStuck(task); closeStuckCard(); }
+                else { dequeueStuck(task); closeStuckCard(card); }
                 return;
               }
-              // 其它失败会话：走无头续接，不切界面
+              // 其它失败会话：走无头继续，不切界面
               const r = await rpc('/ac-continue', { method: 'POST', body: { sessionId: task.sessionId, text: continueTextFor(cfg.continueText) } });
               if (r.ok) {
                 logEntry({ sessionId: task.sessionId, kind: 'failure', path: 'headless', result: 'sent (卡片按钮)' });
                 refreshRow(task.sessionId);
                 dequeueStuck(task);
-                closeStuckCard();
+                closeStuckCard(card);
               } else {
                 btn.disabled = false;
                 card.setDesc(L.acCardContinueStartFailed + (errText(r) || 'unknown'));
@@ -1265,7 +1353,7 @@ function showNextStuckCard() {
             const r = await rescueStuck(task);
             if (r.ok) {
               dequeueStuck(task);
-              closeStuckCard();
+              closeStuckCard(card);
             } else {
               btn.disabled = false;
               // 宿主给了原因（比如这个会话用的是 Start Plan）就原样显示，没有响应才用通用提示
@@ -1273,10 +1361,13 @@ function showNextStuckCard() {
             }
           })();
         },
-      },
+      }]),
       {
         label: L.acCardDismiss,
         onClick: () => {
+          // 用户明确点了“知道了”：永久性错误的这张记下“这条报过了”，重载、重启后不再弹。
+          // 次数到上限、继续发不出去那两种不记：原因可能是一时的，重开之后还该再试一次
+          if (task.permanent && task.failedAt) markAcked(task.sessionId, task.failedAt);
           dequeueStuck(task);
           closeStuckCard();
         },
@@ -1290,8 +1381,14 @@ async function stuckTick() {
   if (!res.ok || !Array.isArray(res.tasks)) return;
   const cfg = await getConfig();
   if (cfg.enabled === false) return;
+  // 启动时没读到“点过知道了”的清单（宿主刚起来、请求失败）：这轮先不判失败会话，
+  // 下一轮再读。不补这道的话，第一次扫描会给已经确认过的失败再弹一张卡
+  if (!ackedLoaded) {
+    await loadAckedFailures().catch(() => {});
+    if (!ackedLoaded) return;
+  }
   // 回合正常完成的会话：连续失败次数归零（会话好了就翻篇）；
-  // 之前被宿主拒绝过续接的也解除（会话能跑完回合说明情况变了）
+  // 之前被宿主拒绝过继续的也解除（会话能跑完回合说明情况变了）
   if (Array.isArray(res.completed)) {
     for (const c of res.completed) {
       if (!c || typeof c.sessionId !== 'string') continue;
@@ -1319,24 +1416,24 @@ async function stuckTick() {
     if (!entry.kinds.includes(kind)) entry.kinds.push(kind);
     entry.ageSec = Math.max(entry.ageSec, task.ageSec);
   }
-  // 失败会话：安静时间够久就按节奏档续接，默认走宿主的无头续接（--resume -p），
-  // 不碰桌面界面，手机端/后台等视图外会话同样适用；只能在窗口里续接的会话
+  // 失败会话：安静时间够久就按节奏档继续，默认走宿主的无头继续（--resume -p），
+  // 不碰桌面界面，手机端/后台等视图外会话同样适用；只能在窗口里继续的会话
   // （Start Plan）例外，见下面。子代理会话由父会话自己善后。
   // 计数交给宿主的状态文件（按会话的连续失败次数），同一次失败只发一次；
   // 到上限、或永久性错误时改为弹卡交还用户。
   const { startSec } = rhythmOf(cfg);
   for (const f of (Array.isArray(res.failed) ? res.failed : [])) {
     // key 带上处理时刻：同一次失败（failedAt 不变）在重发窗口过去后要能再处理一次，
-    // 否则续接发出但进程没跑起来的会话在本页生命周期里再也不会重试
+    // 否则继续发出但进程没跑起来的会话在本页生命周期里再也不会重试
     const baseKey = `${f.sessionId}:${f.failedAt}`;
     const lastHandled = failedShownAt.get(baseKey) || 0;
     if (Date.now() - lastHandled < RESEND_AFTER_MS) continue;
     const key = baseKey;
     if (String(f.sessionId).includes('subagent')) continue;
-    // 用户主动停掉 / 系统取消：不是故障，不该弹卡也不该续接
+    // 用户主动停掉 / 系统取消：不是故障，不该弹卡也不该继续
     if (isCancelled(f.message || '')) {
       failedShownAt.set(key, Date.now());
-      logEntry({ sessionId: f.sessionId, kind: 'failure', path: 'headless', result: `skip: 已取消 ${String(f.message || '').slice(0, 40)}` });
+      logEntry({ sessionId: f.sessionId, kind: 'failure', path: 'headless', result: `skip: 已取消 ${String(f.message || '')}` });
       continue;
     }
     // 永久性错误（认证、余额、模型不存在）：自动续也没用，当场弹一次卡。
@@ -1344,11 +1441,11 @@ async function stuckTick() {
     // 1. 同一次失败已经报过了（横幅那条路判掉时记过，或本页已经弹过一张）；
     //    这类错误在会话跑完新回合之前一直留在清单里，用量上限那种要等几天才恢复，
     //    每过 10 分钟重发窗口又弹一张一样的卡只是打扰
-    // 2. 失败之后这个会话又起过回合：用户换了模型、自己续上了，或者别的路已经续接，
+    // 2. 失败之后这个会话又起过回合：用户换了模型、自己续上了，或者别的路已经继续，
     //    这时会话已经在跑，再弹卡是错的（2026-12-06 实测：22:59:43 失败，22:59:53
     //    用户换模型，22:59:56 新回合开跑，23:00:11 看门狗仍弹了卡）
     // 3. 当前有回合在跑（这个会话正开在窗口里时能看到停止按钮）
-    if (isPermanent(f.message || '', cfg)) {
+    if (isPermanent(f.message || '', cfg) || isPermanentStatus(f.statusCode)) {
       failedShownAt.set(key, Date.now());
       // 失败之后又起过回合：两个时间都取自同一份运行日志，不用留余量；留了反而会把
       // “失败的那次回合自己”（turn.started 就在失败前几秒）当成新回合
@@ -1371,14 +1468,16 @@ async function stuckTick() {
       }
       permanentShown.add(`permanent:${baseKey}`);
       permanentNotedAt.set(f.sessionId, Date.now());
-      stuckQueue.push({ ...f, taskId: key, failedMsg: f.message || '' });
-      logEntry({ sessionId: f.sessionId, kind: 'failure', path: 'headless', result: `card: 重试也不会好，弹卡说明原因 ${String(f.message || '').slice(0, 40)}` });
+      // permanent：重试也不会好（用量上限、认证失败…）。卡片上不画“继续”——那个按钮
+      // 照样会起一个回合，再撞一次同样的墙，只在界面上多出一张新的失败卡
+      stuckQueue.push({ ...f, taskId: key, failedMsg: f.message || '', permanent: true });
+      logEntry({ sessionId: f.sessionId, kind: 'failure', path: 'headless', result: `card: 重试也不会好，弹卡说明原因 ${String(f.message || '')}` });
       continue;
     }
     const state = await fetchState();
     if (!state) continue;
     const rec = state.sessions[f.sessionId] || {};
-    // 「这次失败已经发过」只在续接确实产生了新回合时才算数。
+    // 「这次失败已经发过」只在继续确实产生了新回合时才算数。
     // 无头进程启动后立刻退出（供应商解析失败、CLI 参数变了）不会产生新的
     // turn.failed，failedAt 一直不变，只按它判重会让这个会话永远不再重试
     // （2026-12-05 实测：08:10 发出后进程没跑起来，09:57 重启后仍在跳过）。
@@ -1388,16 +1487,16 @@ async function stuckTick() {
     if (rec.sentFor === f.failedAt && !staleSent) continue; // 这次失败已经发过
     const failures = Number(rec.failures) || 0;
     const unlimited = state.unlimited.includes(f.sessionId);
-    // 只能在会话窗口里续接的会话（Start Plan）：另起进程一个回合都不跑。会话正开着就
+    // 只能在会话窗口里继续的会话（Start Plan）：另起进程一个回合都不跑。会话正开着就
     // 在它的输入框里发；不在窗口里时，设置里开了自动切换就切过去发、发完切回来，没开就
     // 弹卡片，卡片上的“继续”会切过去再发。
     // 宿主在失败清单里给每个失败会话标了 inPage：这个会话第一次失败时状态文件里
     // 还没有它，/ac-state 的清单里查不到
-    // 和横幅那条路一样：“繁忙”一直续接（不计次数、每次只等起步时间），其它失败照常计次数
+    // 和横幅那条路一样：“繁忙”一直继续（不计次数、每次只等起步时间），其它失败照常计次数
     const inPageOnly = state.inPage.includes(f.sessionId) || f.inPage === true;
-    // 宿主拒绝过这个会话的续接（或续接发出后没跑回合）：本页内不再自动重发，
+    // 宿主拒绝过这个会话的继续（或继续发出后没跑回合）：本页内不再自动重发，
     // 卡片已经交给用户了。
-    // 例外：只能在窗口里续接的会话，卡片是因为“当时它不在窗口里”弹的，而现在用户正开着它
+    // 例外：只能在窗口里继续的会话，卡片是因为“当时它不在窗口里”弹的，而现在用户正开着它
     // ——这个限制不再成立，接着在窗口里发（发成功后卡片撤掉）。设置里开了自动切换时，
     // 用户没开着它也一样：能替他切过去发
     const awayCard = inPageOnly && inPageAway.has(f.sessionId);
@@ -1436,7 +1535,7 @@ async function stuckTick() {
         // 或用户已经关掉，都不再重复弹）
         if (rejectedSessions.has(f.sessionId)) continue;
         failedShownAt.set(key, Date.now());
-        logEntry({ sessionId: f.sessionId, kind: 'failure', path: 'in-page', result: 'card: 会话不在窗口里，续接不了' });
+        logEntry({ sessionId: f.sessionId, kind: 'failure', path: 'in-page', result: 'card: 会话不在窗口里，继续不了' });
         inPageAway.add(f.sessionId);
         cardForRejected(f.sessionId, f, t().acInPageReason, true);
         showNextStuckCard();
@@ -1471,10 +1570,10 @@ async function stuckTick() {
       await rpc('/ac-state', {
         method: 'POST',
         body: { op: 'record-send', sessionId: f.sessionId, kind: 'failure', failedAt: f.failedAt },
-      }).catch(() => { /* 计数失败不撤销已发出的续接 */ });
+      }).catch(() => { /* 计数失败不撤销已发出的继续 */ });
       logEntry({ sessionId: f.sessionId, kind: 'failure', path: 'headless', result: `sent (安静 ${Math.round((f.quietSec ?? 0) / 60)} 分, 第 ${failures + 1} 次)` });
       refreshRow(f.sessionId);
-      // 续接发出后核对会话是否真的跑起来了（不阻塞本轮扫描）。无头进程启动后
+      // 继续发出后核对会话是否真的跑起来了（不阻塞本轮扫描）。无头进程启动后
       // 立刻退出的情况不产生新的失败条目，只看 failedAt 会一直以为“已经发过”，
       // 每个重发窗口原地再发一次、界面上什么都没有
       const sentAt = Date.now();
@@ -1485,7 +1584,7 @@ async function stuckTick() {
           body: { op: 'record-send', sessionId: f.sessionId, kind: 'failure', failedAt: '' },
         }).catch(() => { /* 记录失败不影响弹卡 */ });
         logEntry({ sessionId: f.sessionId, kind: 'failure', path: 'headless', result: 'no-turn: 发出后 90 秒内没有回合事件' });
-        cardForRejected(f.sessionId, f, t().acNoTurnReason);
+        cardForRejected(f.sessionId, f);
         showNextStuckCard();
       })();
     } else {
@@ -1494,15 +1593,15 @@ async function stuckTick() {
       // 自动重发——之前这种会话每次都是“发出去了”，其实一个回合都没跑
       const reason = (r && errText(r)) || 'ac-continue failed';
       if (r && r.code) {
-        // 宿主说这个会话只能在窗口里续接：卡片上的“继续”走窗口内发送，原因用界面语言
+        // 宿主说这个会话只能在窗口里继续：卡片上的“继续”走窗口内发送，原因用界面语言
         const why = r.inPage ? t().acInPageReason : reason;
         cardForRejected(f.sessionId, f, why, r.inPage === true);
-        logEntry({ sessionId: f.sessionId, kind: 'failure', path: r.inPage ? 'in-page' : 'headless', result: `card: 宿主拒绝续接 ${why.slice(0, 60)}` });
+        logEntry({ sessionId: f.sessionId, kind: 'failure', path: r.inPage ? 'in-page' : 'headless', result: `card: 宿主拒绝继续 ${why}` });
       } else {
         // 宿主没响应（没起来、请求断了）：这种情况过一会儿可能自己就好了，到重发
         // 窗口再试；这次先弹卡留个记录，别让界面上什么都没有
         stuckQueue.push({ ...f, taskId: key, failedMsg: reason });
-        logEntry({ sessionId: f.sessionId, kind: 'failure', path: 'headless', result: `card: 续接发不出去 ${reason.slice(0, 60)}` });
+        logEntry({ sessionId: f.sessionId, kind: 'failure', path: 'headless', result: `card: 继续发不出去 ${reason}` });
       }
     }
   }
@@ -1520,6 +1619,10 @@ async function stuckTick() {
 export function startAutoContinue() {
   if (typeof document === 'undefined') return;
   window.addEventListener('zcodepro:config-changed', () => { cachedAt = 0; });
+  // 先把“点过知道了”的失败读回来再开始扫：不然启动后第一次 stuckTick 会为
+  // 已经确认过的失败再弹一张卡（宿主清单里的条目要等会话跑完新回合才消失）。
+  // 读失败也照常起定时器，下一轮立刻重读
+  void loadAckedFailures().catch(() => { /* 读不到就在下一轮扫描时再读 */ });
   setInterval(() => { tick().catch(() => { /* 单次巡检失败不影响后续 */ }); }, SCAN_MS);
   setInterval(() => { truncationTick().catch(() => { /* 同上 */ }); }, SCAN_MS);
   setInterval(() => { stuckTick().catch(() => { /* 单次扫描失败不影响后续 */ }); }, STUCK_POLL_MS);

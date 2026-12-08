@@ -1,16 +1,16 @@
 // 自动继续与「账号型 / 登录态供应商」的测试（宿主的 /ac-state、/ac-continue）。
 //
 // 覆盖 2026-12-05 修的行为：
-// 1) Start Plan 会话不做无头续接。无头进程解析不到 Start Plan（zcode-builtin.json 只认
+// 1) Start Plan 会话不做无头继续。无头进程解析不到 Start Plan（zcode-builtin.json 只认
 //    个人套餐，Start Plan 只存在于桌面的登录态里），发出去也是一个回合都不跑
 //    （sess_819916f3 实测：进程启动、恢复会话、退出，全程没有回合事件）。宿主明确拒绝
 //    （ac-provider-unsupported）并带上 inPage: true，注入层据此改在会话窗口里发“继续”；
 //    不启动进程、不写供应商配置、不改会话的模型选择（上一版往配置里写镜像供应商、
 //    临时改会话的模型选择，把会话改坏了）。拒绝的原因里不再让用户装补丁（不改 ZCode 本体）。
-// 2) Start Plan 在 /ac-state 里同时判为不限次数和“只能在窗口里续接”（unlimited / inPage
+// 2) Start Plan 在 /ac-state 里同时判为不限次数和“只能在窗口里继续”（unlimited / inPage
 //    两张清单）；普通的自定义供应商都不在此列。
 // 3) /ac-stuck 带上每个会话最近一次 turn.started 的时间（started）：注入层核对
-//    “续接发出后会话到底跑没跑回合”要用它。失败清单里每个会话带 inPage 标志（会话第一次
+//    “继续发出后会话到底跑没跑回合”要用它。失败清单里每个会话带 inPage 标志（会话第一次
 //    失败时状态文件里还没有它，/ac-state 的清单里查不到）。
 //
 // 隔离方式：ZCODE_DATA_BASE_DIR 指向 /var/tmp 下的临时目录，helper 的 dataRoot 参数
@@ -102,7 +102,7 @@ async function main() {
   mkdirSync(FAKE_CLI_DIR, { recursive: true });
   writeFileSync(join(DATA_ROOT, 'zcodepro.json'), JSON.stringify({ enabled: true }));
   const configBefore = writePersonalConfig();
-  // 假的 zcode.cjs：被启动就把参数记一行（真实的无头续接到这里会恢复会话、跑一个回合）
+  // 假的 zcode.cjs：被启动就把参数记一行（真实的无头继续到这里会恢复会话、跑一个回合）
   writeFileSync(FAKE_CLI, "require('node:fs').appendFileSync(__dirname + '/spawned.log', process.argv.slice(2).join(' ') + '\\n');\n");
 
   // 会话库：四种会话
@@ -120,7 +120,7 @@ async function main() {
     [CUSTOM, 'runtime/execution_state', { mode: 'yolo' }],
     // 普通供应商、失败后一直没恢复的会话：/ac-stuck 的失败清单里 inPage 应为 false
     [CUSTOM2, 'runtime/model_selection', { modelSelection: { providerId: '95e62afc-0000-4000-8000-000000000001', modelId: 'glm-5.4' } }],
-    // 没有模型选择记录的老会话：照常续接
+    // 没有模型选择记录的老会话：照常继续
     [PLAIN, 'runtime/execution_state', { mode: 'edit' }],
   ];
   const dbDir = join(DATA_ROOT, 'cli', 'db');
@@ -175,7 +175,7 @@ async function main() {
     assert(!st.unlimited.includes(CUSTOM) && !st.unlimited.includes(PLAIN), '普通的自定义供应商、没有模型记录的会话不在不限次数清单里');
     assert(Array.isArray(st.inPage), 'GET /ac-state 返回 inPage 数组（实际 ' + typeof st.inPage + '）');
     assert(st.inPage.includes(SP_ACCOUNT) && st.inPage.includes(SP_BUILTIN),
-      'account: 和 builtin: 两种前缀的 Start Plan 会话都判为只能在窗口里续接（inPage=' + JSON.stringify(st.inPage) + '）');
+      'account: 和 builtin: 两种前缀的 Start Plan 会话都判为只能在窗口里继续（inPage=' + JSON.stringify(st.inPage) + '）');
     assert(!st.inPage.includes(CUSTOM) && !st.inPage.includes(PLAIN), '普通的自定义供应商、没有模型记录的会话不在 inPage 清单里');
 
     // —— 2. Start Plan 会话：明确拒绝，不启动进程 ——
@@ -201,26 +201,28 @@ async function main() {
     const files = listFiles(DATA_ROOT);
     assert(!files.some((f) => /\.bak|mirror/.test(f)), '数据根目录下没有留下备份或镜像文件（实际 ' + JSON.stringify(files) + '）');
 
-    // —— 4. 对照：普通供应商的会话照常启动无头续接 ——
+    // —— 4. 对照：普通供应商的会话照常启动无头继续 ——
     let r = await req(base, token, '/ac-continue', { method: 'POST', body: { sessionId: CUSTOM, text: '继续' } });
-    assert(r.ok === true && r.started === true, '自定义供应商的会话：照常启动续接（实际 ' + JSON.stringify(r) + '）');
+    assert(r.ok === true && r.started === true, '自定义供应商的会话：照常启动继续（实际 ' + JSON.stringify(r) + '）');
     r = await req(base, token, '/ac-continue', { method: 'POST', body: { sessionId: PLAIN, text: '继续' } });
-    assert(r.ok === true && r.started === true, '没有模型记录的会话：照常启动续接（实际 ' + JSON.stringify(r) + '）');
+    assert(r.ok === true && r.started === true, '没有模型记录的会话：照常启动继续（实际 ' + JSON.stringify(r) + '）');
     const lines = await waitForSpawnedLines(2);
-    assert(lines.length === 2, '两次续接各启动了一个无头进程（假 CLI 记录 ' + lines.length + ' 行：' + JSON.stringify(lines) + '）');
+    assert(lines.length === 2, '两次继续各启动了一个无头进程（假 CLI 记录 ' + lines.length + ' 行：' + JSON.stringify(lines) + '）');
     assert(lines.some((l) => l.includes('--resume ' + CUSTOM + ' -p 继续 --surface terminal --mode yolo')), '自定义供应商会话的启动参数：恢复会话、带提示词、沿用会话的权限模式 yolo');
     assert(lines.some((l) => l.includes('--resume ' + PLAIN + ' -p 继续 --surface terminal --mode edit')), '没有模型记录的会话的启动参数：沿用权限模式 edit');
     assert(lines.every((l) => !l.includes(SP_ACCOUNT) && !l.includes(SP_BUILTIN)), '启动记录里没有 Start Plan 会话');
 
     // —— 5. /ac-stuck 带上每个会话最近一次 turn.started 的时间，失败清单带 inPage 标志 ——
-    // 注入层靠它区分“续接发出后会话跑了回合（还在跑）”和“一个回合都没跑”：
-    // 2026-12-04 的日志里无头续接发出后 3 秒就有 turn.started，回合跑了 7 分多钟才完成，
+    // 注入层靠它区分“继续发出后会话跑了回合（还在跑）”和“一个回合都没跑”：
+    // 2026-12-04 的日志里无头继续发出后 3 秒就有 turn.started，回合跑了 7 分多钟才完成，
     // 只看完成记录会把它误判成没跑起来。这里造一份当天的日志核对
     const now = new Date();
     const pad = (n) => String(n).padStart(2, '0');
     const logName = `zcode-${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}.jsonl`;
     mkdirSync(join(DATA_ROOT, 'cli', 'log'), { recursive: true });
     const T0 = Date.now() - 600_000;
+    const STALE = 'sess_test_stale_0000000001';
+    const FRESH = 'sess_test_fresh_0000000001';
     const line = (ms, sessionId, event, extra) => JSON.stringify({ timestamp: new Date(ms).toISOString(), sessionId, event, ...extra });
     writeFileSync(join(DATA_ROOT, 'cli', 'log', logName), [
       line(T0, CUSTOM, 'turn.started', { turnId: 'turn_1' }),
@@ -230,10 +232,21 @@ async function main() {
       line(T0 + 120_000, CUSTOM, 'turn.completed', { turnId: 'turn_2' }),
       line(T0 + 5000, PLAIN, 'turn.started', { turnId: 'turn_3' }), // 起了回合一直没结束
       // Start Plan 会话繁忙失败（2026-12-05 sess_819916f3 的形态）；普通供应商会话失败后没恢复
-      line(T0 + 30_000, SP_ACCOUNT, 'model.request.failed', { context: { statusMessage: '模型繁忙，请稍后重试或切换模型。' } }),
+      line(T0 + 30_000, SP_ACCOUNT, 'model.request.failed', { context: { statusCode: 429, statusMessage: '模型繁忙，请稍后重试或切换模型。' } }),
       line(T0 + 31_000, SP_ACCOUNT, 'turn.failed', { turnId: 'turn_sp' }),
-      line(T0 + 40_000, CUSTOM2, 'model.request.failed', { context: { statusMessage: '上游超时' } }),
+      line(T0 + 40_000, CUSTOM2, 'model.request.failed', { context: { statusCode: 402, statusMessage: 'the organization is out of credit, add more to continue' } }),
       line(T0 + 41_000, CUSTOM2, 'turn.failed', { turnId: 'turn_c2' }),
+      // 失败条目只认本次回合内的请求失败。STALE 早先有一次 402，之后回合跑完，再一次没有
+      // 请求失败的 turn.failed 不该带着旧的状态码和报错；FRESH 是回合开始后才请求失败
+      line(T0 + 70_000, STALE, 'model.request.failed', { turnId: 'turn_s1', context: { statusCode: 402, statusMessage: 'the organization is out of credit' } }),
+      line(T0 + 71_000, STALE, 'turn.failed', { turnId: 'turn_s1' }),
+      line(T0 + 72_000, STALE, 'turn.started', { turnId: 'turn_s2' }),
+      line(T0 + 73_000, STALE, 'turn.completed', { turnId: 'turn_s2' }),
+      line(T0 + 74_000, STALE, 'turn.started', { turnId: 'turn_s3' }),
+      line(T0 + 75_000, STALE, 'turn.failed', { turnId: 'turn_s3' }), // 这次前面没有请求失败
+      line(T0 + 80_000, FRESH, 'turn.started', { turnId: 'turn_f1' }),
+      line(T0 + 81_000, FRESH, 'model.request.failed', { turnId: 'turn_f1', context: { statusCode: 401, statusMessage: 'Incorrect API key' } }),
+      line(T0 + 82_000, FRESH, 'turn.failed', { turnId: 'turn_f1' }),
     ].join('\n') + '\n');
     const stuck = await req(base, token, '/ac-stuck');
     const startedMap = new Map((Array.isArray(stuck.started) ? stuck.started : []).map((s) => [s.sessionId, s.startedAt]));
@@ -253,6 +266,16 @@ async function main() {
       'Start Plan 会话的失败条目带 inPage: true（实际 ' + JSON.stringify(spFail ? [spFail.inPage, spFail.message] : null) + '）');
     const customFail = (stuck.failed || []).find((f) => f.sessionId === CUSTOM2);
     assert(customFail && customFail.inPage === false, '普通供应商会话的失败条目 inPage 为 false（实际 ' + JSON.stringify(customFail ? customFail.inPage : null) + '）');
+    // 失败条目带请求失败的 HTTP 状态码：供应商换一种说法的欠费/认证失败（“out of credit”
+    // 不含任何关键词），注入层靠状态码 401/402/403 判成永久错误，不再白跑一次继续
+    assert(customFail && customFail.statusCode === 402, '失败条目带上请求失败的状态码（实际 ' + JSON.stringify(customFail ? customFail.statusCode : null) + '）');
+    assert(spFail && spFail.statusCode === 429, '429 也原样带出（注入层按“稍后再试”处理）');
+    const staleFail = (stuck.failed || []).find((f) => f.sessionId === STALE);
+    assert(staleFail && staleFail.statusCode === 0 && staleFail.message === '',
+      '回合开始时清掉上一次请求失败：后来一次没有请求失败的 turn.failed 不带旧的状态码和报错（实际 ' + JSON.stringify(staleFail ? [staleFail.statusCode, staleFail.message] : null) + '）');
+    const freshFail = (stuck.failed || []).find((f) => f.sessionId === FRESH);
+    assert(freshFail && freshFail.statusCode === 401 && freshFail.message === 'Incorrect API key',
+      '本次回合内的请求失败照常带出状态码和报错（实际 ' + JSON.stringify(freshFail ? [freshFail.statusCode, freshFail.message] : null) + '）');
   } finally {
     try { await new Promise((resolve) => server.close(resolve)); } catch { /* 已停止 */ }
     try { helper.dispose?.(); } catch { /* 已停止 */ }
