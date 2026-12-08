@@ -32,6 +32,7 @@ import { startSelectionToolbarTranslate } from './features/selection-toolbar-tra
 import { startSessionLink } from './features/session-link.js';
 import { startComposerProvider } from './features/composer-provider.js';
 import { startComposerEditModel } from './features/composer-edit-model.js';
+import { startProviderModels } from './features/provider-models.js';
 import { startPluginUpdateCheck } from './features/plugin-updates.js';
 import { startHrNotice } from './features/hr-notice.js';
 import { startProxyChainNotice } from './features/proxy-chain-notice.js';
@@ -105,6 +106,8 @@ import { ensureStyle } from './ui.js';
     try { startSessionLink(); } catch { /* ignore */ }
     try { startComposerProvider(); } catch { /* ignore */ }
     try { startComposerEditModel(); } catch { /* ignore */ }
+    // 官方“添加模型 / 编辑模型配置”弹窗里的“获取供应商模型”按钮
+    try { startProviderModels(); } catch { /* ignore */ }
     try { startSettingsEntry(); } catch { /* ignore */ }
     // headroom 供应商登记提示：首轮立即查，有问题才弹右下角卡片
     try { startHrNotice(); } catch { /* ignore */ }

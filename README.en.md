@@ -30,6 +30,7 @@ Grouped by topic: the category column is a settings tab, entries with `·` (e.g.
 | | Session ID links | Session IDs (`sess_` / `session_`) in questions and answers render as task names; click to switch to that session, hover for the raw ID; IDs in code blocks are left as-is |
 | | Provider in model name | Shows the provider before the model name in the composer (e.g. BigModel-Max1 / glm-5.3), so models with the same name are distinguishable |
 | | Keep current model when editing | Keeps the model you selected before editing instead of the model the message was sent with; you can still change it in the editor |
+| | Fetch provider models | Adds a "Fetch provider models" button next to "Model ID" in the official Settings → Model Settings "Add model / Edit model config" dialog. It opens a searchable dropdown; picking an entry fills in the model ID. Supports the OpenAI Chat Completions, OpenAI Responses and Anthropic Messages API formats |
 | | Session import | Copy sessions from Codex, Claude Code, dsh and pi into ZCode tasks: per-source tabs, search, project filter, multi-select import; the import is a snapshot that keeps text, thinking, tool calls and images without changing the source session |
 | | Auto-update | Check and update zcode-plugins marketplace plugins in one click; updates automatically at startup and on first settings open (on by default, can be turned off) |
 | Shortcuts | Shortcut customization | Rebind the five session quick switch trigger keys (`alt+z` / `x` / `c` / `e` / `r` by default) one by one: click "Change" and press a new key (a single letter or digit only, conflicts rejected); reset all to defaults in one click |
@@ -80,9 +81,9 @@ Right-click the settings button (gear) at the bottom of the ZCode sidebar to ope
 | --- | --- | --- |
 | <img src="docs/settings/13-session-import.png" width="280"> | <img src="docs/settings/14-vision.png" width="280"> | <img src="docs/settings/15-headroom.png" width="280"> |
 
-| rtk |
-| --- |
-| <img src="docs/settings/16-rtk.png" width="280"> |
+| rtk | Fetch provider models |
+| --- | --- |
+| <img src="docs/settings/16-rtk.png" width="280"> | <img src="docs/settings/17-provider-models.png" width="280"> |
 
 > The Vision / Headroom / rtk tabs come from the plugins of the same name; when a plugin is missing, the tab shows a one-click install card and switches to the full panel once installed.
 

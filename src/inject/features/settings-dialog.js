@@ -517,6 +517,11 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
             if (await setFeature('composerEditModel', next)) f.composerEditModel = next;
             refreshRows();
           }),
+          settingRow(L.featureModelListFetch, L.featureModelListFetchDesc, f.modelListFetch !== false, async () => {
+            const next = !(f.modelListFetch !== false);
+            if (await setFeature('modelListFetch', next)) f.modelListFetch = next;
+            refreshRows();
+          }),
           settingRow(L.featureSessionImport, L.featureSessionImportDesc, f.sessionImport !== false, async () => {
             const next = !(f.sessionImport !== false);
             if (await setFeature('sessionImport', next)) f.sessionImport = next;
