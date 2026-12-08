@@ -1068,8 +1068,11 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
       const paneStylesSub2 = h('div', { class: 'mt-2', style: 'display:none' });
       const paneStylesSub3 = h('div', { class: 'mt-2', style: 'display:none' });
       const paneStylesSub4 = h('div', { class: 'mt-2' }); // 默认子页是壁纸，初始显示它
+      // 键的书写顺序与 DEFAULT_STATUS_ITEMS 的默认顺序一致：从没保存过的新用户
+      // 走默认清单，这里是兜底文案表，顺序本身不参与排序
       const ITEM_NAMES = {
-        ctx: 'sbItemCtx', tokRate: 'sbItemTokRate', questions: 'sbItemQuestions',
+        tokRate: 'sbItemTokRate', avgHit: 'sbItemHit', inOut: 'sbItemInOut',
+        ctx: 'sbItemCtx', questions: 'sbItemQuestions',
         todayTokens: 'sbItemTodayTokens', totalTokens: 'sbItemTotalTokens', tasks: 'sbItemTasks',
       };
       // 读取并归一化：会话组项在前、全局组项在后（组内保持保存的顺序），
@@ -1104,8 +1107,12 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
       };
       const sbList = h('div', { class: 'divide-y divide-border rounded-xl border border-border' });
       const sbGlobalList = h('div', { class: 'divide-y divide-border rounded-xl border border-border' });
-      // 每轮统计节（输入/输出/缓存，只开关不排序——显示顺序固定）
-      const TURN_NAMES = { turnIn: 'sbLabelIn', turnOut: 'sbLabelOut', turnTps: 'sbLabelTps', turnCache: 'sbLabelCache' };
+      // 每轮统计节（输入/输出/TPS/缓存/首字/思考）：与 DEFAULT_TURN_ITEMS 的
+      // 清单一致，六个都能开关；顺序按保存值（↑/↓ 调）
+      const TURN_NAMES = {
+        turnIn: 'sbLabelIn', turnOut: 'sbLabelOut', turnTps: 'sbLabelTps',
+        turnCache: 'sbLabelCache', turnTtft: 'sbLabelTtft', turnReasoning: 'sbLabelReasoning',
+      };
       const turnItems = () => {
         const saved = config.statusBar && Array.isArray(config.statusBar.turnItems) ? config.statusBar.turnItems : null;
         if (!saved) return DEFAULT_TURN_ITEMS.map((x) => ({ ...x }));

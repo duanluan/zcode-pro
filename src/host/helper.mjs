@@ -2996,7 +2996,7 @@ export function startHelper({ port, token, dataRoot, state, agentsFile = default
           if (body && typeof body === 'object' && body.statusBar && typeof body.statusBar === 'object') {
             const next = { ...(current.statusBar || {}) };
             if (Array.isArray(body.statusBar.items)) {
-              const valid = new Set(['ctx', 'tokRate', 'questions', 'todayTokens', 'totalTokens', 'tasks']);
+              const valid = new Set(['tokRate', 'avgHit', 'inOut', 'ctx', 'questions', 'todayTokens', 'totalTokens', 'tasks']);
               const seen = new Set();
               const items = [];
               for (const it of body.statusBar.items) {
@@ -3007,7 +3007,7 @@ export function startHelper({ port, token, dataRoot, state, agentsFile = default
               next.items = items;
             }
             if (Array.isArray(body.statusBar.turnItems)) {
-              const turnValid = new Set(['turnIn', 'turnOut', 'turnCache']);
+              const turnValid = new Set(['turnIn', 'turnOut', 'turnTps', 'turnCache', 'turnTtft', 'turnReasoning']);
               const tseen = new Set();
               const turnItems = [];
               for (const it of body.statusBar.turnItems) {
