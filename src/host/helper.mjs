@@ -23,6 +23,7 @@ import { listImportSessions, runImport } from './session-import/index.mjs';
 import { ProviderProxyManager } from './provider-proxy.mjs';
 import { normalizeChains, chainForProvider, resolveCustomProxies, chainNeedsInject, chainEntryType } from './proxy-chain.mjs';
 import { rewriteRequest } from './prompt-inject.mjs';
+import { fetchProviderModels } from './provider-models.mjs';
 import { applyToolNameMaps, toolNameCheckSummary } from './tool-name-check.mjs';
 import { defaultTranslateFile, readTranslateConfig, writeTranslateConfig, validateTranslateConfig, translateServicesStatus, translateMt, translateJson, streamTranslateText, isWordText, targetLangFor, renderTranslatePrompt, TRANSLATE_MAX_TEXT, isValidThinking, applyThinking, readTranslateHistory, appendTranslateHistory } from './translate-lib.mjs';
 
@@ -353,6 +354,7 @@ export function defaultConfig() {
       sessionLink: true,      // 会话 ID 显示为任务名链接：聊天里的 sess_/session_ 显示为任务名，点击切换（session-link.js）
       composerProvider: true, // 输入框模型名前显示供应商名（composer-provider.js）
       composerEditModel: true, // 编辑上一条消息时保持输入框当前模型（composer-edit-model.js）
+      modelListFetch: true,   // 获取供应商模型：官方添加/编辑模型弹窗里按供应商查询模型列表（provider-models.js）
       sessionImport: true,    // 导入会话：把 Codex/Claude Code/dsh/pi 的历史会话复制成 ZCode 任务
     },
     // 空闲项目内存回收的判定时长（分钟，1–1440）：项目无运行中会话、无后台命令
@@ -4915,6 +4917,30 @@ export function startHelper({ port, token, dataRoot, state, agentsFile = default
             process.exit(0);
           }, 250);
         }, 150);
+        return;
+      }
+      // —— 获取供应商模型（官方“添加模型 / 编辑模型配置”弹窗）：按页面上当前的 API 地址、
+      // API Key、API 格式向供应商查询模型列表。地址与请求头的规则、密钥不外露的约定
+      // 见 provider-models.mjs。上游失败统一回 500，响应里带 code 与出错细节 ——
+      if (req.method === 'POST' && url.pathname === '/provider-models') {
+        const body = await readBody(req);
+        const baseUrl = typeof body?.baseUrl === 'string' ? body.baseUrl : '';
+        const apiKey = typeof body?.apiKey === 'string' ? body.apiKey : '';
+        const apiFormat = typeof body?.apiFormat === 'string' ? body.apiFormat : '';
+        try {
+          const result = await fetchProviderModels({ baseUrl, apiFormat, apiKey, userAgent: `zcode-pro/${VERSION}` });
+          json(res, 200, { ok: true, models: result.models, truncated: result.truncated });
+        } catch (err) {
+          // 入参无效是调用方的问题，回 400；连不上供应商、供应商报错这类回 500
+          const invalid = err?.code === 'pm-invalid-request';
+          json(res, invalid ? 400 : 500, {
+            ok: false,
+            code: err?.code || 'pm-network',
+            error: String(err?.message || err),
+            status: typeof err?.status === 'number' ? err.status : undefined,
+            detail: err?.detail || undefined,
+          });
+        }
         return;
       }
       // —— 软件代理连通性检测：经 curl -x 走代理访问插件市场/本体升级实际要用的站点 ——

@@ -30,6 +30,7 @@ ZCode Pro 是 ZCode 桌面版的增强包：壁纸引擎（图片/视频/网页�
 | | 会话 ID 显示为任务名链接 | 提问与回答里出现的会话 ID（`sess_` / `session_` 开头）显示为任务名，点击切换到该会话，悬停显示原 ID；代码块里的 ID 不处理 |
 | | 模型名显示供应商 | 输入框的模型名前显示供应商名（如 BigModel-Max1 / glm-5.3），区分同名模型 |
 | | 编辑时保持当前模型 | 编辑上一条消息时保持你点编辑前选的模型，不换成这条消息当时用的模型；进入编辑后仍可再换 |
+| | 获取供应商模型 | 在官方 设置 → 模型设置 的“添加模型 / 编辑模型配置”弹窗里，“模型 ID”旁多一个“获取供应商模型”按钮：点开是带搜索的下拉，选中即填入模型 ID。支持 OpenAI Chat Completions、OpenAI Responses、Anthropic Messages 三种 API 格式 |
 | | 导入会话 | 把 Codex、Claude Code、dsh、pi 的历史会话复制成 ZCode 任务：按来源分标签，可搜索、按项目筛选、多选导入；导入是快照，保留文字、思考、工具调用和图片，不改变源会话 |
 | | 插件自动更新 | 一键检查并更新 zcode-plugins 市场插件，启动与打开设置时自动更新（默认开启，可在设置中关闭） |
 | 快捷键 | 会话快捷键自定义 | 会话快捷切换的五个入口键（默认 `alt+z` / `x` / `c` / `e` / `r`）逐个修改：点“修改”后按下新键位（字母/数字）即生效，键位冲突会提示；可一键重置为默认 |
@@ -80,9 +81,9 @@ ZCode Pro 是 ZCode 桌面版的增强包：壁纸引擎（图片/视频/网页�
 | --- | --- | --- |
 | <img src="docs/settings/13-session-import.png" width="280"> | <img src="docs/settings/14-vision.png" width="280"> | <img src="docs/settings/15-headroom.png" width="280"> |
 
-| rtk |
-| --- |
-| <img src="docs/settings/16-rtk.png" width="280"> |
+| rtk | 获取供应商模型 |
+| --- | --- |
+| <img src="docs/settings/16-rtk.png" width="280"> | <img src="docs/settings/17-provider-models.png" width="280"> |
 
 > Vision / Headroom / rtk 三个标签页来自同名插件，未安装时显示一键安装卡，装好后恢复完整设置。
 

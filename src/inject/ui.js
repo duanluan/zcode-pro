@@ -1388,6 +1388,98 @@ export function ensureStyle() {
       border-right: 7px solid transparent;
       border-bottom: 7px solid var(--color-popover, #fff);
     }
+    /* 获取供应商模型（provider-models.js）：官方弹窗“模型 ID”旁的按钮与带搜索的下拉。
+       下拉放在官方弹窗内容节点里面，fixed 定位贴在模型 ID 那一行下方 */
+    .zcodepro-pm-btn {
+      flex: none;
+      cursor: pointer;
+    }
+    .zcodepro-pm-btn:disabled { cursor: not-allowed; }
+    .zcodepro-pm-pop {
+      position: fixed;
+      z-index: 2147483000;
+      display: flex;
+      flex-direction: column;
+      background: var(--color-popover, #fff);
+      color: var(--color-foreground, #222);
+      border: 1px solid var(--color-border, rgba(0, 0, 0, 0.12));
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    .zcodepro-pm-pop .zcodepro-pm-search {
+      flex: none;
+      padding: 8px;
+      border-bottom: 1px solid var(--color-border, rgba(0, 0, 0, 0.08));
+    }
+    .zcodepro-pm-pop .zcodepro-pm-list {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 4px;
+    }
+    .zcodepro-pm-pop .zcodepro-pm-item {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px 8px;
+      padding: 5px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .zcodepro-pm-pop .zcodepro-pm-item:hover,
+    .zcodepro-pm-pop .zcodepro-pm-item[data-active="true"] {
+      background: var(--color-hover, rgba(0, 0, 0, 0.06));
+    }
+    .zcodepro-pm-pop .zcodepro-pm-id {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      overflow-wrap: anywhere;
+    }
+    .zcodepro-pm-pop .zcodepro-pm-name {
+      color: var(--color-foreground-subtle, #888);
+      font-size: 12px;
+      overflow-wrap: anywhere;
+    }
+    .zcodepro-pm-pop .zcodepro-pm-tag {
+      flex: none;
+      margin-left: auto;
+      padding: 0 6px;
+      border-radius: 999px;
+      font-size: 11px;
+      line-height: 18px;
+      color: var(--color-foreground-subtle, #888);
+      background: color-mix(in oklab, var(--color-foreground, #888) 10%, transparent);
+    }
+    .zcodepro-pm-pop .zcodepro-pm-msg {
+      padding: 12px 8px;
+      text-align: center;
+      color: var(--color-foreground-subtle, #888);
+    }
+    .zcodepro-pm-pop .zcodepro-pm-foot {
+      flex: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 8px;
+      border-top: 1px solid var(--color-border, rgba(0, 0, 0, 0.08));
+    }
+    .zcodepro-pm-pop .zcodepro-pm-note {
+      color: var(--color-foreground-subtle, #888);
+      font-size: 12px;
+    }
+    .zcodepro-pm-pop .zcodepro-pm-refresh { flex: none; }
+    /* 获取失败的提示：官方那一行是两列网格，这条独占下一行 */
+    .zcodepro-pm-error {
+      grid-column: 1 / -1;
+      margin-top: 6px;
+      color: var(--color-destructive, #ef4444);
+      font-size: 13px;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
     /* 划词翻译面板：fixed 浮层（右键菜单同级的最高层），配色全走主题变量 */
     .zcodepro-translate-panel {
       position: fixed;
