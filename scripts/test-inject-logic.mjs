@@ -362,6 +362,10 @@ const acPermanentCodesSrc = extractBinding(acSrc, 'PERMANENT_CODES', acMask);
 assert(!!acPermanentCodesSrc, '截取 auto-continue.js PERMANENT_CODES 成功');
 const acIsPermanentCodeSrc = extractBinding(acSrc, 'isPermanentCode', acMask);
 assert(!!acIsPermanentCodeSrc, '截取 auto-continue.js isPermanentCode 成功');
+const acPermanentStatusSrc = extractBinding(acSrc, 'PERMANENT_STATUS', acMask);
+assert(!!acPermanentStatusSrc, '截取 auto-continue.js PERMANENT_STATUS 成功');
+const acIsPermanentStatusSrc = extractBinding(acSrc, 'isPermanentStatus', acMask);
+assert(!!acIsPermanentStatusSrc, '截取 auto-continue.js isPermanentStatus 成功');
 const acDelayForSrc = extractBinding(acSrc, 'delayFor', acMask);
 assert(!!acDelayForSrc, '截取 auto-continue.js delayFor 成功');
 const acRhythmOfSrc = extractBinding(acSrc, 'rhythmOf', acMask);
@@ -977,8 +981,9 @@ run('auto-continue 错误识别', () => {
   try {
     f = new Function(
       acDefaultsSrc + '\n' + acCompileSrc + '\n' + acIsPermanentSrc + '\n'
-      + acIsCancelledSrc + '\n' + acPermanentCodesSrc + '\n' + acIsPermanentCodeSrc
-      + '\nreturn { isPermanent, isCancelled, isPermanentCode, DEFAULTS };'
+      + acIsCancelledSrc + '\n' + acPermanentCodesSrc + '\n' + acIsPermanentCodeSrc + '\n'
+      + acPermanentStatusSrc + '\n' + acIsPermanentStatusSrc
+      + '\nreturn { isPermanent, isCancelled, isPermanentCode, isPermanentStatus, DEFAULTS };'
     )();
   } catch (err) {
     assert(false, '装配 auto-continue 错误识别失败: ' + (err && err.message));
@@ -1001,6 +1006,11 @@ run('auto-continue 错误识别', () => {
   assert(f.isPermanentCode('model_config_missing') && f.isPermanentCode('zcode.error.ZCODE_RUNTIME_MODEL_UNAVAILABLE'), '模型配置缺失/运行时不可用错误码');
   assert(f.isPermanentCode('ZCODE_BIGMODEL_TEAM_PLAN_MEMBER_REQUIRED'), '团队计划成员错误码');
   assert(f.isPermanentCode('providerBusiness.3002') === false && f.isPermanentCode('') === false, '临时错误码不误判');
+  // 状态码：401/402/403 是重试也不会好的（认证、欠费、没权限），429 和空值不是
+  assert(f.isPermanentStatus(401) && f.isPermanentStatus(402) && f.isPermanentStatus(403), '状态码 401/402/403 判为永久错误');
+  assert(f.isPermanentStatus('402'), '字符串形式的状态码也认');
+  assert(f.isPermanentStatus(429) === false && f.isPermanentStatus(500) === false && f.isPermanentStatus(0) === false && f.isPermanentStatus(undefined) === false,
+    '429 / 5xx / 没带状态码都不判永久');
 });
 
 run('auto-continue 继续延迟', () => {
@@ -1038,10 +1048,10 @@ run('auto-continue 继续延迟', () => {
 
 // 回归：turn.failed 的条目必须在 turn.completed 时消失。曾经只增不删，一个会话只要
 // 历史上失败过一次，之后跑到天亮都被当成「还没续上」：既弹假卡片，又往已经恢复的
-// 会话里多插一次续接（2026-12-04 实测：07:46 失败、3 毫秒后重开、11 小时后仍被当待救）
-// 续接决策：把真实的 attemptContinue 抽出来，配上假 DOM / 假 rpc / 假状态，
+// 会话里多插一次继续（2026-12-04 实测：07:46 失败、3 毫秒后重开、11 小时后仍被当待救）
+// 继续决策：把真实的 attemptContinue 抽出来，配上假 DOM / 假 rpc / 假状态，
 // 覆盖「发不发、发几次、什么时候到上限」这几条规则
-run('auto-continue 续接决策', async () => {
+run('auto-continue 继续决策', async () => {
   const src = readSrc('../src/inject/features/auto-continue.js');
   const mask = makeMask(src);
   const parts = {};
@@ -1051,11 +1061,11 @@ run('auto-continue 续接决策', async () => {
     parts[name] = extractBinding(src, name, mask);
   }
   const missing = Object.keys(parts).filter((k) => !parts[k]);
-  if (missing.length) { assert(false, '截取续接决策相关函数失败: ' + missing.join(',')); return; }
+  if (missing.length) { assert(false, '截取继续决策相关函数失败: ' + missing.join(',')); return; }
   const selOf = (name) => /'([^']+)'/.exec(parts[name])[1];
   const SEL = { stop: selOf('STOP_SEL'), input: selOf('INPUT_SEL'), send: selOf('SEND_SEL'), row: selOf('ROW_SEL') };
 
-  // 假页面（窗口内续接用）：输入框、发送按钮、停止按钮、会话行。写入和点击都记在 env 里，
+  // 假页面（窗口内继续用）：输入框、发送按钮、停止按钮、会话行。写入和点击都记在 env 里，
   // 点击不会真的发消息。composer：输入框里已有的文字；sendDisabled：发送按钮一直不可点；
   // failFill：怎么写都写不进去；trailing：横幅还在会话收尾处；tail：收尾之后多出来的那一行
   const mkPage = (opts = {}) => {
@@ -1109,7 +1119,7 @@ run('auto-continue 续接决策', async () => {
 
   const SID = 'sess_target';
   // verify：核对结果的替身；sendOk / sendErr：/ac-continue 的应答；inPage：宿主状态里
-  // “只能在窗口里续接”的会话；page：假页面的初始状态；config：续接配置里要改的几项
+  // “只能在窗口里继续”的会话；page：假页面的初始状态；config：继续配置里要改的几项
   const mkRun = ({ sessions = {}, stamps = [], sendOk = true, verify = 'unknown', sendErr = { ok: false, code: 'x', error: 'boom' }, inPage = [], unlimited = [], page = {}, config = {} } = {}) => {
     const pg = mkPage(page);
     let active = SID;
@@ -1171,7 +1181,7 @@ run('auto-continue 续接决策', async () => {
       (r) => (r && r.error) || '',
       () => active,
       hooks,
-      () => ({ acCardPartSep: '；', acNoTurnReason: 'NO-TURN-REASON', acInPageReason: 'IN-PAGE-REASON', acInPageSendFailed: 'IN-PAGE-SEND-FAILED', acInPageNoTurnReason: 'IN-PAGE-NO-TURN' }),
+      () => ({ acCardPartSep: '；', acInPageReason: 'IN-PAGE-REASON', acInPageSendFailed: 'IN-PAGE-SEND-FAILED' }),
       pg.getSelection,
       pg.InputEvent,
       SEL.stop, SEL.input, SEL.send, SEL.row,
@@ -1191,8 +1201,8 @@ run('auto-continue 续接决策', async () => {
   {
     const { attemptContinue, env } = mkRun({});
     const r = await attemptContinue({ sessionId: SID, kind: 'banner', failedAt, text: '继续', el });
-    assert(r === 'sent', '首次失败发一次续接（实际 ' + r + '）');
-    assert(env.sent.length === 1 && env.sent[0].sessionId === SID, '续接请求带对会话');
+    assert(r === 'sent', '首次失败发一次继续（实际 ' + r + '）');
+    assert(env.sent.length === 1 && env.sent[0].sessionId === SID, '继续请求带对会话');
     assert(env.states.some((b) => b.op === 'record-send' && b.kind === 'failure'), '发送后记 failure 计数');
     assert(env.logs.length === 1 && /sent/.test(env.logs[0].result), '写了一条 sent 记录');
     assert(el.dataset.zcodeproAc === '1', '元素标记为已处理');
@@ -1252,7 +1262,7 @@ run('auto-continue 续接决策', async () => {
     const r = await attemptContinue({ sessionId: SID, kind: 'banner', failedAt, text: '继续', el: el3, bannerText: '模型繁忙', failedAgeSec: 37 });
     assert(r === 'send-failed', '宿主拒绝返回 send-failed（实际 ' + r + '）');
     assert(env.sent.length === 0, '拒绝时没有发送');
-    // 行为变更（2026-12-05）：宿主拒绝续接也要计入失败。原来不计数，导致
+    // 行为变更（2026-12-05）：宿主拒绝继续也要计入失败。原来不计数，导致
     // 账号型供应商这类必然失败的会话被无限重试。上限到了就停，交还用户。
     assert(env.states.some((b) => b.op === 'record-send'), '宿主拒绝也计入失败（避免无限重试）');
     assert(env.logs.some((l) => /error:/.test(l.result)), '记录里写明 error');
@@ -1271,11 +1281,11 @@ run('auto-continue 续接决策', async () => {
     assert(r === 'send-failed' && queue().length === 0 && !rejected().includes(SID), '宿主没带错误码时不弹卡片、不停止重发（实际 queue=' + queue().length + '）');
   }
 
-  // 7c) 截断续接被拒：只记日志，不弹卡片（用户正看着这个会话的回答）
+  // 7c) 截断继续被拒：只记日志，不弹卡片（用户正看着这个会话的回答）
   {
     const { attemptContinue, queue, rejected } = mkRun({ sendOk: false });
     const r = await attemptContinue({ sessionId: SID, kind: 'truncation', failedAt: '', text: '续写', el: { isConnected: true, dataset: {} } });
-    assert(r === 'send-failed' && queue().length === 0 && !rejected().includes(SID), '截断续接被拒不弹卡片');
+    assert(r === 'send-failed' && queue().length === 0 && !rejected().includes(SID), '截断继续被拒不弹卡片');
   }
 
   // 7d) 发出去了但会话没跑回合：补记一次失败，并弹卡片
@@ -1287,8 +1297,8 @@ run('auto-continue 续接决策', async () => {
     assert(env.states.some((b) => b.op === 'record-send' && b.failedAt === ''), '没跑回合时补记一次失败（计数上涨）');
     assert(env.logs.some((l) => /no-turn:/.test(l.result)), '记录里写明 no-turn');
     const q = queue();
-    assert(q.length === 1 && q[0].sticky === true && q[0].failedMsg === '模型繁忙；NO-TURN-REASON',
-      '没跑回合：弹一张卡片，写明横幅正文和原因（实际 ' + JSON.stringify(q.map((x) => x.failedMsg)) + '）');
+    assert(q.length === 1 && q[0].sticky === true && q[0].failedMsg === '模型繁忙',
+      '没跑回合：弹一张卡片，说明里只放错误原文（标题已经说清没接上，实际 ' + JSON.stringify(q.map((x) => x.failedMsg)) + '）');
     assert(env.hooks.shown.length === 1 && rejected().includes(SID), '卡片当场请求显示，会话记为“不再自动重发”');
   }
 
@@ -1301,7 +1311,7 @@ run('auto-continue 续接决策', async () => {
       '会话起了新回合：不补记失败、不弹卡片');
   }
 
-  // 7f) 等待期间另一条路（卡死看门狗）已经续接过并被宿主拒绝：不再发第二次、不弹第二张卡
+  // 7f) 等待期间另一条路（卡死看门狗）已经继续过并被宿主拒绝：不再发第二次、不弹第二张卡
   {
     const { attemptContinue, env, queue, rejected, rejectedSet } = mkRun({ sendOk: false });
     rejectedSet.add(SID);
@@ -1327,12 +1337,12 @@ run('auto-continue 续接决策', async () => {
     assert(env.sent.length === 0, '没有发送');
   }
 
-  // 10) Start Plan 会话（只能在窗口里续接）、繁忙：在当前打开的会话里发，不请求无头续接
+  // 10) Start Plan 会话（只能在窗口里继续）、繁忙：在当前打开的会话里发，不请求无头继续
   {
     const run = mkRun({ inPage: [SID] });
     const r = await inPageCall(run);
-    assert(r === 'sent', '窗口内续接返回 sent（实际 ' + r + '）');
-    assert(run.env.sent.length === 0, '没有请求宿主的无头续接');
+    assert(r === 'sent', '窗口内继续返回 sent（实际 ' + r + '）');
+    assert(run.env.sent.length === 0, '没有请求宿主的无头继续');
     assert(run.pg.env.commands.join(',') === 'delete,insertText' && run.pg.state.text === '' && run.pg.env.clicks.length === 1 && run.pg.env.clicks[0] === '继续',
       '输入框先清空再写入“继续”，点发送（实际 commands=' + run.pg.env.commands.join(',') + ' clicks=' + JSON.stringify(run.pg.env.clicks) + '）');
     assert(run.env.states.some((b) => b.op === 'record-send' && b.kind === 'failure' && b.failedAt === failedAt), '记一次失败计数，带上这次失败的时间');
@@ -1348,7 +1358,7 @@ run('auto-continue 续接决策', async () => {
     const stamps = Array.from({ length: 20 }, (_, i) => i);
     const run = mkRun({ inPage: [SID], stamps, sessions: { [SID]: { failures: 9, truncations: 0 } }, config: { custom: { startSec: 30, factor: 2 } } });
     const r = await inPageCall(run);
-    assert(r === 'sent' && run.pg.env.clicks.length === 1, 'Start Plan 的“繁忙”失败：连续失败次数和一小时总量都到了上限也照样续接（实际 ' + r + '）');
+    assert(r === 'sent' && run.pg.env.clicks.length === 1, 'Start Plan 的“繁忙”失败：连续失败次数和一小时总量都到了上限也照样继续（实际 ' + r + '）');
     assert(run.env.hooks.slept.join(',') === '30000', '每次只等所选节奏档的起步时间 30 秒（实际 ' + run.env.hooks.slept.join(',') + '）');
     assert(run.env.states.filter((b) => b.op === 'record-send').length === 1, '照常记一次计数');
   }
@@ -1363,7 +1373,7 @@ run('auto-continue 续接决策', async () => {
   {
     const run = mkRun({ inPage: [SID], sessions: { [SID]: { failures: 1, truncations: 0 } }, config: { custom: { startSec: 30, factor: 2 } } });
     const r = await inPageCall(run, { bannerText: '出错了', loggedMsg: '网络错误' });
-    assert(r === 'sent' && run.pg.env.clicks.length === 1, '不是繁忙的失败：没到上限时照常在窗口里续接（实际 ' + r + '）');
+    assert(r === 'sent' && run.pg.env.clicks.length === 1, '不是繁忙的失败：没到上限时照常在窗口里继续（实际 ' + r + '）');
     assert(run.env.hooks.slept.join(',') === '60000', '等待时间按连续失败次数退避：第 2 次 = 起步 30 秒 × 2（实际 ' + run.env.hooks.slept.join(',') + '）');
   }
   {
@@ -1380,11 +1390,11 @@ run('auto-continue 续接决策', async () => {
     assert(r === 'sent' && run.pg.env.clicks.length === 1 && run.env.sent.length === 0, '失败清单带 inPage 标志：走窗口内发送（实际 ' + r + '）');
   }
 
-  // 14) 宿主状态和失败清单都没带标志：/ac-continue 回绝并说明只能在窗口里续接，当场改在窗口里发
+  // 14) 宿主状态和失败清单都没带标志：/ac-continue 回绝并说明只能在窗口里继续，当场改在窗口里发
   {
-    const run = mkRun({ sendOk: false, sendErr: { ok: false, code: 'ac-provider-unsupported', error: '这个会话用的是 Start Plan，另起的续接进程里没有它的登录信息，只能在这个会话的窗口里发送“继续”。', inPage: true } });
+    const run = mkRun({ sendOk: false, sendErr: { ok: false, code: 'ac-provider-unsupported', error: '这个会话用的是 Start Plan，另起的继续进程里没有它的登录信息，只能在这个会话的窗口里发送“继续”。', inPage: true } });
     const r = await inPageCall(run);
-    assert(r === 'sent' && run.pg.env.clicks.length === 1, '宿主拒绝无头续接并带 inPage：当场改在窗口里发（实际 ' + r + '）');
+    assert(r === 'sent' && run.pg.env.clicks.length === 1, '宿主拒绝无头继续并带 inPage：当场改在窗口里发（实际 ' + r + '）');
     assert(run.env.states.filter((b) => b.op === 'record-send').length === 1, '只记一次计数');
     assert(run.env.logs.length === 1 && run.env.logs[0].path === 'in-page' && /sent/.test(run.env.logs[0].result), '不记宿主拒绝，记录写的是窗口内发送');
     assert(run.queue().length === 0 && !run.rejected().includes(SID), '不弹卡片、不记为“不再自动重发”');
@@ -1432,7 +1442,7 @@ run('auto-continue 续接决策', async () => {
     assert(q.length === 1 && q[0].inPage === true && q[0].failedMsg === BUSY + '；IN-PAGE-SEND-FAILED', '弹一张带窗口内标志的卡片（实际 ' + JSON.stringify(q.map((x) => x.failedMsg)) + '）');
   }
 
-  // 19) 等待期间用户切走了（会话不在窗口里）：不发送、不计数，弹“只能在窗口里续接”的卡片
+  // 19) 等待期间用户切走了（会话不在窗口里）：不发送、不计数，弹“只能在窗口里继续”的卡片
   {
     const run = mkRun({ inPage: [SID] });
     run.env.hooks.onSleep = async () => { run.env.setActive('sess_other'); };
@@ -1446,7 +1456,7 @@ run('auto-continue 续接决策', async () => {
     assert(run.pg.banner.dataset.zcodeproAc === undefined, '软结果：横幅不做标记（由调用方决定）');
   }
 
-  // 19b) 等输入框换过来的这一不到一秒里用户切走了：同样不发送、不计数，弹“只能在窗口里续接”的卡片
+  // 19b) 等输入框换过来的这一不到一秒里用户切走了：同样不发送、不计数，弹“只能在窗口里继续”的卡片
   {
     const run = mkRun({ inPage: [SID] });
     run.env.hooks.onSettle = async () => { run.env.setActive('sess_other'); };
@@ -1465,7 +1475,7 @@ run('auto-continue 续接决策', async () => {
     assert(r === 'stale' && run.pg.env.clicks.length === 0 && run.env.states.length === 0 && run.env.logs.length === 0, '横幅不再是会话收尾处：不发、不计数、不写记录（实际 ' + r + '）');
   }
 
-  // 21) 等待期间卡死看门狗那条路已经把这次失败续接出去了：不再发第二遍
+  // 21) 等待期间卡死看门狗那条路已经把这次失败后继续出去了：不再发第二遍
   {
     const run = mkRun({ inPage: [SID] });
     run.env.hooks.onSleep = async () => { run.env.sessions[SID] = { failures: 1, truncations: 0, sentFor: failedAt }; };
@@ -1482,7 +1492,7 @@ run('auto-continue 续接决策', async () => {
     assert(run.env.states.filter((b) => b.op === 'record-send').map((b) => b.failedAt).join('|') === failedAt + '|', '发出后记一次（带失败时间），没看到回合再补记一次（不带）');
     assert(run.env.logs.some((l) => l.path === 'in-page' && /^no-turn:/.test(l.result)), '记录写明没看到回合');
     const q = run.queue();
-    assert(q.length === 1 && q[0].inPage === true && q[0].failedMsg === BUSY + '；IN-PAGE-NO-TURN' && run.rejected().includes(SID), '弹一张带窗口内标志的卡片，会话记为不再自动重发');
+    assert(q.length === 1 && q[0].inPage === true && q[0].failedMsg === BUSY && run.rejected().includes(SID), '弹一张带窗口内标志的卡片，说明里只放错误原文，会话记为不再自动重发');
   }
 
   // 23) 截断续写：Start Plan 会话同样在窗口里发，额度照旧
@@ -1497,7 +1507,7 @@ run('auto-continue 续接决策', async () => {
   {
     const run = mkRun({ inPage: [SID], sessions: { [SID]: { failures: 0, truncations: 3 } } });
     const r = await run.attemptContinue({ sessionId: SID, kind: 'truncation', failedAt: '', text: '请把剩下的写完', el: run.pg.row });
-    assert(r === 'cap' && run.pg.env.clicks.length === 0, '窗口内续接的截断额度一样是 3 次（实际 ' + r + '）');
+    assert(r === 'cap' && run.pg.env.clicks.length === 0, '窗口内继续的截断额度一样是 3 次（实际 ' + r + '）');
   }
   // 等待期间会话里有了新内容，原来那一行不再是收尾：这次作废
   {
@@ -1519,12 +1529,12 @@ run('auto-continue 续接决策', async () => {
     assert(r2 === 'sent' && run.pg.env.clicks.length === 1, '用户切到这个会话后：接着在窗口里发（实际 ' + r2 + '）');
     assert(run.queue().length === 0 && run.env.hooks.closed === 1 && !run.rejected().includes(SID) && !run.away().includes(SID), '发送成功后卡片撤掉、限制解除（实际 queue=' + run.queue().length + ' closed=' + run.env.hooks.closed + '）');
   }
-  // 对照：不能在窗口里续接的会话被宿主拒绝过，就不一样——卡片还在时不再发（7f 已测）
+  // 对照：不能在窗口里继续的会话被宿主拒绝过，就不一样——卡片还在时不再发（7f 已测）
   {
     const run = mkRun({ sendOk: false });
     run.rejectedSet.add(SID);
     const r = await inPageCall(run);
-    assert(r === 'rejected' && run.pg.env.clicks.length === 0 && run.queue().length === 0, '无头续接的会话被拒绝过：仍然不再发（实际 ' + r + '）');
+    assert(r === 'rejected' && run.pg.env.clicks.length === 0 && run.queue().length === 0, '无头继续的会话被拒绝过：仍然不再发（实际 ' + r + '）');
   }
 
   // 25) “繁忙”的判定：官方横幅的十种界面语言（供应商业务码 3009）和日志里记的原因都算；
@@ -1557,20 +1567,20 @@ run('auto-continue 续接决策', async () => {
 });
 
 // 横幅扫描（tick，2 秒一轮）：每张横幅向宿主要一次失败清单，取失败时间、日志里的失败
-// 原因和“只能在窗口里续接”的标志（Start Plan 会话第一次失败时宿主状态里还没有它，
+// 原因和“只能在窗口里继续”的标志（Start Plan 会话第一次失败时宿主状态里还没有它，
 // 只能从清单上拿）。窗口内发送没发成、后面的扫描接着处理同一张横幅时，这些信息要还在
 run('auto-continue 横幅扫描：失败清单的信息一张横幅只查一次', async () => {
   const src = readSrc('../src/inject/features/auto-continue.js');
   const mask = makeMask(src);
   const parts = {};
-  for (const name of ['BANNER_SEL', 'STOP_SEL', 'INPUT_SEL', 'PERMANENT_CODES', 'DEFAULTS', 'compile', 'isPermanent', 'isCancelled', 'isPermanentCode', 'permanentShown', 'permanentNotedAt', 'notePermanentHandled', 'isPermanentHandled', 'trailingBanner', 'fetchState', 'logEntry', 'bannerInfo', 'draftNoted', 'tick']) {
+  for (const name of ['BANNER_SEL', 'STOP_SEL', 'INPUT_SEL', 'PERMANENT_CODES', 'PERMANENT_STATUS', 'DEFAULTS', 'compile', 'isPermanent', 'isCancelled', 'isPermanentCode', 'isPermanentStatus', 'permanentShown', 'permanentNotedAt', 'notePermanentHandled', 'isPermanentHandled', 'ackedFailures', 'ackKey', 'trailingBanner', 'fetchState', 'logEntry', 'bannerInfo', 'draftNoted', 'tick']) {
     parts[name] = extractBinding(src, name, mask);
   }
   const missing = Object.keys(parts).filter((k) => !parts[k]);
   if (missing.length) { assert(false, '截取横幅扫描相关函数失败: ' + missing.join(',')); return; }
 
-  // stuckOk：宿主的失败清单拿不拿得到；results：续接决策每次的返回（只用一个时每次都返回它）；
-  // stateInPage：宿主状态里“只能在窗口里续接”的会话清单；stateOk：宿主状态拿不拿得到
+  // stuckOk：宿主的失败清单拿不拿得到；results：继续决策每次的返回（只用一个时每次都返回它）；
+  // stateInPage：宿主状态里“只能在窗口里继续”的会话清单；stateOk：宿主状态拿不拿得到
   const mk = ({ failed = null, stuckOk = true, results = [], stateInPage = [], stateOk = true } = {}) => {
     const env = { stuckCalls: 0, stateCalls: 0, attempts: [], logs: [] };
     const banners = [];
@@ -1589,10 +1599,11 @@ run('auto-continue 横幅扫描：失败清单的信息一张横幅只查一次'
     const fns = new Function(
       'document', 'rpc', 'activeSessionId', 'continueTextFor', 'attemptContinue',
       ['let inflight = false;', 'const rescueUntil = 0;',
-        parts.BANNER_SEL, parts.STOP_SEL, parts.INPUT_SEL, parts.PERMANENT_CODES, parts.DEFAULTS,
-        parts.compile, parts.isPermanent, parts.isCancelled, parts.isPermanentCode,
+        parts.BANNER_SEL, parts.STOP_SEL, parts.INPUT_SEL, parts.PERMANENT_CODES, parts.PERMANENT_STATUS, parts.DEFAULTS,
+        parts.compile, parts.isPermanent, parts.isCancelled, parts.isPermanentCode, parts.isPermanentStatus,
         // 永久性错误“已经报过”的记录：横幅判掉时写，看门狗据此不再弹重复的卡
         parts.permanentShown, parts.permanentNotedAt, parts.notePermanentHandled, parts.isPermanentHandled,
+        parts.ackedFailures, parts.ackKey,
         // 配置：只用到开关和永久性错误关键词（代码里的默认表）
         'async function getConfig() { return { enabled: true, permanentPatterns: DEFAULTS.permanentPatterns }; }',
         parts.trailingBanner, parts.fetchState, parts.logEntry, parts.bannerInfo, parts.draftNoted, parts.tick,
@@ -1613,7 +1624,7 @@ run('auto-continue 横幅扫描：失败清单的信息一张横幅只查一次'
       },
       () => 'sess_target',
       () => '继续',
-      // 续接决策的替身：只记下每次调用带过来的参数
+      // 继续决策的替身：只记下每次调用带过来的参数
       async (args) => { env.attempts.push({ ...args }); return results.length > 1 ? results.shift() : results[0]; },
     );
     env.addBanner = (text, code = '') => {
@@ -1628,27 +1639,27 @@ run('auto-continue 横幅扫描：失败清单的信息一张横幅只查一次'
   // 宿主失败清单里的那一条（/ac-stuck 的 failed 条目，带 inPage 标志）
   const F = { sessionId: SID, failedAt: '2026-12-05T07:07:46.382Z', message: '模型繁忙，请稍后重试或切换模型。', ageSec: 12, quietSec: 12, inPage: true };
 
-  // 1) 失败清单带着窗口内标志：交给续接决策时标志、失败时间、日志原因、失败距今的时间都带过去
+  // 1) 失败清单带着窗口内标志：交给继续决策时标志、失败时间、日志原因、失败距今的时间都带过去
   let h = mk({ failed: F, results: ['sent'] });
   let b = h.env.addBanner(BUSY, 'providerBusiness.3009');
   await h.fns.tick();
   const a = h.env.attempts[0];
   assert(h.env.attempts.length === 1 && a.inPageHint === true && a.failedAt === F.failedAt && a.loggedMsg === F.message && a.failedAgeSec === 12
     && a.bannerText === BUSY && a.kind === 'banner' && a.text === '继续' && a.sessionId === SID,
-    '失败清单的标志、失败时间、日志原因原样交给续接决策（实际 ' + JSON.stringify(h.env.attempts.map((x) => [x.inPageHint, x.failedAt, x.loggedMsg, x.failedAgeSec])) + '）');
-  assert(h.env.stuckCalls === 1 && b.dataset.zcodeproAc === 'pending' && !h.fns.busy(), '查了一次失败清单；扫描只打“处理中”标记，发没发成由续接决策自己标记（实际 ' + b.dataset.zcodeproAc + '）');
-  // 续接决策发成功后会把横幅标成已处理：之后的扫描不再碰它
+    '失败清单的标志、失败时间、日志原因原样交给继续决策（实际 ' + JSON.stringify(h.env.attempts.map((x) => [x.inPageHint, x.failedAt, x.loggedMsg, x.failedAgeSec])) + '）');
+  assert(h.env.stuckCalls === 1 && b.dataset.zcodeproAc === 'pending' && !h.fns.busy(), '查了一次失败清单；扫描只打“处理中”标记，发没发成由继续决策自己标记（实际 ' + b.dataset.zcodeproAc + '）');
+  // 继续决策发成功后会把横幅标成已处理：之后的扫描不再碰它
   b.dataset.zcodeproAc = '1';
   await h.fns.tick();
-  assert(h.env.attempts.length === 1, '横幅标成已处理之后不再进续接决策');
+  assert(h.env.attempts.length === 1, '横幅标成已处理之后不再进继续决策');
 
-  // 2) 失败清单没拿到（宿主没响应）：这次照常续接、不带标志，并且不缓存，下一轮再查
+  // 2) 失败清单没拿到（宿主没响应）：这次照常继续、不带标志，并且不缓存，下一轮再查
   h = mk({ stuckOk: false, results: ['sent'] });
   const b2 = h.env.addBanner(BUSY, 'providerBusiness.3009');
   await h.fns.tick();
   assert(h.env.attempts.length === 1 && h.env.attempts[0].inPageHint === false && h.env.attempts[0].failedAt === '' && h.env.attempts[0].loggedMsg === '',
-    '失败清单拿不到时照常续接、不带标志');
-  // 续接决策发成功后会把横幅标成已处理；这里撤掉标记，模拟下一轮又遇到一张没处理完的横幅
+    '失败清单拿不到时照常继续、不带标志');
+  // 继续决策发成功后会把横幅标成已处理；这里撤掉标记，模拟下一轮又遇到一张没处理完的横幅
   delete b2.dataset.zcodeproAc;
   await h.fns.tick();
   assert(h.env.attempts.length === 2 && h.env.stuckCalls === 2 && h.env.attempts.every((x) => x.inPageHint === false && x.failedAt === ''),
@@ -1659,7 +1670,7 @@ run('auto-continue 横幅扫描：失败清单的信息一张横幅只查一次'
   h = mk({ failed: F, results: ['soft', 'soft', 'sent'] });
   const b3 = h.env.addBanner(BUSY, 'providerBusiness.3009');
   await h.fns.tick();
-  assert(b3.dataset.zcodeproAc === undefined, '“没发成但不赖续接”的结果：横幅不做标记，后面的扫描接着处理');
+  assert(b3.dataset.zcodeproAc === undefined, '“没发成但不赖继续”的结果：横幅不做标记，后面的扫描接着处理');
   await h.fns.tick();
   await h.fns.tick();
   assert(h.env.stuckCalls === 1, '同一张横幅只向宿主查一次失败清单（实际 ' + h.env.stuckCalls + ' 次）');
@@ -1674,13 +1685,13 @@ run('auto-continue 横幅扫描：失败清单的信息一张横幅只查一次'
     await h.fns.tick();
     assert(b4.dataset.zcodeproAc === 'skip', '结果 ' + res + '：横幅标记为跳过（实际 ' + b4.dataset.zcodeproAc + '）');
   }
-  // 发送没成功（输入框写不进去）：横幅的标记由续接决策写，扫描这里不动
+  // 发送没成功（输入框写不进去）：横幅的标记由继续决策写，扫描这里不动
   h = mk({ results: ['send-failed'] });
   const b5 = h.env.addBanner(BUSY, 'providerBusiness.3009');
   await h.fns.tick();
-  assert(b5.dataset.zcodeproAc === 'pending', '结果 send-failed：扫描不另做标记（续接决策自己标成 fail）');
+  assert(b5.dataset.zcodeproAc === 'pending', '结果 send-failed：扫描不另做标记（继续决策自己标成 fail）');
 
-  // 5) 永久性错误码、日志里的永久性错误：跳过，不进续接决策
+  // 5) 永久性错误码、日志里的永久性错误：跳过，不进继续决策
   h = mk({ failed: { ...F, message: 'Insufficient balance' }, results: ['sent'] });
   const b6 = h.env.addBanner(BUSY, 'providerBusiness.1005');
   await h.fns.tick();
@@ -1690,35 +1701,35 @@ run('auto-continue 横幅扫描：失败清单的信息一张横幅只查一次'
   await h.fns.tick();
   assert(b7.dataset.zcodeproAc === 'skip' && h.env.attempts.length === 0 && h.env.stuckCalls === 1, '日志里是永久性错误（余额不足）：跳过');
 
-  // 6) 输入框里有草稿：不进续接决策，写一条跳过的记录
+  // 6) 输入框里有草稿：不进继续决策，写一条跳过的记录
   h = mk({ failed: F, results: ['sent'] });
   h.env.composer = '写到一半';
   h.env.addBanner(BUSY, 'providerBusiness.3009');
   await h.fns.tick();
   assert(h.env.attempts.length === 0 && h.env.logs.some((l) => /skip: 输入框里有草稿/.test(l.result)), '输入框里有草稿：不打扰，记一条跳过（实际 attempts=' + h.env.attempts.length + ' logs=' + JSON.stringify(h.env.logs.map((l) => l.result)) + '）');
-  // 这条记录标的是会话续接时会走的那条路：失败清单带着窗口内标志（Start Plan）的会话标“窗口内”
+  // 这条记录标的是会话继续时会走的那条路：失败清单带着窗口内标志（Start Plan）的会话标“窗口内”
   const draftRec = h.env.logs.find((l) => /skip: 输入框里有草稿/.test(l.result));
   assert(draftRec && draftRec.path === 'in-page' && draftRec.kind === 'failure' && draftRec.sessionId === SID,
     'Start Plan 会话的草稿跳过记录标“窗口内”（实际 ' + JSON.stringify(draftRec) + '）');
   assert(h.env.stateCalls === 0, '失败清单已经带着窗口内标志：不用再问宿主状态（实际问了 ' + h.env.stateCalls + ' 次）');
-  // 同一张横幅每 2 秒扫一次：草稿一直在，记录只写一条（记录只留最近 200 条，设置页只显示最近 20 条）
+  // 同一张横幅每 2 秒扫一次：草稿一直在，记录只写一条（记录只留最近 200 条，设置页分页显示）
   await h.fns.tick();
   await h.fns.tick();
   assert(h.env.attempts.length === 0 && h.env.logs.filter((l) => /skip: 输入框里有草稿/.test(l.result)).length === 1,
     '草稿一直在：同一张横幅扫描三轮只记一条（实际 ' + h.env.logs.filter((l) => /skip: 输入框里有草稿/.test(l.result)).length + ' 条）');
-  // 用户把草稿清掉：下一轮照常进续接决策（记过一条不影响后面的发送）
+  // 用户把草稿清掉：下一轮照常进继续决策（记过一条不影响后面的发送）
   h.env.composer = '';
   await h.fns.tick();
-  assert(h.env.attempts.length === 1, '草稿清掉之后：下一轮进续接决策（实际 attempts=' + h.env.attempts.length + '）');
+  assert(h.env.attempts.length === 1, '草稿清掉之后：下一轮进继续决策（实际 attempts=' + h.env.attempts.length + '）');
 
-  // 7) 只能在窗口里续接的会话，输入框里正好是上次没发出去的“继续”：和卡死看门狗、卡片两条路一样，
-  // 进续接决策重试发送（不再当成草稿），也不记跳过
+  // 7) 只能在窗口里继续的会话，输入框里正好是上次没发出去的“继续”：和卡死看门狗、卡片两条路一样，
+  // 进继续决策重试发送（不再当成草稿），也不记跳过
   h = mk({ failed: F, results: ['sent'] });
   h.env.composer = '继续';
   h.env.addBanner(BUSY, 'providerBusiness.3009');
   await h.fns.tick();
   assert(h.env.attempts.length === 1 && h.env.attempts[0].inPageHint === true,
-    'Start Plan 会话的输入框里正好是“继续”：进续接决策，重试发送（实际 attempts=' + h.env.attempts.length + '）');
+    'Start Plan 会话的输入框里正好是“继续”：进继续决策，重试发送（实际 attempts=' + h.env.attempts.length + '）');
   assert(!h.env.logs.some((l) => /skip: 输入框里有草稿/.test(l.result)), '输入框里正好是“继续”：不记成草稿跳过');
   // 不是 Start Plan 的会话（失败清单里不带标志）：输入框里有“继续”也照旧不打扰——那可能是用户自己写好还没发的
   h = mk({ failed: { ...F, inPage: false }, results: ['sent'] });
@@ -1741,7 +1752,7 @@ run('auto-continue 横幅扫描：失败清单的信息一张横幅只查一次'
   h.env.composer = '继续';
   h.env.addBanner(BUSY, 'providerBusiness.3009');
   await h.fns.tick();
-  assert(h.env.attempts.length === 0, '不知道会话是不是只能在窗口里续接时：输入框里有“继续”也不发');
+  assert(h.env.attempts.length === 0, '不知道会话是不是只能在窗口里继续时：输入框里有“继续”也不发');
 
   // 8) 不在失败清单里的会话（失败早于宿主读的日志范围，或宿主没响应），清单带不来窗口内标志。
   // 宿主状态里记着它是 Start Plan 会话时，草稿跳过记录照样标“窗口内”；一张横幅只向宿主状态问一次
@@ -1767,11 +1778,11 @@ run('auto-continue 横幅扫描：失败清单的信息一张横幅只查一次'
   }
 });
 
-// Start Plan 会话不做无头续接：无头进程解析不到 Start Plan，启动后一个回合都不跑就退出
+// Start Plan 会话不做无头继续：无头进程解析不到 Start Plan，启动后一个回合都不跑就退出
 //（2026-12-05 sess_819916f3 实测）。宿主明确拒绝并带上 inPage 标志，在 /ac-state 和
-// /ac-stuck 里标出哪些会话只能在窗口里续接；注入层据此在会话窗口里发“继续”。
+// /ac-stuck 里标出哪些会话只能在窗口里继续；注入层据此在会话窗口里发“继续”。
 // 不往供应商配置里写东西，也不改会话的模型选择（上一次这么改，把会话的模型选择改坏了）
-run('auto-continue Start Plan 会话：宿主拒绝无头续接，并标明只能在窗口里续接', () => {
+run('auto-continue Start Plan 会话：宿主拒绝无头继续，并标明只能在窗口里继续', () => {
   const src = readSrc('../src/host/helper.mjs');
   const mask = makeMask(src);
   assert(/async function readSessionModelSelection/.test(src), '有读取会话模型选择的实现');
@@ -1779,7 +1790,7 @@ run('auto-continue Start Plan 会话：宿主拒绝无头续接，并标明只�
   const route = src.slice(start, src.indexOf("url.pathname === '/vision/providers'", start));
   assert(start > 0 && route.length > 0, '找到 /ac-continue 的处理代码');
   assert(/readSessionModelSelection\(sessionId\)/.test(route), '/ac-continue 里读了会话模型选择');
-  assert(/isInPageOnlyProvider\(sel\.providerId\)/.test(route), '/ac-continue 按会话当前选的供应商判定是不是只能在窗口里续接');
+  assert(/isInPageOnlyProvider\(sel\.providerId\)/.test(route), '/ac-continue 按会话当前选的供应商判定是不是只能在窗口里继续');
   const iReject = route.indexOf("code: 'ac-provider-unsupported'");
   const iSpawn = route.indexOf('spawn(process.execPath');
   assert(iReject > 0 && iSpawn > iReject, 'Start Plan 的拒绝在启动无头进程之前');
@@ -1799,10 +1810,10 @@ run('auto-continue Start Plan 会话：宿主拒绝无头续接，并标明只�
   if (fnSrc) {
     const isInPageOnly = new Function('return ' + fnSrc)();
     for (const id of ['account:bigmodel-start-plan', 'builtin:bigmodel-start-plan', 'account:zai-start-plan']) {
-      assert(isInPageOnly(id), id + ' 只能在窗口里续接');
+      assert(isInPageOnly(id), id + ' 只能在窗口里继续');
     }
     for (const id of ['builtin:bigmodel', 'account:bigmodel', '95e62afc-0000-4000-8000-000000000001', 'new-provider-3', '', undefined, null]) {
-      assert(!isInPageOnly(id), JSON.stringify(id) + ' 不属于只能在窗口里续接的');
+      assert(!isInPageOnly(id), JSON.stringify(id) + ' 不属于只能在窗口里继续的');
     }
   }
   // /ac-stuck 给每个失败会话标上 inPage：会话第一次失败时状态文件里还没有它，
@@ -1814,9 +1825,10 @@ run('auto-continue Start Plan 会话：宿主拒绝无头续接，并标明只�
     '/ac-stuck 给每个失败会话标上 inPage（按会话当前选的供应商）');
   assert(/json\(res, 200, \{ ok: true, tasks: r\.tasks, failed: r\.failed, completed: r\.completed, started: r\.started \}\)/.test(stuckRoute),
     '/ac-stuck 把带标志的失败清单原样返回');
-  // /ac-state 回两张清单：不限次数的、只能在窗口里续接的，都按会话当前选的供应商判定
-  assert(/json\(res, 200, \{ ok: true, sessions, stamps, unlimited: unlimitedSessions, inPage: inPageSessions \}\)/.test(src),
-    '/ac-state 的应答带 unlimited 和 inPage 两张清单');
+  // /ac-state 回两张清单：不限次数的、只能在窗口里继续的，都按会话当前选的供应商判定；
+  // 另外带回用户点过“知道了”的失败（acked），重载后据此不再弹同一张卡
+  assert(/json\(res, 200, \{ ok: true, sessions, stamps, unlimited: unlimitedSessions, inPage: inPageSessions, acked \}\)/.test(src),
+    '/ac-state 的应答带 unlimited 和 inPage 两张清单，以及已确认的失败清单');
   assert(/\{ unlimited: unlimitedSessions, inPage: inPageSessions \} = await readProviderSessions\(Object\.keys\(sessions\)\)/.test(src),
     '两张清单由 readProviderSessions 按有状态记录的会话逐个判定');
   // 镜像供应商、临时改写会话供应商的代码全部移除；这条路由里不再写任何配置文件
@@ -1825,11 +1837,11 @@ run('auto-continue Start Plan 会话：宿主拒绝无头续接，并标明只�
   assert(!/writeFileSync|copyFileSync|renameSync|\.prepare\(/.test(route), '/ac-continue 不写文件、不改会话库');
 });
 
-// 续接发出后 90 秒核对会话是不是真的跑起来了（真实 verifyContinue，等待换成立即返回）。
-// 2026-12-04 的日志：无头续接发出后 3 秒就有 turn.started，回合跑了 7 分多钟才完成。
+// 继续发出后 90 秒核对会话是不是真的跑起来了（真实 verifyContinue，等待换成立即返回）。
+// 2026-12-04 的日志：无头继续发出后 3 秒就有 turn.started，回合跑了 7 分多钟才完成。
 // 只看完成记录和失败时间，这种会被误判成“没跑起来”；没跑起来的判定现在会让卡片弹出、
 // 自动重发停止，必须判准
-run('auto-continue 续接生效核对', async () => {
+run('auto-continue 继续生效核对', async () => {
   const src = readSrc('../src/inject/features/auto-continue.js');
   const mask = makeMask(src);
   const wait = extractBinding(src, 'VERIFY_WAIT_MS', mask);
@@ -1858,13 +1870,13 @@ run('auto-continue 续接生效核对', async () => {
   v = await mk({ ...base, started: [{ sessionId: SID, startedAt: '2026-12-04T18:49:45.800Z' }] }).verify(SID, sentAt, failedAt);
   assert(v === 'started', '发出 3 秒后有 turn.started、回合还没结束：判为跑了回合（实际 ' + v + '）');
   v = await mk({ ...base, started: [{ sessionId: SID, startedAt: '2026-12-04T18:48:40.000Z' }] }).verify(SID, sentAt, failedAt);
-  assert(v === 'no-turn', '发出前一分钟的 turn.started 不算这次续接的回合（实际 ' + v + '）');
+  assert(v === 'no-turn', '发出前一分钟的 turn.started 不算这次继续的回合（实际 ' + v + '）');
   v = await mk({ ...base, started: [{ sessionId: 'sess_other', startedAt: '2026-12-04T18:49:45.800Z' }] }).verify(SID, sentAt, failedAt);
   assert(v === 'no-turn', '别的会话的 turn.started 不算（实际 ' + v + '）');
   v = await mk({ ...base, completed: [{ sessionId: SID, completedAt: '2026-12-04T18:57:10.000Z' }] }).verify(SID, sentAt, failedAt);
   assert(v === 'completed', '发出之后回合跑完：判为成功（实际 ' + v + '）');
   v = await mk({ ...base, failed: [{ ...base.failed[0], failedAt: '2026-12-04T18:49:50.000Z' }] }).verify(SID, sentAt, failedAt);
-  assert(v === 'refailed', '失败时间变了：续接跑了回合、只是又失败，交给下一轮扫描（实际 ' + v + '）');
+  assert(v === 'refailed', '失败时间变了：继续跑了回合、只是又失败，交给下一轮扫描（实际 ' + v + '）');
   v = await mk({ ...base, failed: [] }).verify(SID, sentAt, failedAt);
   assert(v === 'unknown', '会话不在失败清单里：判不出来，不补记失败（实际 ' + v + '）');
   // 旧版宿主没有 started 字段：退回只看完成记录和失败时间
@@ -2308,6 +2320,31 @@ run('showCornerCard 弹出/排队/关闭', () => {
   c.setDesc('');
   assert(c.descEl.style.display === 'none', '说明清空时隐藏说明元素');
   c.close();
+  // onClose：画出来过又被关掉时调一次；重复 close 不再调；排队中被取消的卡片没显示过，不调
+  let closedNotified = 0;
+  const d = env.fns.showCornerCard({ title: 'D', onClose: () => { closedNotified += 1; } });
+  d.close();
+  d.close();
+  assert(closedNotified === 1, 'onClose 在卡片关掉时调一次（重复 close 不再调，实际 ' + closedNotified + '）');
+  // descRich：加粗的段画成 <strong>，其余是纯文本；拼起来就是整句
+  const rich = env.fns.showCornerCard({
+    title: 'R',
+    descRich: [{ text: '任务“', bold: false }, { text: 'print 1', bold: true }, { text: '”失败：', bold: false }, { text: 'boom', bold: true }],
+  });
+  const strongs = rich.descEl.children.filter((c) => c.tagName === 'STRONG');
+  assert(strongs.length === 2 && strongs.map((c) => c.textContent).join('|') === 'print 1|boom', 'descRich 里标了 bold 的段画成 strong');
+  assert(rich.descEl.textContent === '任务“print 1”失败：boom' && rich.descEl.style.display === '', 'descRich 拼出完整说明并显示');
+  // setDesc 改回纯文本时 descRich 让位，否则分段内容会盖过新文字
+  rich.setDesc('改成纯文本');
+  assert(rich.descEl.textContent === '改成纯文本' && rich.descEl.children.filter((c) => c.tagName === 'STRONG').length === 0,
+    'setDesc 改纯文本时清掉分段加粗');
+  rich.close();
+  const occupied = env.fns.showCornerCard({ title: '占位3' });
+  let queuedNotified = 0;
+  const qc = env.fns.showCornerCard({ title: 'QC', onClose: () => { queuedNotified += 1; } });
+  qc.close();
+  assert(queuedNotified === 0, '排队中被取消的卡片没显示过，不调 onClose');
+  occupied.close();
   // 排队：先来先弹；同 key 排队期间再调，换成新的那张、位置不变；排队中 setDesc
   // 等弹出时生效；排队中的卡片 close 只是取消排队
   const first = env.fns.showCornerCard({ title: '占位' });
@@ -2370,16 +2407,17 @@ run('showNextStuckCard 改用 showCornerCard', async () => {
   const closeSrc = extractBinding(acSrc2, 'closeStuckCard', acMask2);
   const kindSrc = extractBinding(acSrc2, 'kindLabel', acMask2);
   const descSrc = extractBinding(acSrc2, 'stuckDesc', acMask2);
+  const splitSrc = extractBinding(acSrc2, 'splitOnPlaceholders', acMask2);
   const showSrc = extractBinding(acSrc2, 'showNextStuckCard', acMask2);
-  if (![dequeueSrc, closeSrc, kindSrc, descSrc, showSrc].every(Boolean)) { assert(false, '截取卡死卡相关函数失败'); return; }
+  if (![dequeueSrc, closeSrc, kindSrc, descSrc, splitSrc, showSrc].every(Boolean)) { assert(false, '截取卡死卡相关函数失败'); return; }
   const L = {
     acCardKindSubagent: '子代理', acCardKindTurn: '主轮', acCardKindTerminal: '终端',
-    acCardKindSep: '/', acCardMore: '（还有{n}）', acCardFailedTitle: '回合失败',
-    acCardFailedDesc: '任务{title}：{mins}分钟前失败（{msg}）',
+    acCardKindSep: '/', acCardMore: '（还有{n}）', acCardFailedTitle: '自动继续失败',
+    acCardFailedDesc: '任务名：{title}\n失败原因：{msg}',
     acCardStuckDesc: '任务{title}：{parts}。点知道了即可。', acCardPartSep: '；',
     acCardTurnStalled: '主轮停了{mins}分钟', acCardSubagentSilent: '子代理{count}个没动静{mins}分钟',
     acCardTerminalSilent: '终端{count}个没回报{mins}分钟', acCardJump: '跳转任务', acCardContinue: '继续',
-    acCardDismiss: '知道了', acCardContinueStartFailed: '续接启动失败：', acCardHeadlessFailed: '无头续接启动失败',
+    acCardDismiss: '知道了', acCardContinueStartFailed: '继续失败：', acCardHeadlessFailed: '无头继续失败',
   };
   // 假 showCornerCard：记下收到的内容，返回可手动置为“显示中/排队中”的假句柄
   const mkEnv = () => {
@@ -2390,38 +2428,44 @@ run('showNextStuckCard 改用 showCornerCard', async () => {
       close() { this.closed += 1; this.queued = false; this.open = false; },
       setDesc(text) { this.descs.push(text); },
     });
-    const env = { calls, jumps: [], rescue: async () => true, rpcRes: { ok: true } };
+    // setTimeout 不真跑：记下安排的回调，用例里手动执行（× 关掉卡片后“关自己、弹下一张”靠它）
+    const env = { calls, jumps: [], rescue: async () => true, rpcRes: { ok: true }, timers: [] };
+    const acked = [];
     env.fns = new Function(
       't', 'taskTitle', 'showCornerCard', 'switchToTask', 'getConfig', 'rpc', 'continueTextFor', 'errText',
-      'rescueStuck', 'setTimeout', 'pruneStuckQueue', 'DEFAULTS', 'logEntry', 'refreshRow',
+      'rescueStuck', 'setTimeout', 'pruneStuckQueue', 'DEFAULTS', 'logEntry', 'refreshRow', 'acked',
       ['let stuckCard = null;', 'let stuckCardTask = null;', 'let stuckQueue = [];',
-        // 这组用例不测窗口内续接：卡片上“继续”的窗口内分支给个占位（8b 里测真实的）
+        // 这组用例不测窗口内继续：卡片上“继续”的窗口内分支给个占位（8b 里测真实的）
         'async function continueInPageFromCard() { return "not-under-test"; }',
-        dequeueSrc, closeSrc, kindSrc, descSrc, showSrc,
-        'return { showNextStuckCard, setQueue: (q) => { stuckQueue = q; }, getCard: () => stuckCard };',
+        // 点“知道了”写宿主状态：这组只关心卡片行为，记下来即可
+        'function markAcked(sessionId, failedAt) { acked.push(sessionId + ":" + failedAt); }',
+        dequeueSrc, closeSrc, kindSrc, descSrc, splitSrc, showSrc,
+        'return { showNextStuckCard, setQueue: (q) => { stuckQueue = q; }, getQueue: () => stuckQueue, getCard: () => stuckCard };',
       ].join('\n'),
     )(
       () => L, () => '任务T',
       (spec) => { const hd = mkHandle(spec); calls.push(hd); return hd; },
       (sid) => env.jumps.push(sid),
-      async () => ({}), () => env.rpcRes, () => '继续', (r) => (r && r.error) || '',
-      (task) => env.rescue(task), () => {}, () => {}, { stuckAfterMin: 10 },
-      () => {}, () => {},
+      async () => ({}), (...a) => (typeof env.rpcRes === 'function' ? env.rpcRes(...a) : env.rpcRes), () => '继续', (r) => (r && r.error) || '',
+      (task) => env.rescue(task), (fn) => { env.timers.push(fn); }, () => {}, { stuckAfterMin: 10 },
+      () => {}, () => {}, acked,
     );
     return env;
   };
   const flush = () => new Promise((r) => setTimeout(r, 0));
+  // 执行目前已安排的回调（只执行这一批，回调里新安排的留到下次）
+  const runTimers = async (e) => { e.timers.splice(0).forEach((fn) => fn()); await flush(); };
   const TASK = { kinds: ['terminal'], tasks: [{ taskId: 't1' }], ageSec: 600, sessionId: 's1', taskIds: ['t1'] };
   // 队列空：不弹
   let env = mkEnv();
   env.fns.showNextStuckCard();
   assert(env.calls.length === 0, '队列空时不弹卡片');
-  // 给 showCornerCard 的内容：固定 key、不画 × 和图标、标题带队列里还有几张、三个按钮
+  // 给 showCornerCard 的内容：固定 key、画 ×（要能用右上角关掉）、不画图标、标题带队列里还有几张、三个按钮
   env.fns.setQueue([{ ...TASK }, { ...TASK, sessionId: 's2' }]);
   env.fns.showNextStuckCard();
   const spec = env.calls[0] && env.calls[0].spec;
-  assert(env.calls.length === 1 && spec && spec.key === 'stuck' && spec.closable === false && spec.kind === 'plain',
-    '卡死卡的内容交给 showCornerCard：固定 key，不画 × 和图标');
+  assert(env.calls.length === 1 && spec && spec.key === 'stuck' && spec.closable === true && spec.kind === 'plain',
+    '卡死卡的内容交给 showCornerCard：固定 key，画 ×，不画图标');
   assert(spec.title === '终端（还有1）' && spec.desc === '任务任务T：终端1个没回报10分钟。点知道了即可。', '标题和说明按任务拼出来');
   assert(spec.actions.length === 3 && spec.actions.map((x) => x.label).join(',') === '跳转任务,继续,知道了' && spec.actions[1].primary === true,
     '三个按钮，继续是主按钮');
@@ -2449,10 +2493,10 @@ run('showNextStuckCard 改用 showCornerCard', async () => {
   await flush();
   assert(btn.disabled === false && h2.descs[0] === L.acCardHeadlessFailed && h2.closed === 0, '继续启动失败：恢复按钮、改说明，卡片不关');
   // 宿主给了原因（比如这个会话用的是 Start Plan）：原样显示在说明里
-  env.rescue = async () => ({ ok: false, reason: '这个会话用的是 Start Plan，续接进程里没有它的登录信息' });
+  env.rescue = async () => ({ ok: false, reason: '这个会话用的是 Start Plan，继续进程里没有它的登录信息' });
   spec2.actions[1].onClick(h2, btn);
   await flush();
-  assert(btn.disabled === false && h2.descs[1] === '这个会话用的是 Start Plan，续接进程里没有它的登录信息' && h2.closed === 0,
+  assert(btn.disabled === false && h2.descs[1] === '这个会话用的是 Start Plan，继续进程里没有它的登录信息' && h2.closed === 0,
     '宿主给了原因：说明里原样显示宿主的原因');
   // 继续：救援启动成功，任务出队、卡片关掉
   env.rescue = async () => ({ ok: true });
@@ -2466,34 +2510,116 @@ run('showNextStuckCard 改用 showCornerCard', async () => {
   const h3 = env.fns.getCard();
   env.calls[0].spec.actions[2].onClick();
   assert(h3.closed === 1 && env.fns.getCard() === null, '点知道了后关卡片');
-  // 回合失败的会话：继续走无头续接；启动失败时把报错写进说明
+  // 回合失败的会话：继续走无头继续；启动失败时把报错写进说明
   env.fns.setQueue([{ ...TASK, failedMsg: 'boom', failedAt: 1 }]);
   env.fns.showNextStuckCard();
   const spec4 = env.calls[1].spec;
-  assert(spec4.title === '回合失败' && spec4.desc === '任务任务T：10分钟前失败（boom）', '回合失败的卡片标题和说明');
+  assert(spec4.title === '自动继续失败' && spec4.desc === '任务名：任务T\n失败原因：boom', '失败卡的标题和说明（两行：任务名 / 失败原因）');
+  // 任务名和错误原文加粗：分段里标 bold 的就是这两段，其余是普通文本
+  assert(spec4.descRich.map((p2) => (p2.bold ? p2.text : null)).filter(Boolean).join('|') === '任务T|boom',
+    '任务名和错误原文各自加粗（实际 ' + JSON.stringify(spec4.descRich) + '）');
+  assert(spec4.descRich.map((p2) => p2.text).join('') === spec4.desc, '分段拼起来正好是说明全文');
   env.rpcRes = { ok: false, error: 'E1' };
   const h4 = env.fns.getCard();
   const btn4 = { disabled: false };
   spec4.actions[1].onClick(h4, btn4);
   await flush();
-  assert(btn4.disabled === false && h4.descs[0] === '续接启动失败：E1' && h4.closed === 0, '无头续接启动失败：恢复按钮、说明里带报错');
+  assert(btn4.disabled === false && h4.descs[0] === '继续失败：E1' && h4.closed === 0, '无头继续失败：恢复按钮、说明里带报错');
   env.rpcRes = { ok: true };
   spec4.actions[1].onClick(h4, btn4);
   await flush();
-  assert(h4.closed === 1, '无头续接启动成功后关卡片');
+  assert(h4.closed === 1, '无头继续启动成功后关卡片');
+  // 错误原文长（[1308][已达到 5 小时的使用上限…][202612071807052c7d1e48f0b54241] 这种）：
+  // 整段显示，不截半路、也不加省略号；任务名和错误原文各是一段加粗
+  env = mkEnv();
+  const LONG_MSG = '[1308][已达到 5 小时的使用上限。您的限额将在 2026-12-07 20:12:54 重置。][202612071807052c7d1e48f0b54241]';
+  env.fns.setQueue([{ ...TASK, failedMsg: LONG_MSG, failedAt: 3 }]);
+  env.fns.showNextStuckCard();
+  const spec6 = env.calls[0].spec;
+  assert(spec6.desc.includes(LONG_MSG), '超长错误原文整段显示（实际 ' + String(spec6.desc).slice(0, 80) + '…）');
+  assert(!/…$|\.\.\.$/.test(spec6.desc), '没有额外补省略号');
+  assert(spec6.descRich.filter((p2) => p2.bold).map((p2) => p2.text).join('|') === '任务T|' + LONG_MSG,
+    '任务名和超长错误原文各自加粗');
+  // 永久性错误（用量上限、认证失败…）：卡片上只有跳转和知道了，不给“继续”——
+  // 点它照样会起一个回合，额度没恢复前必然再失败一次，只在界面上多出新的失败卡
+  env = mkEnv();
+  env.fns.setQueue([{ ...TASK, failedMsg: 'usage limit', failedAt: 2, permanent: true }]);
+  env.fns.showNextStuckCard();
+  const spec5 = env.calls[0].spec;
+  assert(spec5.actions.map((x) => x.label).join(',') === '跳转任务,知道了',
+    '永久性错误的卡片没有“继续”按钮（实际: ' + spec5.actions.map((x) => x.label).join('/') + '）');
+  // 右上角的 × 关掉后要出队，否则下一轮扫描把同一条失败重新弹出来
+  const h5 = env.fns.getCard();
+  spec5.onClose();
+  assert(env.fns.getQueue().length === 0, '卡片关闭时把队列条目去掉（× 关掉后不再重复弹）');
+  assert(h5.closed === 0, 'onClose 只是清队列，关卡片本身仍由界面做');
+
+  // 右上角 × 关掉后接着弹下一张（以前要等下一轮扫描，最多 60 秒）。界面是先把卡片从
+  // 页面上拿掉、再调 onClose，这里按同样的顺序：句柄先置为没在显示，再调 onClose
+  env = mkEnv();
+  env.fns.setQueue([{ ...TASK }, { ...TASK, sessionId: 's2' }]);
+  env.fns.showNextStuckCard();
+  const hx = env.fns.getCard();
+  hx.open = true;
+  env.calls[0].spec.onClose(hx);
+  hx.open = false;
+  assert(env.fns.getQueue().length === 1 && env.fns.getQueue()[0].sessionId === 's2', '× 关掉：这一张出队，下一张留在队列里');
+  assert(env.timers.length === 1, `× 关掉后安排了“关掉自己这一张”（实际安排 ${env.timers.length} 个）`);
+  await runTimers(env);
+  assert(hx.closed === 1 && env.fns.getCard() === null, `回调关的是自己这一张（close 调用 ${hx.closed} 次）`);
+  assert(env.timers.length === 1, '接着安排了稍后弹下一张');
+  await runTimers(env);
+  assert(env.calls.length === 2 && env.fns.getCard() === env.calls[1], '下一张弹出来了（实际弹出 ' + env.calls.length + ' 张）');
+  // 队列里只有这一张：× 关掉后没有下一张可弹
+  env = mkEnv();
+  env.fns.setQueue([{ ...TASK }]);
+  env.fns.showNextStuckCard();
+  const hl = env.fns.getCard();
+  hl.open = true;
+  env.calls[0].spec.onClose(hl);
+  hl.open = false;
+  await runTimers(env);
+  assert(hl.closed === 1 && env.timers.length === 0 && env.fns.getCard() === null, '× 关掉最后一张：只关掉它，不安排弹下一张');
+
+  // 点了“继续”还在等宿主回话，这时用 × 关掉卡片、下一张已经弹出来：宿主回话后不把
+  // 新弹出的那张关掉，它的条目也还在队列里
+  env = mkEnv();
+  let answer;
+  env.rpcRes = (path) => (path === '/ac-continue' ? new Promise((r) => { answer = r; }) : { ok: true });
+  env.fns.setQueue([{ ...TASK, failedMsg: 'boom', failedAt: 1 }, { ...TASK, sessionId: 's2' }]);
+  env.fns.showNextStuckCard();
+  const hg = env.fns.getCard();
+  hg.open = true;
+  const gBtn = { disabled: false };
+  env.calls[0].spec.actions[1].onClick(hg, gBtn); // 点“继续”，宿主还没回话
+  await flush();
+  assert(typeof answer === 'function', '点“继续”后确实在等宿主回话');
+  env.calls[0].spec.onClose(hg); // 用户点了 ×
+  hg.open = false;
+  await runTimers(env); // 关掉自己这一张，安排弹下一张
+  await runTimers(env); // 下一张弹出来
+  const gNext = env.fns.getCard();
+  assert(env.calls.length === 2 && gNext === env.calls[1] && gNext !== hg, '× 之后下一张弹出来了（实际弹出 ' + env.calls.length + ' 张）');
+  answer({ ok: true }); // 宿主这时才回话：继续已启动
+  await flush();
+  await flush();
+  assert(gNext.closed === 0 && env.fns.getCard() === gNext, `宿主回话后没有关掉新弹出的那张（close 调用 ${gNext.closed} 次）`);
+  assert(env.fns.getQueue().length === 1 && env.fns.getQueue()[0].sessionId === 's2', '下一张的条目还在队列里');
+  assert(env.timers.length === 0, '宿主回话后没有再安排“弹下一张”（下一张已经在显示）');
 });
 
-// 8b. 宿主拒绝续接 / 续接没跑回合的卡片（cardForRejected + 真实 showNextStuckCard、
+// 8b. 宿主拒绝继续 / 继续没跑回合的卡片（cardForRejected + 真实 showNextStuckCard、
 // pruneStuckQueue）：失败原因 + 宿主给的原因和办法全文显示；这种卡片不跟失败条目走，
-// 会话在卡片弹出之后跑完新回合才撤。只能在窗口里续接的会话（Start Plan）的卡片上，
+// 会话在卡片弹出之后跑完新回合才撤。只能在窗口里继续的会话（Start Plan）的卡片上，
 // “继续”切到那个会话、在它的输入框里发
-run('宿主拒绝续接的卡片：原因全文显示，会话跑完新回合才撤', async () => {
+run('宿主拒绝继续的卡片：原因全文显示，会话跑完新回合才撤', async () => {
   const acSrc2 = readSrc('../src/inject/features/auto-continue.js');
   const acMask2 = makeMask(acSrc2);
   const dequeueSrc = extractBinding(acSrc2, 'dequeueStuck', acMask2);
   const closeSrc = extractBinding(acSrc2, 'closeStuckCard', acMask2);
   const kindSrc = extractBinding(acSrc2, 'kindLabel', acMask2);
   const descSrc = extractBinding(acSrc2, 'stuckDesc', acMask2);
+  const splitSrc = extractBinding(acSrc2, 'splitOnPlaceholders', acMask2);
   const showSrc = extractBinding(acSrc2, 'showNextStuckCard', acMask2);
   const rejectSrc = extractBinding(acSrc2, 'cardForRejected', acMask2);
   const pruneSrc = extractBinding(acSrc2, 'pruneStuckQueue', acMask2);
@@ -2502,12 +2628,12 @@ run('宿主拒绝续接的卡片：原因全文显示，会话跑完新回合才
   const sels = ['STOP_SEL', 'INPUT_SEL', 'SEND_SEL'].map((n) => extractBinding(acSrc2, n, acMask2));
   // switchToTask 在这个测试里是替身（参数），switchAndWait 用真的
   const inPageFns = ['inPageCardFor', 'sendInPage', 'fillComposer', 'clickSend', 'switchAndWait', 'continueInPageFromCard'].map((n) => extractBinding(acSrc2, n, acMask2));
-  if (![dequeueSrc, closeSrc, kindSrc, descSrc, showSrc, rejectSrc, pruneSrc, fetchSrc, logSrc, ...sels, ...inPageFns].every(Boolean)) { assert(false, '截取卡片相关函数失败'); return; }
+  if (![dequeueSrc, closeSrc, kindSrc, descSrc, splitSrc, showSrc, rejectSrc, pruneSrc, fetchSrc, logSrc, ...sels, ...inPageFns].every(Boolean)) { assert(false, '截取卡片相关函数失败'); return; }
   const L = {
-    acCardFailedTitle: '回合失败',
-    acCardFailedDesc: '任务{title}：{mins}分钟前失败（{msg}）',
+    acCardFailedTitle: '自动继续失败',
+    acCardFailedDesc: '任务名：{title}\n失败原因：{msg}',
     acCardPartSep: '；', acCardJump: '跳转任务', acCardContinue: '继续',
-    acCardDismiss: '知道了', acCardContinueStartFailed: '续接启动失败：',
+    acCardDismiss: '知道了', acCardContinueStartFailed: '继续失败：',
     acInPageReason: 'IN-PAGE-REASON', acInPageSwitchFailed: 'IN-PAGE-SWITCH-FAILED',
     acInPageDraft: 'IN-PAGE-DRAFT', acInPageSendFailed: 'IN-PAGE-SEND-FAILED',
   };
@@ -2552,7 +2678,7 @@ run('宿主拒绝续接的卡片：原因全文显示，会话跑完新回合才
       // 读写输入框之前等它稳定：这里只计数并交给 onSettle，函数本身单独测
       'let settleWaits = 0; async function waitComposerSettled() { settleWaits += 1; await onSettle(); }',
       ...sels, fetchSrc, logSrc,
-      dequeueSrc, closeSrc, kindSrc, descSrc, rejectSrc, pruneSrc, ...inPageFns, showSrc,
+      dequeueSrc, closeSrc, kindSrc, descSrc, splitSrc, rejectSrc, pruneSrc, ...inPageFns, showSrc,
       'return { cardForRejected, pruneStuckQueue, showNextStuckCard, queue: () => stuckQueue, rejected: () => [...rejectedSessions], away: () => [...inPageAway], waits: () => settleWaits, drop: dequeueStuck };',
     ].join('\n'),
   )(
@@ -2561,7 +2687,7 @@ run('宿主拒绝续接的卡片：原因全文显示，会话跑完新回合才
     // 切会话：记下切到了谁；switchFails 模拟侧栏虚拟列表没渲染出那一行
     (sid) => { jumps.push(sid); if (page.switchFails) return false; page.switchedTo = sid; return true; },
     async () => ({}),
-    // rpc：/ac-state 回假状态并记下续接计数，/ac-log 记记录；其它路径回 rpcRes（/ac-continue 的应答）
+    // rpc：/ac-state 回假状态并记下继续计数，/ac-log 记记录；其它路径回 rpcRes（/ac-continue 的应答）
     async (path, opt) => {
       if (path === '/ac-state') {
         if (opt && opt.method === 'POST' && opt.body.op === 'record-send') {
@@ -2588,7 +2714,7 @@ run('宿主拒绝续接的卡片：原因全文显示，会话跑完新回合才
   const settle = () => new Promise((r) => setTimeout(r, 20));
   const SID = 'sess_rej';
   const RAW = '模型繁忙，请稍后重试。后面是供应商返回的一大段报错原文，卡片上放不下，要截到 60 个字';
-  const REASON = '这个会话用的是 Start Plan，另起的续接进程里没有它的登录信息，只能在这个会话的窗口里发送“继续”。';
+  const REASON = '这个会话用的是 Start Plan，另起的继续进程里没有它的登录信息，只能在这个会话的窗口里发送“继续”。';
   // 宿主的说明没有这么长：另接一句，核对超过 60 个字的说明不被截断
   const LONG = REASON + '如果输入框里写不进去，点“跳转任务”到会话里手动继续。';
   const F = { sessionId: SID, failedAt: '2026-12-05T07:07:06.000Z', message: RAW, ageSec: 600 };
@@ -2598,18 +2724,18 @@ run('宿主拒绝续接的卡片：原因全文显示，会话跑完新回合才
   fns.showNextStuckCard();
   const h = calls[0];
   const spec = h && h.spec;
-  assert(calls.length === 1 && spec.title === '回合失败' && spec.actions.length === 3, '卡片标题是“回合失败”，带跳转任务 / 继续 / 知道了三个按钮');
-  assert(spec.desc === `任务任务T：10分钟前失败（${RAW.slice(0, 60)}；${LONG}）`, '说明 = 失败原因（截到 60 字）+ 宿主给的原因和办法（全文，不截）');
+  assert(calls.length === 1 && spec.title === '自动继续失败' && spec.actions.length === 3, '卡片标题是“自动继续失败”，带跳转任务 / 继续 / 知道了三个按钮');
+  assert(spec.desc === `任务名：任务T\n失败原因：${RAW}；${LONG}`, '说明 = 两行（任务名 / 失败原因 + 宿主给的原因和办法，全文显示）');
   assert(LONG.length > 60 && spec.desc.includes(LONG), '宿主的说明超过 60 字也完整显示');
   // 跳转任务：卡片留着
   spec.actions[0].onClick();
   assert(jumps[0] === SID && h.closed === 0, '点“跳转任务”切到会话，卡片留着');
   // 点“继续”：宿主还是拒绝 → 恢复按钮，说明里带宿主的原因，卡片不关
-  rpcRes = { ok: false, code: 'ac-provider-unsupported', error: '自动续接用不了：Start Plan' };
+  rpcRes = { ok: false, code: 'ac-provider-unsupported', error: '自动继续用不了：Start Plan' };
   const btn = { disabled: false };
   spec.actions[1].onClick(h, btn);
   await settle();
-  assert(btn.disabled === false && h.descs[0] === '续接启动失败：自动续接用不了：Start Plan' && h.closed === 0,
+  assert(btn.disabled === false && h.descs[0] === '继续失败：自动继续用不了：Start Plan' && h.closed === 0,
     '点“继续”仍被宿主拒绝：恢复按钮、说明里带原因，卡片不关');
   // 撤卡的时机：不看失败清单，只看会话有没有在卡片弹出之后跑完新回合
   const empty = { ok: true, tasks: [], failed: [], started: [] };
@@ -2624,29 +2750,29 @@ run('宿主拒绝续接的卡片：原因全文显示，会话跑完新回合才
   fns.cardForRejected(SID, F, REASON);
   fns.showNextStuckCard();
   const h2 = calls[1];
-  assert(calls.length === 2 && h2.spec.title === '回合失败', '上一张关掉后，重新入队的卡片能再弹出来');
+  assert(calls.length === 2 && h2.spec.title === '自动继续失败', '上一张关掉后，重新入队的卡片能再弹出来');
   h2.spec.actions[2].onClick();
   assert(h2.closed === 1 && fns.queue().length === 0, '点“知道了”后卡片出队关掉');
 
-  // 只能在窗口里续接的会话（Start Plan）的卡片：点“继续”切到那个会话、在它的输入框里发，
-  // 记一次续接；卡片出队关掉，“不再自动重发”解除
+  // 只能在窗口里继续的会话（Start Plan）的卡片：点“继续”切到那个会话、在它的输入框里发，
+  // 记一次继续；卡片出队关掉，“不再自动重发”解除
   const SP = 'sess_sp';
   const FSP = { sessionId: SP, failedAt: '2026-12-05T07:07:46.382Z', message: RAW, ageSec: 600 };
-  // 这个会话的续接记录：点了卡片上的“继续”却没发成时，界面上只换一行说明，只能靠记录排查
+  // 这个会话的自动继续记录：点了卡片上的“继续”却没发成时，界面上只换一行说明，只能靠记录排查
   const spLogs = () => logs.filter((l) => l.sessionId === SP && l.path === 'in-page').map((l) => l.result);
   page.switchedTo = null;
   let n = calls.length;
   fns.cardForRejected(SP, FSP, L.acInPageReason, true);
   fns.showNextStuckCard();
   const hs = calls[n];
-  assert(calls.length === n + 1 && hs.spec.desc === `任务任务T：10分钟前失败（${RAW.slice(0, 60)}；IN-PAGE-REASON）`, '窗口内续接的卡片：说明 = 失败原因（截到 60 字）+ 只能在窗口里续接的原因');
+  assert(calls.length === n + 1 && hs.spec.desc === `任务名：任务T\n失败原因：${RAW}；IN-PAGE-REASON`, '窗口内继续的卡片：说明 = 两行（任务名 / 失败原因 + 只能在窗口里继续的原因）');
   hs.spec.actions[1].onClick(hs, { disabled: false });
   await settle();
   assert(page.switchedTo === SP && page.commands.join(',') === 'delete,insertText' && page.clicks === 1 && page.text === '',
     '点“继续”：切到会话，输入框清空后写入“继续”并点发送（实际 switchedTo=' + page.switchedTo + ' commands=' + page.commands.join(',') + ' clicks=' + page.clicks + '）');
   assert(fns.waits() === 1, '切过去之后、读写输入框之前，先等输入框换成新会话的内容（等了 ' + fns.waits() + ' 次）');
   assert(logs.some((l) => l.path === 'in-page' && l.result === 'sent (卡片按钮)'), '记录写明窗口内发送');
-  assert(st.sessions[SP] && st.sessions[SP].failures === 1 && st.sessions[SP].sentFor === FSP.failedAt, '记一次续接，带这次失败的时间（横幅和卡死两条路不会再发一遍）');
+  assert(st.sessions[SP] && st.sessions[SP].failures === 1 && st.sessions[SP].sentFor === FSP.failedAt, '记一次继续，带这次失败的时间（横幅和卡死两条路不会再发一遍）');
   assert(hs.closed === 1 && fns.queue().length === 0 && !fns.rejected().includes(SP), '卡片出队关掉，“不再自动重发”解除');
   // 切不过去（侧栏是虚拟列表，那一行没渲染出来）：卡片留着，说明里写原因，没有发送
   // 下一次失败（失败时间变了）的卡片
@@ -2660,23 +2786,23 @@ run('宿主拒绝续接的卡片：原因全文显示，会话跑完新回合才
   await settle();
   assert(hs2.descs[0] === 'IN-PAGE-SWITCH-FAILED' && hs2.closed === 0 && page.clicks === 1 && fns.queue().length === 1, '切不到会话：卡片留着并说明原因，没有发送');
   assert(fns.waits() === 1, '切不过去时没有去等输入框（等待次数仍是 ' + fns.waits() + '）');
-  assert(spLogs().includes('card: 点了卡片上的“继续”，3 秒内没有切到这个会话，没有发送'), '切不到会话：续接记录里写明是点了卡片上的“继续”没切过去（实际 ' + JSON.stringify(spLogs()) + '）');
+  assert(spLogs().includes('card: 点了卡片上的“继续”，3 秒内没有切到这个会话，没有发送'), '切不到会话：自动继续记录里写明是点了卡片上的“继续”没切过去（实际 ' + JSON.stringify(spLogs()) + '）');
   // 切过去了，但输入框里有用户的草稿：不发送，草稿原样留着，卡片说明原因
   page.switchFails = false; page.text = '我写到一半的话';
   hs2.spec.actions[1].onClick(hs2, { disabled: false });
   await settle();
   assert(page.switchedTo === SP && hs2.descs[1] === 'IN-PAGE-DRAFT' && hs2.closed === 0 && page.clicks === 1 && page.text === '我写到一半的话',
     '输入框里有草稿：不发送，草稿原样留着，卡片说明原因');
-  assert(spLogs().includes('card: 点了卡片上的“继续”，输入框里有没发出去的内容，没有替他发送'), '输入框里有草稿：续接记录里写明没有替他发送（实际 ' + JSON.stringify(spLogs()) + '）');
-  // 切过去之前横幅那条路已经把这次失败续接出去了：不再发第二遍，卡片照常撤掉
+  assert(spLogs().includes('card: 点了卡片上的“继续”，输入框里有没发出去的内容，没有替他发送'), '输入框里有草稿：自动继续记录里写明没有替他发送（实际 ' + JSON.stringify(spLogs()) + '）');
+  // 切过去之前横幅那条路已经把这次失败后继续出去了：不再发第二遍，卡片照常撤掉
   page.text = '';
   st.sessions[SP] = { failures: 2, truncations: 0, sentFor: FSP2.failedAt };
   hs2.spec.actions[1].onClick(hs2, { disabled: false });
   await settle();
-  assert(page.clicks === 1 && hs2.closed === 1 && fns.queue().length === 0 && !fns.rejected().includes(SP), '这次失败已经续接过：不再发第二遍，卡片撤掉、限制解除');
+  assert(page.clicks === 1 && hs2.closed === 1 && fns.queue().length === 0 && !fns.rejected().includes(SP), '这次失败已经继续过：不再发第二遍，卡片撤掉、限制解除');
 
   // 发送按钮一直不可点（等满 6 秒还是灰的）：写入的“继续”留在输入框里，卡片留着并说明原因，
-  // 续接记录里写明原因
+  // 自动继续记录里写明原因
   page.text = ''; page.sendDisabled = true; page.stop = false;
   n = calls.length;
   fns.cardForRejected(SP, { ...FSP, failedAt: '2026-12-05T09:00:00.000Z' }, L.acInPageReason, true);
@@ -2686,10 +2812,10 @@ run('宿主拒绝续接的卡片：原因全文显示，会话跑完新回合才
   await settle();
   assert(hs3.descs[0] === 'IN-PAGE-SEND-FAILED' && hs3.closed === 0 && page.clicks === 1 && page.text === '继续',
     '发送按钮一直不可点：卡片留着并说明原因，输入框里的“继续”留着（实际 descs=' + JSON.stringify(hs3.descs) + ' text=' + page.text + '）');
-  assert(spLogs().includes('error: 点了卡片上的“继续”，窗口内发送没成功（send-failed）'), '发送按钮一直不可点：续接记录里写明没发成的原因（实际 ' + JSON.stringify(spLogs()) + '）');
+  assert(spLogs().includes('error: 点了卡片上的“继续”，窗口内发送没成功（send-failed）'), '发送按钮一直不可点：自动继续记录里写明没发成的原因（实际 ' + JSON.stringify(spLogs()) + '）');
   fns.drop(fns.queue()[0]); // 这张卡片用户还没处理：下一种情况从空队列开始，先把它拿掉
 
-  // 切过去之后这个会话已经有回合在跑：不用再发，卡片照常关掉，续接记录里写明没有再发
+  // 切过去之后这个会话已经有回合在跑：不用再发，卡片照常关掉，自动继续记录里写明没有再发
   page.sendDisabled = false; page.text = ''; page.stop = true;
   n = calls.length;
   fns.cardForRejected(SP, { ...FSP, failedAt: '2026-12-05T09:30:00.000Z' }, L.acInPageReason, true);
@@ -2698,10 +2824,10 @@ run('宿主拒绝续接的卡片：原因全文显示，会话跑完新回合才
   hs4.spec.actions[1].onClick(hs4, { disabled: false });
   await settle();
   assert(hs4.descs.length === 0 && hs4.closed === 1 && page.clicks === 1 && page.text === '' && fns.queue().length === 0, '会话里已经有回合在跑：不再发，卡片关掉');
-  assert(spLogs().includes('skip: 点了卡片上的“继续”，这个会话已经有回合在跑，没有再发'), '会话里已经有回合在跑：续接记录里写明没有再发（实际 ' + JSON.stringify(spLogs()) + '）');
+  assert(spLogs().includes('skip: 点了卡片上的“继续”，这个会话已经有回合在跑，没有再发'), '会话里已经有回合在跑：自动继续记录里写明没有再发（实际 ' + JSON.stringify(spLogs()) + '）');
 
   // 等输入框稳定的那段时间里用户切到了别的会话：发送之前发现不是目标会话，不发送，
-  // 卡片留着并说明原因，续接记录里写明
+  // 卡片留着并说明原因，自动继续记录里写明
   page.stop = false; page.onSettle = () => { page.switchedTo = 'sess_other'; };
   n = calls.length;
   fns.cardForRejected(SP, { ...FSP, failedAt: '2026-12-05T10:00:00.000Z' }, L.acInPageReason, true);
@@ -2711,7 +2837,7 @@ run('宿主拒绝续接的卡片：原因全文显示，会话跑完新回合才
   await settle();
   page.onSettle = null;
   assert(hs5.descs[0] === 'IN-PAGE-SWITCH-FAILED' && hs5.closed === 0 && page.clicks === 1 && page.text === '', '发送之前切到了别的会话：不发送，卡片留着并说明原因');
-  assert(spLogs().includes('card: 点了卡片上的“继续”，发送之前切到了别的会话，没有发送'), '发送之前切到了别的会话：续接记录里写明（实际 ' + JSON.stringify(spLogs()) + '）');
+  assert(spLogs().includes('card: 点了卡片上的“继续”，发送之前切到了别的会话，没有发送'), '发送之前切到了别的会话：自动继续记录里写明（实际 ' + JSON.stringify(spLogs()) + '）');
   // 每种没发成各记一条，成功的和跳过的都算上共 6 条（最早已发送的那条 + 上面五种）
   assert(spLogs().length === 6, '点了“继续”每次只记一条（实际 ' + spLogs().length + ' 条：' + JSON.stringify(spLogs()) + '）');
 });
@@ -2809,20 +2935,21 @@ run('切会话后等输入框稳定：至少 800 毫秒（可配置），变动�
 
 // 8c. stuckTick（每 60 秒一轮）处理失败会话（界面外的会话只能靠它），几种去向：
 // 宿主带错误码拒绝（会话用的是 Start Plan 等）→ 弹卡片，本页内不再自动重发；
-// 续接发出但会话没跑回合 → 补记一次失败、弹卡片，不再自动重发；
+// 继续发出但会话没跑回合 → 补记一次失败、弹卡片，不再自动重发；
 // 宿主没响应 → 普通卡片，过重发窗口还会再试。会话跑完新回合后解除“不再自动重发”。
-// 只能在窗口里续接的会话（Start Plan）：会话正开着就在它的输入框里发——“繁忙”一直续接，
+// 只能在窗口里继续的会话（Start Plan）：会话正开着就在它的输入框里发——“繁忙”一直继续，
 // 其它失败照常计次数；不在窗口里时，设置里开了自动切换就切过去发、发完切回原来的会话，
 // 没开就弹卡片，用户切过去之后接着发。
 // 时间由测试推进（Date.now 换成固定值），核对函数换成按参数返回的替身
-run('stuckTick：宿主拒绝 / 没跑回合 / 没响应 / 窗口内续接', async () => {
+run('stuckTick：宿主拒绝 / 没跑回合 / 没响应 / 窗口内继续', async () => {
   const src = readSrc('../src/inject/features/auto-continue.js');
   const mask = makeMask(src);
   const parts = {};
-  for (const n of ['RHYTHMS', 'HOURLY_LIMIT', 'RESEND_AFTER_MS', 'DEFAULTS', 'rhythmOf', 'delayFor', 'BUSY_RE', 'isBusy', 'compile', 'isPermanent', 'isCancelled',
+  for (const n of ['RHYTHMS', 'HOURLY_LIMIT', 'RESEND_AFTER_MS', 'DEFAULTS', 'rhythmOf', 'delayFor', 'BUSY_RE', 'isBusy', 'compile', 'isPermanent', 'isCancelled', 'PERMANENT_STATUS', 'isPermanentStatus',
     'STOP_SEL', 'INPUT_SEL', 'SEND_SEL', 'TYPING_QUIET_MS', 'fetchState', 'dequeueStuck', 'inPageCardFor', 'dropInPageCard', 'sendInPage', 'settleInPage', 'fillComposer', 'clickSend',
     'taskRowRendered', 'switchToTask', 'switchAndWait', 'continueInPageBySwitch',
     'permanentShown', 'permanentNotedAt', 'notePermanentHandled', 'isPermanentHandled',
+    'ackedFailures', 'loadAckedFailures', 'ackKey', 'markAcked',
     'cardForRejected', 'pruneStuckQueue', 'stuckTick']) {
     parts[n] = extractBinding(src, n, mask);
   }
@@ -2831,12 +2958,12 @@ run('stuckTick：宿主拒绝 / 没跑回合 / 没响应 / 窗口内续接', asy
   const selOf = (name) => /'([^']+)'/.exec(parts[name])[1];
   const SEL = { stop: selOf('STOP_SEL'), input: selOf('INPUT_SEL'), send: selOf('SEND_SEL') };
 
-  // startSec：起步等待秒数；sendDisabled：发送按钮一直不可点；verify：续接发出后核对的结果；
+  // startSec：起步等待秒数；sendDisabled：发送按钮一直不可点；verify：继续发出后核对的结果；
   // continueRes：/ac-continue 的应答；autoSwitch / switchBack：设置里的“自动切过去发送”“发完切回”
   const mkEnv = ({ continueRes = { ok: true, started: true }, verify = 'started', startSec = 0, maxConsecutive = 3, sendDisabled = false, autoSwitch = true, switchBack = true } = {}) => {
     const env = {
       now: Date.parse('2026-12-05T10:00:00.000Z'),
-      sends: [], logs: [], states: [], shown: 0, closed: 0, stamps: [],
+      sends: [], logs: [], states: [], shown: 0, closed: 0, stamps: [], acked: [],
       sessions: {}, unlimited: [], inPage: [],
       scan: { ok: true, tasks: [], failed: [], completed: [], started: [] },
       continueRes,
@@ -2848,7 +2975,7 @@ run('stuckTick：宿主拒绝 / 没跑回合 / 没响应 / 窗口内续接', asy
       drafts: {},
       autoSwitch, switchBack,
     };
-    // 假页面（窗口内续接用）：输入框、发送按钮、停止按钮。写入和点击都记下来，点击不会真的发消息
+    // 假页面（窗口内继续用）：输入框、发送按钮、停止按钮。写入和点击都记下来，点击不会真的发消息
     const input = { focus() {}, get textContent() { return Object.prototype.hasOwnProperty.call(env.drafts, env.active) ? env.drafts[env.active] : env.composer; }, dispatchEvent() {} };
     const send = { get disabled() { return sendDisabled; }, click() { env.clicks.push(input.textContent); env.composer = ''; } };
     const rowRe = /^\[data-testid="task-item-([^"]+)"\]$/;
@@ -2888,8 +3015,9 @@ run('stuckTick：宿主拒绝 / 没跑回合 / 没响应 / 窗口内续接', asy
         'async function sleep() {}', // 等写入提交、等按钮启用、等界面切过去：测试里不等
         'async function waitComposerSettled() {}', // 读写输入框之前等它换成当前会话的内容：单独测，这里不等
         parts.RHYTHMS, parts.HOURLY_LIMIT, parts.RESEND_AFTER_MS, parts.DEFAULTS, parts.rhythmOf, parts.delayFor,
-        parts.BUSY_RE, parts.isBusy, parts.isCancelled, parts.compile, parts.isPermanent,
+        parts.BUSY_RE, parts.isBusy, parts.isCancelled, parts.compile, parts.isPermanent, parts.PERMANENT_STATUS, parts.isPermanentStatus,
         parts.permanentShown, parts.permanentNotedAt, parts.notePermanentHandled, parts.isPermanentHandled,
+        parts.ackedFailures, 'let ackedLoaded = false;', parts.loadAckedFailures, parts.ackKey, parts.markAcked,
         parts.STOP_SEL, parts.INPUT_SEL, parts.SEND_SEL, parts.TYPING_QUIET_MS,
         parts.taskRowRendered, parts.switchToTask, parts.switchAndWait,
         parts.fetchState, parts.dequeueStuck, parts.inPageCardFor, parts.dropInPageCard,
@@ -2903,13 +3031,13 @@ run('stuckTick：宿主拒绝 / 没跑回合 / 没响应 / 窗口内续接', asy
         // 下一张的那段不在测试里跑
         'function closeStuckCard() { if (stuckCard) { stuckCard.close(); stuckCard = null; stuckCardTask = null; } }',
         'function showNextStuckCard() { if (stuckCard) { if (stuckCard.isOpen || stuckCard.queued) return; stuckCard = null; } if (!stuckQueue.length) return; stuckCard = { isOpen: true, queued: false, close() { hooks.closed(); } }; stuckCardTask = stuckQueue[0]; hooks.shown(); }',
-        'return { stuckTick, queue: () => stuckQueue, rejected: () => [...rejectedSessions], away: () => [...inPageAway], setInflight: (v) => { inflight = v; }, setLastKeyAt: (v) => { lastKeyAt = v; } };',
+        'return { stuckTick, queue: () => stuckQueue, rejected: () => [...rejectedSessions], away: () => [...inPageAway], ack: markAcked, ackedHas: (sid, at) => ackedFailures.has(ackKey(sid, at)), setInflight: (v) => { inflight = v; }, setLastKeyAt: (v) => { lastKeyAt = v; } };',
       ].join('\n'),
     )(
       fakeDate,
       async (path, opt) => {
         if (path === '/ac-stuck' && (!opt || opt.method !== 'POST')) return env.scan;
-        if (path === '/ac-state' && (!opt || opt.method !== 'POST')) return { ok: true, sessions: env.sessions, stamps: env.stamps, unlimited: env.unlimited, inPage: env.inPage };
+        if (path === '/ac-state' && (!opt || opt.method !== 'POST')) return { ok: true, sessions: env.sessions, stamps: env.stamps, unlimited: env.unlimited, inPage: env.inPage, acked: env.acked };
         if (path === '/ac-state' && opt.method === 'POST') {
           const b = opt.body;
           env.states.push(b);
@@ -2925,6 +3053,8 @@ run('stuckTick：宿主拒绝 / 没跑回合 / 没响应 / 窗口内续接', asy
             env.sessions[b.sessionId] = rec;
           } else if (b.op === 'reset') {
             delete env.sessions[b.sessionId];
+          } else if (b.op === 'ack') {
+            env.acked.push(b.sessionId + ':' + b.failedAt);
           }
           return { ok: true };
         }
@@ -2936,7 +3066,7 @@ run('stuckTick：宿主拒绝 / 没跑回合 / 没响应 / 窗口内续接', asy
       async () => verify,
       () => '继续',
       (r) => (r && r.error) || '',
-      () => ({ acCardPartSep: '；', acNoTurnReason: 'NO-TURN-REASON', acInPageReason: 'IN-PAGE-REASON', acInPageSendFailed: 'IN-PAGE-SEND-FAILED', acInPageNoTurnReason: 'IN-PAGE-NO-TURN', acInPageDraft: 'IN-PAGE-DRAFT' }),
+      () => ({ acCardPartSep: '；', acInPageReason: 'IN-PAGE-REASON', acInPageSendFailed: 'IN-PAGE-SEND-FAILED', acInPageDraft: 'IN-PAGE-DRAFT' }),
       hooks,
       document,
       () => ({ removeAllRanges() {}, addRange() {} }),
@@ -2950,7 +3080,7 @@ run('stuckTick：宿主拒绝 / 没跑回合 / 没响应 / 窗口内续接', asy
   const flush = () => new Promise((r) => setTimeout(r, 0));
   const SP = 'sess_startplan';
   const F1 = { sessionId: SP, failedAt: '2026-12-05T09:50:00.000Z', message: '模型繁忙，请稍后重试', stopped: false, ageSec: 600, quietSec: 600 };
-  const UNSUPPORTED = { ok: false, code: 'ac-provider-unsupported', error: '自动续接用不了：这个会话用的是 Start Plan' };
+  const UNSUPPORTED = { ok: false, code: 'ac-provider-unsupported', error: '自动继续用不了：这个会话用的是 Start Plan' };
   // Start Plan 繁忙时日志里记的失败原因（2026-12-05 sess_819916f3 实测）
   const BUSY_MSG = '模型繁忙，请稍后重试或切换模型。';
   const spFailed = (extra = {}) => ({ ...F1, message: BUSY_MSG, inPage: true, ...extra });
@@ -2961,7 +3091,7 @@ run('stuckTick：宿主拒绝 / 没跑回合 / 没响应 / 窗口内续接', asy
   e.env.scan.failed = [{ ...F1, sessionId: 'sess_ok' }];
   await e.fns.stuckTick();
   await flush();
-  assert(e.env.sends.length === 1 && e.fns.queue().length === 0 && e.fns.rejected().length === 0, '续接正常跑起来：不弹卡片');
+  assert(e.env.sends.length === 1 && e.fns.queue().length === 0 && e.fns.rejected().length === 0, '继续正常跑起来：不弹卡片');
   assert(e.env.logs.some((l) => /sent \(安静 10 分, 第 1 次\)/.test(l.result)), '记录里写明已发送');
 
   // 1) 宿主带错误码拒绝（旧宿主：清单、状态、应答里都没有“窗口内”标志）
@@ -2970,11 +3100,11 @@ run('stuckTick：宿主拒绝 / 没跑回合 / 没响应 / 窗口内续接', asy
   e.env.scan.failed = [F1];
   await e.fns.stuckTick();
   await flush();
-  assert(e.env.sends.length === 1, '失败会话安静够久后发出一次续接');
-  assert(e.env.logs.some((l) => /^card: 宿主拒绝续接/.test(l.result)), '记录里写明宿主拒绝（' + (e.env.logs.map((l) => l.result).join(' | ')) + '）');
+  assert(e.env.sends.length === 1, '失败会话安静够久后发出一次继续');
+  assert(e.env.logs.some((l) => /^card: 宿主拒绝继续/.test(l.result)), '记录里写明宿主拒绝（' + (e.env.logs.map((l) => l.result).join(' | ')) + '）');
   assert(e.fns.rejected().includes(SP), '会话记为“本页内不再自动重发”');
   let card = e.fns.queue().find((q) => q.sessionId === SP);
-  assert(card && card.sticky === true && card.fullMsg === true && card.failedMsg === '模型繁忙，请稍后重试；自动续接用不了：这个会话用的是 Start Plan' && card.inPage === undefined,
+  assert(card && card.sticky === true && card.fullMsg === true && card.failedMsg === '模型繁忙，请稍后重试；自动继续用不了：这个会话用的是 Start Plan' && card.inPage === undefined,
     '卡片写明失败原因和宿主给的原因（实际 ' + JSON.stringify((card || {}).failedMsg) + '）');
   assert(e.env.shown === 1, '卡片当场请求显示');
   // 过了重发窗口再扫两轮：不再重发，卡片不重复堆
@@ -2992,16 +3122,16 @@ run('stuckTick：宿主拒绝 / 没跑回合 / 没响应 / 窗口内续接', asy
   e.env.scan.failed = [];
   await e.fns.stuckTick();
   assert(e.fns.queue().some((q) => q.sessionId === SP && q.sticky), '失败条目消失后卡片仍保留');
-  // 用户手动续上了（会话跑完新回合）：卡片撤掉，“不再重发”解除，之后的失败照常续接
+  // 用户手动续上了（会话跑完新回合）：卡片撤掉，“不再重发”解除，之后的失败照常继续
   e.env.continueRes = { ok: true, started: true };
   e.env.scan.completed = [{ sessionId: SP, completedAt: new Date(e.env.now).toISOString() }];
   e.env.scan.failed = [{ ...F1, failedAt: '2026-12-05T10:25:00.000Z', ageSec: 60, quietSec: 60 }];
   await e.fns.stuckTick();
   await flush();
   assert(!e.fns.queue().some((q) => q.sessionId === SP) && !e.fns.rejected().includes(SP), '会话跑完新回合：卡片撤掉，“不再重发”解除');
-  assert(e.env.sends.length === 2, '解除之后，新的失败照常续接（实际发了 ' + e.env.sends.length + ' 次）');
+  assert(e.env.sends.length === 2, '解除之后，新的失败照常继续（实际发了 ' + e.env.sends.length + ' 次）');
 
-  // 2) 续接发出去了，但会话没跑回合（核对结果 no-turn）
+  // 2) 继续发出去了，但会话没跑回合（核对结果 no-turn）
   e = mkEnv({ verify: 'no-turn' });
   e.env.scan.failed = [{ ...F1, sessionId: 'sess_noturn', message: '网络错误' }];
   await e.fns.stuckTick();
@@ -3009,11 +3139,11 @@ run('stuckTick：宿主拒绝 / 没跑回合 / 没响应 / 窗口内续接', asy
   // 记录的先后：发出后记一次（带这次失败的时间），核对到没跑回合再补记一次（不带失败时间）
   const records = e.env.states.filter((b) => b.op === 'record-send' && b.sessionId === 'sess_noturn').map((b) => b.failedAt);
   assert(e.env.sends.length === 1 && records.join('|') === F1.failedAt + '|',
-    '发出后记一次续接，核对到没跑回合再补记一次（实际 ' + JSON.stringify(records) + '）');
+    '发出后记一次继续，核对到没跑回合再补记一次（实际 ' + JSON.stringify(records) + '）');
   assert(e.env.sessions.sess_noturn.failures === 2, '补记之后计数涨到 2（实际 ' + e.env.sessions.sess_noturn.failures + '）');
   assert(e.env.logs.some((l) => /^no-turn:/.test(l.result)), '记录里写明没跑回合');
   card = e.fns.queue().find((q) => q.sessionId === 'sess_noturn');
-  assert(card && card.sticky === true && card.failedMsg === '网络错误；NO-TURN-REASON', '没跑回合：弹卡片说明原因（实际 ' + JSON.stringify((card || {}).failedMsg) + '）');
+  assert(card && card.sticky === true && card.failedMsg === '网络错误', '没跑回合：弹卡片，说明里只放错误原文（实际 ' + JSON.stringify((card || {}).failedMsg) + '）');
   assert(e.fns.rejected().includes('sess_noturn') && e.env.shown >= 1, '会话记为“本页内不再自动重发”，卡片请求显示');
   e.env.now += 20 * 60 * 1000;
   e.env.scan.failed = [{ ...F1, sessionId: 'sess_noturn', message: '网络错误', ageSec: 1800, quietSec: 1800 }];
@@ -3033,7 +3163,7 @@ run('stuckTick：宿主拒绝 / 没跑回合 / 没响应 / 窗口内续接', asy
   await e.fns.stuckTick();
   assert(e.env.sends.length === 2, '宿主没响应的会话过了重发窗口再试一次（实际发了 ' + e.env.sends.length + ' 次）');
 
-  // 4) 只能在窗口里续接的会话（Start Plan）不在窗口里、设置里关着自动切换：不请求无头续接、
+  // 4) 只能在窗口里继续的会话（Start Plan）不在窗口里、设置里关着自动切换：不请求无头继续、
   //    不往输入框写、不切会话，弹一张带窗口内标志的卡片；过了重发窗口也不重复弹
   e = mkEnv({ autoSwitch: false });
   e.env.inPage = [SP];
@@ -3042,19 +3172,19 @@ run('stuckTick：宿主拒绝 / 没跑回合 / 没响应 / 窗口内续接', asy
   await e.fns.stuckTick();
   await flush();
   assert(e.env.sends.length === 0 && e.env.clicks.length === 0 && e.env.commands.length === 0 && e.env.rowClicks.length === 0,
-    'Start Plan 会话不在窗口里、自动切换关着：既不请求无头续接，也不碰输入框，也不切会话');
+    'Start Plan 会话不在窗口里、自动切换关着：既不请求无头继续，也不碰输入框，也不切会话');
   card = e.fns.queue().find((q) => q.sessionId === SP);
   assert(card && card.sticky === true && card.fullMsg === true && card.inPage === true && card.failedMsg === BUSY_MSG + '；IN-PAGE-REASON',
-    '卡片写明失败原因和“只能在窗口里续接”，带上窗口内标志（实际 ' + JSON.stringify((card || {}).failedMsg) + '）');
+    '卡片写明失败原因和“只能在窗口里继续”，带上窗口内标志（实际 ' + JSON.stringify((card || {}).failedMsg) + '）');
   assert(e.fns.rejected().includes(SP) && e.fns.away().includes(SP) && e.env.shown === 1, '会话记为“本页内不再自动重发”，卡片当场请求显示');
-  assert(e.env.logs.some((l) => l.path === 'in-page' && l.result === 'card: 会话不在窗口里，续接不了'), '记录写明原因（实际 ' + JSON.stringify(e.env.logs.map((l) => l.result)) + '）');
+  assert(e.env.logs.some((l) => l.path === 'in-page' && l.result === 'card: 会话不在窗口里，继续不了'), '记录写明原因（实际 ' + JSON.stringify(e.env.logs.map((l) => l.result)) + '）');
   e.env.now += 20 * 60 * 1000;
   e.env.scan.failed = [spFailed({ ageSec: 1800, quietSec: 1800 })];
   await e.fns.stuckTick();
-  assert(e.fns.queue().filter((q) => q.sessionId === SP).length === 1 && e.env.sends.length === 0, '过了重发窗口：不重复弹卡、不请求无头续接');
+  assert(e.fns.queue().filter((q) => q.sessionId === SP).length === 1 && e.env.sends.length === 0, '过了重发窗口：不重复弹卡、不请求无头继续');
 
   // 4b-1) 设置里开着自动切换（默认）：会话不在窗口里时切过去发，发完切回原来的会话。
-  //      不请求无头续接、不弹卡片；重发窗口内同一次失败不再切换
+  //      不请求无头继续、不弹卡片；重发窗口内同一次失败不再切换
   const awayFailed = () => { e.env.inPage = [SP]; e.env.rows = ['sess_now', SP]; e.env.scan.failed = [spFailed()]; };
   e = mkEnv();
   awayFailed();
@@ -3063,11 +3193,11 @@ run('stuckTick：宿主拒绝 / 没跑回合 / 没响应 / 窗口内续接', asy
   assert(e.env.rowClicks.join(',') === SP + ',sess_now' && e.env.active === 'sess_now',
     '自动切换：先点目标会话的行，发完点回原来的会话，最后停在原来的会话（实际点了 ' + JSON.stringify(e.env.rowClicks) + '，当前 ' + e.env.active + '）');
   assert(e.env.clicks.length === 1 && e.env.clicks[0] === '继续' && e.env.sends.length === 0,
-    '在目标会话的输入框里写入“继续”、点发送，不请求无头续接（实际 clicks=' + JSON.stringify(e.env.clicks) + '）');
+    '在目标会话的输入框里写入“继续”、点发送，不请求无头继续（实际 clicks=' + JSON.stringify(e.env.clicks) + '）');
   assert(e.fns.queue().length === 0 && e.fns.rejected().length === 0 && e.fns.away().length === 0, '发成功：不弹卡片');
   assert(e.env.logs.some((l) => l.path === 'in-page' && l.result === 'sent (安静 10 分, 第 1 次，自动切到会话窗口发送)'),
     '记录写明是自动切过去发的（实际 ' + JSON.stringify(e.env.logs.map((l) => l.result)) + '）');
-  assert(e.env.sessions[SP] && e.env.sessions[SP].failures === 1 && e.env.sessions[SP].sentFor === F1.failedAt, '记一次续接，带这次失败的时间');
+  assert(e.env.sessions[SP] && e.env.sessions[SP].failures === 1 && e.env.sessions[SP].sentFor === F1.failedAt, '记一次继续，带这次失败的时间');
   await e.fns.stuckTick();
   assert(e.env.rowClicks.length === 2 && e.env.clicks.length === 1, '重发窗口内：同一次失败不再切换、不再发');
 
@@ -3103,7 +3233,7 @@ run('stuckTick：宿主拒绝 / 没跑回合 / 没响应 / 窗口内续接', asy
   await flush();
   card = e.fns.queue().find((q) => q.sessionId === SP);
   assert(e.env.rowClicks.length === 0 && e.env.clicks.length === 0 && card && card.inPage === true && card.failedMsg === BUSY_MSG + '；IN-PAGE-REASON' && e.fns.away().includes(SP),
-    '侧栏里没有它的行：不切换，弹“只能在窗口里续接”的卡片');
+    '侧栏里没有它的行：不切换，弹“只能在窗口里继续”的卡片');
 
   // 4b-5) 点了行、3 秒内没有切过去：退回弹卡片
   e = mkEnv();
@@ -3168,15 +3298,15 @@ run('stuckTick：宿主拒绝 / 没跑回合 / 没响应 / 窗口内续接', asy
   await e.fns.stuckTick();
   await flush();
   assert(e.env.clicks.length === 1 && e.env.clicks[0] === '继续' && e.env.commands.join(',') === 'delete,insertText' && e.env.composer === '' && e.env.sends.length === 0,
-    '用户切到这个会话后：输入框清空、写入“继续”、点发送，不请求无头续接（实际 clicks=' + JSON.stringify(e.env.clicks) + ' commands=' + e.env.commands.join(',') + '）');
-  assert(e.env.sessions[SP] && e.env.sessions[SP].failures === 1 && e.env.sessions[SP].sentFor === F1.failedAt, '记一次续接，带这次失败的时间');
+    '用户切到这个会话后：输入框清空、写入“继续”、点发送，不请求无头继续（实际 clicks=' + JSON.stringify(e.env.clicks) + ' commands=' + e.env.commands.join(',') + '）');
+  assert(e.env.sessions[SP] && e.env.sessions[SP].failures === 1 && e.env.sessions[SP].sentFor === F1.failedAt, '记一次继续，带这次失败的时间');
   assert(!e.fns.queue().some((q) => q.sessionId === SP) && !e.fns.rejected().includes(SP) && !e.fns.away().includes(SP) && e.env.closed === 1,
     '发送成功后卡片撤掉，“不再自动重发”解除（实际 closed=' + e.env.closed + '）');
   assert(e.env.logs.some((l) => l.path === 'in-page' && l.result === 'sent (安静 30 分, 第 1 次，在会话窗口里发送)'),
     '记录写明窗口内发送（实际 ' + JSON.stringify(e.env.logs.map((l) => l.result)) + '）');
   await e.fns.stuckTick();
   assert(e.env.clicks.length === 1, '发过之后、重发窗口之内：同一次失败不再发');
-  // 过了重发窗口、失败时间还没变（续接没跑起来才会这样）：回合还在跑就不往输入框里再发一句
+  // 过了重发窗口、失败时间还没变（继续没跑起来才会这样）：回合还在跑就不往输入框里再发一句
   e.env.now += 20 * 60 * 1000;
   e.env.stop = true;
   e.env.scan.failed = [spFailed({ ageSec: 3000, quietSec: 3000 })];
@@ -3197,7 +3327,7 @@ run('stuckTick：宿主拒绝 / 没跑回合 / 没响应 / 窗口内续接', asy
   e.env.scan.failed = [spFailed({ quietSec: 40 })];
   await e.fns.stuckTick();
   await flush();
-  assert(e.env.clicks.length === 1 && e.env.sends.length === 0, 'Start Plan 的“繁忙”失败：连续失败次数、一小时总量都到了上限，照样在窗口里续接');
+  assert(e.env.clicks.length === 1 && e.env.sends.length === 0, 'Start Plan 的“繁忙”失败：连续失败次数、一小时总量都到了上限，照样在窗口里继续');
   assert(e.env.sessions[SP].failures === 6 && recordsOf(e).length === 1, '照常记一次计数（实际 ' + e.env.sessions[SP].failures + '）');
   assert(e.fns.queue().length === 0 && e.fns.rejected().length === 0, '不弹卡片');
   // 清单上没带标志、只有宿主状态里有（会话不是第一次失败）：一样处理
@@ -3208,9 +3338,9 @@ run('stuckTick：宿主拒绝 / 没跑回合 / 没响应 / 窗口内续接', asy
   e.env.scan.failed = [{ ...F1, message: BUSY_MSG }];
   await e.fns.stuckTick();
   await flush();
-  assert(e.env.clicks.length === 1 && e.env.sessions[SP].failures === 6, '宿主状态里标了窗口内续接（清单上没带标志）：同样在窗口里发');
+  assert(e.env.clicks.length === 1 && e.env.sessions[SP].failures === 6, '宿主状态里标了窗口内继续（清单上没带标志）：同样在窗口里发');
 
-  // 7) 不是繁忙的失败：到了上限就停，弹带窗口内标志的卡片；没到上限时照常续接并计数
+  // 7) 不是繁忙的失败：到了上限就停，弹带窗口内标志的卡片；没到上限时照常继续并计数
   e = mkEnv();
   e.env.inPage = [SP];
   e.env.active = SP;
@@ -3229,7 +3359,7 @@ run('stuckTick：宿主拒绝 / 没跑回合 / 没响应 / 窗口内续接', asy
   e.env.scan.failed = [{ ...F1, message: '网络错误', inPage: true }];
   await e.fns.stuckTick();
   await flush();
-  assert(e.env.clicks.length === 1 && e.env.sessions[SP].failures === 3, '不是繁忙的失败：没到上限时照常在窗口里续接并计数');
+  assert(e.env.clicks.length === 1 && e.env.sessions[SP].failures === 3, '不是繁忙的失败：没到上限时照常在窗口里继续并计数');
 
   // 8) 输入框里有用户的草稿：不发送、不计数、不弹卡；草稿清掉后的下一轮照常发
   e = mkEnv();
@@ -3268,15 +3398,15 @@ run('stuckTick：宿主拒绝 / 没跑回合 / 没响应 / 窗口内续接', asy
   assert(e.env.clicks.length === 1, '横幅那条路处理完之后，这一路接着发');
 
   // 10) 清单、状态里都没有窗口内标志，宿主拒绝时才说明：卡片带窗口内标志，“继续”走窗口内发送
-  e = mkEnv({ continueRes: { ...UNSUPPORTED, error: '这个会话用的是 Start Plan，另起的续接进程里没有它的登录信息，只能在这个会话的窗口里发送“继续”。', inPage: true } });
+  e = mkEnv({ continueRes: { ...UNSUPPORTED, error: '这个会话用的是 Start Plan，另起的继续进程里没有它的登录信息，只能在这个会话的窗口里发送“继续”。', inPage: true } });
   e.env.scan.failed = [F1];
   await e.fns.stuckTick();
   await flush();
-  assert(e.env.sends.length === 1, '没有窗口内标志时先请求一次无头续接');
+  assert(e.env.sends.length === 1, '没有窗口内标志时先请求一次无头继续');
   card = e.fns.queue().find((q) => q.sessionId === SP);
   assert(card && card.sticky === true && card.inPage === true && card.fullMsg === true && card.failedMsg === F1.message + '；IN-PAGE-REASON',
-    '宿主说明只能在窗口里续接：卡片带窗口内标志，原因用界面语言（实际 ' + JSON.stringify((card || {}).failedMsg) + '）');
-  assert(e.env.logs.some((l) => l.path === 'in-page' && /^card: 宿主拒绝续接/.test(l.result)), '记录写的是窗口内这条路');
+    '宿主说明只能在窗口里继续：卡片带窗口内标志，原因用界面语言（实际 ' + JSON.stringify((card || {}).failedMsg) + '）');
+  assert(e.env.logs.some((l) => l.path === 'in-page' && /^card: 宿主拒绝继续/.test(l.result)), '记录写的是窗口内这条路');
   assert(e.fns.rejected().includes(SP) && e.env.clicks.length === 0 && e.env.states.length === 0, '记为不再自动重发；这次没有发出任何东西，不计数');
 
   // 11) 文本写进去了、发送按钮一直不可点：记一次失败，弹卡片交还用户
@@ -3303,8 +3433,43 @@ run('stuckTick：宿主拒绝 / 没跑回合 / 没响应 / 窗口内续接', asy
     '发出后记一次（带失败时间），没看到回合再补记一次（实际 ' + JSON.stringify(recordsOf(e).map((b) => b.failedAt)) + '）');
   assert(e.env.sessions[SP].failures === 2 && e.env.logs.some((l) => l.path === 'in-page' && /^no-turn:/.test(l.result)), '补记之后计数涨到 2，记录写明没看到回合');
   card = e.fns.queue().find((q) => q.sessionId === SP);
-  assert(card && card.sticky === true && card.inPage === true && card.failedMsg === BUSY_MSG + '；IN-PAGE-NO-TURN' && e.fns.rejected().includes(SP),
+  assert(card && card.sticky === true && card.inPage === true && card.failedMsg === BUSY_MSG && e.fns.rejected().includes(SP),
     '弹一张带窗口内标志的卡片，会话记为不再自动重发（实际 ' + JSON.stringify((card || {}).failedMsg) + '）');
+
+  // 13) 永久性错误：当场弹一张不带“继续”的卡片，记录里的原因不截断
+  //     （设置页那一行按可用宽度收省略号；源码里截成 40 字只会存进半句话）
+  e = mkEnv();
+  const PERM_LONG = 'the organization is out of credit, add more to continue —— 后面还有供应商原样返回的一段说明，用来确认记录里没有在 40 字处被截断';
+  e.env.scan.failed = [{ ...F1, sessionId: 'sess_perm', message: PERM_LONG, statusCode: 402 }];
+  await e.fns.stuckTick();
+  const permCard = e.fns.queue().find((q) => q.sessionId === 'sess_perm');
+  assert(permCard && permCard.permanent === true && permCard.failedMsg === PERM_LONG, '402 判成永久错误：弹卡并标明不给“继续”（实际 ' + JSON.stringify(permCard && permCard.failedMsg) + '）');
+  assert(e.env.sends.length === 0, '永久错误不往会话里发继续');
+  const permLog = e.env.logs.find((l) => /^card: 重试也不会好/.test(l.result));
+  assert(permLog && permLog.result.includes(PERM_LONG), '记录里的原因整段写进去，不截到 40 字（实际 ' + JSON.stringify(permLog && permLog.result) + '）');
+
+  // 14) 点过“知道了”的失败写进宿主状态文件，重载后不再弹同一张卡
+  assert(e.fns.ackedHas('sess_perm', F1.failedAt) === false, '还没点“知道了”：不算已确认（宿主清单里那条要等会话跑完回合才消失）');
+  const shownBefore = e.env.shown;
+  e.fns.ack('sess_perm', F1.failedAt);
+  await flush();
+  assert(e.env.acked.includes('sess_perm:' + F1.failedAt), '点“知道了”把 sessionId:failedAt 写进宿主状态（实际 ' + JSON.stringify(e.env.acked) + '）');
+  assert(e.fns.ackedHas('sess_perm', F1.failedAt) === true, '本页立刻算已确认');
+  // 宿主清单里同一条失败还在：重扫不再为它入队、不再弹卡（卡片是用户点掉的，队列里已经没有了）
+  const permEntries = () => e.fns.queue().filter((q) => q.sessionId === 'sess_perm').length;
+  const entriesBefore = permEntries();
+  await e.fns.stuckTick();
+  assert(e.env.shown === shownBefore && permEntries() === entriesBefore, '同一条失败确认过之后不再入队、不再弹卡（实际弹了 ' + (e.env.shown - shownBefore) + ' 张，队列 ' + permEntries() + ' 条）');
+  // 新的失败（failedAt 变了）照样弹
+  e.env.scan.failed = [{ ...F1, sessionId: 'sess_perm', failedAt: '2026-12-05T10:30:00.000Z', statusCode: 402, message: PERM_LONG }];
+  await e.fns.stuckTick();
+  assert(e.env.shown === shownBefore + 1 && permEntries() === 1, '失败时间变了：当成一条新失败，照常弹卡');
+  // 模拟重载：新的沙箱，宿主状态里带着上次确认过的那条失败
+  const e2 = mkEnv();
+  e2.env.acked = ['sess_perm:' + F1.failedAt];
+  e2.env.scan.failed = [{ ...F1, sessionId: 'sess_perm', statusCode: 402, message: PERM_LONG }];
+  await e2.fns.stuckTick();
+  assert(e2.fns.queue().length === 0 && e2.env.shown === 0, '重载后从宿主读回“已确认”，同一条失败不再弹卡（实际弹了 ' + e2.env.shown + ' 张）');
 });
 
 

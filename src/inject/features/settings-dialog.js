@@ -4568,11 +4568,14 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
       };
       renderTitleGenPane();
 
-      // —— auto-continue（自动继续）设置页：回合失败/截断自动续接的开关与文案，
+      // —— auto-continue（自动继续）设置页：回合失败/截断自动继续的开关与文案，
       //    配置在 ~/.zcode/auto-continue.json。参数表见 ADR 0006——
       let acRes = null;
       let acCfg = null;
-      let acLog = null; // 续接记录（最近 20 条），点开本页时拉一次
+      let acLog = null; // 自动继续记录：当前页的条目
+      let acLogTotal = 0; // 记录总数（翻页控件算总页数用）
+      let acLogOffset = 0; // 当前页从最新一条往后数的偏移
+      const AC_LOG_PAGE_SIZE = 10;
       let acSaveTimer = null;
       const persistAc = async () => {
         const res = await rpc('/auto-continue', { method: 'POST', body: { config: acCfg } });
@@ -4693,7 +4696,7 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
             numRow(L.acMaxConsecutive, L.acMaxConsecutiveHint, acCfg.maxConsecutive, 1, 20, (v) => { acCfg.maxConsecutive = v; })),
         );
 
-        // Start Plan 会话单独成组：别的会话续接时不动界面，这类会话要切到它的窗口里发
+        // Start Plan 会话单独成组：别的会话继续时不动界面，这类会话要切到它的窗口里发
         const switchRow = (labelText, hint, key) => settingRow(labelText, hint, acCfg[key] !== false, () => {
           acCfg[key] = !(acCfg[key] !== false);
           saveAcSoon();
@@ -4714,7 +4717,7 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
             numRow(L.acStuckAfterMin, L.acStuckAfterMinHint, acCfg.stuckAfterMin, 5, 720, (v) => { acCfg.stuckAfterMin = v; })),
         );
 
-        // 续接记录：最近 20 条，含跳过原因
+        // 自动继续记录：含跳过原因；先显示最新的，一页 AC_LOG_PAGE_SIZE 条，超过一页时下面给翻页控件
         if (acLog) {
           const kindLabel = {
             failure: L.acLogKindFailure,
@@ -4722,7 +4725,41 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
             stall: L.acLogKindStall,
           };
           const pathLabel = { headless: L.acLogPathHeadless, 'in-page': L.acLogPathInPage };
-          const rows = Array.isArray(acLog) ? acLog.slice(0, 20) : [];
+          // 每行第一行的文字（类型 · 路径）：显示和悬停提示用同一份
+          const kindPath = (e) => [kindLabel[e.kind] || e.kind, pathLabel[e.path] || e.path].filter(Boolean).join(' · ');
+          const rows = Array.isArray(acLog) ? acLog : [];
+          const pageSize = AC_LOG_PAGE_SIZE;
+          const pages = Math.max(1, Math.ceil(acLogTotal / pageSize));
+          const page = Math.floor(acLogOffset / pageSize) + 1;
+          const filled = (s, vals) => String(s || '').replace(/\{(\w+)\}/g, (m, k) => (k in vals ? String(vals[k]) : m));
+          // 翻页：重新按 offset 拉一页再整块重画。最后一条被清空后当前页可能超出范围，
+          // 拉回来是空列表时回退到上一页
+          const gotoPage = (target) => {
+            const next = Math.max(0, Math.min((pages - 1) * pageSize, target * pageSize));
+            void (async () => {
+              const r = await rpc('/ac-log?offset=' + next + '&limit=' + pageSize).catch(() => null);
+              if (!r || !r.ok) { showToast(L.failed + ': ' + errText(r || {}), 'error'); return; }
+              const got = Array.isArray(r.entries) ? r.entries : [];
+              const total = Number.isFinite(Number(r.total)) ? Number(r.total) : got.length;
+              if (!got.length && next > 0) { gotoPage(Math.max(0, Math.ceil(total / pageSize) - 1)); return; }
+              acLog = got;
+              acLogTotal = total;
+              acLogOffset = next;
+              renderAutoContinue();
+            })();
+          };
+          // 翻页控件只在超过一页时出现；首/末页对应方向的按钮置灰
+          const pagerBtn = (label, onClick, disabled) => {
+            const b = btnSmall(label, onClick);
+            b.disabled = disabled;
+            return b;
+          };
+          const pager = acLogTotal > pageSize
+            ? h('div', { class: 'flex items-center justify-end gap-2 border-t border-border p-2' },
+              pagerBtn(L.acLogPagePrev, () => gotoPage(page - 2), page <= 1),
+              h('span', { class: 'text-ui-xs tabular-nums text-foreground-subtle' }, filled(L.acLogPageInfo, { page, pages })),
+              pagerBtn(L.acLogPageNext, () => gotoPage(page), page >= pages))
+            : null;
           parts.push(
             section(L.acLogTitle),
             h('div', { class: 'rounded-xl border border-border' },
@@ -4730,16 +4767,19 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
                 ? h('div', { class: 'divide-y divide-border' }, ...rows.map((e) => h('div', { class: 'flex items-start gap-2 p-2' },
                   h('span', { class: 'shrink-0 text-ui-xs tabular-nums text-foreground-subtle' }, formatAcTime(e.at)),
                   h('div', { class: 'min-w-0 flex-1 text-ui-xs' },
-                    h('div', { class: 'truncate text-foreground' },
-                      [kindLabel[e.kind] || e.kind, pathLabel[e.path] || e.path].filter(Boolean).join(' · '),
-                      e.sessionId ? h('span', { class: 'ml-1 text-foreground-subtle' }, e.sessionId.slice(0, 12) + '…') : null),
-                    h('div', { class: 'mt-0.5 whitespace-pre-wrap break-words text-foreground-subtle' }, e.result || '')))))
+                    // 两行都只占一行：宽度放不下时由 truncate 收省略号，全文放进 title，悬停能看全。
+                    // 会话号也不截——以前截成前 12 位，右边大半个列空着，看不出是哪个会话
+                    h('div', { class: 'truncate text-foreground', title: [kindPath(e), e.sessionId].filter(Boolean).join(' ') },
+                      kindPath(e),
+                      e.sessionId ? h('span', { class: 'ml-1 text-foreground-subtle' }, e.sessionId) : null),
+                    h('div', { class: 'mt-0.5 truncate text-foreground-subtle', title: e.result || null }, e.result || '')))))
                 : h('div', { class: 'p-2 text-ui-xs text-foreground-subtle' }, L.acLogEmpty),
+              pager,
               h('div', { class: 'flex justify-end border-t border-border p-2' },
                 btnSmall(L.acLogClear, () => {
                   void (async () => {
                     const r = await rpc('/ac-log', { method: 'DELETE' });
-                    if (r.ok) { acLog = []; renderAutoContinue(); } else showToast(L.failed + ': ' + errText(r), 'error');
+                    if (r.ok) { acLog = []; acLogTotal = 0; acLogOffset = 0; renderAutoContinue(); } else showToast(L.failed + ': ' + errText(r), 'error');
                   })();
                 }))),
           );
@@ -4753,9 +4793,14 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
         return `${p2(d.getMonth() + 1)}-${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`;
       };
       void (async () => {
-        const [cfgRes, logRes] = await Promise.all([rpc('/auto-continue'), rpc('/ac-log').catch(() => null)]);
+        const [cfgRes, logRes] = await Promise.all([
+          rpc('/auto-continue'),
+          rpc('/ac-log?offset=0&limit=' + AC_LOG_PAGE_SIZE).catch(() => null),
+        ]);
         acRes = cfgRes;
         acLog = logRes && logRes.ok && Array.isArray(logRes.entries) ? logRes.entries : null;
+        acLogTotal = logRes && Number.isFinite(Number(logRes.total)) ? Number(logRes.total) : (Array.isArray(acLog) ? acLog.length : 0);
+        acLogOffset = 0;
         renderAutoContinue();
       })();
 
