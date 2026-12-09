@@ -2264,8 +2264,9 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
       // 关联到同一条链的供应商共用这份配置和一个转发器。
       // 只写 headroom.json 的 chainTarget，绝不改供应商 baseURL。
       let chainProviders = [];   // ZCode 供应商列表（/title-gen/providers）
-      // headroom 未装或未启用（无供应商走本地压缩代理）：链里的 headroom 节点
-      // 画删除线，走链时 helper 侧同样跳过该节点
+      // headroom 程序或插件钩子没装：链里的 headroom 节点画删除线，走链时
+      // helper 侧同样跳过该节点；链本身没生效（停用/没勾供应商/总开关关）
+      // 不画删除线，改在节点行标“未生效”
       let chainHeadroomOff = false;
       let chainList = Array.isArray(config.proxyChains) ? JSON.parse(JSON.stringify(config.proxyChains)) : [];
       let chainShared = Array.isArray(config.sharedProxies) ? [...config.sharedProxies] : [];
@@ -2511,15 +2512,20 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
               }, 'shrink-0'),
             ];
             if (n.type === 'headroom') {
-              // 删除线 = headroom 不可用，或这条链没启用（停用/没勾供应商/总开关关）：
-              // 两种情形下走链都会跳过该节点
-              const hrOff = chainHeadroomOff || c.enabled === false
-                || !(c.providers || []).length || config.proxyChainEnabled !== true;
+              // 删除线只表示 headroom 本身不可用（程序或插件钩子没装）：走链时这个节点会被跳过。
+              // 链没生效（停用/没勾供应商/总开关关）不画删除线，改在旁边标“未生效”，
+              // 免得把“链没启用”看成“headroom 坏了”
+              const chainInactive = c.enabled === false || !(c.providers || []).length
+                || config.proxyChainEnabled !== true;
               chainRows.push(rowEl(chainRows.length + 1,
-                hrOff
+                chainHeadroomOff
                   ? h('span', { style: 'text-decoration:line-through', title: L.chainNodeHeadroomOff }, 'headroom')
                   : 'headroom',
-                h('span', { class: 'text-ui-xs text-foreground-subtle' }, `127.0.0.1:${chainHeadroomPort}`),
+                h('div', { class: 'flex min-w-0 flex-1 items-center gap-2' },
+                  chainInactive
+                    ? h('span', { class: 'shrink-0 text-ui-xs text-foreground-subtle', title: L.chainNodeInactive }, L.chainInactiveShort)
+                    : null,
+                  h('span', { class: 'text-ui-xs text-foreground-subtle' }, `127.0.0.1:${chainHeadroomPort}`)),
                 { actions }));
               return;
             }
@@ -2716,7 +2722,7 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
       void refreshChainStatus();
       // 预置默认链：列表为空（从未建过 / 被清空）时给一条开箱可用的链。
       // headroom 插件装了就带 headroom 节点——没装才只留提示词注入；
-      // 装了但没启用时节点画删除线、走链跳过（启用与否交给链级状态判定）
+      // 没装时节点画删除线、走链跳过；链未生效只在节点行标“未生效”
       if (!chainList.length) {
         void (async () => {
           let nodes = [{ type: 'headroom' }, { type: 'inject' }];
