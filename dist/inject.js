@@ -146,7 +146,9 @@
         chainAdd: "\u65B0\u5EFA\u4EE3\u7406\u94FE",
         chainDefaultName: "\u4EE3\u7406\u94FE{n}",
         chainPresetName: "\u9ED8\u8BA4\u94FE",
-        chainNodeHeadroomOff: "headroom \u672A\u88C5\u6216\u672A\u542F\u7528\uFF0C\u8D70\u94FE\u65F6\u8DF3\u8FC7\u6B64\u8282\u70B9",
+        chainNodeHeadroomOff: "headroom \u672A\u5B89\u88C5\uFF08\u7A0B\u5E8F\u6216\u63D2\u4EF6\u94A9\u5B50\u7F3A\u5931\uFF09\uFF0C\u8D70\u94FE\u65F6\u8DF3\u8FC7\u6B64\u8282\u70B9",
+        chainNodeInactive: "\u94FE\u672A\u751F\u6548\uFF08\u5DF2\u505C\u7528\u3001\u672A\u52FE\u9009\u4F9B\u5E94\u5546\u6216\u603B\u5F00\u5173\u5DF2\u5173\uFF09\uFF0C\u6B64\u8282\u70B9\u4E0D\u6267\u884C",
+        chainInactiveShort: "\u672A\u751F\u6548",
         chainNodePinned: "\u8FD9\u4E00\u8282\u7531\u94FE\u4E0A\u987A\u5E8F\u51B3\u5B9A\uFF0C\u7528\u4E0A\u4E0B\u7BAD\u5934\u8C03\u6574",
         chainSwitchHint: "\u5173\u6389\u540E\u6574\u6761\u94FE\u4E0D\u751F\u6548",
         chainProvidersLabel: "\u5173\u8054\u7684\u4F9B\u5E94\u5546",
@@ -485,10 +487,15 @@
         sbItemCtx: "\u4E0A\u4E0B\u6587\u5360\u7528",
         sbItemTokRate: "\u6700\u8FD1\u8F93\u51FA tokens/s",
         sbTokRateStreaming: "\u6D41\u5F0F\u751F\u6210\u4E2D\uFF0C\u6309\u6587\u672C\u589E\u957F\u4F30\u7B97\uFF08\u7EA6 2 \u5B57\u7B26/token\uFF09",
-        sbTokRateNet: "\uFF08\u5B98\u65B9\u51C0\u751F\u6210\u53E3\u5F84\uFF0C\u672C\u4F1A\u8BDD\u6811\uFF09",
         sbTokRateNoData: "\u65E0 usage \u6570\u636E\uFF0C\u6309\u6587\u672C\u589E\u957F\u4F30\u7B97",
-        sbTokRateSessionSuffix: "\uFF08\u672C\u4F1A\u8BDD\uFF09\uFF1A",
-        sbItemQuestions: "\u4E3B\u8BF7\u6C42\u6570\uFF08\u672C\u4F1A\u8BDD\uFF09",
+        sbItemQuestions: "\u8F6E\u6570\u4E0E\u4E3B\u8BF7\u6C42\u6570\uFF08\u672C\u4F1A\u8BDD\uFF09",
+        sbUnitTurns: "\u8F6E",
+        sbUnitRequests: "\u6B21",
+        sbQuestionsTip: "\u8F6E\u6570 {turns} \u4E3B\u8BF7\u6C42\u6570 {requests} \u5B50\u4EE3\u7406\u8F6E\u6570 {subTurns} \u5B50\u4EE3\u7406\u8BF7\u6C42\u6570 {subRequests}",
+        sbTokRateTip: "\u6700\u8FD1 {sec} \u79D2\u8F93\u51FA\uFF1A{value} tokens/s",
+        sbTipSystem: "\u7CFB\u7EDF\u63D0\u793A\u8BCD {chars} \u5B57\u7B26",
+        sbTipSkills: "\uFF0C\u5176\u4E2D {count} \u4E2A skill {chars} \u5B57\u7B26",
+        sbTipSubInOut: "\u5B50\u4EE3\u7406\u8F93\u5165/\u8F93\u51FA\uFF1A{in} / {out}",
         sbItemInOut: "\u7D2F\u8BA1\u8F93\u5165/\u8F93\u51FA\uFF08\u672C\u4F1A\u8BDD\u4E3B\u8F6E\u8BF7\u6C42\uFF09",
         sbItemHit: "\u5E73\u5747\u7F13\u5B58\u547D\u4E2D\u7387\uFF08\u672C\u4F1A\u8BDD\uFF09",
         sbMaster: "\u542F\u7528\u7EDF\u8BA1",
@@ -505,12 +512,9 @@
         sbLabelInOut: "\u8F93\u5165/\u8F93\u51FA",
         sbLabelHit: "\u5E73\u5747\u547D\u4E2D",
         turnUsageTitle: "\u672C\u8F6E token",
-        sbLabelQuestions: "\u4E3B\u8BF7\u6C42\u6570",
         sbItemTodayTokens: "\u4ECA\u65E5 token",
         sbItemTasks: "\u4EFB\u52A1\u603B\u6570",
         sbLabelCtx: "\u4E0A\u4E0B\u6587",
-        sbTipTools: "\u5DE5\u5177\u5B9A\u4E49",
-        sbTipToolCount: " \u4E2A\u5DE5\u5177",
         sbLabelTurns: "\u8C03\u7528",
         sbLabelToday: "\u4ECA\u65E5",
         sbLabelTasks: "\u4EFB\u52A1",
@@ -634,6 +638,23 @@
         featureComposerEditModelDesc: "\u70B9\u7F16\u8F91\u4E0A\u4E00\u6761\u6D88\u606F\u65F6\uFF0C\u4FDD\u6301\u4F60\u70B9\u7F16\u8F91\u524D\u9009\u7684\u6A21\u578B\uFF0C\u4E0D\u4F1A\u6362\u6210\u8FD9\u6761\u6D88\u606F\u5F53\u65F6\u7528\u7684\u6A21\u578B\uFF1B\u8FDB\u5165\u7F16\u8F91\u540E\u4ECD\u7136\u53EF\u4EE5\u518D\u6362\uFF0C\u91CD\u8DD1\u7528\u6700\u7EC8\u9009\u7684\u6A21\u578B\u3002",
         featureSessionImport: "\u5BFC\u5165\u4F1A\u8BDD",
         featureSessionImportDesc: "\u5728\u8BBE\u7F6E\u5F39\u7A97\u91CC\u628A Codex\u3001Claude Code\u3001dsh\u3001pi \u7684\u5386\u53F2\u4F1A\u8BDD\u5BFC\u5165\u6210 ZCode \u4EFB\u52A1\u3002",
+        featureModelListFetch: "\u83B7\u53D6\u4F9B\u5E94\u5546\u6A21\u578B",
+        featureModelListFetchDesc: "\u5728\u5B98\u65B9 \u8BBE\u7F6E \u2192 \u6A21\u578B\u8BBE\u7F6E \u7684\u201C\u6DFB\u52A0\u6A21\u578B / \u7F16\u8F91\u6A21\u578B\u914D\u7F6E\u201D\u5F39\u7A97\u91CC\uFF0C\u201C\u6A21\u578B ID\u201D\u65C1\u591A\u4E00\u4E2A\u201C\u83B7\u53D6\u4F9B\u5E94\u5546\u6A21\u578B\u201D\u6309\u94AE\uFF1A\u70B9\u5F00\u662F\u5E26\u641C\u7D22\u7684\u4E0B\u62C9\uFF0C\u9009\u4E2D\u5373\u586B\u5165\u6A21\u578B ID\u3002\u652F\u6301 OpenAI Chat Completions\u3001OpenAI Responses\u3001Anthropic Messages \u4E09\u79CD API \u683C\u5F0F\u3002",
+        pmFetch: "\u83B7\u53D6\u4F9B\u5E94\u5546\u6A21\u578B",
+        pmLoading: "\u6B63\u5728\u83B7\u53D6\u2026",
+        pmSearchPh: "\u641C\u7D22\u6A21\u578B",
+        pmAdded: "\u5DF2\u6DFB\u52A0",
+        pmRefresh: "\u91CD\u65B0\u83B7\u53D6",
+        pmEmpty: "\u4F9B\u5E94\u5546\u6CA1\u6709\u8FD4\u56DE\u4EFB\u4F55\u6A21\u578B",
+        pmNoMatch: "\u6CA1\u6709\u5339\u914D\u7684\u6A21\u578B",
+        pmTruncated: "\u53EA\u53D6\u5230\u524D {n} \u4E2A\u6A21\u578B\uFF0C\u4F9B\u5E94\u5546\u7684\u5217\u8868\u6BD4\u8FD9\u66F4\u957F",
+        pmNeedConn: "\u586B\u5199 API \u5730\u5740\u548C API Key \u540E\u624D\u80FD\u83B7\u53D6",
+        pmNeedFormat: "\u8BC6\u522B\u4E0D\u51FA API \u683C\u5F0F\uFF0C\u65E0\u6CD5\u83B7\u53D6",
+        pmErrHttp: "\u4F9B\u5E94\u5546\u8FD4\u56DE HTTP {status}",
+        pmErrTimeout: "{sec} \u79D2\u5185\u4F9B\u5E94\u5546\u6CA1\u6709\u54CD\u5E94",
+        pmErrNotList: "\u4F9B\u5E94\u5546\u8FD4\u56DE\u7684\u4E0D\u662F\u6A21\u578B\u5217\u8868",
+        pmErrNetwork: "\u8FDE\u63A5\u4F9B\u5E94\u5546\u5931\u8D25\uFF08{err}\uFF09",
+        pmErrGeneric: "\u83B7\u53D6\u4F9B\u5E94\u5546\u6A21\u578B\u5931\u8D25",
         imageCopy: "\u590D\u5236\u56FE\u7247",
         imageCopied: "\u56FE\u7247\u5DF2\u590D\u5236\u5230\u526A\u8D34\u677F",
         imageCopyFailed: "\u590D\u5236\u56FE\u7247\u5931\u8D25",
@@ -665,44 +686,48 @@
         pluginsUpdatesAvailable: "zcode-plugins \u6709 {n} \u4E2A\u63D2\u4EF6\u53EF\u66F4\u65B0\uFF08ZCode Pro \u8BBE\u7F6E \u2192 \u529F\u80FD\uFF09",
         pluginsAutoUpdated: "zcode-plugins \u63D2\u4EF6\u5DF2\u66F4\u65B0",
         tabAutoContinue: "\u81EA\u52A8\u7EE7\u7EED",
-        acDesc: "\u56DE\u5408\u56E0\u8BF7\u6C42\u6545\u969C\u5931\u8D25\uFF08\u7EA2\u8272\u62A5\u9519\u6A2A\u5E45\uFF09\u6216\u56DE\u590D\u4E2D\u9014\u622A\u65AD\u65F6\uFF0C\u81EA\u52A8\u628A\u4EFB\u52A1\u63A5\u4E0A\uFF1A\u754C\u9762\u5916\u4F1A\u8BDD\u3001\u624B\u673A\u7AEF\u3001\u91CD\u542F ZCode \u540E\u6CA1\u505A\u5B8C\u7684\u4EFB\u52A1\u90FD\u7B97\u3002\u7EED\u63A5\u9ED8\u8BA4\u8D70\u65E0\u5934\u65B9\u5F0F\uFF0C\u4E0D\u78B0\u8F93\u5165\u6846\uFF1BStart Plan \u4F1A\u8BDD\u53EA\u80FD\u5728\u5B83\u7684\u7A97\u53E3\u91CC\u7EED\u63A5\uFF0C\u4F1A\u5728\u8F93\u5165\u6846\u91CC\u66FF\u4F60\u53D1\u201C\u7EE7\u7EED\u201D\u3002\u7528\u91CF\u7528\u5B8C\u3001\u8BA4\u8BC1\u5931\u8D25\u3001\u4F59\u989D\u4E0D\u8DB3\u8FD9\u7C7B\u91CD\u8BD5\u4E5F\u4E0D\u4F1A\u597D\u7684\u9519\u8BEF\uFF0C\u4EE5\u53CA\u624B\u52A8\u505C\u6B62\uFF0C\u4E0D\u81EA\u52A8\u7EE7\u7EED\uFF0C\u4F1A\u5F39\u4E00\u5F20\u5361\u544A\u8BC9\u4F60\u539F\u56E0\u548C\u5904\u7406\u529E\u6CD5\u3002\u914D\u7F6E\u5728 ~/.zcode/auto-continue.json\u3002",
+        acDesc: "\u56DE\u5408\u56E0\u8BF7\u6C42\u6545\u969C\u5931\u8D25\uFF08\u7EA2\u8272\u62A5\u9519\u6A2A\u5E45\uFF09\u6216\u56DE\u590D\u4E2D\u9014\u622A\u65AD\u65F6\uFF0C\u81EA\u52A8\u628A\u4EFB\u52A1\u63A5\u4E0A\uFF1A\u754C\u9762\u5916\u4F1A\u8BDD\u3001\u624B\u673A\u7AEF\u3001\u91CD\u542F ZCode \u540E\u6CA1\u505A\u5B8C\u7684\u4EFB\u52A1\u90FD\u7B97\u3002\u9ED8\u8BA4\u8D70\u65E0\u5934\u65B9\u5F0F\uFF0C\u4E0D\u78B0\u8F93\u5165\u6846\uFF1BStart Plan \u4F1A\u8BDD\u53EA\u80FD\u5728\u5B83\u7684\u7A97\u53E3\u91CC\u7EE7\u7EED\uFF0C\u4F1A\u5728\u8F93\u5165\u6846\u91CC\u66FF\u4F60\u53D1\u201C\u7EE7\u7EED\u201D\u3002\u7528\u91CF\u7528\u5B8C\u3001\u8BA4\u8BC1\u5931\u8D25\u3001\u4F59\u989D\u4E0D\u8DB3\u8FD9\u7C7B\u91CD\u8BD5\u4E5F\u4E0D\u4F1A\u597D\u7684\u9519\u8BEF\uFF0C\u4EE5\u53CA\u624B\u52A8\u505C\u6B62\uFF0C\u4E0D\u81EA\u52A8\u7EE7\u7EED\uFF0C\u4F1A\u5F39\u4E00\u5F20\u5361\u544A\u8BC9\u4F60\u539F\u56E0\u548C\u5904\u7406\u529E\u6CD5\u3002\u914D\u7F6E\u5728 ~/.zcode/auto-continue.json\u3002",
         acEnabled: "\u542F\u7528",
         acPrompt: "\u7EE7\u7EED\u63D0\u793A\u8BCD",
         acStuckAfterMin: "\u591A\u4E45\u7B97\u65E0\u54CD\u5E94\uFF08\u5206\u949F\uFF09",
         acStuckAfterMinHint: "\u540E\u53F0\u4EFB\u52A1\u3001\u5B50\u4EE3\u7406\u6216\u4E3B\u56DE\u5408\u8FD9\u4E48\u4E45\u6CA1\u6709\u52A8\u9759\uFF0C\u5C31\u5F39\u5361\u7247\u63D0\u9192\u4F60\u3002\u53EA\u63D0\u9192\uFF0C\u4E0D\u4F1A\u81EA\u52A8\u5904\u7406",
-        acInPageGroup: "Start Plan \u4F1A\u8BDD\u7684\u7EED\u63A5",
+        acInPageGroup: "Start Plan \u4F1A\u8BDD\u7684\u7EE7\u7EED",
         acAutoSwitch: "\u4F1A\u8BDD\u4E0D\u5728\u7A97\u53E3\u91CC\u65F6\u81EA\u52A8\u5207\u8FC7\u53BB\u53D1\u9001",
         acAutoSwitchHint: "Start Plan \u4F1A\u8BDD\u56DE\u5408\u5931\u8D25\u540E\uFF0C\u5982\u679C\u4F60\u6B63\u5F00\u7740\u522B\u7684\u4F1A\u8BDD\uFF0C\u81EA\u52A8\u5207\u8FC7\u53BB\u53D1\u201C\u7EE7\u7EED\u201D\uFF1A\u753B\u9762\u4F1A\u8DF3\u5230\u90A3\u4E2A\u4F1A\u8BDD\u4E00\u4E24\u79D2\u3002\u4F60\u6B63\u5728\u8F93\u5165\u65F6\u5148\u4E0D\u5207\uFF0C\u505C\u624B 3 \u79D2\u540E\u518D\u5207\uFF1B\u5173\u6389\u540E\u6539\u4E3A\u5F39\u5361\u7247\uFF0C\u7531\u4F60\u51B3\u5B9A",
         acSwitchBack: "\u53D1\u5B8C\u5207\u56DE\u539F\u6765\u7684\u4F1A\u8BDD",
         acSwitchBackHint: "\u81EA\u52A8\u5207\u8FC7\u53BB\u53D1\u5B8C\u201C\u7EE7\u7EED\u201D\u540E\uFF0C\u56DE\u5230\u4F60\u539F\u6765\u6B63\u5728\u770B\u7684\u4F1A\u8BDD\u3002\u5173\u6389\u7684\u8BDD\uFF0C\u53D1\u5B8C\u5C31\u505C\u5728\u90A3\u4E2A\u4F1A\u8BDD\u91CC",
-        "acRhythm": "\u7EED\u63A5\u8282\u594F",
-        "acRhythmHint": "\u5931\u8D25\u540E\u7B49\u591A\u4E45\u518D\u7EED\u63A5\u3002\u5FEB / \u6807\u51C6 / \u4FDD\u5B88\u662F\u4E09\u7EC4\u73B0\u6210\u7684\u7B49\u5F85\u65F6\u95F4\uFF0C\u9009\u81EA\u5B9A\u4E49\u53EF\u4EE5\u81EA\u5DF1\u586B",
+        "acRhythm": "\u7EE7\u7EED\u8282\u594F",
+        "acRhythmHint": "\u5931\u8D25\u540E\u7B49\u591A\u4E45\u518D\u81EA\u52A8\u7EE7\u7EED\u3002\u5FEB / \u6807\u51C6 / \u4FDD\u5B88\u662F\u4E09\u7EC4\u73B0\u6210\u7684\u7B49\u5F85\u65F6\u95F4\uFF0C\u9009\u81EA\u5B9A\u4E49\u53EF\u4EE5\u81EA\u5DF1\u586B",
         "acRhythmFast": "\u5FEB\uFF0830 \u79D2\u8D77\u6B65\uFF0C\u6BCF\u6B21 \xD71.5\uFF09",
         "acRhythmStandard": "\u6807\u51C6\uFF082 \u5206\u949F\u8D77\u6B65\uFF0C\u6BCF\u6B21 \xD71.5\uFF09",
         "acRhythmSafe": "\u4FDD\u5B88\uFF085 \u5206\u949F\u8D77\u6B65\uFF0C\u6BCF\u6B21 \xD72\uFF09",
         "acRhythmCustom": "\u81EA\u5B9A\u4E49",
         "acCustomStart": "\u8D77\u6B65\u7B49\u5F85\uFF08\u79D2\uFF09",
         "acCustomFactor": "\u589E\u957F\u500D\u6570",
-        "acMaxConsecutive": "\u6700\u591A\u8FDE\u7EED\u7EED\u63A5\u6B21\u6570",
-        "acMaxConsecutiveHint": "\u540C\u4E00\u4F1A\u8BDD\u8FDE\u7EED\u5931\u8D25\u591A\u5C11\u6B21\u540E\u505C\u6B62\u81EA\u52A8\u7EED\u63A5\uFF1B\u8BE5\u4F1A\u8BDD\u518D\u6B63\u5E38\u5B8C\u6210\u4E00\u4E2A\u56DE\u5408\u5C31\u91CD\u65B0\u8BA1\u6570",
+        "acMaxConsecutive": "\u6700\u591A\u8FDE\u7EED\u81EA\u52A8\u7EE7\u7EED\u6B21\u6570",
+        "acMaxConsecutiveHint": "\u540C\u4E00\u4F1A\u8BDD\u8FDE\u7EED\u5931\u8D25\u591A\u5C11\u6B21\u540E\u505C\u6B62\u81EA\u52A8\u7EE7\u7EED\uFF1B\u8BE5\u4F1A\u8BDD\u518D\u6B63\u5E38\u5B8C\u6210\u4E00\u4E2A\u56DE\u5408\u5C31\u91CD\u65B0\u8BA1\u6570",
         "acStallGroup": "\u957F\u65F6\u95F4\u65E0\u54CD\u5E94\u63D0\u9192\uFF08\u53EA\u63D0\u793A\uFF0C\u4E0D\u52A8\u624B\uFF09",
-        "acLogTitle": "\u7EED\u63A5\u8BB0\u5F55",
+        "acLogTitle": "\u81EA\u52A8\u7EE7\u7EED\u8BB0\u5F55",
         "acLogEmpty": "\u8FD8\u6CA1\u6709\u8BB0\u5F55",
         "acLogClear": "\u6E05\u7A7A\u8BB0\u5F55",
-        "acLogKindFailure": "\u5931\u8D25\u7EED\u63A5",
+        "acLogPagePrev": "\u4E0A\u4E00\u9875",
+        "acLogPageNext": "\u4E0B\u4E00\u9875",
+        "acLogPageInfo": "\u7B2C {page} / {pages} \u9875",
+        "acLogKindFailure": "\u5931\u8D25\u540E\u7EE7\u7EED",
         "acLogKindTruncation": "\u622A\u65AD\u7EED\u5199",
-        "acLogKindStall": "\u65E0\u54CD\u5E94\u7EED\u63A5",
+        "acLogKindStall": "\u65E0\u54CD\u5E94\u540E\u7EE7\u7EED",
         "acLogPathHeadless": "\u65E0\u5934",
         "acLogPathInPage": "\u7A97\u53E3\u5185",
         acLoadFailed: "\u8BFB\u53D6\u81EA\u52A8\u7EE7\u7EED\u914D\u7F6E\u5931\u8D25",
         acCardKindSubagent: "\u5B50\u4EE3\u7406\u65E0\u54CD\u5E94",
         acCardKindTurn: "\u4E3B\u56DE\u5408\u65E0\u54CD\u5E94",
         acCardKindTerminal: "\u540E\u53F0\u4EFB\u52A1\u65E0\u54CD\u5E94",
-        // 卡片说的是“这个会话的回合失败了，自动继续没有出手”，不说“没续上”：用户在这个
-        // 会话里不一定是接着前面的任务做，可能只是问了点别的
-        acCardFailedTitle: "\u56DE\u5408\u5931\u8D25\uFF0C\u6CA1\u6709\u81EA\u52A8\u7EE7\u7EED",
+        // 失败卡统一说“自动继续失败”：永久错误、次数到上限、继续没跑起来都用这一句，
+        // 标题只交代结果，具体是哪种情况由说明里的失败原因看出来
+        acCardFailedTitle: "\u81EA\u52A8\u7EE7\u7EED\u5931\u8D25",
         acCardMore: "\uFF08\u961F\u5217\u4E2D\u8FD8\u6709 {n} \u4E2A\uFF09",
-        acCardFailedDesc: "\u4EFB\u52A1\u201C{title}\u201D{mins} \u5206\u949F\u524D\u56DE\u5408\u5931\u8D25\uFF08{msg}\uFF09\u3002\u81EA\u52A8\u7EE7\u7EED\u6CA1\u6709\u63A5\u624B\uFF0C\u4E4B\u540E\u8FD9\u4E2A\u4F1A\u8BDD\u4E5F\u6CA1\u6709\u518D\u8DD1\u8FC7\u56DE\u5408\u3002",
+        // 失败卡两行：任务名、失败原因，值部分在卡片里加粗（见 auto-continue.js showNextStuckCard）
+        acCardFailedDesc: "\u4EFB\u52A1\u540D\uFF1A{title}\n\u5931\u8D25\u539F\u56E0\uFF1A{msg}",
         acCardTerminalSilent: "{count} \u4E2A\u540E\u53F0\u7EC8\u7AEF\u4EFB\u52A1\u5DF2 {mins} \u5206\u949F\u6CA1\u6709\u56DE\u62A5",
         acCardSubagentSilent: "{count} \u4E2A\u5B50\u4EE3\u7406\u5DF2 {mins} \u5206\u949F\u6CA1\u6709\u56DE\u62A5",
         acCardTurnStalled: "\u4E3B\u56DE\u5408\u5DF2 {mins} \u5206\u949F\u6CA1\u6709\u8FDB\u5C55",
@@ -712,12 +737,10 @@
         acCardJump: "\u8DF3\u8F6C\u4EFB\u52A1",
         acCardContinue: "\u7EE7\u7EED",
         acCardDismiss: "\u77E5\u9053\u4E86",
-        acCardContinueStartFailed: "\u7EED\u63A5\u542F\u52A8\u5931\u8D25\uFF1A",
-        acNoTurnReason: "\u81EA\u52A8\u7EED\u63A5\u53D1\u51FA\u53BB\u4E86\uFF0C\u4F46\u4F1A\u8BDD\u6CA1\u6709\u8DD1\u56DE\u5408\uFF08\u7EED\u63A5\u8FDB\u7A0B\u53EF\u80FD\u542F\u52A8\u540E\u5C31\u9000\u51FA\u4E86\uFF09\u3002\u53EF\u4EE5\u70B9\u201C\u8DF3\u8F6C\u4EFB\u52A1\u201D\u5230\u4F1A\u8BDD\u91CC\u624B\u52A8\u7EE7\u7EED\u3002",
-        acCardHeadlessFailed: "\u65E0\u5934\u7EED\u63A5\u542F\u52A8\u5931\u8D25\uFF0C\u8BF7\u7A0D\u540E\u518D\u8BD5\u6216\u624B\u52A8\u5904\u7406\u3002",
-        acInPageReason: "\u8FD9\u4E2A\u4F1A\u8BDD\u7528\u7684\u662F Start Plan\uFF0C\u53E6\u8D77\u7684\u7EED\u63A5\u8FDB\u7A0B\u91CC\u6CA1\u6709\u5B83\u7684\u767B\u5F55\u4FE1\u606F\uFF0C\u53EA\u80FD\u5728\u5B83\u7684\u4F1A\u8BDD\u7A97\u53E3\u91CC\u53D1\u9001\u201C\u7EE7\u7EED\u201D\u3002",
+        acCardContinueStartFailed: "\u7EE7\u7EED\u5931\u8D25\uFF1A",
+        acCardHeadlessFailed: "\u65E0\u5934\u7EE7\u7EED\u5931\u8D25\uFF0C\u8BF7\u7A0D\u540E\u518D\u8BD5\u6216\u624B\u52A8\u5904\u7406\u3002",
+        acInPageReason: "\u8FD9\u4E2A\u4F1A\u8BDD\u7528\u7684\u662F Start Plan\uFF0C\u53E6\u8D77\u7684\u8FDB\u7A0B\u91CC\u6CA1\u6709\u5B83\u7684\u767B\u5F55\u4FE1\u606F\uFF0C\u53EA\u80FD\u5728\u5B83\u7684\u4F1A\u8BDD\u7A97\u53E3\u91CC\u53D1\u9001\u201C\u7EE7\u7EED\u201D\u3002",
         acInPageSendFailed: "\u6CA1\u80FD\u5728\u4F1A\u8BDD\u7684\u8F93\u5165\u6846\u91CC\u53D1\u51FA\u201C\u7EE7\u7EED\u201D\uFF08\u8F93\u5165\u6846\u5199\u4E0D\u8FDB\u53BB\uFF0C\u6216\u53D1\u9001\u6309\u94AE\u4E00\u76F4\u4E0D\u53EF\u70B9\uFF09\u3002\u53EF\u4EE5\u70B9\u201C\u8DF3\u8F6C\u4EFB\u52A1\u201D\u5230\u4F1A\u8BDD\u91CC\u624B\u52A8\u7EE7\u7EED\u3002",
-        acInPageNoTurnReason: "\u5DF2\u7ECF\u5728\u4F1A\u8BDD\u91CC\u70B9\u4E86\u53D1\u9001\uFF0C\u4F46 90 \u79D2\u5185\u6CA1\u6709\u770B\u5230\u65B0\u56DE\u5408\u3002\u53EF\u4EE5\u5230\u4F1A\u8BDD\u91CC\u770B\u4E00\u773C\u518D\u624B\u52A8\u7EE7\u7EED\u3002",
         acInPageSwitchFailed: "\u6CA1\u80FD\u5207\u5230\u8FD9\u4E2A\u4F1A\u8BDD\uFF08\u4FA7\u680F\u5217\u8868\u592A\u957F\u65F6\u5B83\u53EF\u80FD\u6CA1\u6E32\u67D3\u51FA\u6765\uFF09\u3002\u8BF7\u5148\u5728\u4FA7\u680F\u70B9\u5F00\u8FD9\u4E2A\u4F1A\u8BDD\uFF0C\u518D\u70B9\u201C\u7EE7\u7EED\u201D\u3002",
         acInPageDraft: "\u8FD9\u4E2A\u4F1A\u8BDD\u7684\u8F93\u5165\u6846\u91CC\u6709\u6CA1\u53D1\u51FA\u53BB\u7684\u5185\u5BB9\uFF0C\u6CA1\u6709\u66FF\u4F60\u53D1\u9001\u3002\u628A\u8349\u7A3F\u53D1\u51FA\u53BB\u6216\u6E05\u6389\u540E\u518D\u70B9\u201C\u7EE7\u7EED\u201D\u3002",
         tabPlugins: "\u63D2\u4EF6",
@@ -1073,7 +1096,9 @@
         chainAdd: "New proxy chain",
         chainDefaultName: "Proxy chain {n}",
         chainPresetName: "Default chain",
-        chainNodeHeadroomOff: "headroom is not installed or not enabled; this node is skipped when the chain runs",
+        chainNodeHeadroomOff: "headroom is not installed (program or plugin hook missing); this node is skipped when the chain runs",
+        chainNodeInactive: "Chain is inactive (disabled, no providers linked, or master switch off); this node is skipped",
+        chainInactiveShort: "inactive",
         chainNodePinned: "This hop is ordered by the chain; use the arrows to move it",
         chainSwitchHint: "Turning this off disables the whole chain",
         chainProvidersLabel: "Linked providers",
@@ -1411,10 +1436,15 @@
         sbItemCtx: "Context usage",
         sbItemTokRate: "Recent output tokens/s",
         sbTokRateStreaming: "streaming; estimated from text growth (~2 chars/token)",
-        sbTokRateNet: " (net generation, session tree)",
         sbTokRateNoData: "no usage data, estimated from text growth",
-        sbTokRateSessionSuffix: " (this session): ",
-        sbItemQuestions: "Main requests (this session)",
+        "sbItemQuestions": "Turns and main requests (this session)",
+        "sbUnitTurns": "turns",
+        "sbUnitRequests": "reqs",
+        "sbQuestionsTip": "Turns {turns} Main requests {requests} Subagent turns {subTurns} Subagent requests {subRequests}",
+        "sbTokRateTip": "Output in the last {sec}s: {value} tokens/s",
+        "sbTipSystem": "System prompt {chars} chars",
+        "sbTipSkills": " ({count} skills {chars} chars)",
+        "sbTipSubInOut": "Subagent input/output: {in} / {out}",
         sbItemInOut: "Total input/output (main requests, this session)",
         sbItemHit: "Average cache hit rate (this session)",
         sbMaster: "Enable statistics",
@@ -1431,12 +1461,9 @@
         sbLabelInOut: "in/out",
         sbLabelHit: "avg hit",
         turnUsageTitle: "Turn tokens",
-        sbLabelQuestions: "reqs",
         sbItemTodayTokens: "Tokens today",
         sbItemTasks: "Tasks",
         sbLabelCtx: "ctx",
-        sbTipTools: "tool schemas",
-        sbTipToolCount: " tools",
         sbLabelTurns: "calls",
         sbLabelToday: "today",
         sbLabelTasks: "tasks",
@@ -1560,6 +1587,23 @@
         featureComposerEditModelDesc: "Keeps the model you selected before clicking edit instead of switching to the model the message was sent with. You can still change it in the editor; the rerun uses the final selection.",
         featureSessionImport: "Session import",
         featureSessionImportDesc: "Import sessions from Codex, Claude Code, dsh and pi as ZCode tasks from the settings dialog.",
+        featureModelListFetch: "Fetch provider models",
+        featureModelListFetchDesc: "Adds a \u201CFetch provider models\u201D button next to \u201CModel ID\u201D in the official Settings \u2192 Model Settings \u201CAdd model / Edit model config\u201D dialog. It opens a searchable dropdown; picking an entry fills in the model ID. Supports the OpenAI Chat Completions, OpenAI Responses and Anthropic Messages API formats.",
+        pmFetch: "Fetch provider models",
+        pmLoading: "Fetching\u2026",
+        pmSearchPh: "Search models",
+        pmAdded: "Added",
+        pmRefresh: "Fetch again",
+        pmEmpty: "The provider returned no models",
+        pmNoMatch: "No matching models",
+        pmTruncated: "Showing the first {n} models; the provider\u2019s list is longer",
+        pmNeedConn: "Fill in the API URL and API Key first",
+        pmNeedFormat: "API format not recognized; cannot fetch",
+        pmErrHttp: "The provider returned HTTP {status}",
+        pmErrTimeout: "The provider did not respond within {sec} s",
+        pmErrNotList: "The provider did not return a model list",
+        pmErrNetwork: "Could not reach the provider ({err})",
+        pmErrGeneric: "Failed to fetch provider models",
         imageCopy: "Copy image",
         imageCopied: "Image copied to the clipboard.",
         imageCopyFailed: "Failed to copy the image.",
@@ -1615,18 +1659,21 @@
         "acLogTitle": "Continue log",
         "acLogEmpty": "No entries yet",
         "acLogClear": "Clear log",
-        "acLogKindFailure": "Failure continue",
+        "acLogPagePrev": "Previous",
+        "acLogPageNext": "Next",
+        "acLogPageInfo": "Page {page} of {pages}",
+        "acLogKindFailure": "Continue after failure",
         "acLogKindTruncation": "Truncation continue",
-        "acLogKindStall": "Stall continue",
+        "acLogKindStall": "Continue after stall",
         "acLogPathHeadless": "Headless",
         "acLogPathInPage": "In window",
         acLoadFailed: "Failed to load the auto-continue config",
         acCardKindSubagent: "Subagent unresponsive",
         acCardKindTurn: "Main turn unresponsive",
         acCardKindTerminal: "Background task unresponsive",
-        acCardFailedTitle: "Turn failed, auto-continue held off",
+        acCardFailedTitle: "Auto-continue failed",
         acCardMore: " ({n} more queued)",
-        acCardFailedDesc: "Task \u201C{title}\u201D failed {mins} min ago ({msg}). Auto-continue didn't step in, and the session hasn't run a turn since.",
+        acCardFailedDesc: "Task: {title}\nError: {msg}",
         acCardTerminalSilent: "{count} background terminal task(s) silent for {mins} min",
         acCardSubagentSilent: "{count} subagent(s) silent for {mins} min",
         acCardTurnStalled: "The main turn has stalled for {mins} min",
@@ -1637,11 +1684,9 @@
         acCardContinue: "Continue",
         acCardDismiss: "Dismiss",
         acCardContinueStartFailed: "Failed to start continue: ",
-        acNoTurnReason: "Automatic continue was sent, but the session did not run a turn (the continue process may have exited right after starting). Use \u201CGo to task\u201D and continue from the session yourself.",
         acCardHeadlessFailed: "Failed to start headless continue; retry later or handle manually.",
         acInPageReason: "This session is on Start Plan. The separate continue process has no Start Plan login, so \u201Ccontinue\u201D can only be sent inside this session\u2019s window.",
         acInPageSendFailed: "Could not send \u201Ccontinue\u201D in the session\u2019s composer (the text could not be typed, or the send button never became clickable). Use \u201CGo to task\u201D and continue from the session yourself.",
-        acInPageNoTurnReason: "Send was clicked in the session, but no new turn appeared within 90 seconds. Check the session and continue by hand.",
         acInPageSwitchFailed: "Could not switch to this session (with a long sidebar its row may not be rendered). Open the session from the sidebar first, then click \u201CContinue\u201D.",
         acInPageDraft: "The session\u2019s composer holds an unsent draft, so nothing was sent for you. Send or clear the draft, then click \u201CContinue\u201D.",
         tabPlugins: "Plugins",
@@ -1957,7 +2002,7 @@
         "protected-path": "Refused: the path points inside the ZCode data directory",
         "same-path": "The new location is the same as the current one",
         "export-cancelled": "Canceled",
-        // 自动续接（ac-*）
+        // 自动继续（ac-*）
         "ac-log-invalid": "continue log entry is missing or malformed",
         "ac-log-write": "failed to write the continue log",
         "ac-state-invalid": "invalid auto-continue state operation",
@@ -1976,7 +2021,12 @@
         "title-gen-thinking": "The title model used the whole output budget on thinking and returned no title",
         "title-gen-timeout": "The title model request timed out",
         "title-gen-no-title": "The title model returned no usable title",
-        "headroom-provider-config": "ZCode provider config not found (v2/config.json)"
+        "headroom-provider-config": "ZCode provider config not found (v2/config.json)",
+        "pm-invalid-request": "Invalid API URL, API Key or API format",
+        "pm-timeout": "The provider did not respond within 15 s",
+        "pm-network": "Could not reach the provider",
+        "pm-http": "The provider returned an HTTP error",
+        "pm-not-list": "The provider did not return a model list"
       };
       en_default = en;
     }
@@ -2115,7 +2165,9 @@
         "chainAdd": "\u65B0\u898F\u4EE3\u7406\u30C1\u30A7\u30FC\u30F3",
         "chainDefaultName": "\u30D7\u30ED\u30AD\u30B7\u30C1\u30A7\u30FC\u30F3{n}",
         "chainPresetName": "\u30C7\u30D5\u30A9\u30EB\u30C8\u30C1\u30A7\u30FC\u30F3",
-        "chainNodeHeadroomOff": "headroom \u304C\u672A\u30A4\u30F3\u30B9\u30C8\u30FC\u30EB\u307E\u305F\u306F\u7121\u52B9\u306E\u305F\u3081\u3001\u30C1\u30A7\u30FC\u30F3\u5B9F\u884C\u6642\u306F\u3053\u306E\u30CE\u30FC\u30C9\u3092\u30B9\u30AD\u30C3\u30D7\u3057\u307E\u3059",
+        "chainNodeHeadroomOff": "headroom \u304C\u672A\u30A4\u30F3\u30B9\u30C8\u30FC\u30EB\uFF08\u672C\u4F53\u307E\u305F\u306F\u30D7\u30E9\u30B0\u30A4\u30F3\u30D5\u30C3\u30AF\u304C\u898B\u3064\u304B\u308A\u307E\u305B\u3093\uFF09\u3002\u30C1\u30A7\u30FC\u30F3\u5B9F\u884C\u6642\u306F\u3053\u306E\u30CE\u30FC\u30C9\u3092\u30B9\u30AD\u30C3\u30D7\u3057\u307E\u3059",
+        "chainNodeInactive": "\u30C1\u30A7\u30FC\u30F3\u304C\u7121\u52B9\u3067\u3059\uFF08\u505C\u6B62\u4E2D\u30FB\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u672A\u9078\u629E\u30FB\u30DE\u30B9\u30BF\u30FC\u30B9\u30A4\u30C3\u30C1\u304C\u30AA\u30D5\uFF09\u3002\u3053\u306E\u30CE\u30FC\u30C9\u306F\u5B9F\u884C\u3055\u308C\u307E\u305B\u3093",
+        "chainInactiveShort": "\u7121\u52B9",
         "chainNodePinned": "\u3053\u306E\u6BB5\u968E\u306E\u9806\u756A\u306F\u30C1\u30A7\u30FC\u30F3\u5074\u3067\u6C7A\u307E\u308A\u307E\u3059\u3002\u77E2\u5370\u3067\u79FB\u52D5\u3067\u304D\u307E\u3059",
         "chainSwitchHint": "\u30AA\u30D5\u306B\u3059\u308B\u3068\u30C1\u30A7\u30FC\u30F3\u5168\u4F53\u304C\u7121\u52B9\u306B\u306A\u308A\u307E\u3059",
         "chainProvidersLabel": "\u95A2\u9023\u3059\u308B\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC",
@@ -2453,10 +2505,15 @@
         "sbItemCtx": "\u30B3\u30F3\u30C6\u30AD\u30B9\u30C8\u4F7F\u7528\u91CF",
         "sbItemTokRate": "\u76F4\u8FD1\u306E\u51FA\u529B tokens/s",
         "sbTokRateStreaming": "\u30B9\u30C8\u30EA\u30FC\u30DF\u30F3\u30B0\u4E2D\u3002\u30C6\u30AD\u30B9\u30C8\u306E\u5897\u52A0\u304B\u3089\u63A8\u5B9A\uFF08\u7D04 2 \u6587\u5B57/token\uFF09",
-        "sbTokRateNet": "\uFF08\u516C\u5F0F\u306E\u6B63\u5473\u751F\u6210\u5024\u3001\u3053\u306E\u30BB\u30C3\u30B7\u30E7\u30F3\u30C4\u30EA\u30FC\uFF09",
         "sbTokRateNoData": "usage \u30C7\u30FC\u30BF\u304C\u306A\u3044\u305F\u3081\u3001\u30C6\u30AD\u30B9\u30C8\u306E\u5897\u52A0\u304B\u3089\u63A8\u5B9A",
-        "sbTokRateSessionSuffix": "\uFF08\u3053\u306E\u30BB\u30C3\u30B7\u30E7\u30F3\uFF09\uFF1A",
-        "sbItemQuestions": "\u30E1\u30A4\u30F3\u30EA\u30AF\u30A8\u30B9\u30C8\u6570\uFF08\u3053\u306E\u30BB\u30C3\u30B7\u30E7\u30F3\uFF09",
+        "sbItemQuestions": "\u30BF\u30FC\u30F3\u6570\u3068\u30E1\u30A4\u30F3\u30EA\u30AF\u30A8\u30B9\u30C8\u6570\uFF08\u3053\u306E\u30BB\u30C3\u30B7\u30E7\u30F3\uFF09",
+        "sbUnitTurns": "\u30BF\u30FC\u30F3",
+        "sbUnitRequests": "\u30EA\u30AF\u30A8\u30B9\u30C8",
+        "sbQuestionsTip": "\u30BF\u30FC\u30F3\u6570 {turns} \u30E1\u30A4\u30F3\u30EA\u30AF\u30A8\u30B9\u30C8\u6570 {requests} \u30B5\u30D6\u30A8\u30FC\u30B8\u30A7\u30F3\u30C8\u306E\u30BF\u30FC\u30F3\u6570 {subTurns} \u30B5\u30D6\u30A8\u30FC\u30B8\u30A7\u30F3\u30C8\u306E\u30EA\u30AF\u30A8\u30B9\u30C8\u6570 {subRequests}",
+        "sbTokRateTip": "\u76F4\u8FD1 {sec} \u79D2\u306E\u51FA\u529B\uFF1A{value} tokens/s",
+        "sbTipSystem": "\u30B7\u30B9\u30C6\u30E0\u30D7\u30ED\u30F3\u30D7\u30C8 {chars} \u6587\u5B57",
+        "sbTipSkills": "\uFF08\u3046\u3061 {count} \u500B\u306E\u30B9\u30AD\u30EB {chars} \u6587\u5B57\uFF09",
+        "sbTipSubInOut": "\u30B5\u30D6\u30A8\u30FC\u30B8\u30A7\u30F3\u30C8\u306E\u5165\u529B/\u51FA\u529B\uFF1A{in} / {out}",
         "sbItemInOut": "\u7D2F\u8A08\u5165\u529B/\u51FA\u529B\uFF08\u3053\u306E\u30BB\u30C3\u30B7\u30E7\u30F3\u306E\u30E1\u30A4\u30F3\u30BF\u30FC\u30F3\u306E\u30EA\u30AF\u30A8\u30B9\u30C8\uFF09",
         "sbItemHit": "\u5E73\u5747\u30AD\u30E3\u30C3\u30B7\u30E5\u30D2\u30C3\u30C8\u7387\uFF08\u3053\u306E\u30BB\u30C3\u30B7\u30E7\u30F3\uFF09",
         "sbMaster": "\u7D71\u8A08\u3092\u6709\u52B9\u5316",
@@ -2473,12 +2530,9 @@
         "sbLabelInOut": "\u5165\u529B/\u51FA\u529B",
         "sbLabelHit": "\u5E73\u5747\u30D2\u30C3\u30C8",
         "turnUsageTitle": "\u4ECA\u56DE\u306E\u30C8\u30FC\u30AF\u30F3",
-        "sbLabelQuestions": "\u30E1\u30A4\u30F3\u30EA\u30AF\u30A8\u30B9\u30C8",
         "sbItemTodayTokens": "\u4ECA\u65E5\u306E\u30C8\u30FC\u30AF\u30F3",
         "sbItemTasks": "\u30BF\u30B9\u30AF\u7DCF\u6570",
         "sbLabelCtx": "\u30B3\u30F3\u30C6\u30AD\u30B9\u30C8",
-        "sbTipTools": "\u30C4\u30FC\u30EB\u5B9A\u7FA9",
-        "sbTipToolCount": " \u4EF6\u306E\u30C4\u30FC\u30EB",
         "sbLabelTurns": "\u547C\u3073\u51FA\u3057",
         "sbLabelToday": "\u4ECA\u65E5",
         "sbLabelTasks": "\u30BF\u30B9\u30AF",
@@ -2602,6 +2656,23 @@
         "featureComposerEditModelDesc": "\u524D\u306E\u30E1\u30C3\u30BB\u30FC\u30B8\u3092\u7DE8\u96C6\u3059\u308B\u3068\u304D\u306B\u3001\u7DE8\u96C6\u3092\u30AF\u30EA\u30C3\u30AF\u3059\u308B\u524D\u306B\u9078\u3093\u3067\u3044\u305F\u30E2\u30C7\u30EB\u3092\u7DAD\u6301\u3057\u3001\u305D\u306E\u30E1\u30C3\u30BB\u30FC\u30B8\u3067\u4F7F\u308F\u308C\u305F\u30E2\u30C7\u30EB\u306B\u306F\u5207\u308A\u66FF\u308F\u308A\u307E\u305B\u3093\u3002\u7DE8\u96C6\u753B\u9762\u3067\u3082\u5909\u66F4\u3067\u304D\u3001\u518D\u5B9F\u884C\u306B\u306F\u6700\u7D42\u7684\u306B\u9078\u3093\u3060\u30E2\u30C7\u30EB\u304C\u4F7F\u308F\u308C\u307E\u3059\u3002",
         "featureSessionImport": "\u30BB\u30C3\u30B7\u30E7\u30F3\u306E\u30A4\u30F3\u30DD\u30FC\u30C8",
         "featureSessionImportDesc": "\u8A2D\u5B9A\u30C0\u30A4\u30A2\u30ED\u30B0\u3067 Codex\u3001Claude Code\u3001dsh\u3001pi \u306E\u904E\u53BB\u306E\u30BB\u30C3\u30B7\u30E7\u30F3\u3092 ZCode \u306E\u30BF\u30B9\u30AF\u3068\u3057\u3066\u30A4\u30F3\u30DD\u30FC\u30C8\u3057\u307E\u3059\u3002",
+        "featureModelListFetch": "\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u306E\u30E2\u30C7\u30EB\u3092\u53D6\u5F97",
+        "featureModelListFetchDesc": "\u516C\u5F0F\u306E \u8A2D\u5B9A \u2192 \u30E2\u30C7\u30EB\u8A2D\u5B9A \u306B\u3042\u308B\u201C\u30E2\u30C7\u30EB\u3092\u8FFD\u52A0 / \u30E2\u30C7\u30EB\u8A2D\u5B9A\u3092\u7DE8\u96C6\u201D\u30C0\u30A4\u30A2\u30ED\u30B0\u3067\u3001\u201C\u30E2\u30C7\u30EB ID\u201D\u306E\u6A2A\u306B\u201C\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u306E\u30E2\u30C7\u30EB\u3092\u53D6\u5F97\u201D\u30DC\u30BF\u30F3\u3092\u8FFD\u52A0\u3057\u307E\u3059\u3002\u30AF\u30EA\u30C3\u30AF\u3059\u308B\u3068\u691C\u7D22\u4ED8\u304D\u30C9\u30ED\u30C3\u30D7\u30C0\u30A6\u30F3\u304C\u958B\u304D\u3001\u9078\u629E\u3057\u305F\u9805\u76EE\u304C\u30E2\u30C7\u30EB ID \u306B\u5165\u308A\u307E\u3059\u3002OpenAI Chat Completions\u3001OpenAI Responses\u3001Anthropic Messages \u306E 3 \u7A2E\u985E\u306E API \u5F62\u5F0F\u306B\u5BFE\u5FDC\u3057\u307E\u3059\u3002",
+        "pmFetch": "\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u306E\u30E2\u30C7\u30EB\u3092\u53D6\u5F97",
+        "pmLoading": "\u53D6\u5F97\u4E2D\u2026",
+        "pmSearchPh": "\u30E2\u30C7\u30EB\u3092\u691C\u7D22",
+        "pmAdded": "\u8FFD\u52A0\u6E08\u307F",
+        "pmRefresh": "\u518D\u53D6\u5F97",
+        "pmEmpty": "\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u306F\u30E2\u30C7\u30EB\u3092\u8FD4\u3057\u307E\u305B\u3093\u3067\u3057\u305F",
+        "pmNoMatch": "\u4E00\u81F4\u3059\u308B\u30E2\u30C7\u30EB\u304C\u3042\u308A\u307E\u305B\u3093",
+        "pmTruncated": "\u5148\u982D\u306E {n} \u4EF6\u3060\u3051\u8868\u793A\u3057\u3066\u3044\u307E\u3059\u3002\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u306E\u30EA\u30B9\u30C8\u306F\u3053\u308C\u3088\u308A\u9577\u3044\u3067\u3059",
+        "pmNeedConn": "API \u30A2\u30C9\u30EC\u30B9\u3068 API Key \u3092\u5165\u529B\u3059\u308B\u3068\u53D6\u5F97\u3067\u304D\u307E\u3059",
+        "pmNeedFormat": "API \u5F62\u5F0F\u3092\u8A8D\u8B58\u3067\u304D\u305A\u3001\u53D6\u5F97\u3067\u304D\u307E\u305B\u3093",
+        "pmErrHttp": "\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u304C HTTP {status} \u3092\u8FD4\u3057\u307E\u3057\u305F",
+        "pmErrTimeout": "{sec} \u79D2\u4EE5\u5185\u306B\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u304C\u5FDC\u7B54\u3057\u307E\u305B\u3093\u3067\u3057\u305F",
+        "pmErrNotList": "\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u304C\u8FD4\u3057\u305F\u306E\u306F\u30E2\u30C7\u30EB\u4E00\u89A7\u3067\u306F\u3042\u308A\u307E\u305B\u3093",
+        "pmErrNetwork": "\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u306B\u63A5\u7D9A\u3067\u304D\u307E\u305B\u3093\uFF08{err}\uFF09",
+        "pmErrGeneric": "\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u306E\u30E2\u30C7\u30EB\u3092\u53D6\u5F97\u3067\u304D\u307E\u305B\u3093\u3067\u3057\u305F",
         "imageCopy": "\u753B\u50CF\u3092\u30B3\u30D4\u30FC",
         "imageCopied": "\u753B\u50CF\u3092\u30AF\u30EA\u30C3\u30D7\u30DC\u30FC\u30C9\u306B\u30B3\u30D4\u30FC\u3057\u307E\u3057\u305F",
         "imageCopyFailed": "\u753B\u50CF\u306E\u30B3\u30D4\u30FC\u306B\u5931\u6557\u3057\u307E\u3057\u305F",
@@ -2657,6 +2728,9 @@
         "acLogTitle": "\u7D99\u7D9A\u306E\u8A18\u9332",
         "acLogEmpty": "\u8A18\u9332\u306F\u307E\u3060\u3042\u308A\u307E\u305B\u3093",
         "acLogClear": "\u8A18\u9332\u3092\u6D88\u3059",
+        "acLogPagePrev": "\u524D\u3078",
+        "acLogPageNext": "\u6B21\u3078",
+        "acLogPageInfo": "{page} / {pages} \u30DA\u30FC\u30B8",
         "acLogKindFailure": "\u5931\u6557\u6642\u306E\u7D99\u7D9A",
         "acLogKindTruncation": "\u9014\u5207\u308C\u306E\u7D99\u7D9A",
         "acLogKindStall": "\u5FDC\u7B54\u306A\u3057\u306E\u7D99\u7D9A",
@@ -2666,9 +2740,9 @@
         "acCardKindSubagent": "\u30B5\u30D6\u30A8\u30FC\u30B8\u30A7\u30F3\u30C8\u5FDC\u7B54\u306A\u3057",
         "acCardKindTurn": "\u30E1\u30A4\u30F3\u306E\u30BF\u30FC\u30F3\u5FDC\u7B54\u306A\u3057",
         "acCardKindTerminal": "\u30BF\u30FC\u30DF\u30CA\u30EB\u5FDC\u7B54\u306A\u3057",
-        "acCardFailedTitle": "\u30BF\u30FC\u30F3\u5931\u6557\u30FB\u81EA\u52D5\u7D99\u7D9A\u306F\u898B\u9001\u308A",
+        "acCardFailedTitle": "\u81EA\u52D5\u7D99\u7D9A\u306B\u5931\u6557\u3057\u307E\u3057\u305F",
         "acCardMore": "\uFF08\u30AD\u30E5\u30FC\u306B {n} \u4EF6\u5F85\u6A5F\u4E2D\uFF09",
-        "acCardFailedDesc": "\u30BF\u30B9\u30AF\u300C{title}\u300D\u306F {mins} \u5206\u524D\u306B\u30BF\u30FC\u30F3\u304C\u5931\u6557\u3057\u307E\u3057\u305F\uFF08{msg}\uFF09\u3002\u81EA\u52D5\u7D99\u7D9A\u306F\u898B\u9001\u3089\u308C\u3001\u305D\u306E\u5F8C\u3053\u306E\u30BB\u30C3\u30B7\u30E7\u30F3\u3067\u306F\u30BF\u30FC\u30F3\u304C\u5B9F\u884C\u3055\u308C\u3066\u3044\u307E\u305B\u3093\u3002",
+        "acCardFailedDesc": "\u30BF\u30B9\u30AF\uFF1A{title}\n\u5931\u6557\u7406\u7531\uFF1A{msg}",
         "acCardTerminalSilent": "\u30D0\u30C3\u30AF\u30B0\u30E9\u30A6\u30F3\u30C9\u306E\u30BF\u30FC\u30DF\u30CA\u30EB\u30BF\u30B9\u30AF {count} \u4EF6\u304C {mins} \u5206\u9593\u5FDC\u7B54\u3057\u3066\u3044\u307E\u305B\u3093",
         "acCardSubagentSilent": "\u30B5\u30D6\u30A8\u30FC\u30B8\u30A7\u30F3\u30C8 {count} \u4EF6\u304C {mins} \u5206\u9593\u5FDC\u7B54\u3057\u3066\u3044\u307E\u305B\u3093",
         "acCardTurnStalled": "\u30E1\u30A4\u30F3\u306E\u30BF\u30FC\u30F3\u304C {mins} \u5206\u9593\u505C\u6EDE\u3057\u3066\u3044\u307E\u3059",
@@ -2679,11 +2753,9 @@
         "acCardContinue": "\u7D9A\u884C",
         "acCardDismiss": "\u9589\u3058\u308B",
         "acCardContinueStartFailed": "\u7D99\u7D9A\u306E\u958B\u59CB\u306B\u5931\u6557\u3057\u307E\u3057\u305F\uFF1A",
-        "acNoTurnReason": "\u81EA\u52D5\u7D99\u7D9A\u306F\u9001\u4FE1\u3055\u308C\u307E\u3057\u305F\u304C\u3001\u30BB\u30C3\u30B7\u30E7\u30F3\u306F\u30BF\u30FC\u30F3\u3092\u5B9F\u884C\u3057\u307E\u305B\u3093\u3067\u3057\u305F\uFF08\u7D99\u7D9A\u30D7\u30ED\u30BB\u30B9\u304C\u8D77\u52D5\u5F8C\u3059\u3050\u306B\u7D42\u4E86\u3057\u305F\u53EF\u80FD\u6027\u304C\u3042\u308A\u307E\u3059\uFF09\u3002\u300C\u30BF\u30B9\u30AF\u3078\u79FB\u52D5\u300D\u304B\u3089\u30BB\u30C3\u30B7\u30E7\u30F3\u5185\u3067\u624B\u52D5\u3067\u7D99\u7D9A\u3057\u3066\u304F\u3060\u3055\u3044\u3002",
         "acCardHeadlessFailed": "\u30D8\u30C3\u30C9\u30EC\u30B9\u7D99\u7D9A\u306E\u958B\u59CB\u306B\u5931\u6557\u3057\u307E\u3057\u305F\u3002\u5F8C\u3067\u3082\u3046\u4E00\u5EA6\u8A66\u3059\u304B\u3001\u624B\u52D5\u3067\u51E6\u7406\u3057\u3066\u304F\u3060\u3055\u3044\u3002",
         "acInPageReason": "\u3053\u306E\u30BB\u30C3\u30B7\u30E7\u30F3\u306F Start Plan \u3092\u4F7F\u3063\u3066\u3044\u307E\u3059\u3002\u5225\u3067\u8D77\u52D5\u3059\u308B\u7D99\u7D9A\u30D7\u30ED\u30BB\u30B9\u306B\u306F\u305D\u306E\u30ED\u30B0\u30A4\u30F3\u60C5\u5831\u304C\u306A\u3044\u305F\u3081\u3001\u7D99\u7D9A\u306E\u30E1\u30C3\u30BB\u30FC\u30B8\u306F\u3053\u306E\u30BB\u30C3\u30B7\u30E7\u30F3\u306E\u30A6\u30A3\u30F3\u30C9\u30A6\u306E\u4E2D\u3067\u3057\u304B\u9001\u308C\u307E\u305B\u3093\u3002",
         "acInPageSendFailed": "\u30BB\u30C3\u30B7\u30E7\u30F3\u306E\u5165\u529B\u6B04\u304B\u3089\u7D99\u7D9A\u306E\u30E1\u30C3\u30BB\u30FC\u30B8\u3092\u9001\u308C\u307E\u305B\u3093\u3067\u3057\u305F\uFF08\u30C6\u30AD\u30B9\u30C8\u3092\u5165\u529B\u3067\u304D\u306A\u304B\u3063\u305F\u304B\u3001\u9001\u4FE1\u30DC\u30BF\u30F3\u304C\u62BC\u305B\u308B\u72B6\u614B\u306B\u306A\u308A\u307E\u305B\u3093\u3067\u3057\u305F\uFF09\u3002\u201C\u30BF\u30B9\u30AF\u3078\u79FB\u52D5\u201D\u304B\u3089\u30BB\u30C3\u30B7\u30E7\u30F3\u5185\u3067\u624B\u52D5\u3067\u7D99\u7D9A\u3057\u3066\u304F\u3060\u3055\u3044\u3002",
-        "acInPageNoTurnReason": "\u30BB\u30C3\u30B7\u30E7\u30F3\u5185\u3067\u9001\u4FE1\u3092\u62BC\u3057\u307E\u3057\u305F\u304C\u300190 \u79D2\u4EE5\u5185\u306B\u65B0\u3057\u3044\u30BF\u30FC\u30F3\u304C\u59CB\u307E\u308A\u307E\u305B\u3093\u3067\u3057\u305F\u3002\u30BB\u30C3\u30B7\u30E7\u30F3\u3092\u78BA\u8A8D\u3057\u3066\u624B\u52D5\u3067\u7D99\u7D9A\u3057\u3066\u304F\u3060\u3055\u3044\u3002",
         "acInPageSwitchFailed": "\u3053\u306E\u30BB\u30C3\u30B7\u30E7\u30F3\u306B\u5207\u308A\u66FF\u3048\u3089\u308C\u307E\u305B\u3093\u3067\u3057\u305F\uFF08\u30B5\u30A4\u30C9\u30D0\u30FC\u304C\u9577\u3044\u3068\u884C\u304C\u8868\u793A\u3055\u308C\u3066\u3044\u306A\u3044\u3053\u3068\u304C\u3042\u308A\u307E\u3059\uFF09\u3002\u5148\u306B\u30B5\u30A4\u30C9\u30D0\u30FC\u3067\u3053\u306E\u30BB\u30C3\u30B7\u30E7\u30F3\u3092\u958B\u3044\u3066\u304B\u3089\u201C\u7D9A\u884C\u201D\u3092\u62BC\u3057\u3066\u304F\u3060\u3055\u3044\u3002",
         "acInPageDraft": "\u3053\u306E\u30BB\u30C3\u30B7\u30E7\u30F3\u306E\u5165\u529B\u6B04\u306B\u672A\u9001\u4FE1\u306E\u4E0B\u66F8\u304D\u304C\u3042\u308B\u305F\u3081\u3001\u9001\u4FE1\u3057\u3066\u3044\u307E\u305B\u3093\u3002\u4E0B\u66F8\u304D\u3092\u9001\u308B\u304B\u6D88\u3057\u3066\u304B\u3089\u201C\u7D9A\u884C\u201D\u3092\u62BC\u3057\u3066\u304F\u3060\u3055\u3044\u3002",
         "tabPlugins": "\u30D7\u30E9\u30B0\u30A4\u30F3",
@@ -3012,7 +3084,12 @@
         "title-gen-timeout": "\u30BF\u30A4\u30C8\u30EB\u751F\u6210\u30E2\u30C7\u30EB\u306E\u30EA\u30AF\u30A8\u30B9\u30C8\u304C\u30BF\u30A4\u30E0\u30A2\u30A6\u30C8\u3057\u307E\u3057\u305F",
         "title-gen-no-title": "\u30BF\u30A4\u30C8\u30EB\u751F\u6210\u30E2\u30C7\u30EB\u304C\u4F7F\u7528\u53EF\u80FD\u306A\u30BF\u30A4\u30C8\u30EB\u3092\u8FD4\u3057\u307E\u305B\u3093\u3067\u3057\u305F",
         "headroom-restore": "\u30D7\u30ED\u30AD\u30B7\u30C1\u30A7\u30FC\u30F3\u304B\u3089\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u3092\u5FA9\u5143\u3067\u304D\u307E\u305B\u3093\u3067\u3057\u305F\uFF08headroom.json \u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044\uFF09",
-        "headroom-provider-config": "ZCode \u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u8A2D\u5B9A\u304C\u898B\u3064\u304B\u308A\u307E\u305B\u3093\uFF08v2/config.json\uFF09"
+        "headroom-provider-config": "ZCode \u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u8A2D\u5B9A\u304C\u898B\u3064\u304B\u308A\u307E\u305B\u3093\uFF08v2/config.json\uFF09",
+        "pm-invalid-request": "API \u30A2\u30C9\u30EC\u30B9\u3001API Key\u3001API \u5F62\u5F0F\u304C\u7121\u52B9\u3067\u3059",
+        "pm-timeout": "15 \u79D2\u4EE5\u5185\u306B\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u304C\u5FDC\u7B54\u3057\u307E\u305B\u3093\u3067\u3057\u305F",
+        "pm-network": "\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u306B\u63A5\u7D9A\u3067\u304D\u307E\u305B\u3093",
+        "pm-http": "\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u304C HTTP \u30A8\u30E9\u30FC\u3092\u8FD4\u3057\u307E\u3057\u305F",
+        "pm-not-list": "\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u304C\u8FD4\u3057\u305F\u306E\u306F\u30E2\u30C7\u30EB\u4E00\u89A7\u3067\u306F\u3042\u308A\u307E\u305B\u3093"
       };
       ja_default = ja;
     }
@@ -3151,7 +3228,9 @@
         "chainAdd": "\uC0C8 \uD504\uB85D\uC2DC \uCCB4\uC778",
         "chainDefaultName": "\uD504\uB85D\uC2DC \uCCB4\uC778 {n}",
         "chainPresetName": "\uAE30\uBCF8 \uCCB4\uC778",
-        "chainNodeHeadroomOff": "headroom\uC774 \uC124\uCE58\uB418\uC9C0 \uC54A\uC558\uAC70\uB098 \uBE44\uD65C\uC131\uD654\uB418\uC5B4 \uC788\uC5B4 \uCCB4\uC778 \uC2E4\uD589 \uC2DC \uC774 \uB178\uB4DC\uB97C \uAC74\uB108\uB701\uB2C8\uB2E4",
+        "chainNodeHeadroomOff": "headroom\uC774 \uC124\uCE58\uB418\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4(\uD504\uB85C\uADF8\uB7A8 \uB610\uB294 \uD50C\uB7EC\uADF8\uC778 \uD6C5 \uC5C6\uC74C). \uCCB4\uC778 \uC2E4\uD589 \uC2DC \uC774 \uB178\uB4DC\uB97C \uAC74\uB108\uB701\uB2C8\uB2E4",
+        "chainNodeInactive": "\uCCB4\uC778\uC774 \uBE44\uD65C\uC131 \uC0C1\uD0DC\uC785\uB2C8\uB2E4(\uC911\uC9C0\uB428, \uACF5\uAE09\uC790 \uBBF8\uC120\uD0DD \uB610\uB294 \uB9C8\uC2A4\uD130 \uC2A4\uC704\uCE58 \uAEBC\uC9D0). \uC774 \uB178\uB4DC\uB294 \uC2E4\uD589\uB418\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4",
+        "chainInactiveShort": "\uBE44\uD65C\uC131",
         "chainNodePinned": "\uC774 \uB2E8\uACC4\uC758 \uC21C\uC11C\uB294 \uCCB4\uC778\uC774 \uACB0\uC815\uD569\uB2C8\uB2E4. \uD654\uC0B4\uD45C\uB85C \uC62C\uAE38 \uC218 \uC788\uC2B5\uB2C8\uB2E4",
         "chainSwitchHint": "\uB044\uBA74 \uCCB4\uC778 \uC804\uCCB4\uAC00 \uC801\uC6A9\uB418\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4",
         "chainProvidersLabel": "\uC5F0\uACB0\uB41C \uACF5\uAE09\uC790",
@@ -3489,10 +3568,15 @@
         "sbItemCtx": "\uCEE8\uD14D\uC2A4\uD2B8 \uC0AC\uC6A9\uB7C9",
         "sbItemTokRate": "\uCD5C\uADFC \uCD9C\uB825 tokens/s",
         "sbTokRateStreaming": "\uC2A4\uD2B8\uB9AC\uBC0D \uC911\uC774\uBA70 \uD14D\uC2A4\uD2B8 \uC99D\uAC00\uB7C9\uC73C\uB85C \uCD94\uC815\uD569\uB2C8\uB2E4(\uC57D 2\uC790/token)",
-        "sbTokRateNet": " (\uACF5\uC2DD \uC21C \uC0DD\uC131 \uAE30\uC900, \uC774 \uC138\uC158 \uD2B8\uB9AC)",
         "sbTokRateNoData": "usage \uB370\uC774\uD130\uAC00 \uC5C6\uC5B4 \uD14D\uC2A4\uD2B8 \uC99D\uAC00\uB7C9\uC73C\uB85C \uCD94\uC815",
-        "sbTokRateSessionSuffix": " (\uC774 \uC138\uC158): ",
-        "sbItemQuestions": "\uC8FC\uC694 \uC694\uCCAD \uC218(\uC774 \uC138\uC158)",
+        "sbItemQuestions": "\uD134 \uC218\uC640 \uC8FC\uC694 \uC694\uCCAD \uC218(\uC774 \uC138\uC158)",
+        "sbUnitTurns": "\uD134",
+        "sbUnitRequests": "\uC694\uCCAD",
+        "sbQuestionsTip": "\uD134 \uC218 {turns} \uC8FC\uC694 \uC694\uCCAD \uC218 {requests} \uC11C\uBE0C\uC5D0\uC774\uC804\uD2B8 \uD134 \uC218 {subTurns} \uC11C\uBE0C\uC5D0\uC774\uC804\uD2B8 \uC694\uCCAD \uC218 {subRequests}",
+        "sbTokRateTip": "\uCD5C\uADFC {sec}\uCD08 \uCD9C\uB825: {value} tokens/s",
+        "sbTipSystem": "\uC2DC\uC2A4\uD15C \uD504\uB86C\uD504\uD2B8 {chars}\uC790",
+        "sbTipSkills": " (\uADF8\uC911 skill {count}\uAC1C {chars}\uC790)",
+        "sbTipSubInOut": "\uC11C\uBE0C\uC5D0\uC774\uC804\uD2B8 \uC785\uB825/\uCD9C\uB825: {in} / {out}",
         "sbItemInOut": "\uB204\uC801 \uC785\uB825/\uCD9C\uB825(\uC774 \uC138\uC158\uC758 \uC8FC\uC694 \uD134 \uC694\uCCAD)",
         "sbItemHit": "\uD3C9\uADE0 \uCE90\uC2DC \uC801\uC911\uB960(\uC774 \uC138\uC158)",
         "sbMaster": "\uD1B5\uACC4 \uC0AC\uC6A9",
@@ -3509,12 +3593,9 @@
         "sbLabelInOut": "\uC785\uB825/\uCD9C\uB825",
         "sbLabelHit": "\uD3C9\uADE0 \uC801\uC911",
         "turnUsageTitle": "\uC774\uBC88 \uD134 \uD1A0\uD070",
-        "sbLabelQuestions": "\uC8FC\uC694 \uC694\uCCAD",
         "sbItemTodayTokens": "\uC624\uB298 token",
         "sbItemTasks": "\uC804\uCCB4 \uC791\uC5C5 \uC218",
         "sbLabelCtx": "\uCEE8\uD14D\uC2A4\uD2B8",
-        "sbTipTools": "\uB3C4\uAD6C \uC815\uC758",
-        "sbTipToolCount": "\uAC1C \uB3C4\uAD6C",
         "sbLabelTurns": "\uD638\uCD9C",
         "sbLabelToday": "\uC624\uB298",
         "sbLabelTasks": "\uC791\uC5C5",
@@ -3638,6 +3719,23 @@
         "featureComposerEditModelDesc": "\uC774\uC804 \uBA54\uC2DC\uC9C0\uB97C \uD3B8\uC9D1\uD560 \uB54C \uD3B8\uC9D1\uC744 \uD074\uB9AD\uD558\uAE30 \uC804\uC5D0 \uC120\uD0DD\uD55C \uBAA8\uB378\uC744 \uC720\uC9C0\uD558\uBA70, \uD574\uB2F9 \uBA54\uC2DC\uC9C0\uC5D0 \uC4F0\uC778 \uBAA8\uB378\uB85C \uBC14\uB00C\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4. \uD3B8\uC9D1 \uD654\uBA74\uC5D0\uC11C \uB2E4\uC2DC \uBC14\uAFC0 \uC218 \uC788\uACE0, \uC7AC\uC2E4\uD589\uC5D0\uB294 \uCD5C\uC885 \uC120\uD0DD\uD55C \uBAA8\uB378\uC774 \uC0AC\uC6A9\uB429\uB2C8\uB2E4.",
         "featureSessionImport": "\uC138\uC158 \uAC00\uC838\uC624\uAE30",
         "featureSessionImportDesc": "\uC124\uC815 \uB300\uD654\uC0C1\uC790\uC5D0\uC11C Codex, Claude Code, dsh, pi\uC758 \uC774\uC804 \uC138\uC158\uC744 ZCode \uC791\uC5C5\uC73C\uB85C \uAC00\uC838\uC635\uB2C8\uB2E4.",
+        "featureModelListFetch": "\uACF5\uAE09\uC790 \uBAA8\uB378 \uAC00\uC838\uC624\uAE30",
+        "featureModelListFetchDesc": "\uACF5\uC2DD \uC124\uC815 \u2192 \uBAA8\uB378 \uC124\uC815\uC758 \u201C\uBAA8\uB378 \uCD94\uAC00 / \uBAA8\uB378 \uC124\uC815 \uD3B8\uC9D1\u201D \uB300\uD654\uC0C1\uC790\uC5D0\uC11C \u201C\uBAA8\uB378 ID\u201D \uC606\uC5D0 \u201C\uACF5\uAE09\uC790 \uBAA8\uB378 \uAC00\uC838\uC624\uAE30\u201D \uBC84\uD2BC\uC744 \uCD94\uAC00\uD569\uB2C8\uB2E4. \uB204\uB974\uBA74 \uAC80\uC0C9 \uAC00\uB2A5\uD55C \uB4DC\uB86D\uB2E4\uC6B4\uC774 \uC5F4\uB9AC\uACE0, \uD56D\uBAA9\uC744 \uC120\uD0DD\uD558\uBA74 \uBAA8\uB378 ID\uAC00 \uCC44\uC6CC\uC9D1\uB2C8\uB2E4. OpenAI Chat Completions, OpenAI Responses, Anthropic Messages \uC138 \uAC00\uC9C0 API \uD615\uC2DD\uC744 \uC9C0\uC6D0\uD569\uB2C8\uB2E4.",
+        "pmFetch": "\uACF5\uAE09\uC790 \uBAA8\uB378 \uAC00\uC838\uC624\uAE30",
+        "pmLoading": "\uAC00\uC838\uC624\uB294 \uC911\u2026",
+        "pmSearchPh": "\uBAA8\uB378 \uAC80\uC0C9",
+        "pmAdded": "\uCD94\uAC00\uB428",
+        "pmRefresh": "\uB2E4\uC2DC \uAC00\uC838\uC624\uAE30",
+        "pmEmpty": "\uACF5\uAE09\uC790\uAC00 \uBAA8\uB378\uC744 \uBC18\uD658\uD558\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4",
+        "pmNoMatch": "\uC77C\uCE58\uD558\uB294 \uBAA8\uB378\uC774 \uC5C6\uC2B5\uB2C8\uB2E4",
+        "pmTruncated": "\uC55E\uC758 {n}\uAC1C \uBAA8\uB378\uB9CC \uD45C\uC2DC\uD569\uB2C8\uB2E4. \uACF5\uAE09\uC790\uC758 \uBAA9\uB85D\uC774 \uC774\uBCF4\uB2E4 \uAE41\uB2C8\uB2E4",
+        "pmNeedConn": "API \uC8FC\uC18C\uC640 API Key\uB97C \uC785\uB825\uD558\uBA74 \uAC00\uC838\uC62C \uC218 \uC788\uC2B5\uB2C8\uB2E4",
+        "pmNeedFormat": "API \uD615\uC2DD\uC744 \uC778\uC2DD\uD560 \uC218 \uC5C6\uC5B4 \uAC00\uC838\uC62C \uC218 \uC5C6\uC2B5\uB2C8\uB2E4",
+        "pmErrHttp": "\uACF5\uAE09\uC790\uAC00 HTTP {status}\uC744(\uB97C) \uBC18\uD658\uD588\uC2B5\uB2C8\uB2E4",
+        "pmErrTimeout": "{sec}\uCD08 \uC548\uC5D0 \uACF5\uAE09\uC790\uAC00 \uC751\uB2F5\uD558\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4",
+        "pmErrNotList": "\uACF5\uAE09\uC790\uAC00 \uBAA8\uB378 \uBAA9\uB85D\uC774 \uC544\uB2CC \uC751\uB2F5\uC744 \uBC18\uD658\uD588\uC2B5\uB2C8\uB2E4",
+        "pmErrNetwork": "\uACF5\uAE09\uC790\uC5D0 \uC5F0\uACB0\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4 ({err})",
+        "pmErrGeneric": "\uACF5\uAE09\uC790 \uBAA8\uB378\uC744 \uAC00\uC838\uC624\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4",
         "imageCopy": "\uC774\uBBF8\uC9C0 \uBCF5\uC0AC",
         "imageCopied": "\uC774\uBBF8\uC9C0\uB97C \uD074\uB9BD\uBCF4\uB4DC\uC5D0 \uBCF5\uC0AC\uD588\uC2B5\uB2C8\uB2E4",
         "imageCopyFailed": "\uC774\uBBF8\uC9C0 \uBCF5\uC0AC\uC5D0 \uC2E4\uD328\uD588\uC2B5\uB2C8\uB2E4",
@@ -3693,6 +3791,9 @@
         "acLogTitle": "\uC774\uC5B4\uAC00\uAE30 \uAE30\uB85D",
         "acLogEmpty": "\uC544\uC9C1 \uAE30\uB85D\uC774 \uC5C6\uC2B5\uB2C8\uB2E4",
         "acLogClear": "\uAE30\uB85D \uC9C0\uC6B0\uAE30",
+        "acLogPagePrev": "\uC774\uC804",
+        "acLogPageNext": "\uB2E4\uC74C",
+        "acLogPageInfo": "{page} / {pages} \uD398\uC774\uC9C0",
         "acLogKindFailure": "\uC2E4\uD328 \uC774\uC5B4\uAC00\uAE30",
         "acLogKindTruncation": "\uC798\uB9BC \uC774\uC5B4\uAC00\uAE30",
         "acLogKindStall": "\uC751\uB2F5 \uC5C6\uC74C \uC774\uC5B4\uAC00\uAE30",
@@ -3702,9 +3803,9 @@
         "acCardKindSubagent": "\uC11C\uBE0C\uC5D0\uC774\uC804\uD2B8 \uBA48\uCDA4",
         "acCardKindTurn": "\uBA54\uC778 \uD134 \uBA48\uCDA4",
         "acCardKindTerminal": "\uD130\uBBF8\uB110 \uBA48\uCDA4",
-        "acCardFailedTitle": "\uD134 \uC2E4\uD328, \uC790\uB3D9 \uC774\uC5B4\uAC00\uAE30 \uBCF4\uB958",
+        "acCardFailedTitle": "\uC790\uB3D9 \uC774\uC5B4\uAC00\uAE30 \uC2E4\uD328",
         "acCardMore": " (\uB300\uAE30\uC5F4\uC5D0 {n}\uAC1C \uB354 \uC788\uC74C)",
-        "acCardFailedDesc": "\uC791\uC5C5 \u201C{title}\u201D\uC774(\uAC00) {mins}\uBD84 \uC804\uC5D0 \uD134 \uC2E4\uD328\uD588\uC2B5\uB2C8\uB2E4({msg}). \uC790\uB3D9 \uC774\uC5B4\uAC00\uAE30\uAC00 \uB098\uC11C\uC9C0 \uC54A\uC558\uACE0, \uC774\uD6C4 \uC774 \uC138\uC158\uC5D0\uC11C\uB294 \uD134\uC774 \uC2E4\uD589\uB418\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4.",
+        "acCardFailedDesc": "\uC791\uC5C5: {title}\n\uC2E4\uD328 \uC774\uC720: {msg}",
         "acCardTerminalSilent": "\uBC31\uADF8\uB77C\uC6B4\uB4DC \uD130\uBBF8\uB110 \uC791\uC5C5 {count}\uAC1C\uAC00 {mins}\uBD84\uC9F8 \uC751\uB2F5\uC774 \uC5C6\uC2B5\uB2C8\uB2E4",
         "acCardSubagentSilent": "\uC11C\uBE0C\uC5D0\uC774\uC804\uD2B8 {count}\uAC1C\uAC00 {mins}\uBD84\uC9F8 \uC751\uB2F5\uC774 \uC5C6\uC2B5\uB2C8\uB2E4",
         "acCardTurnStalled": "\uBA54\uC778 \uD134\uC774 {mins}\uBD84\uC9F8 \uC9C4\uD589\uB418\uC9C0 \uC54A\uACE0 \uC788\uC2B5\uB2C8\uB2E4",
@@ -3715,11 +3816,9 @@
         "acCardContinue": "\uACC4\uC18D",
         "acCardDismiss": "\uB2EB\uAE30",
         "acCardContinueStartFailed": "\uACC4\uC18D \uC2DC\uC791 \uC2E4\uD328: ",
-        "acNoTurnReason": "\uC790\uB3D9 \uACC4\uC18D\uC744 \uBCF4\uB0C8\uC9C0\uB9CC \uC138\uC158\uC774 \uD134\uC744 \uC2E4\uD589\uD558\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4(\uACC4\uC18D \uD504\uB85C\uC138\uC2A4\uAC00 \uC2DC\uC791 \uC9C1\uD6C4 \uC885\uB8CC\uB418\uC5C8\uC744 \uC218 \uC788\uC2B5\uB2C8\uB2E4). \u201C\uC791\uC5C5\uC73C\uB85C \uC774\uB3D9\u201D\uC744 \uB20C\uB7EC \uC138\uC158\uC5D0\uC11C \uC9C1\uC811 \uACC4\uC18D\uD558\uC138\uC694.",
         "acCardHeadlessFailed": "\uD5E4\uB4DC\uB9AC\uC2A4 \uACC4\uC18D\uC744 \uC2DC\uC791\uD558\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4. \uC7A0\uC2DC \uD6C4 \uB2E4\uC2DC \uC2DC\uB3C4\uD558\uAC70\uB098 \uC9C1\uC811 \uCC98\uB9AC\uD558\uC138\uC694.",
         "acInPageReason": "\uC774 \uC138\uC158\uC740 Start Plan\uC744 \uC501\uB2C8\uB2E4. \uBCC4\uB3C4\uB85C \uC2E4\uD589\uB418\uB294 \uACC4\uC18D \uD504\uB85C\uC138\uC2A4\uC5D0\uB294 \uADF8 \uB85C\uADF8\uC778 \uC815\uBCF4\uAC00 \uC5C6\uC5B4\uC11C, \uACC4\uC18D \uBA54\uC2DC\uC9C0\uB294 \uC774 \uC138\uC158 \uCC3D \uC548\uC5D0\uC11C\uB9CC \uBCF4\uB0BC \uC218 \uC788\uC2B5\uB2C8\uB2E4.",
         "acInPageSendFailed": "\uC138\uC158 \uC785\uB825\uCC3D\uC5D0\uC11C \uACC4\uC18D \uBA54\uC2DC\uC9C0\uB97C \uBCF4\uB0B4\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4(\uD14D\uC2A4\uD2B8\uB97C \uC785\uB825\uD558\uC9C0 \uBABB\uD588\uAC70\uB098 \uC804\uC1A1 \uBC84\uD2BC\uC774 \uB20C\uB9B4 \uC218 \uC788\uB294 \uC0C1\uD0DC\uAC00 \uB418\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4). \u201C\uC791\uC5C5\uC73C\uB85C \uC774\uB3D9\u201D\uC744 \uB20C\uB7EC \uC138\uC158\uC5D0\uC11C \uC9C1\uC811 \uACC4\uC18D\uD558\uC138\uC694.",
-        "acInPageNoTurnReason": "\uC138\uC158 \uC548\uC5D0\uC11C \uC804\uC1A1\uC744 \uB20C\uB800\uC9C0\uB9CC 90\uCD08 \uC548\uC5D0 \uC0C8 \uD134\uC774 \uC2DC\uC791\uB418\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4. \uC138\uC158\uC744 \uD655\uC778\uD55C \uB4A4 \uC9C1\uC811 \uACC4\uC18D\uD558\uC138\uC694.",
         "acInPageSwitchFailed": "\uC774 \uC138\uC158\uC73C\uB85C \uC804\uD658\uD558\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4(\uC0AC\uC774\uB4DC\uBC14\uAC00 \uAE38\uBA74 \uD589\uC774 \uB80C\uB354\uB9C1\uB418\uC5B4 \uC788\uC9C0 \uC54A\uC744 \uC218 \uC788\uC2B5\uB2C8\uB2E4). \uBA3C\uC800 \uC0AC\uC774\uB4DC\uBC14\uC5D0\uC11C \uC774 \uC138\uC158\uC744 \uC5F0 \uB4A4 \u201C\uACC4\uC18D\u201D\uC744 \uB204\uB974\uC138\uC694.",
         "acInPageDraft": "\uC774 \uC138\uC158\uC758 \uC785\uB825\uCC3D\uC5D0 \uBCF4\uB0B4\uC9C0 \uC54A\uC740 \uCD08\uC548\uC774 \uC788\uC5B4\uC11C \uB300\uC2E0 \uBCF4\uB0B4\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4. \uCD08\uC548\uC744 \uBCF4\uB0B4\uAC70\uB098 \uC9C0\uC6B4 \uB4A4 \u201C\uACC4\uC18D\u201D\uC744 \uB204\uB974\uC138\uC694.",
         "tabPlugins": "\uD50C\uB7EC\uADF8\uC778",
@@ -4048,7 +4147,12 @@
         "title-gen-timeout": "\uC81C\uBAA9 \uC0DD\uC131 \uBAA8\uB378 \uC694\uCCAD\uC774 \uC2DC\uAC04 \uCD08\uACFC\uB418\uC5C8\uC2B5\uB2C8\uB2E4",
         "title-gen-no-title": "\uC81C\uBAA9 \uC0DD\uC131 \uBAA8\uB378\uC774 \uC0AC\uC6A9\uD560 \uC218 \uC788\uB294 \uC81C\uBAA9\uC744 \uBC18\uD658\uD558\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4",
         "headroom-restore": "\uD504\uB85D\uC2DC \uCCB4\uC778\uC5D0\uC11C \uACF5\uAE09\uC790\uB97C \uBCF5\uC6D0\uD558\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4(headroom.json \uD655\uC778)",
-        "headroom-provider-config": "ZCode \uACF5\uAE09\uC790 \uAD6C\uC131\uC744 \uCC3E\uC744 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4(v2/config.json)"
+        "headroom-provider-config": "ZCode \uACF5\uAE09\uC790 \uAD6C\uC131\uC744 \uCC3E\uC744 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4(v2/config.json)",
+        "pm-invalid-request": "API \uC8FC\uC18C, API Key \uB610\uB294 API \uD615\uC2DD\uC774 \uC62C\uBC14\uB974\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4",
+        "pm-timeout": "15\uCD08 \uC548\uC5D0 \uACF5\uAE09\uC790\uAC00 \uC751\uB2F5\uD558\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4",
+        "pm-network": "\uACF5\uAE09\uC790\uC5D0 \uC5F0\uACB0\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4",
+        "pm-http": "\uACF5\uAE09\uC790\uAC00 HTTP \uC624\uB958\uB97C \uBC18\uD658\uD588\uC2B5\uB2C8\uB2E4",
+        "pm-not-list": "\uACF5\uAE09\uC790\uAC00 \uBAA8\uB378 \uBAA9\uB85D\uC774 \uC544\uB2CC \uC751\uB2F5\uC744 \uBC18\uD658\uD588\uC2B5\uB2C8\uB2E4"
       };
       ko_default = ko;
     }
@@ -4187,7 +4291,9 @@
         "chainAdd": "\u041D\u043E\u0432\u0430\u044F \u0446\u0435\u043F\u043E\u0447\u043A\u0430",
         "chainDefaultName": "\u0426\u0435\u043F\u043E\u0447\u043A\u0430 \u043F\u0440\u043E\u043A\u0441\u0438 {n}",
         "chainPresetName": "\u0426\u0435\u043F\u043E\u0447\u043A\u0430 \u043F\u043E \u0443\u043C\u043E\u043B\u0447\u0430\u043D\u0438\u044E",
-        "chainNodeHeadroomOff": "headroom \u043D\u0435 \u0443\u0441\u0442\u0430\u043D\u043E\u0432\u043B\u0435\u043D \u0438\u043B\u0438 \u043D\u0435 \u0432\u043A\u043B\u044E\u0447\u0451\u043D; \u043F\u0440\u0438 \u0440\u0430\u0431\u043E\u0442\u0435 \u0446\u0435\u043F\u043E\u0447\u043A\u0438 \u044D\u0442\u043E\u0442 \u0443\u0437\u0435\u043B \u043F\u0440\u043E\u043F\u0443\u0441\u043A\u0430\u0435\u0442\u0441\u044F",
+        "chainNodeHeadroomOff": "headroom \u043D\u0435 \u0443\u0441\u0442\u0430\u043D\u043E\u0432\u043B\u0435\u043D (\u043D\u0435\u0442 \u043F\u0440\u043E\u0433\u0440\u0430\u043C\u043C\u044B \u0438\u043B\u0438 \u0445\u0443\u043A\u0430 \u043F\u043B\u0430\u0433\u0438\u043D\u0430); \u043F\u0440\u0438 \u0440\u0430\u0431\u043E\u0442\u0435 \u0446\u0435\u043F\u043E\u0447\u043A\u0438 \u044D\u0442\u043E\u0442 \u0443\u0437\u0435\u043B \u043F\u0440\u043E\u043F\u0443\u0441\u043A\u0430\u0435\u0442\u0441\u044F",
+        "chainNodeInactive": "\u0426\u0435\u043F\u043E\u0447\u043A\u0430 \u043D\u0435\u0430\u043A\u0442\u0438\u0432\u043D\u0430 (\u043E\u0442\u043A\u043B\u044E\u0447\u0435\u043D\u0430, \u043D\u0435\u0442 \u0432\u044B\u0431\u0440\u0430\u043D\u043D\u044B\u0445 \u043F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440\u043E\u0432 \u0438\u043B\u0438 \u0432\u044B\u043A\u043B\u044E\u0447\u0435\u043D \u0433\u043B\u0430\u0432\u043D\u044B\u0439 \u043F\u0435\u0440\u0435\u043A\u043B\u044E\u0447\u0430\u0442\u0435\u043B\u044C); \u044D\u0442\u043E\u0442 \u0443\u0437\u0435\u043B \u043D\u0435 \u0432\u044B\u043F\u043E\u043B\u043D\u044F\u0435\u0442\u0441\u044F",
+        "chainInactiveShort": "\u043D\u0435\u0430\u043A\u0442\u0438\u0432\u043D\u0430",
         "chainNodePinned": "\u041F\u043E\u0440\u044F\u0434\u043E\u043A \u0443\u0437\u043B\u043E\u0432 \u0437\u0430\u0434\u0430\u0451\u0442\u0441\u044F \u0446\u0435\u043F\u043E\u0447\u043A\u043E\u0439, \u043C\u0435\u043D\u044F\u0439\u0442\u0435 \u0441\u0442\u0440\u0435\u043B\u043A\u0430\u043C\u0438",
         "chainSwitchHint": "\u041F\u0440\u0438 \u043E\u0442\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u0438 \u0446\u0435\u043F\u043E\u0447\u043A\u0430 \u043D\u0435 \u0434\u0435\u0439\u0441\u0442\u0432\u0443\u0435\u0442",
         "chainProvidersLabel": "\u0421\u0432\u044F\u0437\u0430\u043D\u043D\u044B\u0435 \u043F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440\u044B",
@@ -4525,10 +4631,15 @@
         "sbItemCtx": "\u0417\u0430\u043D\u044F\u0442\u043E\u0441\u0442\u044C \u043A\u043E\u043D\u0442\u0435\u043A\u0441\u0442\u0430",
         "sbItemTokRate": "\u0421\u043A\u043E\u0440\u043E\u0441\u0442\u044C \u0432\u044B\u0432\u043E\u0434\u0430, tokens/s",
         "sbTokRateStreaming": "\u043F\u043E\u0442\u043E\u043A\u043E\u0432\u0430\u044F \u0433\u0435\u043D\u0435\u0440\u0430\u0446\u0438\u044F; \u043E\u0446\u0435\u043D\u043A\u0430 \u043F\u043E \u043F\u0440\u0438\u0440\u043E\u0441\u0442\u0443 \u0442\u0435\u043A\u0441\u0442\u0430 (~2 \u0441\u0438\u043C\u0432\u043E\u043B\u0430/token)",
-        "sbTokRateNet": " (\u0447\u0438\u0441\u0442\u0430\u044F \u0433\u0435\u043D\u0435\u0440\u0430\u0446\u0438\u044F \u043F\u043E \u043E\u0444\u0438\u0446\u0438\u0430\u043B\u044C\u043D\u044B\u043C \u0434\u0430\u043D\u043D\u044B\u043C, \u0434\u0435\u0440\u0435\u0432\u043E \u044D\u0442\u043E\u0439 \u0441\u0435\u0441\u0441\u0438\u0438)",
         "sbTokRateNoData": "\u043D\u0435\u0442 \u0434\u0430\u043D\u043D\u044B\u0445 usage; \u043E\u0446\u0435\u043D\u043A\u0430 \u043F\u043E \u043F\u0440\u0438\u0440\u043E\u0441\u0442\u0443 \u0442\u0435\u043A\u0441\u0442\u0430",
-        "sbTokRateSessionSuffix": " (\u044D\u0442\u0430 \u0441\u0435\u0441\u0441\u0438\u044F): ",
-        "sbItemQuestions": "\u0427\u0438\u0441\u043B\u043E \u043E\u0441\u043D\u043E\u0432\u043D\u044B\u0445 \u0437\u0430\u043F\u0440\u043E\u0441\u043E\u0432 (\u044D\u0442\u0430 \u0441\u0435\u0441\u0441\u0438\u044F)",
+        "sbItemQuestions": "\u0425\u043E\u0434\u044B \u0438 \u043E\u0441\u043D\u043E\u0432\u043D\u044B\u0435 \u0437\u0430\u043F\u0440\u043E\u0441\u044B (\u044D\u0442\u0430 \u0441\u0435\u0441\u0441\u0438\u044F)",
+        "sbUnitTurns": "\u0445\u043E\u0434\u043E\u0432",
+        "sbUnitRequests": "\u0437\u0430\u043F\u0440\u043E\u0441\u043E\u0432",
+        "sbQuestionsTip": "\u0425\u043E\u0434\u043E\u0432 {turns} \u041E\u0441\u043D\u043E\u0432\u043D\u044B\u0445 \u0437\u0430\u043F\u0440\u043E\u0441\u043E\u0432 {requests} \u0425\u043E\u0434\u043E\u0432 \u0441\u0443\u0431\u0430\u0433\u0435\u043D\u0442\u043E\u0432 {subTurns} \u0417\u0430\u043F\u0440\u043E\u0441\u043E\u0432 \u0441\u0443\u0431\u0430\u0433\u0435\u043D\u0442\u043E\u0432 {subRequests}",
+        "sbTokRateTip": "\u0412\u044B\u0432\u043E\u0434 \u0437\u0430 \u043F\u043E\u0441\u043B\u0435\u0434\u043D\u0438\u0435 {sec} \u0441: {value} tokens/s",
+        "sbTipSystem": "\u0421\u0438\u0441\u0442\u0435\u043C\u043D\u044B\u0439 \u043F\u0440\u043E\u043C\u043F\u0442 {chars} \u0441\u0438\u043C\u0432.",
+        "sbTipSkills": " (\u0438\u0437 \u043D\u0438\u0445 {count} \u043D\u0430\u0432\u044B\u043A\u043E\u0432 {chars} \u0441\u0438\u043C\u0432.)",
+        "sbTipSubInOut": "\u0412\u0432\u043E\u0434/\u0432\u044B\u0432\u043E\u0434 \u0441\u0443\u0431\u0430\u0433\u0435\u043D\u0442\u043E\u0432: {in} / {out}",
         "sbItemInOut": "\u0421\u0443\u043C\u043C\u0430\u0440\u043D\u044B\u0439 \u0432\u0432\u043E\u0434/\u0432\u044B\u0432\u043E\u0434 (\u043E\u0441\u043D\u043E\u0432\u043D\u044B\u0435 \u0437\u0430\u043F\u0440\u043E\u0441\u044B \u044D\u0442\u043E\u0439 \u0441\u0435\u0441\u0441\u0438\u0438)",
         "sbItemHit": "\u0421\u0440\u0435\u0434\u043D\u0438\u0439 \u043F\u0440\u043E\u0446\u0435\u043D\u0442 \u043F\u043E\u043F\u0430\u0434\u0430\u043D\u0438\u0439 \u0432 \u043A\u044D\u0448 (\u044D\u0442\u0430 \u0441\u0435\u0441\u0441\u0438\u044F)",
         "sbMaster": "\u0412\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0441\u0442\u0430\u0442\u0438\u0441\u0442\u0438\u043A\u0443",
@@ -4543,7 +4654,6 @@
         "sbLabelInOut": "\u0432\u0445\u043E\u0434/\u0432\u044B\u0445\u043E\u0434",
         "sbLabelHit": "\u0441\u0440. \u043F\u043E\u043F\u0430\u0434\u0430\u043D\u0438\u044F",
         "turnUsageTitle": "\u0422\u043E\u043A\u0435\u043D\u044B \u0445\u043E\u0434\u0430",
-        "sbLabelQuestions": "\u043E\u0441\u043D. \u0437\u0430\u043F\u0440\u043E\u0441\u044B",
         "sbItemTodayTokens": "\u0422\u043E\u043A\u0435\u043D\u044B \u0441\u0435\u0433\u043E\u0434\u043D\u044F",
         "sbItemTasks": "\u0412\u0441\u0435\u0433\u043E \u0437\u0430\u0434\u0430\u0447",
         "sbLabelCtx": "\u043A\u043E\u043D\u0442\u0435\u043A\u0441\u0442",
@@ -4558,8 +4668,6 @@
         "sbHidden": "\u0441\u043A\u0440\u044B\u0442\u043E",
         "sbLabelTtft": "\u043F\u0435\u0440\u0432\u044B\u0439 \u0442\u043E\u043A\u0435\u043D",
         "sbLabelReasoning": "\u0440\u0430\u0441\u0441\u0443\u0436\u0434\u0435\u043D\u0438\u0435",
-        "sbTipTools": "\u0441\u0445\u0435\u043C\u044B \u0438\u043D\u0441\u0442\u0440\u0443\u043C\u0435\u043D\u0442\u043E\u0432",
-        "sbTipToolCount": " \u0438\u043D\u0441\u0442\u0440\u0443\u043C\u0435\u043D\u0442\u043E\u0432",
         "tabShortcuts": "\u0413\u043E\u0440\u044F\u0447\u0438\u0435 \u043A\u043B\u0430\u0432\u0438\u0448\u0438",
         "hkTitle": "\u0411\u044B\u0441\u0442\u0440\u043E\u0435 \u043F\u0435\u0440\u0435\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u0435 \u0441\u0435\u0441\u0441\u0438\u0439",
         "hkAltZ": "\u041F\u0435\u0440\u0435\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u0435 \u043C\u0435\u0436\u0434\u0443 \u0442\u0435\u043A\u0443\u0449\u0435\u0439 \u0438 \u043F\u043E\u0441\u043B\u0435\u0434\u043D\u0435\u0439 \u0438\u0441\u043F\u043E\u043B\u044C\u0437\u043E\u0432\u0430\u043D\u043D\u043E\u0439 \u0441\u0435\u0441\u0441\u0438\u0435\u0439",
@@ -4674,6 +4782,23 @@
         "featureComposerEditModelDesc": "\u041F\u0440\u0438 \u0440\u0435\u0434\u0430\u043A\u0442\u0438\u0440\u043E\u0432\u0430\u043D\u0438\u0438 \u043F\u0440\u0435\u0434\u044B\u0434\u0443\u0449\u0435\u0433\u043E \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044F \u043E\u0441\u0442\u0430\u0451\u0442\u0441\u044F \u0432\u044B\u0431\u0440\u0430\u043D\u043D\u0430\u044F \u043F\u0435\u0440\u0435\u0434 \u043D\u0430\u0436\u0430\u0442\u0438\u0435\u043C \xAB\u0418\u0437\u043C\u0435\u043D\u0438\u0442\u044C\xBB \u043C\u043E\u0434\u0435\u043B\u044C, \u0430 \u043D\u0435 \u0442\u0430, \u0441 \u043A\u043E\u0442\u043E\u0440\u043E\u0439 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0435 \u0431\u044B\u043B\u043E \u043E\u0442\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u043E. \u0412 \u0440\u0435\u0434\u0430\u043A\u0442\u043E\u0440\u0435 \u043C\u043E\u0434\u0435\u043B\u044C \u043C\u043E\u0436\u043D\u043E \u0441\u043C\u0435\u043D\u0438\u0442\u044C; \u043F\u043E\u0432\u0442\u043E\u0440\u043D\u044B\u0439 \u0437\u0430\u043F\u0443\u0441\u043A \u0438\u0441\u043F\u043E\u043B\u044C\u0437\u0443\u0435\u0442 \u0438\u0442\u043E\u0433\u043E\u0432\u044B\u0439 \u0432\u044B\u0431\u043E\u0440.",
         "featureSessionImport": "\u0418\u043C\u043F\u043E\u0440\u0442 \u0441\u0435\u0441\u0441\u0438\u0439",
         "featureSessionImportDesc": "\u0412 \u043E\u043A\u043D\u0435 \u043D\u0430\u0441\u0442\u0440\u043E\u0435\u043A \u043C\u043E\u0436\u043D\u043E \u0438\u043C\u043F\u043E\u0440\u0442\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u043F\u0440\u043E\u0448\u043B\u044B\u0435 \u0441\u0435\u0441\u0441\u0438\u0438 Codex, Claude Code, dsh \u0438 pi \u043A\u0430\u043A \u0437\u0430\u0434\u0430\u0447\u0438 ZCode.",
+        "featureModelListFetch": "\u041F\u043E\u043B\u0443\u0447\u0438\u0442\u044C \u043C\u043E\u0434\u0435\u043B\u0438 \u043F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440\u0430",
+        "featureModelListFetchDesc": "\u0412 \u0441\u0438\u0441\u0442\u0435\u043C\u043D\u043E\u043C \u0434\u0438\u0430\u043B\u043E\u0433\u0435 \xAB\u0414\u043E\u0431\u0430\u0432\u0438\u0442\u044C \u043C\u043E\u0434\u0435\u043B\u044C / \u0418\u0437\u043C\u0435\u043D\u0438\u0442\u044C \u043A\u043E\u043D\u0444\u0438\u0433\u0443\u0440\u0430\u0446\u0438\u044E \u043C\u043E\u0434\u0435\u043B\u0438\xBB (\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u2192 \u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u043C\u043E\u0434\u0435\u043B\u0435\u0439) \u0440\u044F\u0434\u043E\u043C \u0441 \u043F\u043E\u043B\u0435\u043C \xABID \u043C\u043E\u0434\u0435\u043B\u0438\xBB \u043F\u043E\u044F\u0432\u043B\u044F\u0435\u0442\u0441\u044F \u043A\u043D\u043E\u043F\u043A\u0430 \xAB\u041F\u043E\u043B\u0443\u0447\u0438\u0442\u044C \u043C\u043E\u0434\u0435\u043B\u0438 \u043F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440\u0430\xBB: \u043E\u043D\u0430 \u043E\u0442\u043A\u0440\u044B\u0432\u0430\u0435\u0442 \u0432\u044B\u043F\u0430\u0434\u0430\u044E\u0449\u0438\u0439 \u0441\u043F\u0438\u0441\u043E\u043A \u0441 \u043F\u043E\u0438\u0441\u043A\u043E\u043C, \u0432\u044B\u0431\u043E\u0440 \u043F\u0443\u043D\u043A\u0442\u0430 \u043F\u043E\u0434\u0441\u0442\u0430\u0432\u043B\u044F\u0435\u0442 ID \u043C\u043E\u0434\u0435\u043B\u0438. \u041F\u043E\u0434\u0434\u0435\u0440\u0436\u0438\u0432\u0430\u044E\u0442\u0441\u044F \u0444\u043E\u0440\u043C\u0430\u0442\u044B API OpenAI Chat Completions, OpenAI Responses \u0438 Anthropic Messages.",
+        "pmFetch": "\u041F\u043E\u043B\u0443\u0447\u0438\u0442\u044C \u043C\u043E\u0434\u0435\u043B\u0438 \u043F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440\u0430",
+        "pmLoading": "\u041F\u043E\u043B\u0443\u0447\u0435\u043D\u0438\u0435\u2026",
+        "pmSearchPh": "\u041F\u043E\u0438\u0441\u043A \u043C\u043E\u0434\u0435\u043B\u0435\u0439",
+        "pmAdded": "\u0414\u043E\u0431\u0430\u0432\u043B\u0435\u043D\u0430",
+        "pmRefresh": "\u041F\u043E\u043B\u0443\u0447\u0438\u0442\u044C \u0437\u0430\u043D\u043E\u0432\u043E",
+        "pmEmpty": "\u041F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440 \u043D\u0435 \u0432\u0435\u0440\u043D\u0443\u043B \u043D\u0438 \u043E\u0434\u043D\u043E\u0439 \u043C\u043E\u0434\u0435\u043B\u0438",
+        "pmNoMatch": "\u041F\u043E\u0434\u0445\u043E\u0434\u044F\u0449\u0438\u0445 \u043C\u043E\u0434\u0435\u043B\u0435\u0439 \u043D\u0435\u0442",
+        "pmTruncated": "\u041F\u043E\u043A\u0430\u0437\u0430\u043D\u044B \u043F\u0435\u0440\u0432\u044B\u0435 {n} \u043C\u043E\u0434\u0435\u043B\u0435\u0439: \u0441\u043F\u0438\u0441\u043E\u043A \u043F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440\u0430 \u0434\u043B\u0438\u043D\u043D\u0435\u0435",
+        "pmNeedConn": "\u0421\u043D\u0430\u0447\u0430\u043B\u0430 \u0437\u0430\u043F\u043E\u043B\u043D\u0438\u0442\u0435 URL API \u0438 API-\u043A\u043B\u044E\u0447",
+        "pmNeedFormat": "\u0424\u043E\u0440\u043C\u0430\u0442 API \u043D\u0435 \u0440\u0430\u0441\u043F\u043E\u0437\u043D\u0430\u043D, \u043F\u043E\u043B\u0443\u0447\u0435\u043D\u0438\u0435 \u043D\u0435\u0432\u043E\u0437\u043C\u043E\u0436\u043D\u043E",
+        "pmErrHttp": "\u041F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440 \u0432\u0435\u0440\u043D\u0443\u043B HTTP {status}",
+        "pmErrTimeout": "\u041F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440 \u043D\u0435 \u043E\u0442\u0432\u0435\u0442\u0438\u043B \u0437\u0430 {sec} \u0441",
+        "pmErrNotList": "\u041F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440 \u0432\u0435\u0440\u043D\u0443\u043B \u043D\u0435 \u0441\u043F\u0438\u0441\u043E\u043A \u043C\u043E\u0434\u0435\u043B\u0435\u0439",
+        "pmErrNetwork": "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0438\u0442\u044C\u0441\u044F \u043A \u043F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440\u0443 ({err})",
+        "pmErrGeneric": "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043F\u043E\u043B\u0443\u0447\u0438\u0442\u044C \u043C\u043E\u0434\u0435\u043B\u0438 \u043F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440\u0430",
         "imageCopy": "\u041A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u0438\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u0435",
         "imageCopied": "\u0418\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u0435 \u0441\u043A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u043D\u043E \u0432 \u0431\u0443\u0444\u0435\u0440 \u043E\u0431\u043C\u0435\u043D\u0430.",
         "imageCopyFailed": "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0441\u043A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u0438\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u0435.",
@@ -4729,6 +4854,9 @@
         "acLogTitle": "\u0416\u0443\u0440\u043D\u0430\u043B \u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0435\u043D\u0438\u0439",
         "acLogEmpty": "\u0417\u0430\u043F\u0438\u0441\u0435\u0439 \u043F\u043E\u043A\u0430 \u043D\u0435\u0442",
         "acLogClear": "\u041E\u0447\u0438\u0441\u0442\u0438\u0442\u044C \u0436\u0443\u0440\u043D\u0430\u043B",
+        "acLogPagePrev": "\u041D\u0430\u0437\u0430\u0434",
+        "acLogPageNext": "\u0412\u043F\u0435\u0440\u0451\u0434",
+        "acLogPageInfo": "\u0421\u0442\u0440\u0430\u043D\u0438\u0446\u0430 {page} \u0438\u0437 {pages}",
         "acLogKindFailure": "\u041F\u0440\u043E\u0434\u043E\u043B\u0436\u0435\u043D\u0438\u0435 \u043F\u043E\u0441\u043B\u0435 \u0441\u0431\u043E\u044F",
         "acLogKindTruncation": "\u041F\u0440\u043E\u0434\u043E\u043B\u0436\u0435\u043D\u0438\u0435 \u043F\u043E\u0441\u043B\u0435 \u043E\u0431\u0440\u044B\u0432\u0430",
         "acLogKindStall": "\u041F\u0440\u043E\u0434\u043E\u043B\u0436\u0435\u043D\u0438\u0435 \u043F\u043E\u0441\u043B\u0435 \u043C\u043E\u043B\u0447\u0430\u043D\u0438\u044F",
@@ -4738,9 +4866,9 @@
         "acCardKindSubagent": "\u0421\u0443\u0431\u0430\u0433\u0435\u043D\u0442 \u043E\u0441\u0442\u0430\u043D\u043E\u0432\u043B\u0435\u043D",
         "acCardKindTurn": "\u041E\u0441\u043D\u043E\u0432\u043D\u043E\u0439 \u0445\u043E\u0434 \u043E\u0441\u0442\u0430\u043D\u043E\u0432\u043B\u0435\u043D",
         "acCardKindTerminal": "\u0422\u0435\u0440\u043C\u0438\u043D\u0430\u043B \u043E\u0441\u0442\u0430\u043D\u043E\u0432\u043B\u0435\u043D",
-        "acCardFailedTitle": "\u0425\u043E\u0434 \u0437\u0430\u0432\u0435\u0440\u0448\u0438\u043B\u0441\u044F \u043E\u0448\u0438\u0431\u043A\u043E\u0439, \u0430\u0432\u0442\u043E\u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0435\u043D\u0438\u0435 \u043D\u0435 \u0441\u0440\u0430\u0431\u043E\u0442\u0430\u043B\u043E",
+        "acCardFailedTitle": "\u0410\u0432\u0442\u043E\u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0435\u043D\u0438\u0435 \u043D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C",
         "acCardMore": " (\u0435\u0449\u0451 {n} \u0432 \u043E\u0447\u0435\u0440\u0435\u0434\u0438)",
-        "acCardFailedDesc": "\u0417\u0430\u0434\u0430\u0447\u0430 \xAB{title}\xBB: \u0441\u0431\u043E\u0439 {mins} \u043C\u0438\u043D \u043D\u0430\u0437\u0430\u0434 ({msg}). \u0410\u0432\u0442\u043E\u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0435\u043D\u0438\u0435 \u043D\u0435 \u0441\u0440\u0430\u0431\u043E\u0442\u0430\u043B\u043E, \u0438 \u0441 \u0442\u0435\u0445 \u043F\u043E\u0440 \u0432 \u0441\u0435\u0441\u0441\u0438\u0438 \u043D\u0435 \u0431\u044B\u043B\u043E \u043D\u0438 \u043E\u0434\u043D\u043E\u0433\u043E \u0445\u043E\u0434\u0430.",
+        "acCardFailedDesc": "\u0417\u0430\u0434\u0430\u0447\u0430: {title}\n\u041F\u0440\u0438\u0447\u0438\u043D\u0430 \u0441\u0431\u043E\u044F: {msg}",
         "acCardTerminalSilent": "\u0424\u043E\u043D\u043E\u0432\u044B\u0445 \u0437\u0430\u0434\u0430\u0447 \u0442\u0435\u0440\u043C\u0438\u043D\u0430\u043B\u0430: {count}; \u043D\u0435\u0442 \u043E\u0442\u043A\u043B\u0438\u043A\u0430 {mins} \u043C\u0438\u043D",
         "acCardSubagentSilent": "\u0421\u0443\u0431\u0430\u0433\u0435\u043D\u0442\u043E\u0432: {count}; \u043D\u0435\u0442 \u043E\u0442\u043A\u043B\u0438\u043A\u0430 {mins} \u043C\u0438\u043D",
         "acCardTurnStalled": "\u041E\u0441\u043D\u043E\u0432\u043D\u043E\u0439 \u0445\u043E\u0434 \u043D\u0435 \u043F\u0440\u043E\u0434\u0432\u0438\u0433\u0430\u0435\u0442\u0441\u044F \u0443\u0436\u0435 {mins} \u043C\u0438\u043D",
@@ -4751,11 +4879,9 @@
         "acCardContinue": "\u041F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u044C",
         "acCardDismiss": "\u0417\u0430\u043A\u0440\u044B\u0442\u044C",
         "acCardContinueStartFailed": "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0437\u0430\u043F\u0443\u0441\u0442\u0438\u0442\u044C \u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0435\u043D\u0438\u0435: ",
-        "acNoTurnReason": "\u0410\u0432\u0442\u043E\u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0435\u043D\u0438\u0435 \u043E\u0442\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u043E, \u043D\u043E \u0441\u0435\u0441\u0441\u0438\u044F \u043D\u0435 \u0432\u044B\u043F\u043E\u043B\u043D\u0438\u043B\u0430 \u0445\u043E\u0434 (\u043F\u0440\u043E\u0446\u0435\u0441\u0441 \u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0435\u043D\u0438\u044F \u043C\u043E\u0433 \u0437\u0430\u0432\u0435\u0440\u0448\u0438\u0442\u044C\u0441\u044F \u0441\u0440\u0430\u0437\u0443 \u043F\u043E\u0441\u043B\u0435 \u0437\u0430\u043F\u0443\u0441\u043A\u0430). \u041D\u0430\u0436\u043C\u0438\u0442\u0435 \xAB\u041F\u0435\u0440\u0435\u0439\u0442\u0438 \u043A \u0437\u0430\u0434\u0430\u0447\u0435\xBB \u0438 \u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u0435 \u0432\u0440\u0443\u0447\u043D\u0443\u044E \u0432\u043D\u0443\u0442\u0440\u0438 \u0441\u0435\u0441\u0441\u0438\u0438.",
         "acCardHeadlessFailed": "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0437\u0430\u043F\u0443\u0441\u0442\u0438\u0442\u044C \u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0435\u043D\u0438\u0435 \u0432 headless-\u0440\u0435\u0436\u0438\u043C\u0435; \u043F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u0435 \u043F\u043E\u0437\u0436\u0435 \u0438\u043B\u0438 \u043E\u0431\u0440\u0430\u0431\u043E\u0442\u0430\u0439\u0442\u0435 \u0432\u0440\u0443\u0447\u043D\u0443\u044E.",
         "acInPageReason": "\u042D\u0442\u0430 \u0441\u0435\u0441\u0441\u0438\u044F \u0440\u0430\u0431\u043E\u0442\u0430\u0435\u0442 \u0447\u0435\u0440\u0435\u0437 Start Plan. \u0423 \u043E\u0442\u0434\u0435\u043B\u044C\u043D\u043E \u0437\u0430\u043F\u0443\u0449\u0435\u043D\u043D\u043E\u0433\u043E \u043F\u0440\u043E\u0446\u0435\u0441\u0441\u0430 \u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0435\u043D\u0438\u044F \u043D\u0435\u0442 \u0435\u0433\u043E \u043B\u043E\u0433\u0438\u043D\u0430, \u043F\u043E\u044D\u0442\u043E\u043C\u0443 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0435 \u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0435\u043D\u0438\u044F \u043C\u043E\u0436\u043D\u043E \u043E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C \u0442\u043E\u043B\u044C\u043A\u043E \u0432\u043D\u0443\u0442\u0440\u0438 \u043E\u043A\u043D\u0430 \u044D\u0442\u043E\u0439 \u0441\u0435\u0441\u0441\u0438\u0438.",
         "acInPageSendFailed": "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0435 \u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0435\u043D\u0438\u044F \u0432 \u043F\u043E\u043B\u0435 \u0432\u0432\u043E\u0434\u0430 \u0441\u0435\u0441\u0441\u0438\u0438 (\u0442\u0435\u043A\u0441\u0442 \u043D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0432\u0432\u0435\u0441\u0442\u0438, \u0438\u043B\u0438 \u043A\u043D\u043E\u043F\u043A\u0430 \u043E\u0442\u043F\u0440\u0430\u0432\u043A\u0438 \u0442\u0430\u043A \u0438 \u043D\u0435 \u0441\u0442\u0430\u043B\u0430 \u0434\u043E\u0441\u0442\u0443\u043F\u043D\u043E\u0439). \u041D\u0430\u0436\u043C\u0438\u0442\u0435 \xAB\u041F\u0435\u0440\u0435\u0439\u0442\u0438 \u043A \u0437\u0430\u0434\u0430\u0447\u0435\xBB \u0438 \u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u0435 \u0432\u0440\u0443\u0447\u043D\u0443\u044E \u0432\u043D\u0443\u0442\u0440\u0438 \u0441\u0435\u0441\u0441\u0438\u0438.",
-        "acInPageNoTurnReason": "\u041E\u0442\u043F\u0440\u0430\u0432\u043A\u0430 \u0431\u044B\u043B\u0430 \u043D\u0430\u0436\u0430\u0442\u0430 \u0432 \u0441\u0435\u0441\u0441\u0438\u0438, \u043D\u043E \u0437\u0430 90 \u0441\u0435\u043A\u0443\u043D\u0434 \u043D\u0435 \u043D\u0430\u0447\u0430\u043B\u0441\u044F \u043D\u043E\u0432\u044B\u0439 \u0445\u043E\u0434. \u041F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435 \u0441\u0435\u0441\u0441\u0438\u044E \u0438 \u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u0435 \u0432\u0440\u0443\u0447\u043D\u0443\u044E.",
         "acInPageSwitchFailed": "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043F\u0435\u0440\u0435\u043A\u043B\u044E\u0447\u0438\u0442\u044C\u0441\u044F \u043D\u0430 \u044D\u0442\u0443 \u0441\u0435\u0441\u0441\u0438\u044E (\u043F\u0440\u0438 \u0434\u043B\u0438\u043D\u043D\u043E\u0439 \u0431\u043E\u043A\u043E\u0432\u043E\u0439 \u043F\u0430\u043D\u0435\u043B\u0438 \u0435\u0451 \u0441\u0442\u0440\u043E\u043A\u0430 \u043C\u043E\u0436\u0435\u0442 \u0431\u044B\u0442\u044C \u043D\u0435 \u043E\u0442\u0440\u0438\u0441\u043E\u0432\u0430\u043D\u0430). \u0421\u043D\u0430\u0447\u0430\u043B\u0430 \u043E\u0442\u043A\u0440\u043E\u0439\u0442\u0435 \u0441\u0435\u0441\u0441\u0438\u044E \u0432 \u0431\u043E\u043A\u043E\u0432\u043E\u0439 \u043F\u0430\u043D\u0435\u043B\u0438, \u0437\u0430\u0442\u0435\u043C \u043D\u0430\u0436\u043C\u0438\u0442\u0435 \xAB\u041F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u044C\xBB.",
         "acInPageDraft": "\u0412 \u043F\u043E\u043B\u0435 \u0432\u0432\u043E\u0434\u0430 \u0441\u0435\u0441\u0441\u0438\u0438 \u0435\u0441\u0442\u044C \u043D\u0435\u043E\u0442\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u043D\u044B\u0439 \u0447\u0435\u0440\u043D\u043E\u0432\u0438\u043A, \u043F\u043E\u044D\u0442\u043E\u043C\u0443 \u0437\u0430 \u0432\u0430\u0441 \u043D\u0438\u0447\u0435\u0433\u043E \u043D\u0435 \u043E\u0442\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u043E. \u041E\u0442\u043F\u0440\u0430\u0432\u044C\u0442\u0435 \u0438\u043B\u0438 \u0443\u0434\u0430\u043B\u0438\u0442\u0435 \u0447\u0435\u0440\u043D\u043E\u0432\u0438\u043A \u0438 \u043D\u0430\u0436\u043C\u0438\u0442\u0435 \xAB\u041F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u044C\xBB.",
         "tabPlugins": "\u041F\u043B\u0430\u0433\u0438\u043D\u044B",
@@ -5084,7 +5210,12 @@
         "title-gen-timeout": "\u0417\u0430\u043F\u0440\u043E\u0441 \u043A \u043C\u043E\u0434\u0435\u043B\u0438 \u0434\u043B\u044F \u0437\u0430\u0433\u043E\u043B\u043E\u0432\u043A\u0430 \u043F\u0440\u0435\u0432\u044B\u0441\u0438\u043B \u0432\u0440\u0435\u043C\u044F \u043E\u0436\u0438\u0434\u0430\u043D\u0438\u044F",
         "title-gen-no-title": "\u041C\u043E\u0434\u0435\u043B\u044C \u0434\u043B\u044F \u0437\u0430\u0433\u043E\u043B\u043E\u0432\u043A\u0430 \u043D\u0435 \u0432\u0435\u0440\u043D\u0443\u043B\u0430 \u0434\u043E\u043F\u0443\u0441\u0442\u0438\u043C\u044B\u0439 \u0437\u0430\u0433\u043E\u043B\u043E\u0432\u043E\u043A",
         "headroom-restore": "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0432\u043E\u0441\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C \u043F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440\u044B \u0438\u0437 \u0446\u0435\u043F\u043E\u0447\u043A\u0438 (\u043F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435 headroom.json)",
-        "headroom-provider-config": "\u041A\u043E\u043D\u0444\u0438\u0433\u0443\u0440\u0430\u0446\u0438\u044F \u043F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440\u0430 ZCode \u043D\u0435 \u043D\u0430\u0439\u0434\u0435\u043D\u0430 (v2/config.json)"
+        "headroom-provider-config": "\u041A\u043E\u043D\u0444\u0438\u0433\u0443\u0440\u0430\u0446\u0438\u044F \u043F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440\u0430 ZCode \u043D\u0435 \u043D\u0430\u0439\u0434\u0435\u043D\u0430 (v2/config.json)",
+        "pm-invalid-request": "\u041D\u0435\u0434\u043E\u043F\u0443\u0441\u0442\u0438\u043C\u044B\u0439 URL API, API-\u043A\u043B\u044E\u0447 \u0438\u043B\u0438 \u0444\u043E\u0440\u043C\u0430\u0442 API",
+        "pm-timeout": "\u041F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440 \u043D\u0435 \u043E\u0442\u0432\u0435\u0442\u0438\u043B \u0437\u0430 15 \u0441",
+        "pm-network": "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0438\u0442\u044C\u0441\u044F \u043A \u043F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440\u0443",
+        "pm-http": "\u041F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440 \u0432\u0435\u0440\u043D\u0443\u043B \u043E\u0448\u0438\u0431\u043A\u0443 HTTP",
+        "pm-not-list": "\u041F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440 \u0432\u0435\u0440\u043D\u0443\u043B \u043D\u0435 \u0441\u043F\u0438\u0441\u043E\u043A \u043C\u043E\u0434\u0435\u043B\u0435\u0439"
       };
       ru_default = ru;
     }
@@ -5223,7 +5354,9 @@
         "chainAdd": "Nueva cadena de proxy",
         "chainDefaultName": "Cadena de proxy {n}",
         "chainPresetName": "Cadena predeterminada",
-        "chainNodeHeadroomOff": "headroom no est\xE1 instalado o activado; este nodo se omite al ejecutar la cadena",
+        "chainNodeHeadroomOff": "headroom no est\xE1 instalado (falta el programa o el hook del plugin); este nodo se omite al ejecutar la cadena",
+        "chainNodeInactive": "La cadena no est\xE1 activa (desactivada, sin proveedores vinculados o interruptor general apagado); este nodo no se ejecuta",
+        "chainInactiveShort": "inactiva",
         "chainNodePinned": "El orden de este nodo lo fija la cadena; usa las flechas para moverlo",
         "chainSwitchHint": "Al desactivarlo, la cadena entera deja de funcionar",
         "chainProvidersLabel": "Proveedores vinculados",
@@ -5561,10 +5694,15 @@
         "sbItemCtx": "Uso de contexto",
         "sbItemTokRate": "tokens/s de salida recientes",
         "sbTokRateStreaming": "transmitiendo; estimado por el crecimiento del texto (~2 caracteres/token)",
-        "sbTokRateNet": " (generaci\xF3n neta, \xE1rbol de la sesi\xF3n)",
         "sbTokRateNoData": "sin datos de uso, estimado por el crecimiento del texto",
-        "sbTokRateSessionSuffix": " (esta sesi\xF3n): ",
-        "sbItemQuestions": "Peticiones principales (esta sesi\xF3n)",
+        "sbItemQuestions": "Turnos y peticiones principales (esta sesi\xF3n)",
+        "sbUnitTurns": "turnos",
+        "sbUnitRequests": "peticiones",
+        "sbQuestionsTip": "Turnos {turns} Peticiones principales {requests} Turnos de subagentes {subTurns} Peticiones de subagentes {subRequests}",
+        "sbTokRateTip": "Salida en los \xFAltimos {sec} s: {value} tokens/s",
+        "sbTipSystem": "Prompt del sistema {chars} caracteres",
+        "sbTipSkills": " ({count} skills {chars} caracteres)",
+        "sbTipSubInOut": "Entrada/salida de subagentes: {in} / {out}",
         "sbItemInOut": "Total de entrada/salida (peticiones principales, esta sesi\xF3n)",
         "sbItemHit": "Tasa media de aciertos de cach\xE9 (esta sesi\xF3n)",
         "sbMaster": "Activar estad\xEDsticas",
@@ -5581,12 +5719,9 @@
         "sbLabelInOut": "entrada/salida",
         "sbLabelHit": "media aciertos",
         "turnUsageTitle": "Tokens del turno",
-        "sbLabelQuestions": "peticiones",
         "sbItemTodayTokens": "Tokens hoy",
         "sbItemTasks": "Tareas",
         "sbLabelCtx": "ctx",
-        "sbTipTools": "esquemas de herramientas",
-        "sbTipToolCount": " herramientas",
         "sbLabelTurns": "llamadas",
         "sbLabelToday": "hoy",
         "sbLabelTasks": "tareas",
@@ -5710,6 +5845,23 @@
         "featureComposerEditModelDesc": "Conserva el modelo que seleccionaste antes de hacer clic en editar en vez de cambiar al modelo con el que se envi\xF3 el mensaje. Puedes cambiarlo dentro del editor; la reejecuci\xF3n usa la selecci\xF3n final.",
         "featureSessionImport": "Importaci\xF3n de sesiones",
         "featureSessionImportDesc": "Importa sesiones de Codex, Claude Code, dsh y pi como tareas de ZCode desde el di\xE1logo de ajustes.",
+        "featureModelListFetch": "Obtener modelos del proveedor",
+        "featureModelListFetchDesc": "En el di\xE1logo oficial \xABA\xF1adir modelo / Editar configuraci\xF3n del modelo\xBB (Ajustes \u2192 Ajustes de modelos) a\xF1ade un bot\xF3n \xABObtener modelos del proveedor\xBB junto a \xABID del modelo\xBB: abre una lista desplegable con b\xFAsqueda y al elegir una entrada se rellena el ID del modelo. Admite los formatos de API OpenAI Chat Completions, OpenAI Responses y Anthropic Messages.",
+        "pmFetch": "Obtener modelos del proveedor",
+        "pmLoading": "Obteniendo\u2026",
+        "pmSearchPh": "Buscar modelos",
+        "pmAdded": "A\xF1adido",
+        "pmRefresh": "Volver a obtener",
+        "pmEmpty": "El proveedor no devolvi\xF3 ning\xFAn modelo",
+        "pmNoMatch": "No hay modelos que coincidan",
+        "pmTruncated": "Se muestran los primeros {n} modelos; la lista del proveedor es m\xE1s larga",
+        "pmNeedConn": "Rellena la URL de la API y la clave de API para obtenerlos",
+        "pmNeedFormat": "No se reconoce el formato de API; no se pueden obtener",
+        "pmErrHttp": "El proveedor devolvi\xF3 HTTP {status}",
+        "pmErrTimeout": "El proveedor no respondi\xF3 en {sec} s",
+        "pmErrNotList": "El proveedor no devolvi\xF3 una lista de modelos",
+        "pmErrNetwork": "No se pudo conectar con el proveedor ({err})",
+        "pmErrGeneric": "No se pudieron obtener los modelos del proveedor",
         "imageCopy": "Copiar imagen",
         "imageCopied": "Imagen copiada al portapapeles.",
         "imageCopyFailed": "No se pudo copiar la imagen.",
@@ -5765,6 +5917,9 @@
         "acLogTitle": "Registro de continuaciones",
         "acLogEmpty": "Todav\xEDa no hay registros",
         "acLogClear": "Borrar registro",
+        "acLogPagePrev": "Anterior",
+        "acLogPageNext": "Siguiente",
+        "acLogPageInfo": "P\xE1gina {page} de {pages}",
         "acLogKindFailure": "Continuaci\xF3n por fallo",
         "acLogKindTruncation": "Continuaci\xF3n por corte",
         "acLogKindStall": "Continuaci\xF3n por silencio",
@@ -5774,9 +5929,9 @@
         "acCardKindSubagent": "Subagente bloqueado",
         "acCardKindTurn": "Turno principal bloqueado",
         "acCardKindTerminal": "Terminal bloqueada",
-        "acCardFailedTitle": "Turno fallido, la continuaci\xF3n autom\xE1tica no intervino",
+        "acCardFailedTitle": "La continuaci\xF3n autom\xE1tica fall\xF3",
         "acCardMore": " ({n} m\xE1s en cola)",
-        "acCardFailedDesc": "La tarea \xAB{title}\xBB fall\xF3 hace {mins} min ({msg}). La continuaci\xF3n autom\xE1tica no intervino y la sesi\xF3n no ha ejecutado ning\xFAn turno desde entonces.",
+        "acCardFailedDesc": "Tarea: {title}\nError: {msg}",
         "acCardTerminalSilent": "{count} tarea(s) de terminal en segundo plano sin respuesta durante {mins} min",
         "acCardSubagentSilent": "{count} subagente(s) sin respuesta durante {mins} min",
         "acCardTurnStalled": "El turno principal lleva {mins} min sin avanzar",
@@ -5787,11 +5942,9 @@
         "acCardContinue": "Continuar",
         "acCardDismiss": "Descartar",
         "acCardContinueStartFailed": "No se pudo iniciar la continuaci\xF3n: ",
-        "acNoTurnReason": "La continuaci\xF3n autom\xE1tica se envi\xF3, pero la sesi\xF3n no ejecut\xF3 ning\xFAn turno (el proceso de continuaci\xF3n puede haber terminado justo despu\xE9s de iniciarse). Usa \u201CIr a la tarea\u201D y contin\xFAa desde la sesi\xF3n t\xFA mismo.",
         "acCardHeadlessFailed": "No se pudo iniciar la continuaci\xF3n sin interfaz; reintenta m\xE1s tarde o resu\xE9lvelo manualmente.",
         "acInPageReason": "Esta sesi\xF3n usa Start Plan. El proceso de continuaci\xF3n independiente no tiene su inicio de sesi\xF3n, as\xED que el aviso de continuar solo se puede enviar dentro de la ventana de esta sesi\xF3n.",
         "acInPageSendFailed": "No se pudo enviar el aviso de continuar desde el campo de entrada de la sesi\xF3n (no se pudo escribir el texto o el bot\xF3n de enviar nunca qued\xF3 disponible). Usa \u201CIr a la tarea\u201D y contin\xFAa desde la sesi\xF3n t\xFA mismo.",
-        "acInPageNoTurnReason": "Se puls\xF3 enviar en la sesi\xF3n, pero no apareci\xF3 ning\xFAn turno nuevo en 90 segundos. Revisa la sesi\xF3n y contin\xFAa a mano.",
         "acInPageSwitchFailed": "No se pudo cambiar a esta sesi\xF3n (con una barra lateral muy larga su fila puede no estar renderizada). Abre la sesi\xF3n desde la barra lateral y luego pulsa \u201CContinuar\u201D.",
         "acInPageDraft": "El campo de entrada de la sesi\xF3n tiene un borrador sin enviar, as\xED que no se envi\xF3 nada por ti. Env\xEDa o borra el borrador y luego pulsa \u201CContinuar\u201D.",
         "tabPlugins": "Plugins",
@@ -6120,7 +6273,12 @@
         "title-gen-thinking": "El modelo de nombres gast\xF3 todo el presupuesto de salida en razonamiento y no devolvi\xF3 ning\xFAn t\xEDtulo",
         "title-gen-timeout": "Se agot\xF3 el tiempo de espera de la petici\xF3n al modelo de nombres",
         "title-gen-no-title": "El modelo de nombres no devolvi\xF3 ning\xFAn t\xEDtulo utilizable",
-        "headroom-provider-config": "No se encontr\xF3 la configuraci\xF3n de proveedores de ZCode (v2/config.json)"
+        "headroom-provider-config": "No se encontr\xF3 la configuraci\xF3n de proveedores de ZCode (v2/config.json)",
+        "pm-invalid-request": "URL de API, clave de API o formato de API no v\xE1lidos",
+        "pm-timeout": "El proveedor no respondi\xF3 en 15 s",
+        "pm-network": "No se pudo conectar con el proveedor",
+        "pm-http": "El proveedor devolvi\xF3 un error HTTP",
+        "pm-not-list": "El proveedor no devolvi\xF3 una lista de modelos"
       };
       es_default = es;
     }
@@ -6259,7 +6417,9 @@
         "chainAdd": "Nova cadeia de proxies",
         "chainDefaultName": "Cadeia de proxy {n}",
         "chainPresetName": "Cadeia padr\xE3o",
-        "chainNodeHeadroomOff": "headroom n\xE3o est\xE1 instalado ou ativado; este n\xF3 \xE9 ignorado ao executar a cadeia",
+        "chainNodeHeadroomOff": "headroom n\xE3o est\xE1 instalado (falta o programa ou o hook do plugin); este n\xF3 \xE9 ignorado ao executar a cadeia",
+        "chainNodeInactive": "A cadeia n\xE3o est\xE1 ativa (desativada, sem provedores vinculados ou interruptor principal desligado); este n\xF3 n\xE3o \xE9 executado",
+        "chainInactiveShort": "inativa",
         "chainNodePinned": "Este n\xF3 \xE9 ordenado pela cadeia; use as setas para mov\xEA-lo",
         "chainSwitchHint": "Desligar isto desativa a cadeia inteira",
         "chainProvidersLabel": "Provedores vinculados",
@@ -6597,10 +6757,15 @@
         "sbItemCtx": "Uso de contexto",
         "sbItemTokRate": "Tokens/s de sa\xEDda recentes",
         "sbTokRateStreaming": "em streaming; estimado pelo crescimento do texto (~2 caracteres/token)",
-        "sbTokRateNet": " (gera\xE7\xE3o l\xEDquida, \xE1rvore da sess\xE3o)",
         "sbTokRateNoData": "sem dados de uso, estimado pelo crescimento do texto",
-        "sbTokRateSessionSuffix": " (esta sess\xE3o): ",
-        "sbItemQuestions": "Requisi\xE7\xF5es principais (esta sess\xE3o)",
+        "sbItemQuestions": "Rodadas e requisi\xE7\xF5es principais (esta sess\xE3o)",
+        "sbUnitTurns": "rodadas",
+        "sbUnitRequests": "chamadas",
+        "sbQuestionsTip": "Rodadas {turns} Requisi\xE7\xF5es principais {requests} Rodadas de subagentes {subTurns} Chamadas de subagentes {subRequests}",
+        "sbTokRateTip": "Sa\xEDda nos \xFAltimos {sec} s: {value} tokens/s",
+        "sbTipSystem": "Prompt do sistema {chars} caracteres",
+        "sbTipSkills": " ({count} skills {chars} caracteres)",
+        "sbTipSubInOut": "Entrada/sa\xEDda dos subagentes: {in} / {out}",
         "sbItemInOut": "Total de entrada/sa\xEDda (requisi\xE7\xF5es principais, esta sess\xE3o)",
         "sbItemHit": "Taxa m\xE9dia de acerto de cache (esta sess\xE3o)",
         "sbMaster": "Ativar estat\xEDsticas",
@@ -6617,12 +6782,9 @@
         "sbLabelInOut": "entrada/sa\xEDda",
         "sbLabelHit": "acerto m\xE9dio",
         "turnUsageTitle": "Tokens da rodada",
-        "sbLabelQuestions": "reqs",
         "sbItemTodayTokens": "Tokens hoje",
         "sbItemTasks": "Tarefas",
         "sbLabelCtx": "ctx",
-        "sbTipTools": "esquemas de ferramentas",
-        "sbTipToolCount": " ferramentas",
         "sbLabelTurns": "chamadas",
         "sbLabelToday": "hoje",
         "sbLabelTasks": "tarefas",
@@ -6746,6 +6908,23 @@
         "featureComposerEditModelDesc": "Mant\xE9m o modelo que voc\xEA selecionou antes de clicar em editar, em vez de trocar para o modelo com que a mensagem foi enviada. Ainda d\xE1 para trocar dentro do editor; a nova execu\xE7\xE3o usa a sele\xE7\xE3o final.",
         "featureSessionImport": "Importa\xE7\xE3o de sess\xF5es",
         "featureSessionImportDesc": "Importa sess\xF5es do Codex, Claude Code, dsh e pi como tarefas do ZCode pela janela de configura\xE7\xF5es.",
+        "featureModelListFetch": "Obter modelos do provedor",
+        "featureModelListFetchDesc": "No di\xE1logo oficial \u201CAdicionar modelo / Editar configura\xE7\xE3o do modelo\u201D (Configura\xE7\xF5es \u2192 Configura\xE7\xF5es de modelos), adiciona um bot\xE3o \u201CObter modelos do provedor\u201D ao lado de \u201CID do modelo\u201D: abre uma lista suspensa com busca, e escolher um item preenche o ID do modelo. Compat\xEDvel com os formatos de API OpenAI Chat Completions, OpenAI Responses e Anthropic Messages.",
+        "pmFetch": "Obter modelos do provedor",
+        "pmLoading": "Obtendo\u2026",
+        "pmSearchPh": "Buscar modelos",
+        "pmAdded": "Adicionado",
+        "pmRefresh": "Obter novamente",
+        "pmEmpty": "O provedor n\xE3o retornou nenhum modelo",
+        "pmNoMatch": "Nenhum modelo corresponde",
+        "pmTruncated": "Mostrando os primeiros {n} modelos; a lista do provedor \xE9 maior",
+        "pmNeedConn": "Preencha a URL da API e a chave de API para obter",
+        "pmNeedFormat": "Formato de API n\xE3o reconhecido; n\xE3o \xE9 poss\xEDvel obter",
+        "pmErrHttp": "O provedor retornou HTTP {status}",
+        "pmErrTimeout": "O provedor n\xE3o respondeu em {sec} s",
+        "pmErrNotList": "O provedor n\xE3o retornou uma lista de modelos",
+        "pmErrNetwork": "N\xE3o foi poss\xEDvel conectar ao provedor ({err})",
+        "pmErrGeneric": "Falha ao obter os modelos do provedor",
         "imageCopy": "Copiar imagem",
         "imageCopied": "Imagem copiada para a \xE1rea de transfer\xEAncia.",
         "imageCopyFailed": "Falha ao copiar a imagem.",
@@ -6801,6 +6980,9 @@
         "acLogTitle": "Registro de continua\xE7\xF5es",
         "acLogEmpty": "Ainda sem registros",
         "acLogClear": "Limpar registro",
+        "acLogPagePrev": "Anterior",
+        "acLogPageNext": "Pr\xF3xima",
+        "acLogPageInfo": "P\xE1gina {page} de {pages}",
         "acLogKindFailure": "Continua\xE7\xE3o por falha",
         "acLogKindTruncation": "Continua\xE7\xE3o por corte",
         "acLogKindStall": "Continua\xE7\xE3o por sil\xEAncio",
@@ -6810,9 +6992,9 @@
         "acCardKindSubagent": "Subagente travado",
         "acCardKindTurn": "Rodada principal travada",
         "acCardKindTerminal": "Terminal travado",
-        "acCardFailedTitle": "Rodada falhou, a continua\xE7\xE3o autom\xE1tica n\xE3o agiu",
+        "acCardFailedTitle": "A continua\xE7\xE3o autom\xE1tica falhou",
         "acCardMore": " (mais {n} na fila)",
-        "acCardFailedDesc": "A tarefa \xAB{title}\xBB falhou h\xE1 {mins} min ({msg}). A continua\xE7\xE3o autom\xE1tica n\xE3o agiu, e desde ent\xE3o a sess\xE3o n\xE3o executou nenhuma rodada.",
+        "acCardFailedDesc": "Tarefa: {title}\nErro: {msg}",
         "acCardTerminalSilent": "{count} tarefa(s) de terminal em segundo plano sem retorno h\xE1 {mins} min",
         "acCardSubagentSilent": "{count} subagente(s) sem retorno h\xE1 {mins} min",
         "acCardTurnStalled": "A rodada principal parou h\xE1 {mins} min",
@@ -6823,11 +7005,9 @@
         "acCardContinue": "Continuar",
         "acCardDismiss": "Dispensar",
         "acCardContinueStartFailed": "Falha ao iniciar a continua\xE7\xE3o: ",
-        "acNoTurnReason": "A continua\xE7\xE3o autom\xE1tica foi enviada, mas a sess\xE3o n\xE3o executou nenhum turno (o processo de continua\xE7\xE3o pode ter encerrado logo ap\xF3s iniciar). Use \u201CIr para a tarefa\u201D e continue pela sess\xE3o voc\xEA mesmo.",
         "acCardHeadlessFailed": "Falha ao iniciar a continua\xE7\xE3o headless; tente mais tarde ou trate manualmente.",
         "acInPageReason": "Esta sess\xE3o usa o Start Plan. O processo de continua\xE7\xE3o separado n\xE3o tem o login dele, ent\xE3o o aviso de continuar s\xF3 pode ser enviado dentro da janela desta sess\xE3o.",
         "acInPageSendFailed": "N\xE3o foi poss\xEDvel enviar o aviso de continuar no campo de entrada da sess\xE3o (o texto n\xE3o p\xF4de ser digitado, ou o bot\xE3o de enviar nunca ficou clic\xE1vel). Use \u201CIr para a tarefa\u201D e continue pela sess\xE3o voc\xEA mesmo.",
-        "acInPageNoTurnReason": "O envio foi acionado na sess\xE3o, mas nenhum turno novo come\xE7ou em 90 segundos. Confira a sess\xE3o e continue manualmente.",
         "acInPageSwitchFailed": "N\xE3o foi poss\xEDvel mudar para esta sess\xE3o (com uma barra lateral longa, a linha dela pode n\xE3o estar renderizada). Abra a sess\xE3o pela barra lateral primeiro e depois clique em \u201CContinuar\u201D.",
         "acInPageDraft": "O campo de entrada da sess\xE3o tem um rascunho n\xE3o enviado, ent\xE3o nada foi enviado por voc\xEA. Envie ou apague o rascunho e depois clique em \u201CContinuar\u201D.",
         "tabPlugins": "Plugins",
@@ -7156,7 +7336,12 @@
         "title-gen-thinking": "O modelo de t\xEDtulos gastou todo o or\xE7amento de sa\xEDda no racioc\xEDnio e n\xE3o retornou t\xEDtulo",
         "title-gen-timeout": "Tempo esgotado na requisi\xE7\xE3o ao modelo de t\xEDtulos",
         "title-gen-no-title": "O modelo de t\xEDtulos n\xE3o retornou um t\xEDtulo utiliz\xE1vel",
-        "headroom-provider-config": "Configura\xE7\xE3o de provedores do ZCode n\xE3o encontrada (v2/config.json)"
+        "headroom-provider-config": "Configura\xE7\xE3o de provedores do ZCode n\xE3o encontrada (v2/config.json)",
+        "pm-invalid-request": "URL da API, chave de API ou formato de API inv\xE1lidos",
+        "pm-timeout": "O provedor n\xE3o respondeu em 15 s",
+        "pm-network": "N\xE3o foi poss\xEDvel conectar ao provedor",
+        "pm-http": "O provedor retornou um erro HTTP",
+        "pm-not-list": "O provedor n\xE3o retornou uma lista de modelos"
       };
       pt_default = pt;
     }
@@ -7295,7 +7480,9 @@
         "chainAdd": "Rantai proxy baru",
         "chainDefaultName": "Rantai proxy {n}",
         "chainPresetName": "Rantai bawaan",
-        "chainNodeHeadroomOff": "headroom tidak terpasang atau tidak aktif; simpul ini dilewati saat rantai berjalan",
+        "chainNodeHeadroomOff": "headroom tidak terpasang (program atau hook plugin tidak ada); simpul ini dilewati saat rantai berjalan",
+        "chainNodeInactive": "Rantai tidak aktif (dinonaktifkan, tidak ada penyedia tertaut, atau sakelar utama mati); simpul ini tidak dijalankan",
+        "chainInactiveShort": "tidak aktif",
         "chainNodePinned": "Urutan simpul ini ditentukan oleh rantai; gunakan panah untuk memindahkannya",
         "chainSwitchHint": "Mematikannya menonaktifkan seluruh rantai",
         "chainProvidersLabel": "Penyedia terkait",
@@ -7633,10 +7820,15 @@
         "sbItemCtx": "Penggunaan konteks",
         "sbItemTokRate": "Token keluar/s terbaru",
         "sbTokRateStreaming": "sedang streaming; diestimasi dari pertumbuhan teks (~2 karakter/token)",
-        "sbTokRateNet": " (generasi bersih, pohon sesi)",
         "sbTokRateNoData": "tanpa data usage, diestimasi dari pertumbuhan teks",
-        "sbTokRateSessionSuffix": " (sesi ini): ",
-        "sbItemQuestions": "Permintaan utama (sesi ini)",
+        "sbItemQuestions": "Giliran dan permintaan utama (sesi ini)",
+        "sbUnitTurns": "giliran",
+        "sbUnitRequests": "panggilan",
+        "sbQuestionsTip": "Giliran {turns} Permintaan utama {requests} Giliran subagen {subTurns} Panggilan subagen {subRequests}",
+        "sbTokRateTip": "Keluaran {sec} detik terakhir: {value} tokens/s",
+        "sbTipSystem": "Prompt sistem {chars} karakter",
+        "sbTipSkills": " ({count} skill {chars} karakter)",
+        "sbTipSubInOut": "Masukan/keluaran subagen: {in} / {out}",
         "sbItemInOut": "Total input/output (permintaan utama, sesi ini)",
         "sbItemHit": "Rata-rata tingkat cache hit (sesi ini)",
         "sbMaster": "Aktifkan statistik",
@@ -7653,12 +7845,9 @@
         "sbLabelInOut": "masuk/keluar",
         "sbLabelHit": "rata-rata hit",
         "turnUsageTitle": "Token giliran",
-        "sbLabelQuestions": "permintaan",
         "sbItemTodayTokens": "Token hari ini",
         "sbItemTasks": "Tugas",
         "sbLabelCtx": "ctx",
-        "sbTipTools": "skema alat",
-        "sbTipToolCount": " alat",
         "sbLabelTurns": "panggilan",
         "sbLabelToday": "hari ini",
         "sbLabelTasks": "tugas",
@@ -7782,6 +7971,23 @@
         "featureComposerEditModelDesc": "Saat mengklik edit pada pesan sebelumnya, model yang Anda pilih sebelum mengklik edit tetap dipakai, tidak berpindah ke model yang dipakai pesan tersebut. Anda masih bisa menggantinya di editor; pemakaian ulang memakai pilihan terakhir.",
         "featureSessionImport": "Impor sesi",
         "featureSessionImportDesc": "Mengimpor sesi riwayat dari Codex, Claude Code, dsh, dan pi menjadi tugas ZCode dari dialog pengaturan.",
+        "featureModelListFetch": "Ambil model penyedia",
+        "featureModelListFetchDesc": "Menambahkan tombol \u201CAmbil model penyedia\u201D di samping \u201CID Model\u201D pada dialog resmi \u201CTambah model / Edit konfigurasi model\u201D (Pengaturan \u2192 Pengaturan Model). Tombol ini membuka dropdown dengan pencarian; memilih satu item mengisi ID model. Mendukung format API OpenAI Chat Completions, OpenAI Responses, dan Anthropic Messages.",
+        "pmFetch": "Ambil model penyedia",
+        "pmLoading": "Mengambil\u2026",
+        "pmSearchPh": "Cari model",
+        "pmAdded": "Sudah ditambahkan",
+        "pmRefresh": "Ambil ulang",
+        "pmEmpty": "Penyedia tidak mengembalikan model apa pun",
+        "pmNoMatch": "Tidak ada model yang cocok",
+        "pmTruncated": "Menampilkan {n} model pertama; daftar penyedia lebih panjang dari itu",
+        "pmNeedConn": "Isi URL API dan API Key terlebih dahulu",
+        "pmNeedFormat": "Format API tidak dikenali, tidak bisa mengambil",
+        "pmErrHttp": "Penyedia mengembalikan HTTP {status}",
+        "pmErrTimeout": "Penyedia tidak merespons dalam {sec} detik",
+        "pmErrNotList": "Yang dikembalikan penyedia bukan daftar model",
+        "pmErrNetwork": "Tidak dapat terhubung ke penyedia ({err})",
+        "pmErrGeneric": "Gagal mengambil model penyedia",
         "imageCopy": "Salin gambar",
         "imageCopied": "Gambar disalin ke papan klip.",
         "imageCopyFailed": "Gagal menyalin gambar.",
@@ -7837,6 +8043,9 @@
         "acLogTitle": "Catatan lanjutan",
         "acLogEmpty": "Belum ada catatan",
         "acLogClear": "Hapus catatan",
+        "acLogPagePrev": "Sebelumnya",
+        "acLogPageNext": "Berikutnya",
+        "acLogPageInfo": "Halaman {page} dari {pages}",
         "acLogKindFailure": "Lanjutan karena gagal",
         "acLogKindTruncation": "Lanjutan karena terpotong",
         "acLogKindStall": "Lanjutan karena diam",
@@ -7846,9 +8055,9 @@
         "acCardKindSubagent": "Subagen macet",
         "acCardKindTurn": "Giliran utama macet",
         "acCardKindTerminal": "Terminal macet",
-        "acCardFailedTitle": "Giliran gagal, lanjutan otomatis tidak bertindak",
+        "acCardFailedTitle": "Lanjut otomatis gagal",
         "acCardMore": " ({n} lagi dalam antrean)",
-        "acCardFailedDesc": "Tugas \u201C{title}\u201D gagal {mins} mnt lalu ({msg}). Lanjutan otomatis tidak bertindak, dan sejak itu sesi ini tidak menjalankan giliran apa pun.",
+        "acCardFailedDesc": "Tugas: {title}\nPenyebab gagal: {msg}",
         "acCardTerminalSilent": "{count} tugas terminal latar belakang sudah {mins} menit tidak memberi kabar",
         "acCardSubagentSilent": "{count} subagen sudah {mins} menit tidak memberi kabar",
         "acCardTurnStalled": "Giliran utama sudah {mins} menit tidak ada kemajuan",
@@ -7859,11 +8068,9 @@
         "acCardContinue": "Lanjut",
         "acCardDismiss": "Abaikan",
         "acCardContinueStartFailed": "Gagal memulai lanjut: ",
-        "acNoTurnReason": "Lanjut otomatis sudah dikirim, tetapi sesi tidak menjalankan giliran (proses lanjut mungkin langsung berhenti setelah dimulai). Gunakan \u201CBuka tugas\u201D lalu lanjutkan sendiri dari sesi.",
         "acCardHeadlessFailed": "Gagal memulai lanjut headless; coba lagi nanti atau tangani secara manual.",
         "acInPageReason": "Sesi ini memakai Start Plan. Proses lanjut terpisah tidak punya login-nya, jadi pesan lanjut hanya bisa dikirim di jendela sesi ini.",
         "acInPageSendFailed": "Pesan lanjut tidak terkirim dari kolom input sesi (teks tidak bisa dimasukkan, atau tombol kirim tidak pernah bisa diklik). Gunakan \u201CBuka tugas\u201D lalu lanjutkan sendiri dari sesi.",
-        "acInPageNoTurnReason": "Tombol kirim sudah ditekan di sesi, tetapi tidak ada giliran baru dalam 90 detik. Periksa sesinya lalu lanjutkan secara manual.",
         "acInPageSwitchFailed": "Tidak bisa berpindah ke sesi ini (di daftar samping yang panjang barisnya mungkin belum dirender). Buka sesi ini dari daftar samping dulu, lalu klik \u201CLanjut\u201D.",
         "acInPageDraft": "Kolom input sesi ini berisi draf yang belum terkirim, jadi tidak ada yang dikirimkan untuk Anda. Kirim atau hapus drafnya, lalu klik \u201CLanjut\u201D.",
         "tabPlugins": "Plugin",
@@ -8192,7 +8399,12 @@
         "title-gen-thinking": "Model penama memakai seluruh anggaran keluaran untuk berpikir dan tidak mengembalikan nama",
         "title-gen-timeout": "Permintaan model penama melebihi batas waktu",
         "title-gen-no-title": "Model penama tidak mengembalikan nama yang bisa dipakai",
-        "headroom-provider-config": "Konfigurasi penyedia ZCode tidak ditemukan (v2/config.json)"
+        "headroom-provider-config": "Konfigurasi penyedia ZCode tidak ditemukan (v2/config.json)",
+        "pm-invalid-request": "URL API, API Key, atau format API tidak valid",
+        "pm-timeout": "Penyedia tidak merespons dalam 15 detik",
+        "pm-network": "Tidak dapat terhubung ke penyedia",
+        "pm-http": "Penyedia mengembalikan kesalahan HTTP",
+        "pm-not-list": "Yang dikembalikan penyedia bukan daftar model"
       };
       id_default = id;
     }
@@ -8331,7 +8543,9 @@
         "chainAdd": "\u0928\u0908 \u092A\u094D\u0930\u0949\u0915\u094D\u0938\u0940 \u091A\u0947\u0928",
         "chainDefaultName": "\u092A\u094D\u0930\u0949\u0915\u094D\u0938\u0940 \u0936\u094D\u0930\u0943\u0902\u0916\u0932\u093E {n}",
         "chainPresetName": "\u0921\u093F\u092B\u093C\u0949\u0932\u094D\u091F \u0936\u094D\u0930\u0943\u0902\u0916\u0932\u093E",
-        "chainNodeHeadroomOff": "headroom \u0907\u0902\u0938\u094D\u091F\u0949\u0932 \u0928\u0939\u0940\u0902 \u0939\u0948 \u092F\u093E \u0938\u0915\u094D\u0930\u093F\u092F \u0928\u0939\u0940\u0902 \u0939\u0948; \u091A\u0947\u0928 \u091A\u0932\u0928\u0947 \u092A\u0930 \u092F\u0939 \u0928\u094B\u0921 \u091B\u094B\u0921\u093C \u0926\u093F\u092F\u093E \u091C\u093E\u0924\u093E \u0939\u0948",
+        "chainNodeHeadroomOff": "headroom \u0907\u0902\u0938\u094D\u091F\u0949\u0932 \u0928\u0939\u0940\u0902 \u0939\u0948 (\u092A\u094D\u0930\u094B\u0917\u094D\u0930\u093E\u092E \u092F\u093E \u092A\u094D\u0932\u0917\u0907\u0928 \u0939\u0941\u0915 \u0928\u0939\u0940\u0902 \u092E\u093F\u0932\u093E); \u091A\u0947\u0928 \u091A\u0932\u0928\u0947 \u092A\u0930 \u092F\u0939 \u0928\u094B\u0921 \u091B\u094B\u0921\u093C \u0926\u093F\u092F\u093E \u091C\u093E\u0924\u093E \u0939\u0948",
+        "chainNodeInactive": "\u091A\u0947\u0928 \u0938\u0915\u094D\u0930\u093F\u092F \u0928\u0939\u0940\u0902 \u0939\u0948 (\u092C\u0902\u0926, \u0915\u094B\u0908 \u092A\u094D\u0930\u0926\u093E\u0924\u093E \u091A\u092F\u0928\u093F\u0924 \u0928\u0939\u0940\u0902, \u092F\u093E \u092E\u093E\u0938\u094D\u091F\u0930 \u0938\u094D\u0935\u093F\u091A \u092C\u0902\u0926); \u092F\u0939 \u0928\u094B\u0921 \u0928\u0939\u0940\u0902 \u091A\u0932\u0924\u093E",
+        "chainInactiveShort": "\u0928\u093F\u0937\u094D\u0915\u094D\u0930\u093F\u092F",
         "chainNodePinned": "\u092F\u0939 \u0939\u0949\u092A \u091A\u0947\u0928 \u0915\u0947 \u0915\u094D\u0930\u092E \u092A\u0930 \u0928\u093F\u0930\u094D\u092D\u0930 \u0939\u0948; \u0924\u0940\u0930\u094B\u0902 \u0938\u0947 \u0907\u0938\u0947 \u090A\u092A\u0930-\u0928\u0940\u091A\u0947 \u0915\u0930\u0947\u0902",
         "chainSwitchHint": "\u092C\u0902\u0926 \u0915\u0930\u0928\u0947 \u0938\u0947 \u092A\u0942\u0930\u0940 \u091A\u0947\u0928 \u0905\u0915\u094D\u0937\u092E \u0939\u094B \u091C\u093E\u0924\u0940 \u0939\u0948",
         "chainProvidersLabel": "\u091C\u0941\u0921\u093C\u0947 \u0939\u0941\u090F \u092A\u094D\u0930\u094B\u0935\u093E\u0907\u0921\u0930",
@@ -8669,10 +8883,15 @@
         "sbItemCtx": "\u0915\u0949\u0928\u094D\u091F\u0947\u0915\u094D\u0938\u094D\u091F \u0909\u092A\u092F\u094B\u0917",
         "sbItemTokRate": "\u0939\u093E\u0932\u093F\u092F\u093E \u0906\u0909\u091F\u092A\u0941\u091F \u091F\u094B\u0915\u0928/\u0938\u0947",
         "sbTokRateStreaming": "\u0938\u094D\u091F\u094D\u0930\u0940\u092E\u093F\u0902\u0917; \u091F\u0947\u0915\u094D\u0938\u094D\u091F \u0935\u0943\u0926\u094D\u0927\u093F \u0938\u0947 \u0905\u0928\u0941\u092E\u093E\u0928\u093F\u0924 (~2 \u0905\u0915\u094D\u0937\u0930/\u091F\u094B\u0915\u0928)",
-        "sbTokRateNet": " (\u0928\u0947\u091F \u091C\u0928\u0930\u0947\u0936\u0928, \u0938\u0947\u0936\u0928 \u091F\u094D\u0930\u0940)",
         "sbTokRateNoData": "\u0915\u094B\u0908 usage \u0921\u0947\u091F\u093E \u0928\u0939\u0940\u0902, \u091F\u0947\u0915\u094D\u0938\u094D\u091F \u0935\u0943\u0926\u094D\u0927\u093F \u0938\u0947 \u0905\u0928\u0941\u092E\u093E\u0928\u093F\u0924",
-        "sbTokRateSessionSuffix": " (\u092F\u0939 \u0938\u0947\u0936\u0928): ",
-        "sbItemQuestions": "\u092E\u0941\u0916\u094D\u092F \u0930\u093F\u0915\u094D\u0935\u0947\u0938\u094D\u091F (\u092F\u0939 \u0938\u0947\u0936\u0928)",
+        "sbItemQuestions": "\u091F\u0930\u094D\u0928 \u0914\u0930 \u092E\u0941\u0916\u094D\u092F \u0930\u093F\u0915\u094D\u0935\u0947\u0938\u094D\u091F (\u092F\u0939 \u0938\u0947\u0936\u0928)",
+        "sbUnitTurns": "\u091F\u0930\u094D\u0928",
+        "sbUnitRequests": "\u0915\u0949\u0932",
+        "sbQuestionsTip": "\u091F\u0930\u094D\u0928 {turns} \u092E\u0941\u0916\u094D\u092F \u0930\u093F\u0915\u094D\u0935\u0947\u0938\u094D\u091F {requests} \u0938\u092C\u090F\u091C\u0947\u0902\u091F \u091F\u0930\u094D\u0928 {subTurns} \u0938\u092C\u090F\u091C\u0947\u0902\u091F \u0915\u0949\u0932 {subRequests}",
+        "sbTokRateTip": "\u092A\u093F\u091B\u0932\u0947 {sec} \u0938\u0947\u0915\u0902\u0921 \u0915\u093E \u0906\u0909\u091F\u092A\u0941\u091F: {value} tokens/s",
+        "sbTipSystem": "\u0938\u093F\u0938\u094D\u091F\u092E \u092A\u094D\u0930\u0949\u092E\u094D\u092A\u094D\u091F {chars} \u0905\u0915\u094D\u0937\u0930",
+        "sbTipSkills": " (\u0907\u0928\u092E\u0947\u0902 {count} skill {chars} \u0905\u0915\u094D\u0937\u0930)",
+        "sbTipSubInOut": "\u0938\u092C\u090F\u091C\u0947\u0902\u091F \u0907\u0928\u092A\u0941\u091F/\u0906\u0909\u091F\u092A\u0941\u091F: {in} / {out}",
         "sbItemInOut": "\u0915\u0941\u0932 \u0907\u0928\u092A\u0941\u091F/\u0906\u0909\u091F\u092A\u0941\u091F (\u092E\u0941\u0916\u094D\u092F \u0930\u093F\u0915\u094D\u0935\u0947\u0938\u094D\u091F, \u092F\u0939 \u0938\u0947\u0936\u0928)",
         "sbItemHit": "\u0914\u0938\u0924 \u0915\u0948\u0936 \u0939\u093F\u091F \u0926\u0930 (\u092F\u0939 \u0938\u0947\u0936\u0928)",
         "sbMaster": "\u0906\u0901\u0915\u0921\u093C\u0947 \u0938\u0915\u094D\u0937\u092E \u0915\u0930\u0947\u0902",
@@ -8689,12 +8908,9 @@
         "sbLabelInOut": "\u0907\u0928\u092A\u0941\u091F/\u0906\u0909\u091F\u092A\u0941\u091F",
         "sbLabelHit": "\u0914\u0938\u0924 \u0939\u093F\u091F",
         "turnUsageTitle": "\u091F\u0930\u094D\u0928 \u091F\u094B\u0915\u0928",
-        "sbLabelQuestions": "\u0930\u093F\u0915\u094D\u0935\u0947\u0938\u094D\u091F",
         "sbItemTodayTokens": "\u0906\u091C \u0915\u0947 \u091F\u094B\u0915\u0928",
         "sbItemTasks": "\u091F\u093E\u0938\u094D\u0915",
         "sbLabelCtx": "\u0915\u0949\u0928\u094D\u091F\u0947\u0915\u094D\u0938\u094D\u091F",
-        "sbTipTools": "\u091F\u0942\u0932 \u0938\u094D\u0915\u0940\u092E\u093E",
-        "sbTipToolCount": " \u091F\u0942\u0932",
         "sbLabelTurns": "\u0915\u0949\u0932",
         "sbLabelToday": "\u0906\u091C",
         "sbLabelTasks": "\u091F\u093E\u0938\u094D\u0915",
@@ -8818,6 +9034,23 @@
         "featureComposerEditModelDesc": "\u092A\u093F\u091B\u0932\u093E \u0938\u0902\u0926\u0947\u0936 \u0938\u0902\u092A\u093E\u0926\u093F\u0924 \u0915\u0930\u0928\u0947 \u092A\u0930 \u0938\u0902\u092A\u093E\u0926\u0928 \u0938\u0947 \u092A\u0939\u0932\u0947 \u091A\u0941\u0928\u093E \u0917\u092F\u093E \u092E\u0949\u0921\u0932 \u092C\u0928\u093E \u0930\u0939\u0924\u093E \u0939\u0948, \u0909\u0938 \u0938\u0902\u0926\u0947\u0936 \u0915\u093E \u092E\u0949\u0921\u0932 \u0928\u0939\u0940\u0902 \u0932\u0917\u0924\u093E\u0964 \u090F\u0921\u093F\u091F\u0930 \u092E\u0947\u0902 \u092B\u093F\u0930 \u092D\u0940 \u092C\u0926\u0932 \u0938\u0915\u0924\u0947 \u0939\u0948\u0902; \u0926\u094B\u092C\u093E\u0930\u093E \u091A\u0932\u093E\u0928\u0947 \u092A\u0930 \u0905\u0902\u0924\u093F\u092E \u091A\u0941\u0928\u093E \u0917\u092F\u093E \u092E\u0949\u0921\u0932 \u0909\u092A\u092F\u094B\u0917 \u0939\u094B\u0924\u093E \u0939\u0948\u0964",
         "featureSessionImport": "\u0938\u0947\u0936\u0928 \u0907\u0902\u092A\u094B\u0930\u094D\u091F",
         "featureSessionImportDesc": "\u0938\u0947\u091F\u093F\u0902\u0917\u094D\u0938 \u0921\u093E\u092F\u0932\u0949\u0917 \u0938\u0947 Codex, Claude Code, dsh \u0914\u0930 pi \u0915\u0947 \u0938\u0947\u0936\u0928 ZCode \u091F\u093E\u0938\u094D\u0915 \u0915\u0947 \u0930\u0942\u092A \u092E\u0947\u0902 \u0907\u0902\u092A\u094B\u0930\u094D\u091F \u0915\u0930\u0947\u0902\u0964",
+        "featureModelListFetch": "\u092A\u094D\u0930\u094B\u0935\u093E\u0907\u0921\u0930 \u0915\u0947 \u092E\u0949\u0921\u0932 \u0932\u093E\u090F\u0901",
+        "featureModelListFetchDesc": "\u0906\u0927\u093F\u0915\u093E\u0930\u093F\u0915 \u0938\u0947\u091F\u093F\u0902\u0917\u094D\u0938 \u2192 \u092E\u0949\u0921\u0932 \u0938\u0947\u091F\u093F\u0902\u0917\u094D\u0938 \u0915\u0947 \u201C\u092E\u0949\u0921\u0932 \u091C\u094B\u0921\u093C\u0947\u0902 / \u092E\u0949\u0921\u0932 \u0915\u0949\u0928\u094D\u092B\u093C\u093F\u0917\u0930\u0947\u0936\u0928 \u0938\u0902\u092A\u093E\u0926\u093F\u0924 \u0915\u0930\u0947\u0902\u201D \u0938\u0902\u0935\u093E\u0926 \u092E\u0947\u0902 \u201C\u092E\u0949\u0921\u0932 ID\u201D \u0915\u0947 \u092A\u093E\u0938 \u201C\u092A\u094D\u0930\u094B\u0935\u093E\u0907\u0921\u0930 \u0915\u0947 \u092E\u0949\u0921\u0932 \u0932\u093E\u090F\u0901\u201D \u092C\u091F\u0928 \u091C\u094B\u0921\u093C\u0924\u093E \u0939\u0948\u0964 \u0907\u0938\u092A\u0930 \u0915\u094D\u0932\u093F\u0915 \u0915\u0930\u0928\u0947 \u0938\u0947 \u0916\u094B\u091C \u0935\u093E\u0932\u093E \u0921\u094D\u0930\u0949\u092A\u0921\u093E\u0909\u0928 \u0916\u0941\u0932\u0924\u093E \u0939\u0948 \u0914\u0930 \u0915\u094B\u0908 \u0906\u0907\u091F\u092E \u091A\u0941\u0928\u0928\u0947 \u092A\u0930 \u092E\u0949\u0921\u0932 ID \u092D\u0930 \u091C\u093E\u0924\u093E \u0939\u0948\u0964 OpenAI Chat Completions, OpenAI Responses \u0914\u0930 Anthropic Messages \u0924\u0940\u0928\u094B\u0902 API \u092A\u094D\u0930\u093E\u0930\u0942\u092A \u0938\u092E\u0930\u094D\u0925\u093F\u0924 \u0939\u0948\u0902\u0964",
+        "pmFetch": "\u092A\u094D\u0930\u094B\u0935\u093E\u0907\u0921\u0930 \u0915\u0947 \u092E\u0949\u0921\u0932 \u0932\u093E\u090F\u0901",
+        "pmLoading": "\u0932\u093E \u0930\u0939\u093E \u0939\u0948\u2026",
+        "pmSearchPh": "\u092E\u0949\u0921\u0932 \u0916\u094B\u091C\u0947\u0902",
+        "pmAdded": "\u091C\u094B\u0921\u093C\u093E \u0917\u092F\u093E",
+        "pmRefresh": "\u092B\u093F\u0930 \u0938\u0947 \u0932\u093E\u090F\u0901",
+        "pmEmpty": "\u092A\u094D\u0930\u094B\u0935\u093E\u0907\u0921\u0930 \u0928\u0947 \u0915\u094B\u0908 \u092E\u0949\u0921\u0932 \u0928\u0939\u0940\u0902 \u0932\u094C\u091F\u093E\u092F\u093E",
+        "pmNoMatch": "\u0915\u094B\u0908 \u092E\u0947\u0932 \u0916\u093E\u0924\u093E \u092E\u0949\u0921\u0932 \u0928\u0939\u0940\u0902",
+        "pmTruncated": "\u092A\u0939\u0932\u0947 {n} \u092E\u0949\u0921\u0932 \u0926\u093F\u0916\u093E\u090F \u091C\u093E \u0930\u0939\u0947 \u0939\u0948\u0902; \u092A\u094D\u0930\u094B\u0935\u093E\u0907\u0921\u0930 \u0915\u0940 \u0938\u0942\u091A\u0940 \u0907\u0938\u0938\u0947 \u0932\u0902\u092C\u0940 \u0939\u0948",
+        "pmNeedConn": "\u092A\u0939\u0932\u0947 API \u092A\u0924\u093E \u0914\u0930 API Key \u092D\u0930\u0947\u0902",
+        "pmNeedFormat": "API \u092A\u094D\u0930\u093E\u0930\u0942\u092A \u092A\u0939\u091A\u093E\u0928\u093E \u0928\u0939\u0940\u0902 \u0917\u092F\u093E, \u0928\u0939\u0940\u0902 \u0932\u093E\u092F\u093E \u091C\u093E \u0938\u0915\u0924\u093E",
+        "pmErrHttp": "\u092A\u094D\u0930\u094B\u0935\u093E\u0907\u0921\u0930 \u0928\u0947 HTTP {status} \u0932\u094C\u091F\u093E\u092F\u093E",
+        "pmErrTimeout": "{sec} \u0938\u0947\u0915\u0902\u0921 \u092E\u0947\u0902 \u092A\u094D\u0930\u094B\u0935\u093E\u0907\u0921\u0930 \u0928\u0947 \u091C\u0935\u093E\u092C \u0928\u0939\u0940\u0902 \u0926\u093F\u092F\u093E",
+        "pmErrNotList": "\u092A\u094D\u0930\u094B\u0935\u093E\u0907\u0921\u0930 \u0928\u0947 \u092E\u0949\u0921\u0932 \u0938\u0942\u091A\u0940 \u0928\u0939\u0940\u0902 \u0932\u094C\u091F\u093E\u0908",
+        "pmErrNetwork": "\u092A\u094D\u0930\u094B\u0935\u093E\u0907\u0921\u0930 \u0938\u0947 \u0915\u0928\u0947\u0915\u094D\u091F \u0928\u0939\u0940\u0902 \u0939\u094B \u0938\u0915\u093E ({err})",
+        "pmErrGeneric": "\u092A\u094D\u0930\u094B\u0935\u093E\u0907\u0921\u0930 \u0915\u0947 \u092E\u0949\u0921\u0932 \u0932\u093E\u0928\u0947 \u092E\u0947\u0902 \u0935\u093F\u092B\u0932",
         "imageCopy": "\u0907\u092E\u0947\u091C \u0915\u0949\u092A\u0940 \u0915\u0930\u0947\u0902",
         "imageCopied": "\u0907\u092E\u0947\u091C \u0915\u094D\u0932\u093F\u092A\u092C\u094B\u0930\u094D\u0921 \u092A\u0930 \u0915\u0949\u092A\u0940 \u0939\u094B \u0917\u0908\u0964",
         "imageCopyFailed": "\u0907\u092E\u0947\u091C \u0915\u0949\u092A\u0940 \u0928\u0939\u0940\u0902 \u0939\u094B \u0938\u0915\u0940\u0964",
@@ -8873,6 +9106,9 @@
         "acLogTitle": "\u091C\u093E\u0930\u0940 \u0930\u0916\u0928\u0947 \u0915\u093E \u0930\u093F\u0915\u0949\u0930\u094D\u0921",
         "acLogEmpty": "\u0905\u092D\u0940 \u0915\u094B\u0908 \u0930\u093F\u0915\u0949\u0930\u094D\u0921 \u0928\u0939\u0940\u0902",
         "acLogClear": "\u0930\u093F\u0915\u0949\u0930\u094D\u0921 \u0938\u093E\u092B\u093C \u0915\u0930\u0947\u0902",
+        "acLogPagePrev": "\u092A\u093F\u091B\u0932\u093E",
+        "acLogPageNext": "\u0905\u0917\u0932\u093E",
+        "acLogPageInfo": "\u092A\u0943\u0937\u094D\u0920 {page} / {pages}",
         "acLogKindFailure": "\u0935\u093F\u092B\u0932\u0924\u093E \u092A\u0930 \u091C\u093E\u0930\u0940",
         "acLogKindTruncation": "\u0915\u091F\u0928\u0947 \u092A\u0930 \u091C\u093E\u0930\u0940",
         "acLogKindStall": "\u091A\u0941\u092A\u094D\u092A\u0940 \u092A\u0930 \u091C\u093E\u0930\u0940",
@@ -8882,9 +9118,9 @@
         "acCardKindSubagent": "\u0938\u092C\u090F\u091C\u0947\u0902\u091F \u0905\u091F\u0915\u093E",
         "acCardKindTurn": "\u092E\u0941\u0916\u094D\u092F \u091F\u0930\u094D\u0928 \u0905\u091F\u0915\u093E",
         "acCardKindTerminal": "\u091F\u0930\u094D\u092E\u093F\u0928\u0932 \u0905\u091F\u0915\u093E",
-        "acCardFailedTitle": "\u091F\u0930\u094D\u0928 \u0935\u093F\u092B\u0932, \u0911\u091F\u094B-\u0915\u0902\u091F\u093F\u0928\u094D\u092F\u0942 \u0928\u0947 \u0939\u093E\u0925 \u0928\u0939\u0940\u0902 \u0932\u093F\u092F\u093E",
+        "acCardFailedTitle": "\u0911\u091F\u094B-\u0915\u0902\u091F\u093F\u0928\u094D\u092F\u0942 \u0935\u093F\u092B\u0932",
         "acCardMore": " (\u0915\u0924\u093E\u0930 \u092E\u0947\u0902 \u0914\u0930 {n})",
-        "acCardFailedDesc": "\u0915\u093E\u0930\u094D\u092F \u201C{title}\u201D {mins} \u092E\u093F\u0928\u091F \u092A\u0939\u0932\u0947 \u0935\u093F\u092B\u0932 \u0939\u0941\u0906 ({msg})\u0964 \u0911\u091F\u094B-\u0915\u0902\u091F\u093F\u0928\u094D\u092F\u0942 \u0928\u0947 \u0939\u093E\u0925 \u0928\u0939\u0940\u0902 \u0932\u093F\u092F\u093E, \u0914\u0930 \u0909\u0938\u0915\u0947 \u092C\u093E\u0926 \u0907\u0938 \u0938\u0924\u094D\u0930 \u092E\u0947\u0902 \u0915\u094B\u0908 \u091F\u0930\u094D\u0928 \u0928\u0939\u0940\u0902 \u091A\u0932\u093E\u0964",
+        "acCardFailedDesc": "\u0915\u093E\u0930\u094D\u092F: {title}\n\u0935\u093F\u092B\u0932\u0924\u093E \u0915\u093E \u0915\u093E\u0930\u0923: {msg}",
         "acCardTerminalSilent": "{count} \u092C\u0948\u0915\u0917\u094D\u0930\u093E\u0909\u0902\u0921 \u091F\u0930\u094D\u092E\u093F\u0928\u0932 \u091F\u093E\u0938\u094D\u0915 {mins} \u092E\u093F\u0928\u091F \u0938\u0947 \u0915\u094B\u0908 \u0930\u093F\u092A\u094B\u0930\u094D\u091F \u0928\u0939\u0940\u0902 \u0926\u0947 \u0930\u0939\u0947",
         "acCardSubagentSilent": "{count} \u0938\u092C\u090F\u091C\u0947\u0902\u091F {mins} \u092E\u093F\u0928\u091F \u0938\u0947 \u0915\u094B\u0908 \u0930\u093F\u092A\u094B\u0930\u094D\u091F \u0928\u0939\u0940\u0902 \u0926\u0947 \u0930\u0939\u0947",
         "acCardTurnStalled": "\u092E\u0941\u0916\u094D\u092F \u091F\u0930\u094D\u0928 {mins} \u092E\u093F\u0928\u091F \u0938\u0947 \u0906\u0917\u0947 \u0928\u0939\u0940\u0902 \u092C\u0922\u093C\u093E",
@@ -8895,11 +9131,9 @@
         "acCardContinue": "\u091C\u093E\u0930\u0940 \u0930\u0916\u0947\u0902",
         "acCardDismiss": "\u0920\u0940\u0915 \u0939\u0948",
         "acCardContinueStartFailed": "\u0915\u0902\u091F\u093F\u0928\u094D\u092F\u0942 \u0936\u0941\u0930\u0942 \u0915\u0930\u0928\u0947 \u092E\u0947\u0902 \u0935\u093F\u092B\u0932: ",
-        "acNoTurnReason": "\u0938\u094D\u0935\u091A\u093E\u0932\u093F\u0924 \u091C\u093E\u0930\u0940 \u0930\u0916\u0928\u093E \u092D\u0947\u091C \u0926\u093F\u092F\u093E \u0917\u092F\u093E, \u0932\u0947\u0915\u093F\u0928 \u0938\u0924\u094D\u0930 \u0928\u0947 \u0915\u094B\u0908 \u091F\u0930\u094D\u0928 \u0928\u0939\u0940\u0902 \u091A\u0932\u093E\u092F\u093E (\u091C\u093E\u0930\u0940 \u0930\u0916\u0928\u0947 \u0915\u0940 \u092A\u094D\u0930\u0915\u094D\u0930\u093F\u092F\u093E \u0936\u0941\u0930\u0942 \u0939\u094B\u0924\u0947 \u0939\u0940 \u092C\u0902\u0926 \u0939\u094B \u0917\u0908 \u0939\u094B\u0917\u0940)\u0964 \u201C\u091F\u093E\u0938\u094D\u0915 \u092A\u0930 \u091C\u093E\u090F\u0901\u201D \u0926\u092C\u093E\u0915\u0930 \u0938\u0924\u094D\u0930 \u092E\u0947\u0902 \u0916\u0941\u0926 \u091C\u093E\u0930\u0940 \u0930\u0916\u0947\u0902\u0964",
         "acCardHeadlessFailed": "\u0939\u0947\u0921\u0932\u0947\u0938 \u0915\u0902\u091F\u093F\u0928\u094D\u092F\u0942 \u0936\u0941\u0930\u0942 \u0928\u0939\u0940\u0902 \u0939\u094B \u0938\u0915\u093E; \u092C\u093E\u0926 \u092E\u0947\u0902 \u092A\u0941\u0928\u0903 \u092A\u094D\u0930\u092F\u093E\u0938 \u0915\u0930\u0947\u0902 \u092F\u093E \u0916\u0941\u0926 \u0938\u0902\u092D\u093E\u0932\u0947\u0902\u0964",
         "acInPageReason": "\u092F\u0939 \u0938\u0924\u094D\u0930 Start Plan \u092A\u0930 \u0939\u0948\u0964 \u0905\u0932\u0917 \u0938\u0947 \u091A\u0932\u0928\u0947 \u0935\u093E\u0932\u0940 \u091C\u093E\u0930\u0940 \u0930\u0916\u0928\u0947 \u0915\u0940 \u092A\u094D\u0930\u0915\u094D\u0930\u093F\u092F\u093E \u092E\u0947\u0902 \u0907\u0938\u0915\u093E \u0932\u0949\u0917\u093F\u0928 \u0928\u0939\u0940\u0902 \u0939\u0948, \u0907\u0938\u0932\u093F\u090F \u091C\u093E\u0930\u0940 \u0930\u0916\u0928\u0947 \u0915\u093E \u0938\u0902\u0926\u0947\u0936 \u0915\u0947\u0935\u0932 \u0907\u0938 \u0938\u0924\u094D\u0930 \u0915\u0940 \u0935\u093F\u0902\u0921\u094B \u0915\u0947 \u0905\u0902\u0926\u0930 \u0939\u0940 \u092D\u0947\u091C\u093E \u091C\u093E \u0938\u0915\u0924\u093E \u0939\u0948\u0964",
         "acInPageSendFailed": "\u0938\u0924\u094D\u0930 \u0915\u0947 \u0907\u0928\u092A\u0941\u091F \u092C\u0949\u0915\u094D\u0938 \u0938\u0947 \u091C\u093E\u0930\u0940 \u0930\u0916\u0928\u0947 \u0915\u093E \u0938\u0902\u0926\u0947\u0936 \u0928\u0939\u0940\u0902 \u092D\u0947\u091C\u093E \u091C\u093E \u0938\u0915\u093E (\u092A\u093E\u0920 \u0932\u093F\u0916\u093E \u0928\u0939\u0940\u0902 \u0917\u092F\u093E, \u092F\u093E \u092D\u0947\u091C\u0947\u0902 \u092C\u091F\u0928 \u0915\u092D\u0940 \u0926\u092C\u0928\u0947 \u0932\u093E\u092F\u0915 \u0928\u0939\u0940\u0902 \u092C\u0928\u093E)\u0964 \u201C\u091F\u093E\u0938\u094D\u0915 \u092A\u0930 \u091C\u093E\u090F\u0901\u201D \u0926\u092C\u093E\u0915\u0930 \u0938\u0924\u094D\u0930 \u0938\u0947 \u0916\u0941\u0926 \u091C\u093E\u0930\u0940 \u0930\u0916\u0947\u0902\u0964",
-        "acInPageNoTurnReason": "\u0938\u0924\u094D\u0930 \u092E\u0947\u0902 \u092D\u0947\u091C\u0947\u0902 \u0926\u092C\u093E\u092F\u093E \u0917\u092F\u093E, \u0932\u0947\u0915\u093F\u0928 90 \u0938\u0947\u0915\u0902\u0921 \u092E\u0947\u0902 \u0915\u094B\u0908 \u0928\u092F\u093E \u091F\u0930\u094D\u0928 \u0936\u0941\u0930\u0942 \u0928\u0939\u0940\u0902 \u0939\u0941\u0906\u0964 \u0938\u0924\u094D\u0930 \u0926\u0947\u0916\u0915\u0930 \u0916\u0941\u0926 \u091C\u093E\u0930\u0940 \u0930\u0916\u0947\u0902\u0964",
         "acInPageSwitchFailed": "\u0907\u0938 \u0938\u0924\u094D\u0930 \u092A\u0930 \u0928\u0939\u0940\u0902 \u091C\u093E\u092F\u093E \u091C\u093E \u0938\u0915\u093E (\u0938\u093E\u0907\u0921\u092C\u093E\u0930 \u0932\u0902\u092C\u093E \u0939\u094B\u0928\u0947 \u092A\u0930 \u0907\u0938\u0915\u0940 \u092A\u0902\u0915\u094D\u0924\u093F \u0936\u093E\u092F\u0926 \u0905\u092D\u0940 \u0926\u093F\u0916\u093E\u0908 \u0928\u0939\u0940\u0902 \u0917\u0908 \u0939\u0948)\u0964 \u092A\u0939\u0932\u0947 \u0938\u093E\u0907\u0921\u092C\u093E\u0930 \u0938\u0947 \u092F\u0939 \u0938\u0924\u094D\u0930 \u0916\u094B\u0932\u0947\u0902, \u092B\u093F\u0930 \u201C\u091C\u093E\u0930\u0940 \u0930\u0916\u0947\u0902\u201D \u0926\u092C\u093E\u090F\u0901\u0964",
         "acInPageDraft": "\u0938\u0924\u094D\u0930 \u0915\u0947 \u0907\u0928\u092A\u0941\u091F \u092C\u0949\u0915\u094D\u0938 \u092E\u0947\u0902 \u092C\u093F\u0928\u093E \u092D\u0947\u091C\u093E \u0915\u094B\u0908 \u0921\u094D\u0930\u093E\u092B\u093C\u094D\u091F \u0939\u0948, \u0907\u0938\u0932\u093F\u090F \u0906\u092A\u0915\u0940 \u0913\u0930 \u0938\u0947 \u0915\u0941\u091B \u0928\u0939\u0940\u0902 \u092D\u0947\u091C\u093E \u0917\u092F\u093E\u0964 \u0921\u094D\u0930\u093E\u092B\u093C\u094D\u091F \u092D\u0947\u091C\u0947\u0902 \u092F\u093E \u0939\u091F\u093E\u090F\u0901, \u092B\u093F\u0930 \u201C\u091C\u093E\u0930\u0940 \u0930\u0916\u0947\u0902\u201D \u0926\u092C\u093E\u090F\u0901\u0964",
         "tabPlugins": "\u092A\u094D\u0932\u0917\u0907\u0928",
@@ -9228,7 +9462,12 @@
         "title-gen-thinking": "\u091F\u093E\u0907\u091F\u0932 \u092E\u0949\u0921\u0932 \u0928\u0947 \u092A\u0942\u0930\u093E \u0906\u0909\u091F\u092A\u0941\u091F \u092C\u091C\u091F \u0938\u094B\u091A \u092A\u0930 \u0932\u0917\u093E \u0926\u093F\u092F\u093E \u0914\u0930 \u0915\u094B\u0908 \u0936\u0940\u0930\u094D\u0937\u0915 \u0928\u0939\u0940\u0902 \u0932\u094C\u091F\u093E\u092F\u093E",
         "title-gen-timeout": "\u091F\u093E\u0907\u091F\u0932 \u092E\u0949\u0921\u0932 \u0930\u093F\u0915\u094D\u0935\u0947\u0938\u094D\u091F \u0915\u093E \u0938\u092E\u092F \u0938\u092E\u093E\u092A\u094D\u0924 \u0939\u094B \u0917\u092F\u093E",
         "title-gen-no-title": "\u091F\u093E\u0907\u091F\u0932 \u092E\u0949\u0921\u0932 \u0928\u0947 \u0915\u094B\u0908 \u0909\u092A\u092F\u094B\u0917\u0940 \u0936\u0940\u0930\u094D\u0937\u0915 \u0928\u0939\u0940\u0902 \u0932\u094C\u091F\u093E\u092F\u093E",
-        "headroom-provider-config": "ZCode \u092A\u094D\u0930\u094B\u0935\u093E\u0907\u0921\u0930 \u0915\u0949\u0928\u094D\u092B\u093C\u093F\u0917 \u0928\u0939\u0940\u0902 \u092E\u093F\u0932\u0940 (v2/config.json)"
+        "headroom-provider-config": "ZCode \u092A\u094D\u0930\u094B\u0935\u093E\u0907\u0921\u0930 \u0915\u0949\u0928\u094D\u092B\u093C\u093F\u0917 \u0928\u0939\u0940\u0902 \u092E\u093F\u0932\u0940 (v2/config.json)",
+        "pm-invalid-request": "API \u092A\u0924\u093E, API Key \u092F\u093E API \u092A\u094D\u0930\u093E\u0930\u0942\u092A \u0905\u092E\u093E\u0928\u094D\u092F \u0939\u0948",
+        "pm-timeout": "15 \u0938\u0947\u0915\u0902\u0921 \u092E\u0947\u0902 \u092A\u094D\u0930\u094B\u0935\u093E\u0907\u0921\u0930 \u0928\u0947 \u091C\u0935\u093E\u092C \u0928\u0939\u0940\u0902 \u0926\u093F\u092F\u093E",
+        "pm-network": "\u092A\u094D\u0930\u094B\u0935\u093E\u0907\u0921\u0930 \u0938\u0947 \u0915\u0928\u0947\u0915\u094D\u091F \u0928\u0939\u0940\u0902 \u0939\u094B \u0938\u0915\u093E",
+        "pm-http": "\u092A\u094D\u0930\u094B\u0935\u093E\u0907\u0921\u0930 \u0928\u0947 HTTP \u0924\u094D\u0930\u0941\u091F\u093F \u0932\u094C\u091F\u093E\u092F\u093E",
+        "pm-not-list": "\u092A\u094D\u0930\u094B\u0935\u093E\u0907\u0921\u0930 \u0928\u0947 \u092E\u0949\u0921\u0932 \u0938\u0942\u091A\u0940 \u0928\u0939\u0940\u0902 \u0932\u094C\u091F\u093E\u0908"
       };
       hi_default = hi;
     }
@@ -9367,7 +9606,9 @@
         "chainAdd": "Yeni proxy zinciri",
         "chainDefaultName": "Proxy zinciri {n}",
         "chainPresetName": "Varsay\u0131lan zincir",
-        "chainNodeHeadroomOff": "headroom kurulu veya etkin de\u011Fil; zincir \xE7al\u0131\u015F\u0131rken bu d\xFC\u011F\xFCm atlan\u0131r",
+        "chainNodeHeadroomOff": "headroom kurulu de\u011Fil (program veya eklenti kancas\u0131 yok); zincir \xE7al\u0131\u015F\u0131rken bu d\xFC\u011F\xFCm atlan\u0131r",
+        "chainNodeInactive": "Zincir etkin de\u011Fil (kapal\u0131, sa\u011Flay\u0131c\u0131 se\xE7ilmemi\u015F veya ana anahtar kapal\u0131); bu d\xFC\u011F\xFCm \xE7al\u0131\u015Fmaz",
+        "chainInactiveShort": "etkin de\u011Fil",
         "chainNodePinned": "Bu ad\u0131m zincir s\u0131ras\u0131na g\xF6re belirlenir; oklarla ta\u015F\u0131y\u0131n",
         "chainSwitchHint": "Kapat\u0131ld\u0131\u011F\u0131nda t\xFCm zincir devre d\u0131\u015F\u0131 kal\u0131r",
         "chainProvidersLabel": "Ba\u011Fl\u0131 sa\u011Flay\u0131c\u0131lar",
@@ -9705,10 +9946,15 @@
         "sbItemCtx": "Ba\u011Flam kullan\u0131m\u0131",
         "sbItemTokRate": "Son \xE7\u0131kt\u0131 token/sn",
         "sbTokRateStreaming": "ak\u0131\u015F s\u0131ras\u0131nda; metin art\u0131\u015F\u0131ndan tahmin ediliyor (~2 karakter/token)",
-        "sbTokRateNet": " (net \xFCretim, oturum a\u011Fac\u0131)",
         "sbTokRateNoData": "usage verisi yok, metin art\u0131\u015F\u0131ndan tahmin ediliyor",
-        "sbTokRateSessionSuffix": " (bu oturum): ",
-        "sbItemQuestions": "Ana istekler (bu oturum)",
+        "sbItemQuestions": "Tur ve ana istekler (bu oturum)",
+        "sbUnitTurns": "tur",
+        "sbUnitRequests": "\xE7a\u011Fr\u0131",
+        "sbQuestionsTip": "Tur {turns} Ana istekler {requests} Alt ajan turu {subTurns} Alt ajan \xE7a\u011Fr\u0131s\u0131 {subRequests}",
+        "sbTokRateTip": "Son {sec} saniyedeki \xE7\u0131kt\u0131: {value} tokens/s",
+        "sbTipSystem": "Sistem istemi {chars} karakter",
+        "sbTipSkills": " (bunlardan {count} skill {chars} karakter)",
+        "sbTipSubInOut": "Alt ajan girdi/\xE7\u0131kt\u0131s\u0131: {in} / {out}",
         "sbItemInOut": "Toplam girdi/\xE7\u0131kt\u0131 (ana istekler, bu oturum)",
         "sbItemHit": "Ortalama \xF6nbellek isabet oran\u0131 (bu oturum)",
         "sbMaster": "\u0130statistikleri etkinle\u015Ftir",
@@ -9725,12 +9971,9 @@
         "sbLabelInOut": "girdi/\xE7\u0131kt\u0131",
         "sbLabelHit": "ort. isabet",
         "turnUsageTitle": "Tur token'lar\u0131",
-        "sbLabelQuestions": "istek",
         "sbItemTodayTokens": "Bug\xFCnk\xFC token",
         "sbItemTasks": "G\xF6revler",
         "sbLabelCtx": "ba\u011Flam",
-        "sbTipTools": "ara\xE7 \u015Femalar\u0131",
-        "sbTipToolCount": " ara\xE7",
         "sbLabelTurns": "\xE7a\u011Fr\u0131",
         "sbLabelToday": "bug\xFCn",
         "sbLabelTasks": "g\xF6rev",
@@ -9854,6 +10097,23 @@
         "featureComposerEditModelDesc": "Son mesaj\u0131 d\xFCzenlemek i\xE7in t\u0131klad\u0131\u011F\u0131n\u0131zda, d\xFCzenlemeye ba\u015Flamadan \xF6nce se\xE7ti\u011Finiz model korunur; mesaj\u0131n g\xF6nderildi\u011Fi modele ge\xE7ilmez. D\xFCzenleme i\xE7inde yine de\u011Fi\u015Ftirebilirsiniz; yeniden \xE7al\u0131\u015Ft\u0131rma son se\xE7imi kullan\u0131r.",
         "featureSessionImport": "Oturum i\xE7e aktarma",
         "featureSessionImportDesc": "Ayarlar penceresinden Codex, Claude Code, dsh ve pi oturumlar\u0131n\u0131 ZCode g\xF6revleri olarak i\xE7e aktar\u0131n.",
+        "featureModelListFetch": "Sa\u011Flay\u0131c\u0131 modellerini getir",
+        "featureModelListFetchDesc": "Resm\xEE Ayarlar \u2192 Model Ayarlar\u0131 i\xE7indeki \u201CModel ekle / Model yap\u0131land\u0131rmas\u0131n\u0131 d\xFCzenle\u201D ileti\u015Fim kutusunda \u201CModel ID\u201Dnin yan\u0131na \u201CSa\u011Flay\u0131c\u0131 modellerini getir\u201D d\xFC\u011Fmesi ekler. T\u0131klay\u0131nca aramal\u0131 bir a\xE7\u0131l\u0131r liste a\xE7\u0131l\u0131r; bir \xF6\u011Fe se\xE7ildi\u011Finde model ID\u2019si doldurulur. OpenAI Chat Completions, OpenAI Responses ve Anthropic Messages API bi\xE7imlerini destekler.",
+        "pmFetch": "Sa\u011Flay\u0131c\u0131 modellerini getir",
+        "pmLoading": "Getiriliyor\u2026",
+        "pmSearchPh": "Model ara",
+        "pmAdded": "Eklendi",
+        "pmRefresh": "Yeniden getir",
+        "pmEmpty": "Sa\u011Flay\u0131c\u0131 hi\xE7bir model d\xF6nd\xFCrmedi",
+        "pmNoMatch": "E\u015Fle\u015Fen model yok",
+        "pmTruncated": "\u0130lk {n} model g\xF6steriliyor; sa\u011Flay\u0131c\u0131n\u0131n listesi daha uzun",
+        "pmNeedConn": "Getirmek i\xE7in \xF6nce API adresini ve API Anahtar\u0131n\u0131 doldurun",
+        "pmNeedFormat": "API bi\xE7imi tan\u0131namad\u0131; getirilemiyor",
+        "pmErrHttp": "Sa\u011Flay\u0131c\u0131 HTTP {status} d\xF6nd\xFCrd\xFC",
+        "pmErrTimeout": "Sa\u011Flay\u0131c\u0131 {sec} sn i\xE7inde yan\u0131t vermedi",
+        "pmErrNotList": "Sa\u011Flay\u0131c\u0131 bir model listesi d\xF6nd\xFCrmedi",
+        "pmErrNetwork": "Sa\u011Flay\u0131c\u0131ya ba\u011Flan\u0131lamad\u0131 ({err})",
+        "pmErrGeneric": "Sa\u011Flay\u0131c\u0131 modelleri getirilemedi",
         "imageCopy": "G\xF6rseli kopyala",
         "imageCopied": "G\xF6rsel panoya kopyaland\u0131.",
         "imageCopyFailed": "G\xF6rsel kopyalanamad\u0131.",
@@ -9909,6 +10169,9 @@
         "acLogTitle": "S\xFCrd\xFCrme kayd\u0131",
         "acLogEmpty": "Hen\xFCz kay\u0131t yok",
         "acLogClear": "Kayd\u0131 temizle",
+        "acLogPagePrev": "\xD6nceki",
+        "acLogPageNext": "Sonraki",
+        "acLogPageInfo": "Sayfa {page} / {pages}",
         "acLogKindFailure": "Hata sonras\u0131 s\xFCrd\xFCrme",
         "acLogKindTruncation": "Kesilme sonras\u0131 s\xFCrd\xFCrme",
         "acLogKindStall": "Sessizlik sonras\u0131 s\xFCrd\xFCrme",
@@ -9918,9 +10181,9 @@
         "acCardKindSubagent": "Alt ajan tak\u0131ld\u0131",
         "acCardKindTurn": "Ana tur tak\u0131ld\u0131",
         "acCardKindTerminal": "Terminal tak\u0131ld\u0131",
-        "acCardFailedTitle": "Tur ba\u015Far\u0131s\u0131z, otomatik devam devreye girmedi",
+        "acCardFailedTitle": "Otomatik devam ba\u015Far\u0131s\u0131z oldu",
         "acCardMore": " (s\u0131rada {n} tane daha)",
-        "acCardFailedDesc": "\u201C{title}\u201D g\xF6revi {mins} dk \xF6nce ba\u015Far\u0131s\u0131z oldu ({msg}). Otomatik devam devreye girmedi ve o zamandan beri bu oturumda hi\xE7 tur \xE7al\u0131\u015Fmad\u0131.",
+        "acCardFailedDesc": "G\xF6rev: {title}\nHata nedeni: {msg}",
         "acCardTerminalSilent": "{count} arka plan terminal g\xF6revi {mins} dakikad\u0131r sessiz",
         "acCardSubagentSilent": "{count} alt ajan {mins} dakikad\u0131r sessiz",
         "acCardTurnStalled": "Ana tur {mins} dakikad\u0131r ilerlemiyor",
@@ -9931,11 +10194,9 @@
         "acCardContinue": "Devam et",
         "acCardDismiss": "Kapat",
         "acCardContinueStartFailed": "Devam ba\u015Flat\u0131lamad\u0131: ",
-        "acNoTurnReason": "Otomatik devam g\xF6nderildi, ancak oturum bir tur \xE7al\u0131\u015Ft\u0131rmad\u0131 (devam s\xFCreci ba\u015Flar ba\u015Flamaz kapanm\u0131\u015F olabilir). \u201CG\xF6reve git\u201D ile oturumdan elle devam edin.",
         "acCardHeadlessFailed": "Ba\u015Fs\u0131z devam ba\u015Flat\u0131lamad\u0131; daha sonra yeniden deneyin veya elle y\xF6netin.",
         "acInPageReason": "Bu oturum Start Plan kullan\u0131yor. Ayr\u0131 \xE7al\u0131\u015Fan devam s\xFCrecinde onun giri\u015F bilgisi olmad\u0131\u011F\u0131 i\xE7in devam mesaj\u0131 yaln\u0131zca bu oturumun penceresi i\xE7inde g\xF6nderilebilir.",
         "acInPageSendFailed": "Devam mesaj\u0131 oturumun giri\u015F alan\u0131ndan g\xF6nderilemedi (metin yaz\u0131lamad\u0131 ya da g\xF6nder d\xFC\u011Fmesi hi\xE7 t\u0131klanabilir olmad\u0131). \u201CG\xF6reve git\u201D ile oturumdan elle devam edin.",
-        "acInPageNoTurnReason": "Oturumda g\xF6nder t\u0131kland\u0131 ancak 90 saniye i\xE7inde yeni bir tur ba\u015Flamad\u0131. Oturumu kontrol edip elle devam edin.",
         "acInPageSwitchFailed": "Bu oturuma ge\xE7ilemedi (kenar \xE7ubu\u011Fu uzun oldu\u011Funda sat\u0131r\u0131 hen\xFCz \xE7izilmemi\u015F olabilir). \xD6nce oturumu kenar \xE7ubu\u011Fundan a\xE7\u0131n, sonra \u201CDevam et\u201De t\u0131klay\u0131n.",
         "acInPageDraft": "Oturumun giri\u015F alan\u0131nda g\xF6nderilmemi\u015F bir taslak var, bu y\xFCzden sizin ad\u0131n\u0131za bir \u015Fey g\xF6nderilmedi. Tasla\u011F\u0131 g\xF6nderin veya temizleyin, sonra \u201CDevam et\u201De t\u0131klay\u0131n.",
         "tabPlugins": "Eklentiler",
@@ -10264,7 +10525,12 @@
         "title-gen-thinking": "Ba\u015Fl\u0131k modeli t\xFCm \xE7\u0131kt\u0131 b\xFCt\xE7esini d\xFC\u015F\xFCnmeye harcad\u0131 ve ba\u015Fl\u0131k d\xF6nd\xFCrmedi",
         "title-gen-timeout": "Ba\u015Fl\u0131k modeli iste\u011Fi zaman a\u015F\u0131m\u0131na u\u011Frad\u0131",
         "title-gen-no-title": "Ba\u015Fl\u0131k modeli kullan\u0131labilir bir ba\u015Fl\u0131k d\xF6nd\xFCrmedi",
-        "headroom-provider-config": "ZCode sa\u011Flay\u0131c\u0131 yap\u0131land\u0131rmas\u0131 bulunamad\u0131 (v2/config.json)"
+        "headroom-provider-config": "ZCode sa\u011Flay\u0131c\u0131 yap\u0131land\u0131rmas\u0131 bulunamad\u0131 (v2/config.json)",
+        "pm-invalid-request": "API adresi, API Anahtar\u0131 veya API bi\xE7imi ge\xE7ersiz",
+        "pm-timeout": "Sa\u011Flay\u0131c\u0131 15 sn i\xE7inde yan\u0131t vermedi",
+        "pm-network": "Sa\u011Flay\u0131c\u0131ya ba\u011Flan\u0131lamad\u0131",
+        "pm-http": "Sa\u011Flay\u0131c\u0131 bir HTTP hatas\u0131 d\xF6nd\xFCrd\xFC",
+        "pm-not-list": "Sa\u011Flay\u0131c\u0131 bir model listesi d\xF6nd\xFCrmedi"
       };
       tr_default = tr;
     }
@@ -10721,8 +10987,10 @@
       close() {
         closeCard(this);
       },
+      // 改说明：默认写回纯文本，同时清掉 descRich，否则渲染时分段内容会盖过新文本
       setDesc(text) {
         this.spec.desc = text;
+        this.spec.descRich = null;
         renderCornerDesc(this);
       }
     };
@@ -10783,6 +11051,19 @@
   function renderCornerDesc(card) {
     if (!card.descEl) return;
     const text = String(card.spec.desc ?? "");
+    const parts = Array.isArray(card.spec.descRich) ? card.spec.descRich : null;
+    if (parts) {
+      card.descEl.textContent = "";
+      let wrote = false;
+      for (const p of parts) {
+        const seg = String(p?.text ?? "");
+        if (!seg) continue;
+        wrote = true;
+        card.descEl.append(p.bold ? h("strong", { style: "font-weight:700;color:var(--color-foreground, #eee);" }, seg) : document.createTextNode(seg));
+      }
+      card.descEl.style.display = wrote ? "" : "none";
+      return;
+    }
     card.descEl.textContent = text;
     card.descEl.style.display = text ? "" : "none";
   }
@@ -10795,6 +11076,13 @@
       card.el?.remove();
     }
     drainCornerQueue();
+    if (card.el && !card.closeNotified && typeof card.spec.onClose === "function") {
+      card.closeNotified = true;
+      try {
+        card.spec.onClose(card);
+      } catch {
+      }
+    }
   }
   function drainCornerQueue() {
     for (let i = 0; i < cornerQueue.length; ) {
@@ -11776,8 +12064,10 @@
     }
     /* \u6BCF\u9879\u5185\u90E8\u7528 flex \u5BF9\u9F50\uFF1A\u56FE\u6807\u3001\u6807\u7B7E\u3001\u6570\u503C\u5782\u76F4\u5C45\u4E2D\uFF0C\u95F4\u8DDD\u7EDF\u4E00\u3002
        pointer-events \u5FC5\u987B\u663E\u5F0F\u6062\u590D\uFF1A\u5BB9\u5668\u8BBE none \u662F\u4E3A\u4E86\u4E0D\u6321\u4F4F\u8F93\u5165\u6846\u533A\u57DF\u7684\u70B9\u51FB\uFF0C
-       \u4F46 none \u4F1A\u88AB\u5B50\u9879\u7EE7\u627F\uFF0C\u539F\u751F title \u63D0\u793A\u5C31\u6C38\u8FDC\u5F39\u4E0D\u51FA\u6765\uFF08\u6240\u6709\u9879\u7684\u60AC\u505C\u8BF4\u660E\u90FD\u5931\u6548\uFF09 */
-    .zcodepro-statusbar span[title] {
+       \u4F46 none \u4F1A\u88AB\u5B50\u9879\u7EE7\u627F\uFF0C\u539F\u751F title \u63D0\u793A\u5C31\u6C38\u8FDC\u5F39\u4E0D\u51FA\u6765\uFF08\u6240\u6709\u9879\u7684\u60AC\u505C\u8BF4\u660E\u90FD\u5931\u6548\uFF09\u3002
+       \u9009\u62E9\u5668\u4E0D\u80FD\u6302 title\uFF1A\u4ECA\u65E5/\u7D2F\u8BA1/\u4EFB\u52A1\u4E09\u9879\u6CA1\u6709\u60AC\u505C\u63D0\u793A\uFF0C\u6302 title \u4F1A\u8BA9\u5B83\u4EEC\u4E22\u6389
+       inline-flex \u4E0E nowrap\uFF0C\u9000\u5316\u6210\u666E\u901A span \u540E\u6587\u5B57\u6298\u884C */
+    .zcodepro-statusbar > span:not(.zcodepro-statusbar-sep):not(.zcodepro-statusbar-groupsep) {
       display: inline-flex;
       align-items: center;
       gap: 3px;
@@ -11986,6 +12276,98 @@
       border-left: 7px solid transparent;
       border-right: 7px solid transparent;
       border-bottom: 7px solid var(--color-popover, #fff);
+    }
+    /* \u83B7\u53D6\u4F9B\u5E94\u5546\u6A21\u578B\uFF08provider-models.js\uFF09\uFF1A\u5B98\u65B9\u5F39\u7A97\u201C\u6A21\u578B ID\u201D\u65C1\u7684\u6309\u94AE\u4E0E\u5E26\u641C\u7D22\u7684\u4E0B\u62C9\u3002
+       \u4E0B\u62C9\u653E\u5728\u5B98\u65B9\u5F39\u7A97\u5185\u5BB9\u8282\u70B9\u91CC\u9762\uFF0Cfixed \u5B9A\u4F4D\u8D34\u5728\u6A21\u578B ID \u90A3\u4E00\u884C\u4E0B\u65B9 */
+    .zcodepro-pm-btn {
+      flex: none;
+      cursor: pointer;
+    }
+    .zcodepro-pm-btn:disabled { cursor: not-allowed; }
+    .zcodepro-pm-pop {
+      position: fixed;
+      z-index: 2147483000;
+      display: flex;
+      flex-direction: column;
+      background: var(--color-popover, #fff);
+      color: var(--color-foreground, #222);
+      border: 1px solid var(--color-border, rgba(0, 0, 0, 0.12));
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    .zcodepro-pm-pop .zcodepro-pm-search {
+      flex: none;
+      padding: 8px;
+      border-bottom: 1px solid var(--color-border, rgba(0, 0, 0, 0.08));
+    }
+    .zcodepro-pm-pop .zcodepro-pm-list {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 4px;
+    }
+    .zcodepro-pm-pop .zcodepro-pm-item {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px 8px;
+      padding: 5px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .zcodepro-pm-pop .zcodepro-pm-item:hover,
+    .zcodepro-pm-pop .zcodepro-pm-item[data-active="true"] {
+      background: var(--color-hover, rgba(0, 0, 0, 0.06));
+    }
+    .zcodepro-pm-pop .zcodepro-pm-id {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      overflow-wrap: anywhere;
+    }
+    .zcodepro-pm-pop .zcodepro-pm-name {
+      color: var(--color-foreground-subtle, #888);
+      font-size: 12px;
+      overflow-wrap: anywhere;
+    }
+    .zcodepro-pm-pop .zcodepro-pm-tag {
+      flex: none;
+      margin-left: auto;
+      padding: 0 6px;
+      border-radius: 999px;
+      font-size: 11px;
+      line-height: 18px;
+      color: var(--color-foreground-subtle, #888);
+      background: color-mix(in oklab, var(--color-foreground, #888) 10%, transparent);
+    }
+    .zcodepro-pm-pop .zcodepro-pm-msg {
+      padding: 12px 8px;
+      text-align: center;
+      color: var(--color-foreground-subtle, #888);
+    }
+    .zcodepro-pm-pop .zcodepro-pm-foot {
+      flex: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 8px;
+      border-top: 1px solid var(--color-border, rgba(0, 0, 0, 0.08));
+    }
+    .zcodepro-pm-pop .zcodepro-pm-note {
+      color: var(--color-foreground-subtle, #888);
+      font-size: 12px;
+    }
+    .zcodepro-pm-pop .zcodepro-pm-refresh { flex: none; }
+    /* \u83B7\u53D6\u5931\u8D25\u7684\u63D0\u793A\uFF1A\u5B98\u65B9\u90A3\u4E00\u884C\u662F\u4E24\u5217\u7F51\u683C\uFF0C\u8FD9\u6761\u72EC\u5360\u4E0B\u4E00\u884C */
+    .zcodepro-pm-error {
+      grid-column: 1 / -1;
+      margin-top: 6px;
+      color: var(--color-destructive, #ef4444);
+      font-size: 13px;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
     }
     /* \u5212\u8BCD\u7FFB\u8BD1\u9762\u677F\uFF1Afixed \u6D6E\u5C42\uFF08\u53F3\u952E\u83DC\u5355\u540C\u7EA7\u7684\u6700\u9AD8\u5C42\uFF09\uFF0C\u914D\u8272\u5168\u8D70\u4E3B\u9898\u53D8\u91CF */
     .zcodepro-translate-panel {
@@ -14640,10 +15022,10 @@
   function startImageMenu() {
     if (typeof window === "undefined") return;
     if (typeof navigator.clipboard?.write !== "function" || typeof window.ClipboardItem === "undefined") return;
-    let enabled17 = true;
+    let enabled18 = true;
     const refresh = () => {
       void getConfig().then((c) => {
-        enabled17 = !(c.features && c.features.imageCopy === false);
+        enabled18 = !(c.features && c.features.imageCopy === false);
       });
     };
     refresh();
@@ -14652,7 +15034,7 @@
       const img = copyTargetOf(e.target, e.clientX, e.clientY);
       if (!img) return;
       e.preventDefault();
-      if (enabled17) showMenu(e.clientX, e.clientY, img);
+      if (enabled18) showMenu(e.clientX, e.clientY, img);
       refresh();
     }, true);
   }
@@ -15109,7 +15491,7 @@
           const progressEl = h("div", { class: "mb-1 text-ui-xs text-foreground-subtle", style: "display:none" });
           const listEl = h("div", { class: "max-h-[50vh] space-y-1.5 overflow-y-auto" });
           let deadOpen = false;
-          const renderList = () => {
+          const renderList2 = () => {
             const alive = entries.filter((e) => e.state !== "missing" && e.state !== "deleted");
             const dead = entries.filter((e) => e.state === "missing" || e.state === "deleted");
             const rowOf = (e, deadRow) => {
@@ -15146,14 +15528,14 @@
                 class: "flex w-full items-center gap-1 rounded-lg p-2 text-left text-ui-xs text-foreground-subtle transition-colors hover:bg-surface-hover",
                 onClick: () => {
                   deadOpen = !deadOpen;
-                  renderList();
+                  renderList2();
                 }
               }, (deadOpen ? "\u25BE " : "\u25B8 ") + L.aliasMigrateDeadSummary.replace("{n}", String(dead.length)));
               parts.push(toggle2, deadRows);
             }
             listEl.replaceChildren(...parts);
           };
-          renderList();
+          renderList2();
           const clearDead = async () => {
             if (running) return;
             const dead = entries.filter((e) => e.state === "missing" || e.state === "deleted");
@@ -15172,7 +15554,7 @@
             goBtn.removeAttribute("disabled");
             goBtn.textContent = L.aliasMigrateGo;
             clearConfigCache();
-            renderList();
+            renderList2();
             window.dispatchEvent(new CustomEvent("zcodepro:aliases-changed"));
             if (ok === dead.length) showToast(L.aliasMigrateDeadCleared.replace("{n}", String(ok)), "success");
             else showToast(L.aliasMigrateDeadClearFailed, "error");
@@ -15194,7 +15576,7 @@
               progressEl.style.display = "";
               progressEl.textContent = L.aliasMigrateProgress.replace("{i}", String(i + 1)).replace("{n}", String(todo.length)).replace("{name}", e.alias);
               e.state = "run";
-              renderList();
+              renderList2();
               try {
                 await migrateOne(e.path, e.alias);
                 e.state = "ok";
@@ -15205,7 +15587,7 @@
                 e.state = "fail";
                 failed.push(e);
               }
-              renderList();
+              renderList2();
             }
             running = false;
             progressEl.style.display = "none";
@@ -16118,12 +16500,12 @@
         wvStyled.splice(wvStyled.indexOf(rec), 1);
       }
     };
-    const scan7 = () => {
+    const scan8 = () => {
       const css = cardVeilCss();
       document.querySelectorAll("webview").forEach((w) => hook(w, css));
     };
-    scan7();
-    if (!webviewScanTimer) webviewScanTimer = setInterval(scan7, 2e3);
+    scan8();
+    if (!webviewScanTimer) webviewScanTimer = setInterval(scan8, 2e3);
   }
   function applyMediaState() {
     const bg = currentTheme.bg || {};
@@ -16844,14 +17226,14 @@
     enabled: true,
     continueText: "",
     truncationContinueText: "",
-    // 续接节奏：fast / standard / safe / custom。预设只是把下面两个数字填好的
+    // 继续节奏：fast / standard / safe / custom。预设只是把下面两个数字填好的
     // 快捷方式，custom 用 custom.startSec 与 custom.factor
     rhythm: "standard",
     custom: { startSec: 120, factor: 1.3 },
-    // 同一会话连续失败多少次后停止自动续接；该会话任何回合正常完成就归零
+    // 同一会话连续失败多少次后停止自动继续；该会话任何回合正常完成就归零
     maxConsecutive: 5,
     stuckAfterMin: 30,
-    // 只能在会话窗口里续接的会话（Start Plan）不在窗口里时：自动切过去发“继续”，还是弹卡片
+    // 只能在会话窗口里继续的会话（Start Plan）不在窗口里时：自动切过去发“继续”，还是弹卡片
     // 交给用户；自动切过去发完之后要不要切回原来正在看的会话
     inPageAutoSwitch: true,
     inPageSwitchBack: true,
@@ -16910,7 +17292,7 @@
       "invalid[_ -]?request",
       "invalid[_ -]?parameter",
       "\u53C2\u6570(\u9519\u8BEF|\u4E0D\u6B63\u786E|\u65E0\u6548)",
-      // 官方会把已知错误本地化后再显示；补上日/韩/俄的同类措辞，避免一直续接永久失败
+      // 官方会把已知错误本地化后再显示；补上日/韩/俄的同类措辞，避免一直继续永久失败
       "\u8A8D\u8A3C(\u306B\u5931\u6557|\u30A8\u30E9\u30FC|\u304C\u5FC5\u8981)",
       "\u30ED\u30B0\u30A4\u30F3.*(\u671F\u9650|\u5931\u52B9|\u5FC5\u8981)",
       "\u30B5\u30A4\u30F3\u30A4\u30F3.*(\u671F\u9650|\u5931\u52B9|\u5FC5\u8981)",
@@ -17004,6 +17386,11 @@
     if (PERMANENT_CODES.some((n) => s === n || s.endsWith("." + n) || s.endsWith(":" + n))) return true;
     return /(?:^|[.\-_/:])(?:401|402|403|429|1005|1006|3001|3006)$/.test(s);
   }
+  var PERMANENT_STATUS = /* @__PURE__ */ new Set([401, 402, 403]);
+  function isPermanentStatus(code) {
+    const n = Number(code);
+    return Number.isFinite(n) && PERMANENT_STATUS.has(n);
+  }
   function trailingBanner() {
     const banners = [...document.querySelectorAll(`${BANNER_SEL}:not([data-zcodepro-ac])`)];
     if (!banners.length) return null;
@@ -17096,9 +17483,12 @@
       // 宿主按会话当前供应商判定的「不限次数」清单（Start Plan 等：
       // 繁忙/余额告警这类瞬时错误会反复失败，次数上限只会让它停在半路）
       unlimited: Array.isArray(res.unlimited) ? res.unlimited : [],
-      // 宿主按会话当前供应商判定的「只能在会话窗口里续接」清单（Start Plan：
+      // 宿主按会话当前供应商判定的「只能在会话窗口里继续」清单（Start Plan：
       // 另起的进程里没有它的登录信息）
-      inPage: Array.isArray(res.inPage) ? res.inPage : []
+      inPage: Array.isArray(res.inPage) ? res.inPage : [],
+      // 用户在卡片上点过“知道了”的失败（sessionId:failedAt）。宿主持久化，
+      // 重载页面、重启 ZCode 之后同一条失败不再弹卡
+      acked: Array.isArray(res.acked) ? res.acked.filter((k) => typeof k === "string") : []
     };
   }
   async function sendContinue(sessionId, text) {
@@ -17194,7 +17584,7 @@
         });
         logEntry({ sessionId, kind: kindName, path: "in-page", result: "no-turn: \u70B9\u4E86\u53D1\u9001\uFF0C\u4F46 90 \u79D2\u5185\u6CA1\u6709\u56DE\u5408\u4E8B\u4EF6" });
         if (kind !== "truncation") {
-          cardForRejected(sessionId, { sessionId, failedAt, message: bannerText, ageSec }, t().acInPageNoTurnReason, true);
+          cardForRejected(sessionId, { sessionId, failedAt, message: bannerText, ageSec }, "", true);
           showNextStuckCard();
         }
       })();
@@ -17339,7 +17729,7 @@
           path: "headless",
           result: "no-turn: \u53D1\u51FA\u540E 90 \u79D2\u5185\u6CA1\u6709\u56DE\u5408\u4E8B\u4EF6\uFF08\u65E0\u5934\u8FDB\u7A0B\u53EF\u80FD\u542F\u52A8\u540E\u7ACB\u523B\u9000\u51FA\uFF09"
         });
-        if (kind === "banner") rejectedCard(t().acNoTurnReason);
+        if (kind === "banner") rejectedCard("");
       }
     })();
     return "sent";
@@ -17376,13 +17766,13 @@
       const code = banner.getAttribute("data-error-code") || "";
       if (isCancelled(text)) {
         el.dataset.zcodeproAc = "skip";
-        logEntry({ sessionId: sid, kind: "failure", path: "headless", result: `skip: \u5DF2\u53D6\u6D88 ${text.slice(0, 40)}` });
+        logEntry({ sessionId: sid, kind: "failure", path: "headless", result: `skip: \u5DF2\u53D6\u6D88 ${text}` });
         return;
       }
       if (isPermanent(text, cfg2) || isPermanentCode(code)) {
         el.dataset.zcodeproAc = "skip";
         notePermanentHandled(sid, "");
-        logEntry({ sessionId: sid, kind: "failure", path: "headless", result: `skip: \u91CD\u8BD5\u4E5F\u4E0D\u4F1A\u597D\uFF0C\u5148\u4E0D\u7EED\u63A5 ${code || text.slice(0, 40)}` });
+        logEntry({ sessionId: sid, kind: "failure", path: "headless", result: `skip: \u91CD\u8BD5\u4E5F\u4E0D\u4F1A\u597D\uFF0C\u5148\u4E0D\u7EE7\u7EED ${code || text}` });
         return;
       }
       let info = bannerInfo.get(el);
@@ -17390,24 +17780,25 @@
         const res = await rpc("/ac-stuck").catch(() => null);
         const ok = Boolean(res && res.ok);
         const f = ok && Array.isArray(res.failed) ? res.failed.find((x) => x.sessionId === sid) : null;
-        info = { failedAt: "", failedAgeSec: 0, loggedMsg: "", inPage: false };
+        info = { failedAt: "", failedAgeSec: 0, loggedMsg: "", statusCode: 0, inPage: false };
         if (f) {
           info.failedAt = f.failedAt || "";
           info.failedAgeSec = Number(f.ageSec) || 0;
           info.loggedMsg = String(f.message || "");
+          info.statusCode = Number(f.statusCode) || 0;
           info.inPage = f.inPage === true;
         }
         if (ok) bannerInfo.set(el, info);
       }
       if (info.loggedMsg && isCancelled(info.loggedMsg)) {
         el.dataset.zcodeproAc = "skip";
-        logEntry({ sessionId: sid, kind: "failure", path: "headless", result: `skip: \u65E5\u5FD7\u91CC\u662F\u53D6\u6D88 ${info.loggedMsg.slice(0, 40)}` });
+        logEntry({ sessionId: sid, kind: "failure", path: "headless", result: `skip: \u65E5\u5FD7\u91CC\u662F\u53D6\u6D88 ${info.loggedMsg}` });
         return;
       }
-      if (info.loggedMsg && isPermanent(info.loggedMsg, cfg2)) {
+      if (info.loggedMsg && (isPermanent(info.loggedMsg, cfg2) || isPermanentStatus(info.statusCode))) {
         el.dataset.zcodeproAc = "skip";
         notePermanentHandled(sid, info.failedAt);
-        logEntry({ sessionId: sid, kind: "failure", path: "headless", result: `skip: \u65E5\u5FD7\u91CC\u662F\u91CD\u8BD5\u4E5F\u4E0D\u4F1A\u597D\u7684\u9519\u8BEF ${info.loggedMsg.slice(0, 40)}` });
+        logEntry({ sessionId: sid, kind: "failure", path: "headless", result: `skip: \u65E5\u5FD7\u91CC\u662F\u91CD\u8BD5\u4E5F\u4E0D\u4F1A\u597D\u7684\u9519\u8BEF ${info.statusCode || ""} ${info.loggedMsg}` });
         return;
       }
       if (document.querySelector(STOP_SEL)) return;
@@ -17467,12 +17858,32 @@
   var failedShownAt = /* @__PURE__ */ new Map();
   var permanentShown = /* @__PURE__ */ new Set();
   var permanentNotedAt = /* @__PURE__ */ new Map();
+  var ackedFailures = /* @__PURE__ */ new Set();
+  var ackedLoaded = false;
+  async function loadAckedFailures() {
+    const st = await fetchState().catch(() => null);
+    if (!st) return;
+    ackedFailures.clear();
+    for (const k of st.acked) ackedFailures.add(k);
+    ackedLoaded = true;
+  }
+  function ackKey(sessionId, failedAt) {
+    return sessionId && failedAt ? `${sessionId}:${failedAt}` : "";
+  }
+  function markAcked(sessionId, failedAt) {
+    const key = ackKey(sessionId, failedAt);
+    if (!key) return;
+    ackedFailures.add(key);
+    void rpc("/ac-state", { method: "POST", body: { op: "ack", sessionId, failedAt } }).catch(() => {
+    });
+  }
   function notePermanentHandled(sessionId, failedAt) {
     if (failedAt) permanentShown.add(`permanent:${sessionId}:${failedAt}`);
     permanentNotedAt.set(sessionId, Date.now());
   }
   function isPermanentHandled(sessionId, failedAt) {
     if (failedAt && permanentShown.has(`permanent:${sessionId}:${failedAt}`)) return true;
+    if (failedAt && ackedFailures.has(ackKey(sessionId, failedAt))) return true;
     const noted = permanentNotedAt.get(sessionId);
     const failedMs = Date.parse(failedAt);
     return Boolean(noted && Number.isFinite(failedMs) && failedMs <= noted + 5e3);
@@ -17485,14 +17896,14 @@
   var rescueUntil = 0;
   var rejectedSessions = /* @__PURE__ */ new Set();
   var inPageAway = /* @__PURE__ */ new Set();
-  function cardForRejected(sessionId, f, reason, inPage = false) {
+  function cardForRejected(sessionId, f, reason = "", inPage = false) {
     const L = t();
     rejectedSessions.add(sessionId);
-    const raw = String(f.message || "").slice(0, 60);
+    const raw = String(f.message || "");
     stuckQueue.push({
       ...f,
       taskId: `rejected:${sessionId}`,
-      failedMsg: raw ? raw + L.acCardPartSep + reason : reason,
+      failedMsg: raw ? reason ? raw + L.acCardPartSep + reason : raw : reason,
       fullMsg: true,
       sticky: true,
       shownAt: Date.now(),
@@ -17659,16 +18070,16 @@
     }
     return switched ? "done" : "card";
   }
-  function pruneStuckQueue(scan7, threshold) {
+  function pruneStuckQueue(scan8, threshold) {
     const alive = /* @__PURE__ */ new Map();
-    for (const t2 of Array.isArray(scan7?.tasks) ? scan7.tasks : []) {
+    for (const t2 of Array.isArray(scan8?.tasks) ? scan8.tasks : []) {
       if (t2.ageSec < threshold || (t2.silenceSec ?? 0) < threshold) continue;
       const arr = alive.get(t2.sessionId) || [];
       arr.push(t2);
       alive.set(t2.sessionId, arr);
     }
-    const failedAlive = new Set((Array.isArray(scan7?.failed) ? scan7.failed : []).map((f) => `${f.sessionId}:${f.failedAt}`));
-    const completed = Array.isArray(scan7?.completed) ? scan7.completed : [];
+    const failedAlive = new Set((Array.isArray(scan8?.failed) ? scan8.failed : []).map((f) => `${f.sessionId}:${f.failedAt}`));
+    const completed = Array.isArray(scan8?.completed) ? scan8.completed : [];
     let removedCurrent = false;
     for (let i = stuckQueue.length - 1; i >= 0; i -= 1) {
       const q = stuckQueue[i];
@@ -17694,7 +18105,8 @@
     }
     return removedCurrent;
   }
-  function closeStuckCard() {
+  function closeStuckCard(expect) {
+    if (expect && stuckCard && stuckCard !== expect) return;
     if (stuckCard) {
       stuckCard.close();
       stuckCard = null;
@@ -17734,6 +18146,22 @@
     }
     return L.acCardStuckDesc.replaceAll("{title}", title).replaceAll("{parts}", parts.join(L.acCardPartSep));
   }
+  function splitOnPlaceholders(template, values, boldKeys) {
+    const out = [];
+    const re = /\{([A-Za-z0-9_]+)\}/g;
+    let last = 0;
+    let m;
+    while ((m = re.exec(template)) !== null) {
+      const before = template.slice(last, m.index);
+      if (before) out.push({ text: before, bold: false });
+      const key = m[1];
+      out.push({ text: String(values[key] ?? ""), bold: boldKeys.includes(key) });
+      last = m.index + m[0].length;
+    }
+    const tail = template.slice(last);
+    if (tail) out.push({ text: tail, bold: false });
+    return out.filter((p) => p.text !== "");
+  }
   function showNextStuckCard() {
     if (stuckCard) {
       if (stuckCard.isOpen || stuckCard.queued) return;
@@ -17748,19 +18176,36 @@
     const more = stuckQueue.length > 1;
     const title = (task.failedMsg ? L.acCardFailedTitle : kinds.map((k) => kindLabel(k)).join(L.acCardKindSep)) + (more ? L.acCardMore.replaceAll("{n}", String(stuckQueue.length - 1)) : "");
     const msgText = String(task.failedMsg);
-    const desc = task.failedMsg ? L.acCardFailedDesc.replaceAll("{title}", taskTitle(task.sessionId)).replaceAll("{mins}", String(mins)).replaceAll("{msg}", task.fullMsg ? msgText : msgText.slice(0, 60)) : stuckDesc(task, mins);
+    const rich = task.failedMsg ? splitOnPlaceholders(L.acCardFailedDesc, {
+      title: taskTitle(task.sessionId),
+      mins: String(mins),
+      msg: msgText
+    }, ["title", "msg"]) : null;
+    const desc = task.failedMsg ? rich.map((p) => p.text).join("") : stuckDesc(task, mins);
     stuckCard = showCornerCard({
       key: "stuck",
-      closable: false,
-      // 按钮里已经有“知道了”，不再画右上角的 ×
+      // 右上角画 ×：和“知道了”一样把条目移出队列，稍后弹下一张（见下面的 onClose）
+      closable: true,
       kind: "plain",
       // 标题前不画图标
       title,
       desc,
+      // 失败卡把任务名和错误原文加粗；其余卡片只有纯文本说明
+      ...rich ? { descRich: rich } : {},
+      // 右上角的 × 和“知道了”一样要出队：只是关掉卡片的话，下一轮扫描会把同一条
+      // 失败重新入队再弹一次。失败卡还记下“这条报过了”：宿主的失败清单要等会话跑完
+      // 新回合才消失，不记的话重载页面、重启 ZCode 后又会弹一张一样的
+      onClose: (self) => {
+        const dismissed = stuckQueue.includes(task);
+        dequeueStuck(task);
+        if (dismissed && task.permanent && task.failedAt) markAcked(task.sessionId, task.failedAt);
+        if (dismissed) setTimeout(() => closeStuckCard(self), 0);
+      },
       actions: [
         // 卡片留着：看完任务再决定“继续”还是“知道了”
         { label: L.acCardJump, onClick: () => switchToTask(task.sessionId) },
-        {
+        // permanent 的条目不给“继续”：点了它照样会起一个回合，额度没恢复前必然再失败一次
+        ...task.permanent ? [] : [{
           label: L.acCardContinue,
           primary: true,
           onClick: (card, btn) => {
@@ -17775,7 +18220,7 @@
                     card.setDesc(why);
                   } else {
                     dequeueStuck(task);
-                    closeStuckCard();
+                    closeStuckCard(card);
                   }
                   return;
                 }
@@ -17784,7 +18229,7 @@
                   logEntry({ sessionId: task.sessionId, kind: "failure", path: "headless", result: "sent (\u5361\u7247\u6309\u94AE)" });
                   refreshRow(task.sessionId);
                   dequeueStuck(task);
-                  closeStuckCard();
+                  closeStuckCard(card);
                 } else {
                   btn.disabled = false;
                   card.setDesc(L.acCardContinueStartFailed + (errText(r) || "unknown"));
@@ -17796,17 +18241,18 @@
               const r = await rescueStuck(task);
               if (r.ok) {
                 dequeueStuck(task);
-                closeStuckCard();
+                closeStuckCard(card);
               } else {
                 btn.disabled = false;
                 card.setDesc(r.reason || L.acCardHeadlessFailed);
               }
             })();
           }
-        },
+        }],
         {
           label: L.acCardDismiss,
           onClick: () => {
+            if (task.permanent && task.failedAt) markAcked(task.sessionId, task.failedAt);
             dequeueStuck(task);
             closeStuckCard();
           }
@@ -17819,6 +18265,11 @@
     if (!res.ok || !Array.isArray(res.tasks)) return;
     const cfg2 = await getConfig2();
     if (cfg2.enabled === false) return;
+    if (!ackedLoaded) {
+      await loadAckedFailures().catch(() => {
+      });
+      if (!ackedLoaded) return;
+    }
     if (Array.isArray(res.completed)) {
       for (const c of res.completed) {
         if (!c || typeof c.sessionId !== "string") continue;
@@ -17854,10 +18305,10 @@
       if (String(f.sessionId).includes("subagent")) continue;
       if (isCancelled(f.message || "")) {
         failedShownAt.set(key, Date.now());
-        logEntry({ sessionId: f.sessionId, kind: "failure", path: "headless", result: `skip: \u5DF2\u53D6\u6D88 ${String(f.message || "").slice(0, 40)}` });
+        logEntry({ sessionId: f.sessionId, kind: "failure", path: "headless", result: `skip: \u5DF2\u53D6\u6D88 ${String(f.message || "")}` });
         continue;
       }
-      if (isPermanent(f.message || "", cfg2)) {
+      if (isPermanent(f.message || "", cfg2) || isPermanentStatus(f.statusCode)) {
         failedShownAt.set(key, Date.now());
         const startedAfter = (Array.isArray(res.started) ? res.started : []).find((s) => s && s.sessionId === f.sessionId && Date.parse(s.startedAt) > Date.parse(f.failedAt));
         const running = activeSessionId() === f.sessionId && Boolean(document.querySelector(STOP_SEL));
@@ -17876,8 +18327,8 @@
         }
         permanentShown.add(`permanent:${baseKey}`);
         permanentNotedAt.set(f.sessionId, Date.now());
-        stuckQueue.push({ ...f, taskId: key, failedMsg: f.message || "" });
-        logEntry({ sessionId: f.sessionId, kind: "failure", path: "headless", result: `card: \u91CD\u8BD5\u4E5F\u4E0D\u4F1A\u597D\uFF0C\u5F39\u5361\u8BF4\u660E\u539F\u56E0 ${String(f.message || "").slice(0, 40)}` });
+        stuckQueue.push({ ...f, taskId: key, failedMsg: f.message || "", permanent: true });
+        logEntry({ sessionId: f.sessionId, kind: "failure", path: "headless", result: `card: \u91CD\u8BD5\u4E5F\u4E0D\u4F1A\u597D\uFF0C\u5F39\u5361\u8BF4\u660E\u539F\u56E0 ${String(f.message || "")}` });
         continue;
       }
       const state = await fetchState();
@@ -17917,7 +18368,7 @@
           }
           if (rejectedSessions.has(f.sessionId)) continue;
           failedShownAt.set(key, Date.now());
-          logEntry({ sessionId: f.sessionId, kind: "failure", path: "in-page", result: "card: \u4F1A\u8BDD\u4E0D\u5728\u7A97\u53E3\u91CC\uFF0C\u7EED\u63A5\u4E0D\u4E86" });
+          logEntry({ sessionId: f.sessionId, kind: "failure", path: "in-page", result: "card: \u4F1A\u8BDD\u4E0D\u5728\u7A97\u53E3\u91CC\uFF0C\u7EE7\u7EED\u4E0D\u4E86" });
           inPageAway.add(f.sessionId);
           cardForRejected(f.sessionId, f, t().acInPageReason, true);
           showNextStuckCard();
@@ -17962,7 +18413,7 @@
           }).catch(() => {
           });
           logEntry({ sessionId: f.sessionId, kind: "failure", path: "headless", result: "no-turn: \u53D1\u51FA\u540E 90 \u79D2\u5185\u6CA1\u6709\u56DE\u5408\u4E8B\u4EF6" });
-          cardForRejected(f.sessionId, f, t().acNoTurnReason);
+          cardForRejected(f.sessionId, f);
           showNextStuckCard();
         })();
       } else {
@@ -17970,10 +18421,10 @@
         if (r && r.code) {
           const why = r.inPage ? t().acInPageReason : reason;
           cardForRejected(f.sessionId, f, why, r.inPage === true);
-          logEntry({ sessionId: f.sessionId, kind: "failure", path: r.inPage ? "in-page" : "headless", result: `card: \u5BBF\u4E3B\u62D2\u7EDD\u7EED\u63A5 ${why.slice(0, 60)}` });
+          logEntry({ sessionId: f.sessionId, kind: "failure", path: r.inPage ? "in-page" : "headless", result: `card: \u5BBF\u4E3B\u62D2\u7EDD\u7EE7\u7EED ${why}` });
         } else {
           stuckQueue.push({ ...f, taskId: key, failedMsg: reason });
-          logEntry({ sessionId: f.sessionId, kind: "failure", path: "headless", result: `card: \u7EED\u63A5\u53D1\u4E0D\u51FA\u53BB ${reason.slice(0, 60)}` });
+          logEntry({ sessionId: f.sessionId, kind: "failure", path: "headless", result: `card: \u7EE7\u7EED\u53D1\u4E0D\u51FA\u53BB ${reason}` });
         }
       }
     }
@@ -17989,6 +18440,8 @@
     if (typeof document === "undefined") return;
     window.addEventListener("zcodepro:config-changed", () => {
       cachedAt = 0;
+    });
+    void loadAckedFailures().catch(() => {
     });
     setInterval(() => {
       tick().catch(() => {
@@ -18070,7 +18523,7 @@
       if (!containerKey) return false;
       const seen2 = /* @__PURE__ */ new Set();
       let found = null;
-      const scan7 = (o) => {
+      const scan8 = (o) => {
         if (!o || typeof o !== "object" || seen2.has(o) || found) return;
         seen2.add(o);
         try {
@@ -18084,8 +18537,8 @@
         visited++;
         for (const h2 of [f.memoizedProps, f.memoizedState]) {
           if (!h2 || typeof h2 !== "object") continue;
-          scan7(h2);
-          for (const v of Object.values(h2)) if (v && typeof v === "object") scan7(v);
+          scan8(h2);
+          for (const v of Object.values(h2)) if (v && typeof v === "object") scan8(v);
         }
         visit(f.child);
         visit(f.sibling);
@@ -18139,7 +18592,7 @@
       const list = selectable();
       return list.length > 0 && list.every((s) => selected.has(s.sessionId));
     };
-    const renderList = () => {
+    const renderList2 = () => {
       selectAllBox.checked = allSelected();
       selectAllBox.disabled = importing || !selectable().length;
       importBtn.textContent = L.importSelected.replace("{n}", String(selected.size));
@@ -18162,7 +18615,7 @@
           onChange: () => {
             if (box.checked) selected.add(s.sessionId);
             else selected.delete(s.sessionId);
-            renderList();
+            renderList2();
           }
         });
         const tags = [];
@@ -18221,7 +18674,7 @@
         return;
       }
       loading = true;
-      renderList();
+      renderList2();
       const done = () => {
         loading = false;
         if (pendingReload) {
@@ -18241,7 +18694,7 @@
         if (!active) {
           sessions = [];
           done();
-          renderList();
+          renderList2();
           setStatus(L.importNoSource);
           return;
         }
@@ -18258,7 +18711,7 @@
       if (!res.ok) {
         sessions = [];
         done();
-        renderList();
+        renderList2();
         setStatus(errText(res), "error");
         return;
       }
@@ -18271,7 +18724,7 @@
       }
       done();
       renderSources();
-      renderList();
+      renderList2();
       setStatus(res.unavailable ? L.importNoSource : "");
     };
     const doImport = async () => {
@@ -18282,7 +18735,7 @@
         if (!window.confirm(L.importConfirmLarge)) return;
       }
       importing = true;
-      renderList();
+      renderList2();
       setStatus(L.importImporting);
       let summary = "";
       let summaryKind = "";
@@ -18355,7 +18808,7 @@
     selectAllBox.addEventListener("change", () => {
       if (selectAllBox.checked) selected = new Set(selectable().map((s) => s.sessionId));
       else selected = /* @__PURE__ */ new Set();
-      renderList();
+      renderList2();
     });
     const checkLabel = (box, text, title = "") => h("label", { class: "flex shrink-0 items-center gap-1.5 text-ui-xs text-foreground-subtle", title: title || void 0 }, box, text);
     sourceTabsWrap = h("div", { class: "mt-3" }, sourceTabs);
@@ -18849,6 +19302,11 @@
             settingRow(L.featureComposerEditModel, L.featureComposerEditModelDesc, f.composerEditModel !== false, async () => {
               const next = !(f.composerEditModel !== false);
               if (await setFeature("composerEditModel", next)) f.composerEditModel = next;
+              refreshRows();
+            }),
+            settingRow(L.featureModelListFetch, L.featureModelListFetchDesc, f.modelListFetch !== false, async () => {
+              const next = !(f.modelListFetch !== false);
+              if (await setFeature("modelListFetch", next)) f.modelListFetch = next;
               refreshRows();
             }),
             settingRow(L.featureSessionImport, L.featureSessionImportDesc, f.sessionImport !== false, async () => {
@@ -19423,8 +19881,10 @@
         const paneStylesSub3 = h("div", { class: "mt-2", style: "display:none" });
         const paneStylesSub4 = h("div", { class: "mt-2" });
         const ITEM_NAMES = {
-          ctx: "sbItemCtx",
           tokRate: "sbItemTokRate",
+          avgHit: "sbItemHit",
+          inOut: "sbItemInOut",
+          ctx: "sbItemCtx",
           questions: "sbItemQuestions",
           todayTokens: "sbItemTodayTokens",
           totalTokens: "sbItemTotalTokens",
@@ -19464,7 +19924,14 @@
         };
         const sbList = h("div", { class: "divide-y divide-border rounded-xl border border-border" });
         const sbGlobalList = h("div", { class: "divide-y divide-border rounded-xl border border-border" });
-        const TURN_NAMES = { turnIn: "sbLabelIn", turnOut: "sbLabelOut", turnTps: "sbLabelTps", turnCache: "sbLabelCache" };
+        const TURN_NAMES = {
+          turnIn: "sbLabelIn",
+          turnOut: "sbLabelOut",
+          turnTps: "sbLabelTps",
+          turnCache: "sbLabelCache",
+          turnTtft: "sbLabelTtft",
+          turnReasoning: "sbLabelReasoning"
+        };
         const turnItems = () => {
           const saved = config.statusBar && Array.isArray(config.statusBar.turnItems) ? config.statusBar.turnItems : null;
           if (!saved) return DEFAULT_TURN_ITEMS.map((x) => ({ ...x }));
@@ -21155,11 +21622,16 @@
                 }, "shrink-0")
               ];
               if (n.type === "headroom") {
-                const hrOff = chainHeadroomOff || c.enabled === false || !(c.providers || []).length || config.proxyChainEnabled !== true;
+                const chainInactive = c.enabled === false || !(c.providers || []).length || config.proxyChainEnabled !== true;
                 chainRows.push(rowEl2(
                   chainRows.length + 1,
-                  hrOff ? h("span", { style: "text-decoration:line-through", title: L.chainNodeHeadroomOff }, "headroom") : "headroom",
-                  h("span", { class: "text-ui-xs text-foreground-subtle" }, `127.0.0.1:${chainHeadroomPort}`),
+                  chainHeadroomOff ? h("span", { style: "text-decoration:line-through", title: L.chainNodeHeadroomOff }, "headroom") : "headroom",
+                  h(
+                    "div",
+                    { class: "flex min-w-0 flex-1 items-center gap-2" },
+                    chainInactive ? h("span", { class: "shrink-0 text-ui-xs text-foreground-subtle", title: L.chainNodeInactive }, L.chainInactiveShort) : null,
+                    h("span", { class: "text-ui-xs text-foreground-subtle" }, `127.0.0.1:${chainHeadroomPort}`)
+                  ),
                   { actions }
                 ));
                 return;
@@ -23468,6 +23940,9 @@
         let acRes = null;
         let acCfg = null;
         let acLog = null;
+        let acLogTotal = 0;
+        let acLogOffset = 0;
+        const AC_LOG_PAGE_SIZE = 10;
         let acSaveTimer = null;
         const persistAc = async () => {
           const res = await rpc("/auto-continue", { method: "POST", body: { config: acCfg } });
@@ -23667,7 +24142,44 @@
               stall: L.acLogKindStall
             };
             const pathLabel = { headless: L.acLogPathHeadless, "in-page": L.acLogPathInPage };
-            const rows2 = Array.isArray(acLog) ? acLog.slice(0, 20) : [];
+            const kindPath = (e) => [kindLabel2[e.kind] || e.kind, pathLabel[e.path] || e.path].filter(Boolean).join(" \xB7 ");
+            const rows2 = Array.isArray(acLog) ? acLog : [];
+            const pageSize = AC_LOG_PAGE_SIZE;
+            const pages = Math.max(1, Math.ceil(acLogTotal / pageSize));
+            const page = Math.floor(acLogOffset / pageSize) + 1;
+            const filled = (s, vals) => String(s || "").replace(/\{(\w+)\}/g, (m, k) => k in vals ? String(vals[k]) : m);
+            const gotoPage = (target) => {
+              const next = Math.max(0, Math.min((pages - 1) * pageSize, target * pageSize));
+              void (async () => {
+                const r = await rpc("/ac-log?offset=" + next + "&limit=" + pageSize).catch(() => null);
+                if (!r || !r.ok) {
+                  showToast(L.failed + ": " + errText(r || {}), "error");
+                  return;
+                }
+                const got = Array.isArray(r.entries) ? r.entries : [];
+                const total = Number.isFinite(Number(r.total)) ? Number(r.total) : got.length;
+                if (!got.length && next > 0) {
+                  gotoPage(Math.max(0, Math.ceil(total / pageSize) - 1));
+                  return;
+                }
+                acLog = got;
+                acLogTotal = total;
+                acLogOffset = next;
+                renderAutoContinue();
+              })();
+            };
+            const pagerBtn = (label, onClick, disabled) => {
+              const b = btnSmall(label, onClick);
+              b.disabled = disabled;
+              return b;
+            };
+            const pager = acLogTotal > pageSize ? h(
+              "div",
+              { class: "flex items-center justify-end gap-2 border-t border-border p-2" },
+              pagerBtn(L.acLogPagePrev, () => gotoPage(page - 2), page <= 1),
+              h("span", { class: "text-ui-xs tabular-nums text-foreground-subtle" }, filled(L.acLogPageInfo, { page, pages })),
+              pagerBtn(L.acLogPageNext, () => gotoPage(page), page >= pages)
+            ) : null;
             parts.push(
               section(L.acLogTitle),
               h(
@@ -23680,15 +24192,18 @@
                   h(
                     "div",
                     { class: "min-w-0 flex-1 text-ui-xs" },
+                    // 两行都只占一行：宽度放不下时由 truncate 收省略号，全文放进 title，悬停能看全。
+                    // 会话号也不截——以前截成前 12 位，右边大半个列空着，看不出是哪个会话
                     h(
                       "div",
-                      { class: "truncate text-foreground" },
-                      [kindLabel2[e.kind] || e.kind, pathLabel[e.path] || e.path].filter(Boolean).join(" \xB7 "),
-                      e.sessionId ? h("span", { class: "ml-1 text-foreground-subtle" }, e.sessionId.slice(0, 12) + "\u2026") : null
+                      { class: "truncate text-foreground", title: [kindPath(e), e.sessionId].filter(Boolean).join(" ") },
+                      kindPath(e),
+                      e.sessionId ? h("span", { class: "ml-1 text-foreground-subtle" }, e.sessionId) : null
                     ),
-                    h("div", { class: "mt-0.5 whitespace-pre-wrap break-words text-foreground-subtle" }, e.result || "")
+                    h("div", { class: "mt-0.5 truncate text-foreground-subtle", title: e.result || null }, e.result || "")
                   )
                 ))) : h("div", { class: "p-2 text-ui-xs text-foreground-subtle" }, L.acLogEmpty),
+                pager,
                 h(
                   "div",
                   { class: "flex justify-end border-t border-border p-2" },
@@ -23697,6 +24212,8 @@
                       const r = await rpc("/ac-log", { method: "DELETE" });
                       if (r.ok) {
                         acLog = [];
+                        acLogTotal = 0;
+                        acLogOffset = 0;
                         renderAutoContinue();
                       } else showToast(L.failed + ": " + errText(r), "error");
                     })();
@@ -23714,9 +24231,14 @@
           return `${p2(d.getMonth() + 1)}-${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`;
         };
         void (async () => {
-          const [cfgRes, logRes] = await Promise.all([rpc("/auto-continue"), rpc("/ac-log").catch(() => null)]);
+          const [cfgRes, logRes] = await Promise.all([
+            rpc("/auto-continue"),
+            rpc("/ac-log?offset=0&limit=" + AC_LOG_PAGE_SIZE).catch(() => null)
+          ]);
           acRes = cfgRes;
           acLog = logRes && logRes.ok && Array.isArray(logRes.entries) ? logRes.entries : null;
+          acLogTotal = logRes && Number.isFinite(Number(logRes.total)) ? Number(logRes.total) : Array.isArray(acLog) ? acLog.length : 0;
+          acLogOffset = 0;
           renderAutoContinue();
         })();
         const subTabHost = h("div", { class: "mt-2" });
@@ -23897,19 +24419,19 @@
     if (bridgeMissAt && Date.now() - bridgeMissAt < 6e4) return null;
     let holder = null;
     const seen2 = /* @__PURE__ */ new Set();
-    const scan7 = (o) => {
+    const scan8 = (o) => {
       if (!o || typeof o !== "object" || seen2.has(o) || holder) return;
       seen2.add(o);
       if (typeof o.pluginUiBridgeService === "object" && o.pluginUiBridgeService) {
         holder = o.pluginUiBridgeService;
         return;
       }
-      for (const v of Object.values(o)) if (v && typeof v === "object") scan7(v);
+      for (const v of Object.values(o)) if (v && typeof v === "object") scan8(v);
     };
     eachFiber((f) => {
       for (const h2 of [f.memoizedProps, f.memoizedState]) {
         if (!h2 || typeof h2 !== "object") continue;
-        scan7(h2);
+        scan8(h2);
         if (holder) return true;
       }
       return false;
@@ -24182,19 +24704,19 @@
   function findUsageService() {
     let found = null;
     const seen2 = /* @__PURE__ */ new Set();
-    const scan7 = (o) => {
+    const scan8 = (o) => {
       if (!o || typeof o !== "object" || seen2.has(o) || found) return;
       seen2.add(o);
       if (typeof o.usageStatsService === "object" && o.usageStatsService) {
         found = o.usageStatsService;
         return;
       }
-      for (const v of Object.values(o)) if (v && typeof v === "object") scan7(v);
+      for (const v of Object.values(o)) if (v && typeof v === "object") scan8(v);
     };
     eachFiber2((f) => {
       for (const h2 of [f.memoizedProps, f.memoizedState]) {
         if (!h2 || typeof h2 !== "object") continue;
-        scan7(h2);
+        scan8(h2);
         if (found) return true;
       }
       return false;
@@ -24265,6 +24787,10 @@
     if (wan >= 1e4) return Math.round(n / 1e8 * 10) / 10 + "\u4EBF";
     return (wan % 1 === 0 ? String(wan) : wan.toFixed(1)) + "\u4E07";
   }
+  var fill = (tpl, map) => String(tpl || "").replace(/\{(\w+)\}/g, (m, k) => k in map ? String(map[k]) : m);
+  var RATE_WINDOW_SEC_OFFICIAL = 60;
+  var RATE_WINDOW_SEC_EST = Math.round(EST_WINDOW_MS / 1e3);
+  var fmtCharCount = (n) => Number(n || 0).toLocaleString();
   function itemContent(id2, L) {
     const g = lastStats && lastStats.global;
     const label = (text) => `<em>${text}</em>`;
@@ -24280,10 +24806,11 @@
         const shown = useEst ? est : tps != null ? tps : est;
         if (shown == null) return null;
         const estMark = useEst || tps == null ? "\u2248" : "";
-        const detail = useEst ? L.sbTokRateStreaming : tps != null ? `${L.sbLabelOut} ${tps.toLocaleString()} tok/s${L.sbTokRateNet}` : L.sbTokRateNoData;
+        const sec = useEst || tps == null ? RATE_WINDOW_SEC_EST : RATE_WINDOW_SEC_OFFICIAL;
+        const detail = useEst ? L.sbTokRateStreaming : tps != null ? "" : L.sbTokRateNoData;
         return {
           html: sbIcon("tokRate") + label(L.sbLabelOut) + `<b>${estMark}${fmtNum(Math.round(shown * 10) / 10)} tok/s</b>`,
-          title: `${L.sbItemTokRate}${L.sbTokRateSessionSuffix}${detail}`,
+          title: fill(L.sbTokRateTip, { sec: String(sec), value: `${estMark}${Math.round(shown * 10) / 10}` }) + (detail ? (isCjkLocale() ? "\uFF0C" : ", ") + detail : ""),
           tone: ""
         };
       }
@@ -24294,10 +24821,13 @@
           const tone = pct >= 95 ? "danger" : pct >= 80 ? "warn" : "";
           const cs = lastStats && statsSid === selectedSessionId() ? lastStats.ctxShape : null;
           const sep = isCjkLocale() ? "\uFF0C" : ", ";
-          const shapeTip = cs && cs.toolsTokens > 0 ? sep + `${L.sbTipTools} \u2248${fmtNum(cs.toolsTokens)}${isCjkLocale() ? "\uFF08" : " ("}${cs.toolCount}${L.sbTipToolCount}` + (dom.used ? sep + (isCjkLocale() ? "\u5360\u5DF2\u7528 " : "of used ") + Math.round(cs.toolsTokens / dom.used * 1e3) / 10 + "%" : "") + `${isCjkLocale() ? "\uFF09" : ")"}` : "";
+          const sysTip = cs && cs.systemChars > 0 ? sep + fill(L.sbTipSystem, { chars: fmtCharCount(cs.systemChars) }) + (cs.skillCount > 0 ? fill(L.sbTipSkills, {
+            count: String(cs.skillCount),
+            chars: fmtCharCount(cs.skillChars)
+          }) : "") : "";
           return {
             html: sbIcon("ctx") + label(L.sbLabelCtx) + `<b>${fmtNum(dom.used)}/${fmtNum(dom.size)}${isCjkLocale() ? "\uFF08" : "("}${pct}%${isCjkLocale() ? "\uFF09" : ")"}</b>`,
-            title: `${L.sbItemCtx}${isCjkLocale() ? "\uFF1A" : ": "}${dom.used.toLocaleString()} / ${dom.size.toLocaleString()}${shapeTip}`,
+            title: `${L.sbItemCtx}${isCjkLocale() ? "\uFF1A" : ": "}${dom.used.toLocaleString()} / ${dom.size.toLocaleString()}${sysTip}`,
             tone
           };
         }
@@ -24305,13 +24835,31 @@
       }
       case "questions": {
         const s = lastStats && statsSid === selectedSessionId() ? lastStats.sessionSummary : null;
-        return s && s.requests > 0 ? { html: sbIcon("asks") + label(L.sbLabelQuestions) + String(s.requests), title: L.sbItemQuestions } : null;
+        if (!s || !(s.turns > 0 || s.requests > 0)) return null;
+        const turns = s.turns || 0;
+        const requests = s.requests || 0;
+        const subTurns = s.subTurns || 0;
+        const subRequests = s.subRequests || 0;
+        const pair = (n, unit) => `<b>${fmtNum(n)}</b><em>${unit}</em>`;
+        return {
+          html: sbIcon("asks") + pair(turns, L.sbUnitTurns) + pair(requests, L.sbUnitRequests),
+          // 窄屏降级：只留轮数，请求数省掉
+          compactHtml: sbIcon("asks") + pair(turns, L.sbUnitTurns),
+          // 悬停给精确值（与上下文/输入输出两项一致，不走万/亿缩写）
+          title: fill(L.sbQuestionsTip, {
+            turns: turns.toLocaleString(),
+            requests: requests.toLocaleString(),
+            subTurns: subTurns.toLocaleString(),
+            subRequests: subRequests.toLocaleString()
+          })
+        };
       }
       case "inOut": {
         const s = lastStats && statsSid === selectedSessionId() ? lastStats.sessionSummary : null;
         return s && s.totalIn + s.totalOut > 0 ? {
           html: sbIcon("inOut") + label(L.sbLabelInOut) + `${fmtNum(s.totalIn)}/${fmtNum(s.totalOut)}`,
-          title: `${L.sbItemInOut}${isCjkLocale() ? "\uFF1A" : ": "}${s.totalIn.toLocaleString()} / ${s.totalOut.toLocaleString()}`
+          // 子代理单独一段：它们是独立会话记录，不混进主会话的累计
+          title: `${L.sbItemInOut}${isCjkLocale() ? "\uFF1A" : ": "}${s.totalIn.toLocaleString()} / ${s.totalOut.toLocaleString()}` + (s.subRequests > 0 ? (isCjkLocale() ? "\uFF0C" : ", ") + fill(L.sbTipSubInOut, { in: (s.subIn || 0).toLocaleString(), out: (s.subOut || 0).toLocaleString() }) : "")
         } : null;
       }
       case "avgHit": {
@@ -24323,15 +24871,15 @@
       }
       case "todayTokens": {
         const n = official && official.todayTokens != null ? official.todayTokens : g ? g.todayTokens : 0;
-        return n > 0 ? { html: sbIcon("today") + label(L.sbLabelToday) + fmtNum(n), title: L.sbItemTodayTokens } : null;
+        return n > 0 ? { html: sbIcon("today") + label(L.sbLabelToday) + fmtNum(n) } : null;
       }
       case "totalTokens": {
         const n = official ? official.totalTokens : g ? g.totalTokens : 0;
-        return n > 0 ? { html: sbIcon("total") + label(L.sbLabelTotal) + fmtNum(n), title: L.sbItemTotalTokens } : null;
+        return n > 0 ? { html: sbIcon("total") + label(L.sbLabelTotal) + fmtNum(n) } : null;
       }
       case "tasks": {
         const n = official ? official.totalSessions : g ? g.tasks : 0;
-        return n > 0 ? { html: sbIcon("tasks") + label(L.sbLabelTasks) + String(n), title: L.sbItemTasks } : null;
+        return n > 0 ? { html: sbIcon("tasks") + label(L.sbLabelTasks) + String(n) } : null;
       }
       default:
         return null;
@@ -24358,26 +24906,26 @@
     }
     const hasSession = !!selectedSessionId();
     const pane = hasSession ? clipPane(host) : null;
-    const mount = pane && pane.parentElement && getComputedStyle(pane.parentElement).position !== "static" ? pane.parentElement : host.parentElement;
-    if (!barEl || !barEl.isConnected || barEl.parentElement !== mount) {
+    const mount2 = pane && pane.parentElement && getComputedStyle(pane.parentElement).position !== "static" ? pane.parentElement : host.parentElement;
+    if (!barEl || !barEl.isConnected || barEl.parentElement !== mount2) {
       if (!barEl) {
         barEl = document.createElement("div");
         barEl.className = "zcodepro-statusbar";
         lastRenderedHtml = null;
       }
-      if (mount === host.parentElement) mount.insertBefore(barEl, host.nextSibling);
-      else mount.append(barEl);
+      if (mount2 === host.parentElement) mount2.insertBefore(barEl, host.nextSibling);
+      else mount2.append(barEl);
     }
-    if (mount !== host.parentElement) {
+    if (mount2 !== host.parentElement) {
       if (liftedPane && liftedPane !== pane) liftedPane.style.marginBottom = "";
       liftedPane = pane;
       liftedPane.style.marginBottom = `${BAR_LIFT}px`;
       const hr = host.getBoundingClientRect();
-      const mr = mount.getBoundingClientRect();
+      const mr = mount2.getBoundingClientRect();
       barEl.style.position = "absolute";
-      barEl.style.left = `${Math.round(hr.left - mr.left - mount.clientLeft)}px`;
+      barEl.style.left = `${Math.round(hr.left - mr.left - mount2.clientLeft)}px`;
       barEl.style.width = `${Math.round(hr.width)}px`;
-      barEl.style.top = `${Math.round(hr.bottom - mr.top - mount.clientTop)}px`;
+      barEl.style.top = `${Math.round(hr.bottom - mr.top - mount2.clientTop)}px`;
       const below = innerHeight - mr.bottom;
       barEl.style.bottom = `${below >= 0 && below <= 8 ? Math.round(mr.bottom - innerHeight) : 0}px`;
       barEl.style.zIndex = "20";
@@ -24409,14 +24957,16 @@
     }
     const SEP = '<span class="zcodepro-statusbar-sep">\xB7</span>';
     const GROUPSEP = '<span class="zcodepro-statusbar-groupsep"></span>';
-    const buildHtml = (hidden2) => {
+    const buildHtml = (hidden2, compact2) => {
       const parts = [];
       let lastGroup = "";
       for (const e of entries) {
         if (hidden2.has(e.id)) continue;
         if (lastGroup && e.group !== lastGroup) parts.push(GROUPSEP);
         lastGroup = e.group;
-        parts.push(`<span title="${e.title.replace(/"/g, "&quot;")}"${e.tone ? ` data-tone="${e.tone}"` : ""}>${e.html}</span>`);
+        const body = compact2 && e.compactHtml ? e.compactHtml : e.html;
+        const titleAttr = e.title ? ` title="${e.title.replace(/"/g, "&quot;")}"` : "";
+        parts.push(`<span${titleAttr}${e.tone ? ` data-tone="${e.tone}"` : ""}>${body}</span>`);
       }
       return parts.reduce((acc, p, i) => {
         if (i === 0) return p;
@@ -24425,8 +24975,9 @@
       }, "");
     };
     const hidden = /* @__PURE__ */ new Set();
-    for (let guard = 0; guard <= HIDE_ORDER.length; guard++) {
-      const html = buildHtml(hidden);
+    let compact = false;
+    for (let guard = 0; guard <= HIDE_ORDER.length + 1; guard++) {
+      const html = buildHtml(hidden, compact);
       barEl.style.display = html ? "" : "none";
       if (html !== lastRenderedHtml) {
         lastRenderedHtml = html;
@@ -24436,6 +24987,10 @@
       let sum = 0;
       for (const c of barEl.children) sum += c.getBoundingClientRect().width + gap;
       if (sum - gap <= host.clientWidth + 2) break;
+      if (!compact && entries.some((e) => e.compactHtml && !hidden.has(e.id))) {
+        compact = true;
+        continue;
+      }
       const next = HIDE_ORDER.find((id2) => !hidden.has(id2));
       if (!next) break;
       hidden.add(next);
@@ -25320,11 +25875,11 @@
   async function injectHoverButtons() {
     const cfg2 = await getConfig();
     if (!cfg2 || !cfg2.titleGen) return;
-    const enabled17 = cfg2.titleGen.hoverBtn !== false;
+    const enabled18 = cfg2.titleGen.hoverBtn !== false;
     const L = t();
     for (const area of document.querySelectorAll(ACTIONS_SEL)) {
       const existing = area.querySelector('[data-zcodepro-item="auto-rename"]');
-      if (!enabled17) {
+      if (!enabled18) {
         existing?.remove();
         continue;
       }
@@ -25390,11 +25945,11 @@
       ctxKey = row ? row.getAttribute("data-task-item-key") || "" : "";
       ctxAt = Date.now();
     }, true);
-    let scanTimer2 = 0;
+    let scanTimer3 = 0;
     const schedule = () => {
-      if (scanTimer2) return;
-      scanTimer2 = setTimeout(() => {
-        scanTimer2 = 0;
+      if (scanTimer3) return;
+      scanTimer3 = setTimeout(() => {
+        scanTimer3 = 0;
         void injectHoverButtons();
       }, SCAN_DEBOUNCE_MS5);
     };
@@ -26722,10 +27277,10 @@
         void copyTable(table);
       }));
     };
-    const scan7 = () => {
+    const scan8 = () => {
       for (const bar of document.querySelectorAll("[data-markdown-table-toolbar]")) enhance(bar);
     };
-    scan7();
+    scan8();
     void getConfig().then((cfg2) => {
       enabled12 = cfg2.features ? cfg2.features.tableCopy !== false : true;
     }).catch(() => {
@@ -26736,12 +27291,12 @@
       }).catch(() => {
       });
     });
-    let scanTimer2 = 0;
-    const scheduleScan4 = () => {
-      if (scanTimer2) return;
-      scanTimer2 = setTimeout(() => {
-        scanTimer2 = 0;
-        if (enabled12) scan7();
+    let scanTimer3 = 0;
+    const scheduleScan5 = () => {
+      if (scanTimer3) return;
+      scanTimer3 = setTimeout(() => {
+        scanTimer3 = 0;
+        if (enabled12) scan8();
       }, 300);
     };
     const maybeTable = (muts) => {
@@ -26754,7 +27309,7 @@
       return false;
     };
     const observer2 = new MutationObserver((muts) => {
-      if (enabled12 && maybeTable(muts)) scheduleScan4();
+      if (enabled12 && maybeTable(muts)) scheduleScan5();
     });
     observer2.observe(document.body, { childList: true, subtree: true });
   }
@@ -28008,7 +28563,7 @@
     if (installed11 || typeof document === "undefined") return;
     installed11 = true;
     const COMPOSER_SEL = '[data-composer-layout], [data-composer-leading-actions], [data-composer-leading-content], [data-testid="chat-model-select-trigger"]';
-    const relevant2 = (muts) => {
+    const relevant3 = (muts) => {
       for (const m of muts) {
         if (m.type === "childList") {
           for (const n of [...m.addedNodes, ...m.removedNodes]) {
@@ -28042,7 +28597,7 @@
       });
     });
     const observer2 = new MutationObserver((muts) => {
-      if (enabled15 && relevant2(muts)) schedule();
+      if (enabled15 && relevant3(muts)) schedule();
     });
     observer2.observe(document.body, {
       childList: true,
@@ -28320,6 +28875,526 @@
     document.addEventListener("click", onEditClick, true);
     new MutationObserver(onMutate).observe(document.body, { childList: true, subtree: true });
     onMutate();
+  }
+
+  // src/inject/features/provider-models.js
+  init_core();
+  init_ui();
+  var ROW_SEL3 = "[data-model-identity-row]";
+  var BASE_URL_TESTID = "model-provider-base-url-input";
+  var API_KEY_TESTID = "model-provider-api-key-input";
+  var API_FORMAT_TESTID = "model-provider-api-format-trigger";
+  var ADDED_ATTR = "data-model-provider-model-id";
+  var API_FORMATS = ["anthropic-messages", "openai-chat-completions", "openai-responses"];
+  var FORMAT_BY_PATH = [["/v1/messages", "anthropic-messages"], ["/chat/completions", "openai-chat-completions"], ["/responses", "openai-responses"]];
+  var HELPER_TIMEOUT_MS = 25e3;
+  var ROW_STYLE = {
+    display: "grid",
+    "grid-template-columns": "minmax(0, 1fr) auto",
+    "column-gap": "8px",
+    "row-gap": "0",
+    "align-items": "end"
+  };
+  var POP_GAP = 6;
+  var POP_MIN_H = 160;
+  var POP_MAX_H = 380;
+  var POP_MARGIN = 8;
+  var installed13 = false;
+  var enabled17 = true;
+  var states = /* @__PURE__ */ new WeakMap();
+  var mounted = /* @__PURE__ */ new Set();
+  var scanTimer2 = null;
+  function findPropOwner(el, match) {
+    if (!(el instanceof Element)) return null;
+    const key = Object.keys(el).find((k) => k.startsWith("__reactFiber$"));
+    if (!key) return null;
+    let fiber = el[key];
+    for (let i = 0; fiber && i < 80; i += 1) {
+      const props = fiber.memoizedProps;
+      if (props && typeof props === "object" && match(props)) return props;
+      fiber = fiber.return;
+    }
+    return null;
+  }
+  function dialogProps(input) {
+    return findPropOwner(input, (p) => typeof p.onDraftChange === "function" && p.draft && typeof p.draft === "object");
+  }
+  function apiFormatFromText(text) {
+    const s = String(text || "");
+    const hit = FORMAT_BY_PATH.find(([path]) => s.includes(path));
+    return hit ? hit[1] : "";
+  }
+  function readApiFormat() {
+    const trigger = document.querySelector(`[data-testid="${API_FORMAT_TESTID}"]`);
+    if (!trigger) return "";
+    const props = findPropOwner(trigger, (p) => API_FORMATS.includes(p.value));
+    return props ? props.value : apiFormatFromText(trigger.textContent);
+  }
+  function readConnection() {
+    const baseUrlEl = document.querySelector(`[data-testid="${BASE_URL_TESTID}"]`);
+    const keyEl = document.querySelector(`[data-testid="${API_KEY_TESTID}"]`);
+    const baseUrl = baseUrlEl && typeof baseUrlEl.value === "string" ? baseUrlEl.value.trim() : "";
+    const apiKey = keyEl && typeof keyEl.value === "string" ? keyEl.value.trim() : "";
+    const apiFormat = readApiFormat();
+    return {
+      baseUrl,
+      apiKey,
+      apiFormat,
+      available: !!keyEl,
+      ready: !!baseUrl && !!apiKey && !!apiFormat,
+      key: JSON.stringify([baseUrl, apiKey, apiFormat])
+    };
+  }
+  function addedModelIds(input) {
+    const ids = /* @__PURE__ */ new Set();
+    const owner = findPropOwner(input, (p) => typeof p.providerId === "string" && Array.isArray(p.models));
+    if (owner) {
+      for (const m of owner.models) {
+        if (m && typeof m.modelId === "string") ids.add(m.modelId);
+      }
+    }
+    if (!ids.size) {
+      for (const el of document.querySelectorAll(`[${ADDED_ATTR}]`)) ids.add(el.getAttribute(ADDED_ATTR) || "");
+    }
+    return ids;
+  }
+  function arrangeModels(list, addedIds, query = "") {
+    const q = String(query || "").trim().toLowerCase();
+    const hit = list.filter((m) => !q || m.id.toLowerCase().includes(q) || String(m.name || "").toLowerCase().includes(q));
+    const cmp = (a, b) => {
+      const x = a.toLowerCase();
+      const y = b.toLowerCase();
+      return x < y ? -1 : x > y ? 1 : a < b ? -1 : a > b ? 1 : 0;
+    };
+    return hit.map((m, i) => ({ m, i })).sort((a, b) => (addedIds.has(a.m.id) ? 1 : 0) - (addedIds.has(b.m.id) ? 1 : 0) || cmp(a.m.id, b.m.id) || a.i - b.i).map((x) => x.m);
+  }
+  function failureText(res) {
+    const L = t();
+    const cjk = isCjkLocale();
+    const code = res && res.code;
+    if (code === "pm-http") {
+      const detail = res && res.detail ? `${cjk ? "\uFF08" : " ("}${res.detail}${cjk ? "\uFF09" : ")"}` : "";
+      return L.pmErrHttp.replace("{status}", String(res && res.status || "?")) + detail;
+    }
+    if (code === "pm-timeout") return L.pmErrTimeout.replace("{sec}", String(res && res.detail || 15));
+    if (code === "pm-network") return L.pmErrNetwork.replace("{err}", res && (res.detail || res.error) || "");
+    if (code === "pm-not-list" || code === "pm-invalid-request") return errText(res) || L.pmErrNotList;
+    return res && res.error ? `${L.pmErrGeneric}${cjk ? "\uFF1A" : ": "}${res.error}` : L.pmErrGeneric;
+  }
+  function requestModels(conn) {
+    let timer = null;
+    const guard = new Promise((resolve) => {
+      timer = setTimeout(() => resolve({ ok: false }), HELPER_TIMEOUT_MS);
+    });
+    return Promise.race([
+      rpc("/provider-models", {
+        method: "POST",
+        body: { baseUrl: conn.baseUrl, apiKey: conn.apiKey, apiFormat: conn.apiFormat }
+      }),
+      guard
+    ]).finally(() => clearTimeout(timer));
+  }
+  function stateOf(row) {
+    let st = states.get(row);
+    if (!st) {
+      st = {
+        row,
+        input: null,
+        btn: null,
+        errorEl: null,
+        error: null,
+        // helper 的失败响应；没有失败时为 null
+        list: null,
+        // 供应商模型列表；没取到过为 null
+        conn: "",
+        // 当前列表或报错对应的连接信息（readConnection().key）
+        truncated: false,
+        loading: false,
+        reqId: 0,
+        skipOpen: false,
+        // 获取期间用户把下拉关掉了：结果回来后不再自动展开
+        added: /* @__PURE__ */ new Set(),
+        dropdown: null
+      };
+      states.set(row, st);
+    }
+    return st;
+  }
+  function closeDropdown(st) {
+    const d = st.dropdown;
+    if (!d) return;
+    st.dropdown = null;
+    if (st.loading) st.skipOpen = true;
+    if (d.pop.contains(document.activeElement)) {
+      try {
+        st.input?.focus();
+      } catch {
+      }
+    }
+    d.pop.remove();
+    document.removeEventListener("mousedown", d.onDown, true);
+  }
+  function teardown3(st) {
+    closeDropdown(st);
+    st.error = null;
+    st.list = null;
+    st.conn = "";
+    st.loading = false;
+    st.btn?.remove();
+    st.btn = null;
+    st.errorEl?.remove();
+    st.errorEl = null;
+    for (const prop of Object.keys(ROW_STYLE)) st.row.style.removeProperty(prop);
+    mounted.delete(st);
+  }
+  function renderError2(st) {
+    st.errorEl?.remove();
+    st.errorEl = null;
+    if (!st.error) return;
+    st.errorEl = h("div", { class: "zcodepro-pm-error", role: "alert" }, failureText(st.error));
+    st.row.append(st.errorEl);
+  }
+  function refreshButton(st) {
+    const btn = st.btn;
+    if (!btn) return;
+    const L = t();
+    const conn = readConnection();
+    if (st.conn && st.conn !== conn.key) {
+      st.conn = "";
+      st.list = null;
+      st.truncated = false;
+      if (st.error) {
+        st.error = null;
+        renderError2(st);
+      }
+      closeDropdown(st);
+    }
+    btn.style.display = conn.available ? "" : "none";
+    const hint = !conn.baseUrl || !conn.apiKey ? L.pmNeedConn : !conn.apiFormat ? L.pmNeedFormat : "";
+    btn.disabled = st.loading || !!hint;
+    btn.title = hint;
+    btn.style.pointerEvents = hint && !st.loading ? "auto" : "";
+    btn.textContent = st.loading ? L.pmLoading : L.pmFetch;
+    matchButtonSize(st);
+  }
+  function matchButtonSize(st) {
+    const { btn, input } = st;
+    if (!btn || !input) return;
+    const height = input.offsetHeight;
+    if (height) btn.style.height = `${height}px`;
+    btn.style.fontSize = getComputedStyle(input).fontSize || "";
+    btn.style.padding = "0 12px";
+  }
+  function positionPop(st) {
+    const d = st.dropdown;
+    if (!d) return;
+    const r = st.row.getBoundingClientRect();
+    const box = st.row.closest('[role="dialog"]')?.getBoundingClientRect();
+    const limitTop = box ? Math.max(POP_MARGIN, Math.round(box.top) + POP_MARGIN) : POP_MARGIN;
+    const limitBottom = Math.min(window.innerHeight - POP_MARGIN, Math.round((box ? box.bottom : window.innerHeight) - POP_MARGIN));
+    const limitLeft = box ? Math.round(box.left) + POP_MARGIN : POP_MARGIN;
+    const limitRight = box ? Math.round(box.right) - POP_MARGIN : window.innerWidth - POP_MARGIN;
+    const width = Math.min(limitRight - limitLeft, Math.max(260, Math.round(r.width)));
+    const below = limitBottom - Math.round(r.bottom) - POP_GAP;
+    const above = Math.round(r.top) - POP_GAP - limitTop;
+    const up = below < POP_MIN_H && above > below;
+    const height = Math.max(Math.min(POP_MIN_H, Math.max(below, above)), Math.min(POP_MAX_H, up ? above : below));
+    const left = Math.max(limitLeft, Math.min(Math.round(r.left), limitRight - width));
+    d.up = up;
+    d.pop.style.width = `${width}px`;
+    d.pop.style.maxHeight = `${height}px`;
+    d.pop.style.height = up ? `${height}px` : "";
+    d.pop.style.left = "0px";
+    d.pop.style.top = "0px";
+    const at = d.pop.getBoundingClientRect();
+    const y = up ? Math.round(r.top) - POP_GAP - height : Math.round(r.bottom) + POP_GAP;
+    d.pop.style.left = `${left - Math.round(at.left)}px`;
+    d.pop.style.top = `${y - Math.round(at.top)}px`;
+  }
+  function renderItem(st, model) {
+    const L = t();
+    const item = h(
+      "div",
+      { class: "zcodepro-pm-item", role: "option", "data-id": model.id, "aria-selected": "false" },
+      h("span", { class: "zcodepro-pm-id" }, model.id)
+    );
+    if (model.name) item.append(h("span", { class: "zcodepro-pm-name" }, model.name));
+    if (st.added.has(model.id)) item.append(h("span", { class: "zcodepro-pm-tag" }, L.pmAdded));
+    item.addEventListener("mousedown", (e) => e.preventDefault());
+    item.addEventListener("click", () => choose(st, model.id));
+    return item;
+  }
+  function highlightActive(st) {
+    const d = st.dropdown;
+    if (!d) return;
+    const els = d.listBox.children;
+    for (const el2 of els) {
+      el2.dataset.active = "false";
+      el2.setAttribute("aria-selected", "false");
+    }
+    const el = els[d.active];
+    if (!el) return;
+    el.dataset.active = "true";
+    el.setAttribute("aria-selected", "true");
+    el.scrollIntoView({ block: "nearest" });
+  }
+  function renderList(st) {
+    const d = st.dropdown;
+    if (!d) return;
+    const L = t();
+    d.listBox.replaceChildren();
+    d.items = [];
+    if (st.loading) {
+      d.listBox.append(h("div", { class: "zcodepro-pm-msg" }, L.pmLoading));
+    } else if (st.list) {
+      const items2 = arrangeModels(st.list, st.added, d.query);
+      if (!items2.length) {
+        d.listBox.append(h("div", { class: "zcodepro-pm-msg" }, st.list.length ? L.pmNoMatch : L.pmEmpty));
+      } else {
+        d.items = items2;
+        for (const m of items2) d.listBox.append(renderItem(st, m));
+      }
+    }
+    d.foot.replaceChildren();
+    if (!st.loading) {
+      if (st.truncated && st.list) d.foot.append(h("span", { class: "zcodepro-pm-note" }, L.pmTruncated.replace("{n}", String(st.list.length))));
+      d.foot.append(h("button", {
+        type: "button",
+        class: "zcodepro-btn-sm zcodepro-pm-refresh",
+        onclick: () => {
+          const conn = readConnection();
+          if (conn.ready) void load(st, conn);
+        }
+      }, L.pmRefresh));
+    }
+    if (d.active >= d.items.length) d.active = d.items.length - 1;
+    highlightActive(st);
+  }
+  function openDropdown(st) {
+    if (st.dropdown) return;
+    const L = t();
+    st.skipOpen = false;
+    st.added = addedModelIds(st.input);
+    const host = st.row.closest('[role="dialog"]') || document.body;
+    const search = textInput({ placeholder: L.pmSearchPh, autofocus: false });
+    search.setAttribute("role", "combobox");
+    search.setAttribute("aria-expanded", "true");
+    search.setAttribute("aria-label", L.pmSearchPh);
+    search.setAttribute("autocomplete", "off");
+    search.setAttribute("spellcheck", "false");
+    const listBox = h("div", { class: "zcodepro-pm-list", role: "listbox" });
+    const foot = h("div", { class: "zcodepro-pm-foot" });
+    const pop = h("div", { class: "zcodepro-pm-pop" }, h("div", { class: "zcodepro-pm-search" }, search), listBox, foot);
+    const d = { pop, search, listBox, foot, query: "", active: -1, items: [], onDown: null };
+    st.dropdown = d;
+    host.append(pop);
+    positionPop(st);
+    search.addEventListener("input", () => {
+      d.query = search.value;
+      d.active = -1;
+      renderList(st);
+    });
+    search.addEventListener("keydown", (e) => {
+      if (e.isComposing || e.keyCode === 229) return;
+      if (e.key !== "ArrowDown" && e.key !== "ArrowUp" && e.key !== "Enter") return;
+      if (!d.items.length) return;
+      if (e.key === "Enter") {
+        if (d.active < 0) return;
+        e.preventDefault();
+        choose(st, d.items[d.active].id);
+        return;
+      }
+      e.preventDefault();
+      const n = d.items.length;
+      d.active = e.key === "ArrowDown" ? (d.active + 1) % n : (d.active - 1 + n) % n;
+      highlightActive(st);
+    });
+    const onDown = (e) => {
+      if (st.dropdown !== d) return;
+      if (d.pop.contains(e.target) || st.btn?.contains(e.target)) return;
+      closeDropdown(st);
+    };
+    d.onDown = onDown;
+    setTimeout(() => {
+      if (st.dropdown === d) document.addEventListener("mousedown", onDown, true);
+    }, 0);
+    renderList(st);
+    search.focus();
+  }
+  function setNativeValue2(el, text) {
+    if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) {
+      Object.getOwnPropertyDescriptor(el.constructor.prototype, "value").set.call(el, text);
+    } else {
+      el.textContent = text;
+    }
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+  function choose(st, id2) {
+    closeDropdown(st);
+    const props = dialogProps(st.input);
+    if (props) {
+      try {
+        props.onDraftChange({ idValue: id2 });
+        if (typeof props.onModelIdBlur === "function") props.onModelIdBlur();
+        return;
+      } catch {
+      }
+    }
+    setNativeValue2(st.input, id2);
+  }
+  async function load(st, conn) {
+    const reqId = st.reqId = st.reqId + 1;
+    st.skipOpen = false;
+    st.loading = true;
+    st.error = null;
+    renderError2(st);
+    refreshButton(st);
+    if (st.dropdown) renderList(st);
+    else openDropdown(st);
+    const res = await requestModels(conn);
+    if (st.reqId !== reqId) return;
+    st.loading = false;
+    if (!st.row.isConnected || !mounted.has(st)) return;
+    if (res && res.ok && Array.isArray(res.models)) {
+      st.list = res.models.filter((m) => m && typeof m.id === "string" && m.id);
+      st.truncated = res.truncated === true;
+      st.conn = conn.key;
+      if (st.dropdown) renderList(st);
+      else if (!st.skipOpen) openDropdown(st);
+    } else {
+      st.list = null;
+      st.truncated = false;
+      st.conn = conn.key;
+      st.error = res || {};
+      closeDropdown(st);
+      renderError2(st);
+    }
+    st.skipOpen = false;
+    refreshButton(st);
+  }
+  function onButtonClick(st) {
+    if (!enabled17 || st.loading) return;
+    if (st.dropdown) {
+      closeDropdown(st);
+      return;
+    }
+    const conn = readConnection();
+    if (!conn.ready) return;
+    if (st.list && st.conn === conn.key) openDropdown(st);
+    else void load(st, conn);
+  }
+  function mount(row) {
+    const st = stateOf(row);
+    const input = row.querySelector("input");
+    if (!input || input.readOnly || !dialogProps(input)) {
+      if (st.btn) teardown3(st);
+      return;
+    }
+    st.input = input;
+    if (st.btn && !st.btn.isConnected) {
+      st.btn = null;
+      mounted.delete(st);
+    }
+    if (!st.btn) {
+      for (const [prop, value] of Object.entries(ROW_STYLE)) row.style.setProperty(prop, value);
+      const btn = btnSecondary(t().pmFetch, () => onButtonClick(st));
+      btn.classList.add("zcodepro-pm-btn");
+      row.append(btn);
+      st.btn = btn;
+      mounted.add(st);
+    }
+    refreshButton(st);
+    if (st.dropdown) positionPop(st);
+  }
+  function scan7() {
+    scanTimer2 = null;
+    if (!enabled17) return;
+    for (const st of [...mounted]) {
+      if (st.row.isConnected) continue;
+      closeDropdown(st);
+      mounted.delete(st);
+      st.btn = null;
+      st.errorEl = null;
+    }
+    for (const row of document.querySelectorAll(ROW_SEL3)) mount(row);
+  }
+  function scheduleScan4() {
+    if (scanTimer2) return;
+    scanTimer2 = setTimeout(scan7, 40);
+  }
+  function relevant2(muts) {
+    for (const m of muts) {
+      for (const n of m.addedNodes) {
+        if (n instanceof Element && (n.matches(ROW_SEL3) || n.querySelector(ROW_SEL3))) return true;
+      }
+      for (const n of m.removedNodes) {
+        if (!(n instanceof Element)) continue;
+        if (n.matches(ROW_SEL3) || n.querySelector(ROW_SEL3)) return true;
+        if (n.matches(".zcodepro-pm-btn") || n.querySelector(".zcodepro-pm-btn")) return true;
+      }
+    }
+    return false;
+  }
+  function onPageInput(e) {
+    if (!enabled17 || !(e.target instanceof Element)) return;
+    const id2 = e.target.getAttribute("data-testid");
+    if (id2 !== BASE_URL_TESTID && id2 !== API_KEY_TESTID) return;
+    for (const st of mounted) refreshButton(st);
+  }
+  function onKeyCapture(e) {
+    if (!enabled17 || e.key !== "Escape" || e.isComposing || e.keyCode === 229) return;
+    for (const st of mounted) {
+      if (!st.dropdown) continue;
+      e.stopPropagation();
+      e.preventDefault();
+      closeDropdown(st);
+      return;
+    }
+  }
+  function repositionAll() {
+    for (const st of mounted) {
+      if (!st.dropdown) continue;
+      const r = st.row.getBoundingClientRect();
+      const box = st.row.closest('[role="dialog"]')?.getBoundingClientRect();
+      const top = box ? box.top : 0;
+      const bottom = box ? box.bottom : window.innerHeight;
+      if (r.bottom < top || r.top > bottom) closeDropdown(st);
+      else positionPop(st);
+    }
+  }
+  function applyEnabled() {
+    if (enabled17) {
+      scan7();
+      return;
+    }
+    clearTimeout(scanTimer2);
+    scanTimer2 = null;
+    for (const st of [...mounted]) teardown3(st);
+  }
+  function startProviderModels() {
+    if (installed13 || typeof document === "undefined") return;
+    installed13 = true;
+    void getConfig().then((cfg2) => {
+      enabled17 = cfg2.features ? cfg2.features.modelListFetch !== false : true;
+      applyEnabled();
+    }).catch(() => {
+    });
+    window.addEventListener("zcodepro:config-changed", () => {
+      void getConfig(true).then((cfg2) => {
+        const next = cfg2.features ? cfg2.features.modelListFetch !== false : true;
+        if (next === enabled17) return;
+        enabled17 = next;
+        applyEnabled();
+      }).catch(() => {
+      });
+    });
+    new MutationObserver((muts) => {
+      if (enabled17 && relevant2(muts)) scheduleScan4();
+    }).observe(document.body, { childList: true, subtree: true });
+    document.addEventListener("input", onPageInput, true);
+    window.addEventListener("keydown", onKeyCapture, true);
+    window.addEventListener("resize", repositionAll);
+    document.addEventListener("scroll", repositionAll, true);
   }
 
   // src/inject/features/hr-notice.js
@@ -28760,6 +29835,10 @@
       }
       try {
         startComposerEditModel();
+      } catch {
+      }
+      try {
+        startProviderModels();
       } catch {
       }
       try {
