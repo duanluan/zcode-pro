@@ -5267,16 +5267,18 @@ export function startHelper({ port, token, dataRoot, state, agentsFile = default
         // 会话树 trace：速率把同树子代理的调用算进来
         const treeTrace = sessionId ? await sessionTrace(dataRoot, sessionId) : '';
         const { global, recentTurns } = collectUsageStats(sessionId, wantTurns, treeTrace);
-        // 官方口径的会话汇总（主轮请求/累计输入输出/平均命中/树口径净生成速率）：状态栏会话组用
-        const mu = sessionId ? await listSessionModelUsage(dataRoot, sessionId, treeTrace) : null;
+        // 官方口径的会话汇总与上下文构成互不依赖，并行取：都是各自开一次只读库，
+        // 串行会让状态栏每 2 秒的这次请求多等一个来回
+        const [mu, ctxShape] = await Promise.all([
+          sessionId ? listSessionModelUsage(dataRoot, sessionId, treeTrace) : null,
+          sessionId ? sessionCtxShape(dataRoot, sessionId) : null,
+        ]);
         // 任务总数 60 秒缓存：状态栏每 2 秒请求一次，不必每次开关 SQLite
         if (Date.now() - tasksCountAt > 60_000) {
           tasksCountAt = Date.now();
           tasksCountCache = await countTasks(dataRoot);
         }
         global.tasks = tasksCountCache;
-        // 上下文构成：会话项“上下文”的悬停提示显示工具定义占了多少（约值）
-        const ctxShape = sessionId ? sessionCtxShape(dataRoot, sessionId) : null;
         json(res, 200, { ok: true, global, recentTurns, ...(mu ? { sessionSummary: mu.summary } : {}), ...(ctxShape ? { ctxShape } : {}) });
         return;
       }
@@ -5784,14 +5786,9 @@ function readJsonFile(p) {
 // 官方 composition 接口只在插件里有，注入侧拿不到；这里从该会话的 model-io
 // 记录里量“请求一共多大”，拆出工具定义部分。记录每行一次模型调用，request.body.tools
 // 是这次请求带的全部工具定义（几十万字符），request.messages 只记尾部窗口。
-// 用法：读末条记录的 tools 与 messages 字符量，按中日韩 1 字符/token、其它
-// 2.6 字符/token 折算（对本机 29 条真实记录校准过，中位数与官方 inputTokens 偏差
-// 约 33% 偏低——没算进系统提示词与 MCP 之外的部分，所以只按“约占”展示）。
-const CTX_CJK_RE = /[\u3000-\u303f\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af\uff00-\uffef]/g;
-function estTokensFromChars(text) {
-  const cjk = (text.match(CTX_CJK_RE) || []).length;
-  return Math.round(cjk / 1 + (text.length - cjk) / 2.6);
-}
+// 只读末条记录取工具个数：早先还按字符折算过 token，实测与官方 input_tokens
+// 偏差很大（工具定义一项就能把估算值顶到官方总量之上），已改为在
+// readPromptShape 里直接报字符数
 // model-io 文件名由会话 id 归一：非字母数字下划线连字符换成 -（官方同款规则）
 function modelIoPath(dir, sessionId) {
   const seg = String(sessionId).replace(/[^a-zA-Z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80);
@@ -5822,13 +5819,11 @@ function readCtxShape(path) {
       let d;
       try { d = JSON.parse(lines[i]); } catch { continue; }
       const body = (d.request && d.request.body) || {};
-      const tools = JSON.stringify(body.tools || []);
-      const msgs = JSON.stringify((d.request && d.request.messages) || []);
+      const tools = Array.isArray(body.tools) ? body.tools : [];
+      const msgs = Array.isArray(d.request && d.request.messages) ? d.request.messages : [];
       if (!tools.length && !msgs.length) continue;
       shape = {
-        toolCount: Array.isArray(body.tools) ? body.tools.length : 0,
-        toolsTokens: tools ? estTokensFromChars(tools) : 0,
-        messagesTokens: msgs ? estTokensFromChars(msgs) : 0,
+        toolCount: tools.length,
         model: (d.model && d.model.modelId) || '',
       };
       break;
@@ -5839,12 +5834,109 @@ function readCtxShape(path) {
   ctxShapeCache.set(path, { sig, shape });
   return shape;
 }
-// 会话的上下文构成：model-io 文件在 rollout 目录，找不到返回 null
-function sessionCtxShape(dataRoot, sessionId) {
+const SKILL_LISTING_HEAD = 'The following skills are available';
+// 会话的上下文构成：model-io 文件在 rollout 目录，找不到返回 null。
+// 系统提示词与技能清单另从会话库取：运行时把它们作为合成用户消息
+//（runtimeMessage.source 分别为 environment / context_prefix / skills_listing）
+// 写进 message 表，请求记录只带尾部窗口、取不到这几段
+const PROMPT_SOURCES = ['environment', 'context_prefix', 'skills_listing'];
+async function sessionCtxShape(dataRoot, sessionId) {
   const dir = rolloutDirOverride || join(dataRoot, 'cli', 'rollout');
   const path = modelIoPath(dir, sessionId);
-  if (!path) return null;
-  return readCtxShape(path);
+  const shape = path ? readCtxShape(path) : null;
+  const prompt = await readPromptShape(dataRoot, sessionId);
+  if (!shape && !prompt) return null;
+  return { ...(shape || {}), ...(prompt || {}) };
+}
+
+// 系统提示词构成：运行时把 environment / context_prefix / skills_listing 作为
+// 合成用户消息写进 message 表（runtimeMessage.source 标注来源），它们就是模型
+// 每次请求带的固定前置内容。systemChars 是这几段合计，skillCount/skillChars
+// 是其中技能清单那一段（技能含在里面，所以界面上写成“其中”）。
+// 只报字符数、不折算 token：按字符估 token 的误差实测很大（拿官方 input_tokens
+// 对照过，工具定义一项就能把估算值顶到官方总量之上），字符数是确定的，直接给。
+// 缓存按“消息 id 集合”记；状态栏每 2 秒来一次、每次开库约 2ms，60 秒内只查一次
+const promptShapeCache = new Map(); // sessionId -> { sig, value }
+const PROMPT_SHAPE_TTL_MS = 60_000;
+const promptShapeAt = new Map(); // sessionId -> 上次查库时刻
+async function readPromptShape(dataRoot, sessionId) {
+  const sid = String(sessionId || '');
+  if (!sid) return null;
+  const dbFile = join(dataRoot, 'cli', 'db', 'db.sqlite');
+  if (!existsSync(dbFile)) return null;
+  const lastAt = promptShapeAt.get(sid) || 0;
+  if (Date.now() - lastAt < PROMPT_SHAPE_TTL_MS) {
+    const hit = promptShapeCache.get(sid);
+    if (hit) return hit.value;
+  }
+  // 查库成功后才记时刻：开库/查询抛异常（库被锁等）时不留节流窗口，
+  // 下个 2 秒周期还能重试，不会整整 60 秒都拿不到系统提示词
+  try {
+    const { DatabaseSync } = await import('node:sqlite');
+    const db = new DatabaseSync(dbFile, { readOnly: true, timeout: 2000 });
+    try {
+      const rows = db.prepare(
+        `SELECT m.id AS id, m.time_created AS at, m.data AS data FROM message m
+         WHERE m.session_id = ?
+           AND (m.data LIKE '%skills_listing%' OR m.data LIKE '%context_prefix%'
+             OR m.data LIKE '%environment%')
+         ORDER BY m.time_created ASC`).all(sid);
+      // 每种来源只取最后一条：会话中途可能重新下发（比如换了技能）
+      const latest = new Map(); // source -> { id, at }
+      for (const r of rows) {
+        let src = '';
+        try {
+          const md = JSON.parse(r.data || '{}');
+          src = (((md.metadata || {}).runtimeMessage) || {}).source || '';
+        } catch { continue; }
+        if (!PROMPT_SOURCES.includes(src)) continue;
+        const prev = latest.get(src);
+        if (!prev || Number(r.at) >= prev.at) latest.set(src, { id: String(r.id), at: Number(r.at) });
+      }
+      if (!latest.size) {
+        // 没有任何前置消息（旧会话）：记时刻，别每 2 秒来查一次空结果
+        promptShapeAt.set(sid, Date.now());
+        return null;
+      }
+      const sig = [...latest.entries()].map(([k, v]) => k + ':' + v.id).sort().join('|');
+      const hit = promptShapeCache.get(sid);
+      if (hit && hit.sig === sig) {
+        promptShapeAt.set(sid, Date.now()); // 内容没变也续期，省掉下一轮的重复读
+        return hit.value;
+      }
+      const getText = db.prepare('SELECT data FROM part WHERE message_id = ? ORDER BY sequence');
+      let systemChars = 0;
+      let skillCount = 0;
+      let skillChars = 0;
+      for (const src of PROMPT_SOURCES) {
+        const item = latest.get(src);
+        if (!item) continue;
+        let text = '';
+        for (const p of getText.all(item.id)) {
+          try { text += (JSON.parse(p.data) || {}).text || ''; } catch { /* 半截行跳过 */ }
+        }
+        if (!text) continue;
+        systemChars += text.length;
+        if (src === 'skills_listing') {
+          // 条目形如“- 名称: 一句话说明（file: …）”；名称里可能带冒号
+          // （插件技能写作 plugin:skill），所以名称那一段不能排除冒号
+          const i = text.indexOf(SKILL_LISTING_HEAD);
+          const seg = i >= 0 ? text.slice(i) : text;
+          skillCount = (seg.match(/^- [^\n]+?: /gm) || []).length;
+          skillChars = seg.length;
+        }
+      }
+      const value = systemChars > 0
+        ? { systemChars, skillCount, skillChars }
+        : null;
+      if (promptShapeCache.size > 200) promptShapeCache.clear();
+      promptShapeCache.set(sid, { sig, value });
+      promptShapeAt.set(sid, Date.now());
+      return value;
+    } finally { db.close(); }
+  } catch {
+    return null; // 没有 node:sqlite 或旧库没有这张表：系统提示词那段不显示
+  }
 }
 
 function clampInt(v, min, max, dflt) {

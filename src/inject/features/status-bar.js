@@ -246,6 +246,16 @@ function fmtNum(n) {
 
 // —— 渲染 ——
 
+// 文案模板里 {name} 占位符的替换：缺的键原样保留，不显示成 undefined
+const fill = (tpl, map) => String(tpl || '').replace(/\{(\w+)\}/g, (m, k) => (k in map ? String(map[k]) : m));
+// 输出速率的两个窗口：官方值是 helper 的 60 秒窗（rate60），
+// 流式估算值是这里自己的 8 秒文本增长窗（EST_WINDOW_MS），悬停提示按来源取
+const RATE_WINDOW_SEC_OFFICIAL = 60;
+const RATE_WINDOW_SEC_EST = Math.round(EST_WINDOW_MS / 1000);
+// 字符数：带千分位的原数，不走万/亿缩写——这里要看的是“差多少字”，
+// 缩写成 3.6万 反而不好和别的数对比
+const fmtCharCount = (n) => Number(n || 0).toLocaleString();
+
 // 生成一项的 { html, title, tone }；数据不可得返回 null（该项隐藏）。
 // 每项 = 图标 + 短标签 + 数值（标签跟随界面语言），悬停 title 给全名与明细
 function itemContent(id, L) {
@@ -269,14 +279,18 @@ function itemContent(id, L) {
       const shown = useEst ? est : (tps != null ? tps : est);
       if (shown == null) return null;
       const estMark = useEst || tps == null ? '≈' : '';
+      // 提示里的窗口秒数跟着数据来源走：官方值是 60 秒窗，估算值是 8 秒文本增长窗，
+      // 说成 60 秒会误导（估算根本没看那么久）。估算值另外说明是按什么估的
+      const sec = useEst || tps == null ? RATE_WINDOW_SEC_EST : RATE_WINDOW_SEC_OFFICIAL;
       const detail = useEst
         ? L.sbTokRateStreaming
         : tps != null
-          ? `${L.sbLabelOut} ${tps.toLocaleString()} tok/s${L.sbTokRateNet}`
+          ? ''
           : L.sbTokRateNoData;
       return {
         html: sbIcon('tokRate') + label(L.sbLabelOut) + `<b>${estMark}${fmtNum(Math.round(shown * 10) / 10)} tok/s</b>`,
-        title: `${L.sbItemTokRate}${L.sbTokRateSessionSuffix}${detail}`,
+        title: fill(L.sbTokRateTip, { sec: String(sec), value: `${estMark}${Math.round(shown * 10) / 10}` })
+          + (detail ? (isCjkLocale() ? '，' : ', ') + detail : ''),
         tone: '',
       };
     }
@@ -290,29 +304,59 @@ function itemContent(id, L) {
         // 除窗口总量会把“占 79%”显示成“占 25%”，看不出问题在哪
         const cs = (lastStats && statsSid === selectedSessionId()) ? lastStats.ctxShape : null;
         const sep = isCjkLocale() ? '，' : ', ';
-        const shapeTip = cs && cs.toolsTokens > 0
-          ? sep + `${L.sbTipTools} ≈${fmtNum(cs.toolsTokens)}${isCjkLocale() ? '（' : ' ('}${cs.toolCount}${L.sbTipToolCount}`
-            + (dom.used ? sep + (isCjkLocale() ? '占已用 ' : 'of used ') + (Math.round((cs.toolsTokens / dom.used) * 1000) / 10) + '%' : '')
-            + `${isCjkLocale() ? '）' : ')'}`
+        // 提示依次给：窗口占用 → 系统提示词 → 技能清单（技能数 + 体积）。
+        // 系统提示词给字符数：折算 token 的误差实测很大（官方 input 对不上），
+        // 字符数是确定的。skill 是系统提示词的一部分，写成“其中”
+        const sysTip = cs && cs.systemChars > 0
+          ? sep + fill(L.sbTipSystem, { chars: fmtCharCount(cs.systemChars) })
+            + (cs.skillCount > 0 ? fill(L.sbTipSkills, {
+              count: String(cs.skillCount), chars: fmtCharCount(cs.skillChars),
+            }) : '')
           : '';
+        // 技能那段模板自带前缀（中文用逗号、英文用括号），不要在外面再加分隔符
         return {
           html: sbIcon('ctx') + label(L.sbLabelCtx) + `<b>${fmtNum(dom.used)}/${fmtNum(dom.size)}${isCjkLocale() ? '（' : '('}${pct}%${isCjkLocale() ? '）' : ')'}</b>`,
-          title: `${L.sbItemCtx}${isCjkLocale() ? '：' : ': '}${dom.used.toLocaleString()} / ${dom.size.toLocaleString()}${shapeTip}`,
+          title: `${L.sbItemCtx}${isCjkLocale() ? '：' : ': '}${dom.used.toLocaleString()} / ${dom.size.toLocaleString()}${sysTip}`,
           tone,
         };
       }
       return null; // 官方窗口数据不在（视图切换间隙等）时该项隐藏
     }
     case 'questions': {
-      // 主轮请求数：官方 model_usage 口径（与 Token 调试的“主轮请求”同源）
+      // 轮数按 turn_id 去重、请求数是主模型调用条数：同一轮工具循环会发多次请求，
+      // 两个数出自同一批 model_usage 行（后端 summary）。子代理是独立会话记录，
+      // 悬停里单独给它们的合计，不混进主会话的数
       const s = (lastStats && statsSid === selectedSessionId()) ? lastStats.sessionSummary : null;
-      return s && s.requests > 0 ? { html: sbIcon('asks') + label(L.sbLabelQuestions) + String(s.requests), title: L.sbItemQuestions } : null;
+      if (!s || !(s.turns > 0 || s.requests > 0)) return null;
+      const turns = s.turns || 0;
+      const requests = s.requests || 0;
+      const subTurns = s.subTurns || 0;
+      const subRequests = s.subRequests || 0;
+      // 数字与单位各占一个子项：间距由状态项的 flex gap 统一给（ui.js 的
+      // .zcodepro-statusbar > span），不在文案里写空格，和“输入/输出”等项一致
+      const pair = (n, unit) => `<b>${fmtNum(n)}</b><em>${unit}</em>`;
+      return {
+        html: sbIcon('asks') + pair(turns, L.sbUnitTurns) + pair(requests, L.sbUnitRequests),
+        // 窄屏降级：只留轮数，请求数省掉
+        compactHtml: sbIcon('asks') + pair(turns, L.sbUnitTurns),
+        // 悬停给精确值（与上下文/输入输出两项一致，不走万/亿缩写）
+        title: fill(L.sbQuestionsTip, {
+          turns: turns.toLocaleString(),
+          requests: requests.toLocaleString(),
+          subTurns: subTurns.toLocaleString(),
+          subRequests: subRequests.toLocaleString(),
+        }),
+      };
     }
     case 'inOut': {
       const s = (lastStats && statsSid === selectedSessionId()) ? lastStats.sessionSummary : null;
       return s && s.totalIn + s.totalOut > 0 ? {
         html: sbIcon('inOut') + label(L.sbLabelInOut) + `${fmtNum(s.totalIn)}/${fmtNum(s.totalOut)}`,
-        title: `${L.sbItemInOut}${isCjkLocale() ? '：' : ': '}${s.totalIn.toLocaleString()} / ${s.totalOut.toLocaleString()}`,
+        // 子代理单独一段：它们是独立会话记录，不混进主会话的累计
+        title: `${L.sbItemInOut}${isCjkLocale() ? '：' : ': '}${s.totalIn.toLocaleString()} / ${s.totalOut.toLocaleString()}`
+          + (s.subRequests > 0
+            ? (isCjkLocale() ? '，' : ', ') + fill(L.sbTipSubInOut, { in: (s.subIn || 0).toLocaleString(), out: (s.subOut || 0).toLocaleString() })
+            : ''),
       } : null;
     }
     case 'avgHit': {
@@ -324,15 +368,15 @@ function itemContent(id, L) {
     }
     case 'todayTokens': {
       const n = (official && official.todayTokens != null) ? official.todayTokens : (g ? g.todayTokens : 0);
-      return n > 0 ? { html: sbIcon('today') + label(L.sbLabelToday) + fmtNum(n), title: L.sbItemTodayTokens } : null;
+      return n > 0 ? { html: sbIcon('today') + label(L.sbLabelToday) + fmtNum(n) } : null;
     }
     case 'totalTokens': {
       const n = official ? official.totalTokens : (g ? g.totalTokens : 0);
-      return n > 0 ? { html: sbIcon('total') + label(L.sbLabelTotal) + fmtNum(n), title: L.sbItemTotalTokens } : null;
+      return n > 0 ? { html: sbIcon('total') + label(L.sbLabelTotal) + fmtNum(n) } : null;
     }
     case 'tasks': {
       const n = official ? official.totalSessions : (g ? g.tasks : 0);
-      return n > 0 ? { html: sbIcon('tasks') + label(L.sbLabelTasks) + String(n), title: L.sbItemTasks } : null;
+      return n > 0 ? { html: sbIcon('tasks') + label(L.sbLabelTasks) + String(n) } : null;
     }
     default:
       return null;
@@ -423,14 +467,17 @@ function renderBar() {
   // 重建渲染，不会悬空在行首行尾
   const SEP = '<span class="zcodepro-statusbar-sep">·</span>';
   const GROUPSEP = '<span class="zcodepro-statusbar-groupsep"></span>';
-  const buildHtml = (hidden) => {
+  const buildHtml = (hidden, compact) => {
     const parts = [];
     let lastGroup = '';
     for (const e of entries) {
       if (hidden.has(e.id)) continue;
       if (lastGroup && e.group !== lastGroup) parts.push(GROUPSEP);
       lastGroup = e.group;
-      parts.push(`<span title="${e.title.replace(/"/g, '&quot;')}"${e.tone ? ` data-tone="${e.tone}"` : ''}>${e.html}</span>`);
+      const body = (compact && e.compactHtml) ? e.compactHtml : e.html;
+      // 没有 title 的项不挂悬停提示（今日/累计/任务三项只显示数值）
+      const titleAttr = e.title ? ` title="${e.title.replace(/"/g, '&quot;')}"` : '';
+      parts.push(`<span${titleAttr}${e.tone ? ` data-tone="${e.tone}"` : ''}>${body}</span>`);
     }
     return parts.reduce((acc, p, i) => {
       if (i === 0) return p;
@@ -442,9 +489,12 @@ function renderBar() {
   //（CPU 剖析中 renderBar 是我们唯一上榜的函数）
   // 超宽自适应：单行不折行，放不下就按 HIDE_ORDER 隐藏次要项直到放下；
   // 输出/平均命中/上下文 三项不参与隐藏（必够放）
+  // 降级分两级：先把有 compactHtml 的项换成精简版（问题项只留轮数），
+  // 全换完还放不下，再按 HIDE_ORDER 整项隐藏
   const hidden = new Set();
-  for (let guard = 0; guard <= HIDE_ORDER.length; guard++) {
-    const html = buildHtml(hidden);
+  let compact = false;
+  for (let guard = 0; guard <= HIDE_ORDER.length + 1; guard++) {
+    const html = buildHtml(hidden, compact);
     barEl.style.display = html ? '' : 'none';
     if (html !== lastRenderedHtml) {
       lastRenderedHtml = html;
@@ -455,6 +505,7 @@ function renderBar() {
     let sum = 0;
     for (const c of barEl.children) sum += c.getBoundingClientRect().width + gap;
     if (sum - gap <= host.clientWidth + 2) break;
+    if (!compact && entries.some((e) => e.compactHtml && !hidden.has(e.id))) { compact = true; continue; }
     const next = HIDE_ORDER.find((id) => !hidden.has(id));
     if (!next) break;
     hidden.add(next);

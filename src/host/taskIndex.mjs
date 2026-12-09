@@ -470,7 +470,7 @@ export async function listSessionsTrace(dataRoot, ids) {
 // treeTrace 给出时 summary.tps 按会话树（本会话+同 trace 子代理）的最近请求算
 // 60 秒窗净生成速率（窗口锚定最近一笔完成，锚不随请求时刻移动）
 export async function listSessionModelUsage(dataRoot, sessionId, treeTrace = '') {
-  const empty = { rounds: [], summary: { requests: 0, totalIn: 0, totalOut: 0, totalCacheRead: 0, hitRate: null, tps: null } };
+  const empty = { rounds: [], summary: { requests: 0, turns: 0, subRequests: 0, subTurns: 0, subIn: 0, subOut: 0, totalIn: 0, totalOut: 0, totalCacheRead: 0, hitRate: null, tps: null } };
   const sid = String(sessionId || '');
   if (!sid) return empty;
   const dbFile = join(dataRoot, 'cli', 'db', 'db.sqlite');
@@ -478,7 +478,8 @@ export async function listSessionModelUsage(dataRoot, sessionId, treeTrace = '')
   const driver = await loadDriver();
   if (!driver) return empty;
   const esc = (v) => "'" + String(v).replace(/'/g, "''") + "'";
-  const sql = `SELECT completed_at, duration_ms, time_to_first_token_ms, input_tokens, output_tokens,`
+  // turn_id 用来数轮数：一轮能发多次主轮请求（工具循环、重试），按它去重
+  const sql = `SELECT turn_id, completed_at, duration_ms, time_to_first_token_ms, input_tokens, output_tokens,`
     + ` reasoning_tokens, cache_read_input_tokens, cache_creation_input_tokens, computed_total_tokens`
     + ` FROM model_usage WHERE session_id = ${esc(sid)} AND query_source = 'main_turn'`
     + ` AND status = 'completed' AND completed_at IS NOT NULL ORDER BY completed_at ASC`;
@@ -489,7 +490,7 @@ export async function listSessionModelUsage(dataRoot, sessionId, treeTrace = '')
       try { rows = db.prepare(sql).all(); } finally { db.close(); }
     } else {
       const agg = runCli(dbFile,
-        `SELECT coalesce(json_group_array(json_object('completed_at', completed_at, 'duration_ms', duration_ms,`
+        `SELECT coalesce(json_group_array(json_object('turn_id', turn_id, 'completed_at', completed_at, 'duration_ms', duration_ms,`
         + ` 'time_to_first_token_ms', time_to_first_token_ms, 'input_tokens', input_tokens, 'output_tokens', output_tokens,`
         + ` 'reasoning_tokens', reasoning_tokens, 'cache_read_input_tokens', cache_read_input_tokens,`
         + ` 'cache_creation_input_tokens', cache_creation_input_tokens, 'computed_total_tokens', computed_total_tokens)), '[]')`
@@ -534,13 +535,22 @@ export async function listSessionModelUsage(dataRoot, sessionId, treeTrace = '')
         tps: genMs ? out / (genMs / 1000) : null,
       };
     });
-    const summary = { requests: rounds.length, totalIn: 0, totalOut: 0, totalCacheRead: 0, hitRate: null };
+    const summary = { requests: rounds.length, turns: 0, totalIn: 0, totalOut: 0, totalCacheRead: 0, hitRate: null };
     for (const r of rounds) {
       summary.totalIn += r.in;
       summary.totalOut += r.out;
       summary.totalCacheRead += r.cacheRead;
     }
     summary.hitRate = summary.totalIn > 0 ? summary.totalCacheRead / summary.totalIn : null;
+    // 轮数按 turn_id 去重：同一轮的多次请求只算一轮。turn_id 可能为空（旧版记录），
+    // 这种行各自算一轮，宁可多算也不把两次独立的提问并成一轮。
+    // 兜底键用行下标而不是 completed_at：同一毫秒的两条记录用时间做键会被并成一轮
+    const turnKeys = new Set();
+    rows.forEach((r, i) => {
+      const tid = String(r.turn_id || '');
+      turnKeys.add(tid || `row:${i}`);
+    });
+    summary.turns = turnKeys.size;
     // 会话树最近请求的净生成速率：单独一条查询（trace 索引），取最近 30 笔里落在
     // “最近完成时刻前 60 秒”的请求，Σ输出 ÷ Σ净生成秒数；没有可用行留 null
     summary.tps = null;
@@ -571,6 +581,39 @@ export async function listSessionModelUsage(dataRoot, sessionId, treeTrace = '')
         if (genSum > 0) summary.tps = outSum / (genSum / 1000);
       }
     } catch { /* 速率取不到留 null，其它汇总不受影响 */ }
+    // 子代理：派出去的子代理是独立会话记录（session.parent_id 挂着、task_type 为
+    // subagent_child），它们自己的模型调用记在 query_source='subagent' 下。状态栏
+    // 悬停要显示这批会话合计的轮数与请求数，按 parent_id 递归取（防将来出现多级）
+    summary.subRequests = 0;
+    summary.subTurns = 0;
+    summary.subIn = 0;
+    summary.subOut = 0;
+    try {
+      const famSql = `WITH RECURSIVE fam(id) AS (
+          SELECT id FROM session WHERE parent_id = ${esc(sid)} AND task_type = 'subagent_child'
+          UNION
+          SELECT s.id FROM session s JOIN fam f ON s.parent_id = f.id WHERE s.task_type = 'subagent_child'
+        ) SELECT COUNT(*) AS requests, COUNT(DISTINCT turn_id) AS turns,
+            COALESCE(SUM(input_tokens), 0) AS inTokens, COALESCE(SUM(output_tokens), 0) AS outTokens
+          FROM model_usage
+          WHERE session_id IN (SELECT id FROM fam) AND query_source = 'subagent'
+          AND status = 'completed' AND completed_at IS NOT NULL`;
+      let fRow;
+      if (driver.kind === 'node') {
+        const db = new driver.DatabaseSync(dbFile, { readOnly: true });
+        try { fRow = db.prepare(famSql).get(); } finally { db.close(); }
+      } else {
+        const out = runCli(dbFile, famSql + ';').stdout.trim();
+        const [requests, turns, inTokens, outTokens] = out.split('|');
+        fRow = { requests, turns, inTokens, outTokens };
+      }
+      if (fRow) {
+        summary.subRequests = num(fRow.requests);
+        summary.subTurns = num(fRow.turns);
+        summary.subIn = num(fRow.inTokens);
+        summary.subOut = num(fRow.outTokens);
+      }
+    } catch { /* 子代理聚合失败按 0 处理，主会话的数字不受影响 */ }
     return { rounds, summary };
   } catch {
     return empty; // 读取失败按无数据处理（每轮标注与状态栏项自然隐藏）
