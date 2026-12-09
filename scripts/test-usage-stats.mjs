@@ -266,33 +266,69 @@ try {
   const db = new DatabaseSync(join(root, 'cli', 'db', 'db.sqlite'));
   db.exec('CREATE TABLE model_usage (session_id TEXT, query_source TEXT, status TEXT, completed_at INTEGER,'
     + ' duration_ms INTEGER, time_to_first_token_ms INTEGER, input_tokens INTEGER, output_tokens INTEGER,'
-    + ' reasoning_tokens INTEGER, cache_read_input_tokens INTEGER, cache_creation_input_tokens INTEGER, computed_total_tokens INTEGER)');
+    + ' reasoning_tokens INTEGER, cache_read_input_tokens INTEGER, cache_creation_input_tokens INTEGER, computed_total_tokens INTEGER,'
+    + ' turn_id TEXT)');
   db.exec('CREATE TABLE turn_usage (session_id TEXT, turn_id TEXT, status TEXT, started_at INTEGER, completed_at INTEGER,'
     + ' duration_ms INTEGER, time_to_first_token_ms INTEGER, input_tokens INTEGER, output_tokens INTEGER,'
     + ' reasoning_tokens INTEGER, cache_read_input_tokens INTEGER, cache_creation_input_tokens INTEGER, computed_total_tokens INTEGER)');
-  const ins = db.prepare('INSERT INTO model_usage VALUES (?,?,?,?,?,?,?,?,?,?,?,?)');
-  ins.run('sess_mu', 'main_turn', 'completed', 1000, 10_000, 2_000, 1000, 80, 0, 900, 50, 1080);
-  ins.run('sess_mu', 'main_turn', 'completed', 2000, 5_000, null, 2000, 100, 0, 1900, 0, 2100);
-  ins.run('sess_mu', 'title_gen', 'completed', 3000, 1_000, 100, 500, 10, 0, 0, 0, 510); // 辅助调用不计
+  // 子代理是独立会话记录（parent_id 挂在主会话下、task_type 为 subagent_child），
+  // 状态栏悬停的子代理轮数/请求数按这张表递归取
+  db.exec('CREATE TABLE session (id TEXT, parent_id TEXT, task_type TEXT)');
+  // 系统提示词由运行时以合成用户消息写进 message/part（source 标在 metadata 里）：
+  // 状态栏“系统提示词”统计 environment + context_prefix + skills_listing 三段之和，
+  // 技能数只数 skills_listing 里“- 名称: ”开头的行（名称可含冒号，如 plugin:skill）
+  db.exec('CREATE TABLE message (id TEXT, session_id TEXT, time_created INTEGER, sequence INTEGER, data TEXT)');
+  db.exec('CREATE TABLE part (message_id TEXT, session_id TEXT, sequence INTEGER, data TEXT)');
+  const msg = db.prepare('INSERT INTO message VALUES (?,?,?,?,?)');
+  const part = db.prepare('INSERT INTO part (message_id, session_id, sequence, data) VALUES (?,?,?,?)');
+  msg.run('m_env', 'sess_mu', 100, 1, JSON.stringify({ role: 'user', metadata: { runtimeMessage: { source: 'environment' } } }));
+  part.run('m_env', 'sess_mu', 0, JSON.stringify({ type: 'text', text: 'env: 项目路径 galaxy-trading-platform，平台 linux' }));
+  msg.run('m_ctx', 'sess_mu', 200, 2, JSON.stringify({ role: 'user', metadata: { runtimeMessage: { source: 'context_prefix' } } }));
+  part.run('m_ctx', 'sess_mu', 0, JSON.stringify({ type: 'text', text: 'Contents of AGENTS.md: 按顺序过三关，上一关没站稳不进下一关。' }));
+  msg.run('m_skill', 'sess_mu', 300, 3, JSON.stringify({ role: 'user', metadata: { runtimeMessage: { source: 'skills_listing' } } }));
+  part.run('m_skill', 'sess_mu', 0, JSON.stringify({ type: 'text', text: 'The following skills are available for use with the Skill tool:\n\n- alpha: 第一个技能 (file: /a/SKILL.md)\n- plugin:beta: 插件技能 (file: /b/SKILL.md)' }));
+  const sess = db.prepare('INSERT INTO session VALUES (?,?,?)');
+  sess.run('sess_mu_sub1', 'sess_mu', 'subagent_child');
+  const ins = db.prepare('INSERT INTO model_usage VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)');
+  ins.run('sess_mu', 'main_turn', 'completed', 1000, 10_000, 2_000, 1000, 80, 0, 900, 50, 1080, 't1');
+  ins.run('sess_mu', 'main_turn', 'completed', 2000, 5_000, null, 2000, 100, 0, 1900, 0, 2100, 't2');
+  ins.run('sess_mu', 'title_gen', 'completed', 3000, 1_000, 100, 500, 10, 0, 0, 0, 510, 't2'); // 辅助调用不计
+  // 子代理自己的调用：两个请求落在两轮
+  ins.run('sess_mu_sub1', 'subagent', 'completed', 4000, 1_000, 100, 100, 10, 0, 0, 0, 110, 's1');
+  ins.run('sess_mu_sub1', 'subagent', 'completed', 4100, 1_000, 100, 100, 10, 0, 0, 0, 110, 's2');
+  // 同一轮发多次请求：requests 逐条算，turns 按 turn_id 去重只算一轮
+  ins.run('sess_turns', 'main_turn', 'completed', 1000, 1_000, 0, 100, 10, 0, 0, 0, 110, 'same');
+  ins.run('sess_turns', 'main_turn', 'completed', 2000, 1_000, 0, 100, 10, 0, 0, 0, 110, 'same');
+  ins.run('sess_turns', 'main_turn', 'completed', 3000, 1_000, 0, 100, 10, 0, 0, 0, 110, 'other');
   // 非流式/整段返回的请求：首 token 时机贴着结束（只差 25ms），速率按全程算，
   // 不能让 25ms 的净生成时长把速率顶到几万 tok/s
-  ins.run('sess_nostream', 'main_turn', 'completed', 5000, 26_760, 26_735, 2000, 961, 0, 0, 0, 2961);
+  ins.run('sess_nostream', 'main_turn', 'completed', 5000, 26_760, 26_735, 2000, 961, 0, 0, 0, 2961, 'n1');
   // 官方每轮汇总：同一轮两个请求算一条；生成时长仍按轮内 model_usage 行累加
   const tu = db.prepare('INSERT INTO turn_usage VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)');
   tu.run('sess_turn', 't1', 'completed', 1000, 3000, 2000, 0, 100, 50, 0, 100, 0, 150);
   tu.run('sess_turn', 't2', 'completed', 4000, 6000, 1000, 0, 50, 70, 0, 0, 0, 120);
-  ins.run('sess_turn', 'main_turn', 'completed', 2000, 2000, 0, 100, 50, 0, 100, 0, 150);
-  ins.run('sess_turn', 'main_turn', 'completed', 5000, 1000, 0, 50, 70, 0, 0, 0, 120);
-  ins.run('sess_turn', 'main_turn', 'completed', 7000, 1000, 0, 10, 20, 0, 0, 0, 30); // 进行中的轮次
+  ins.run('sess_turn', 'main_turn', 'completed', 2000, 2000, 0, 100, 50, 0, 100, 0, 150, 't1');
+  ins.run('sess_turn', 'main_turn', 'completed', 5000, 1000, 0, 50, 70, 0, 0, 0, 120, 't2');
+  ins.run('sess_turn', 'main_turn', 'completed', 7000, 1000, 0, 10, 20, 0, 0, 0, 30, 't3'); // 进行中的轮次
   db.close();
   const mu = await get('/stats/turns?session=sess_mu');
   assert(mu.rounds.length === 2, `辅助调用不进主轮（期望 2 条，实得 ${mu.rounds.length}）`);
   assert(mu.rounds[0].tps === 10 && mu.rounds[0].hitRate === 0.9, `TPS/命中率按官方公式（实得 ${mu.rounds[0].tps}/${mu.rounds[0].hitRate}）`);
   assert(mu.rounds[1].tps === 20, '无首 token 时机按全程算速率（100 输出 ÷ 5 秒）');
   assert(mu.summary.requests === 2 && mu.summary.totalIn === 3000 && mu.summary.totalOut === 180, `汇总正确（实得 ${JSON.stringify(mu.summary)}）`);
+  assert(mu.summary.turns === 2, `轮数按 turn_id 去重（期望 2，实得 ${mu.summary.turns}）`);
+  assert(mu.summary.subTurns === 2 && mu.summary.subRequests === 2,
+    `子代理轮数/请求数按 parent_id 聚合（期望 2/2，实得 ${mu.summary.subTurns}/${mu.summary.subRequests}）`);
+  const mt = await get('/stats/turns?session=sess_turns');
+  assert(mt.summary.requests === 3 && mt.summary.turns === 2,
+    `同一轮多次请求：请求数 3、轮数去重后 2（实得 ${mt.summary.requests}/${mt.summary.turns}）`);
   assert(Math.round(mu.summary.tps * 10) === 138, `汇总速率=窗口内 Σ输出 ÷ Σ生成秒数（180 ÷ 13，实得 ${mu.summary.tps}）`);
   const usage = await get('/stats/usage?turns=0&session=sess_mu');
   assert(usage.sessionSummary && usage.sessionSummary.requests === 2, 'stats/usage 携带会话汇总');
+  const cs = usage.ctxShape || {};
+  assert(cs.systemChars > 0 && cs.skillCount === 2, `系统提示词口径：三段合计，技能条数含 plugin:beta（实得 ${JSON.stringify(cs)}）`);
+  assert(cs.systemChars > cs.skillChars,
+    `系统提示词包含技能清单（合计 ${cs.systemChars} 字符 > 技能 ${cs.skillChars} 字符）`);
   const ns = await get('/stats/turns?session=sess_nostream');
   assert(Math.round(ns.rounds[0].tps * 10) === 359 && ns.summary.tps === ns.rounds[0].tps,
     `首 token 贴着结束的请求按全程算速率（期望 35.9，实得 ${ns.rounds[0].tps}）`);

@@ -1209,8 +1209,10 @@ export function ensureStyle() {
     }
     /* 每项内部用 flex 对齐：图标、标签、数值垂直居中，间距统一。
        pointer-events 必须显式恢复：容器设 none 是为了不挡住输入框区域的点击，
-       但 none 会被子项继承，原生 title 提示就永远弹不出来（所有项的悬停说明都失效） */
-    .zcodepro-statusbar span[title] {
+       但 none 会被子项继承，原生 title 提示就永远弹不出来（所有项的悬停说明都失效）。
+       选择器不能挂 title：今日/累计/任务三项没有悬停提示，挂 title 会让它们丢掉
+       inline-flex 与 nowrap，退化成普通 span 后文字折行 */
+    .zcodepro-statusbar > span:not(.zcodepro-statusbar-sep):not(.zcodepro-statusbar-groupsep) {
       display: inline-flex;
       align-items: center;
       gap: 3px;
