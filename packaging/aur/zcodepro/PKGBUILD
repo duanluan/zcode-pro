@@ -23,6 +23,8 @@ package() {
   install -Dm644 cli.mjs              "${pkgdir}/usr/lib/${pkgname}/cli.mjs"
   install -Dm644 dist/inject.js       "${pkgdir}/usr/lib/${pkgname}/dist/inject.js"
   install -Dm644 src/host/*.mjs       -t "${pkgdir}/usr/lib/${pkgname}/src/host/"
+  # helper.mjs 静态 import 这个子目录，缺了启动即报 ERR_MODULE_NOT_FOUND
+  install -Dm644 src/host/session-import/*.mjs -t "${pkgdir}/usr/lib/${pkgname}/src/host/session-import/"
   install -Dm644 LICENSE              "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
   install -d "${pkgdir}/usr/bin"
   ln -s "/usr/lib/${pkgname}/bin/zcode-pro" "${pkgdir}/usr/bin/zcode-pro"
