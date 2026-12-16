@@ -232,6 +232,65 @@ export async function authoritativeIdle(ws) {
 }
 
 
+// 项目根归属：同一路径可能被多个项目登记（把别的项目的文件夹加进本项目），
+// 只按路径聚合会让“别人有任务在跑”点亮这一行（实测把 galaxy 目录加到 zcode
+// 项目后，zcode 里有会话跑，galaxy 那一行一直转）。归属规则：某路径是哪个
+// 项目的主根就归哪个项目；不是任何项目主根的路径（多目录项目的次根）归列出
+// 它的那个项目，多目录项目的正常提示不受影响。
+// 项目按 id 区分（没有 id 时退回 name）：名称只在同一 host 内唯一，
+// 拿名称当键在名称重复时会互相覆盖。
+// 返回 ownerOf(base) → 项目键、rootsOf(key) → 该项目自己的路径（已去尾斜杠）
+export function projectRootOwnerMap(projects) {
+  const strip = (v) => String(v || '').replace(/[\\/]+$/, '');
+  const keyOf = (proj) => (proj ? String(proj.id || '').trim() || String(proj.name || '') : '');
+  const primaryOwner = new Map();
+  for (const proj of projects || []) {
+    const key = keyOf(proj);
+    if (!key) continue;
+    for (const r of (proj && proj.roots) || []) {
+      if (!r || !r.primary) continue;
+      const b = strip(r.path);
+      // 多个项目把同一路径当主根（数据异常）：先出现的为准，不随后续覆盖
+      if (b && !primaryOwner.has(b)) primaryOwner.set(b, key);
+    }
+  }
+  const rootsOf = new Map();
+  const ownerOf = new Map();
+  for (const proj of projects || []) {
+    const key = keyOf(proj);
+    if (!key) continue;
+    const mine = [];
+    for (const r of (proj && proj.roots) || []) {
+      if (!r) continue;
+      const b = strip(r.path);
+      if (!b) continue;
+      // 被别的项目当作主根：不属于本项目
+      const primary = primaryOwner.get(b);
+      if (primary && primary !== key) continue;
+      if (!mine.includes(b)) mine.push(b);
+    }
+    if (!rootsOf.has(key)) rootsOf.set(key, mine);
+    for (const b of mine) if (!ownerOf.has(b)) ownerOf.set(b, key);
+  }
+  return { ownerOf, rootsOf };
+}
+
+// 活跃会话所在的工作区 → 要亮灯的项目根路径集合。只遍历项目自己的根
+//（非项目工作区不在 ownerOf 里，自然排除），一个根有存活会话就把该项目
+// 全部根记入：多目录项目任一目录在跑都要提示，这是原有行为。
+// isLive 必传（调用时就调它）：漏传会直接抛错，不会被当成“全部活跃”
+export function computeActiveProjectPaths(projects, activeIdsByPath, isLive) {
+  const { ownerOf, rootsOf } = projectRootOwnerMap(projects);
+  const out = new Set();
+  for (const [base, ids] of activeIdsByPath || []) {
+    if (!ids || !ids.some(isLive)) continue;
+    const name = ownerOf.get(base);
+    if (!name) continue;
+    for (const p of rootsOf.get(name) || []) out.add(p);
+  }
+  return out;
+}
+
 function workspaceOf(key) {
   // 会话键格式 <workspace_path>:<task_id>；task_id 有 sess_ 与 session_ 两种
   // 前缀（新版应用为 session_），不能按 ':sess_' 定位分隔符——取最后一个 ':'
@@ -516,16 +575,6 @@ function globalAnyActive(force) {
         const scanPaths = new Set([...projPaths, ...taskSidePaths]);
         const byKind = { task: new Set(), project: new Set() };
         const byKindByPath = new Map(); // base → 活跃 id 数组
-        const rootToProject = new Map(); // root 路径 → 项目名
-        const projectPaths = new Map(); // 项目名 → 全部 root 路径
-        for (const proj of res.projects || []) {
-          const names = [];
-          for (const r of proj.roots || []) {
-            const b = String(r.path || '').replace(/[\\/]+$/, '');
-            if (b) { rootToProject.set(b, proj.name); names.push(b); }
-          }
-          projectPaths.set(proj.name, names);
-        }
         // 各工作区并行查（串行 await 在几十个工作区时要跑数秒）：每区两种尾斜杠
         // 各查一次，走共享缓存（subagent-icon 复用同一份结果）。强制重扫时，
         // 当前亮着图标的工作区不吃缓存——它们正是可能刚结束、要尽快熄灭的
@@ -583,16 +632,9 @@ function globalAnyActive(force) {
           const liveIds = ids.filter(liveSession);
           if (liveIds.length) authActiveByWs.set(base, liveIds);
         }
-        // 活跃的项目路径集合（项目行折叠态判定用）：按 root→项目聚合，
-        // 该项目任一 root 上有活跃任务即记入
-        activeProjectPaths = new Set();
-        for (const [base, ids] of byKindByPath) {
-          if (!projPaths.has(base)) continue;
-          if (ids.some(live)) {
-            const projName = rootToProject.get(base);
-            if (projName) for (const p2 of projectPaths.get(projName) || []) activeProjectPaths.add(p2);
-          }
-        }
+        // 活跃的项目路径集合（项目行折叠态判定用）：路径归属按主根判定，
+        // 共用路径不会把别的项目点亮（见 projectRootOwnerMap）
+        activeProjectPaths = computeActiveProjectPaths(res.projects, byKindByPath, live);
         // 任务侧加一道 DOM 确认：非项目任务行上真有 loader 在转才亮——侧栏
         // 显示的就是真相，syncer 报告的活跃（尤其历史残留工作区）不足为凭。
         // 但“任务”分区折叠后行整体卸载（DOM 检测失效），此时退回只信权威扫描
