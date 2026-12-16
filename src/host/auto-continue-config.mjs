@@ -16,7 +16,7 @@ const LEGACY_DEFAULT_FACTOR = 1.3;
 export const DEFAULT_START_SEC = 30;
 export const DEFAULT_FACTOR = 1.2;
 
-// 1.14.0 的“继续节奏”预设档：每档就是一组「起步等待 + 增长倍数」。预设已经去掉，设置页直接
+// 1.14.0 的“继续节奏”预设档：每档就是一组“起步等待 + 增长倍数”。预设已经去掉，设置页直接
 // 填这两个数；老配置里还存着档位名时，按那一档的数字换算（见 migrateAutoContinueConfig）
 const LEGACY_RHYTHMS = {
   fast: { startSec: 30, factor: 1.5 },
@@ -56,7 +56,7 @@ export function sanitizeAutoContinueConfig(raw) {
   // 切到后台会话前的倒计时秒数（1 到 300，默认 15）
   const switchCountdownSec = optionalInt(raw.switchCountdownSec, 1, 300, 15);
   if (switchCountdownSec !== undefined) out.switchCountdownSec = switchCountdownSec;
-  // 调试用：输入框旁边那个「模拟失败」按钮要不要显示。只在开发模式（devActive）下生效，
+  // 调试用：输入框旁边那个“模拟失败”按钮要不要显示。只在开发模式（devActive）下生效，
   // 普通用户看不到调试 tab，也就关不掉/开不了它
   if (typeof raw.showSimFailButton === 'boolean') out.showSimFailButton = raw.showSimFailButton;
   // 点“取消”之后同一次失败隔多久再处理（分钟，默认 5）

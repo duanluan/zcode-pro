@@ -4484,10 +4484,10 @@ export function startHelper({ port, token, dataRoot, state, agentsFile = default
                 lastTurnOutcome.set(sid, { outcome: 'failed', ts });
               } else if (evName === 'turn.completed' && sid) {
                 // 会话正常跑完一个回合：连续失败次数在调用方据此归零；
-                // 同时把这条失败从「待救」里删掉——不删的话，一个会话只要历史上失败过
-                // 一次，之后跑到天亮都会被当成「还没续上」，既弹假卡片又往已恢复的会话里
+                // 同时把这条失败从“待救”里删掉——不删的话，一个会话只要历史上失败过
+                // 一次，之后跑到天亮都会被当成“还没续上”，既弹假卡片又往已恢复的会话里
                 // 多插一次继续（实测：07:46 失败后 3 毫秒就重开了新回合，11 小时后的扫描
-                // 仍然把它当待救，发出了一次多余的「继续」）
+                // 仍然把它当待救，发出了一次多余的“继续”）
                 turnFailed.delete(sid);
                 lastTurnOutcome.set(sid, { outcome: 'completed', ts });
                 if (!sid.startsWith('sess_subagent_')) turnCompleted.set(sid, ts);
@@ -4686,7 +4686,7 @@ export function startHelper({ port, token, dataRoot, state, agentsFile = default
             projectId: row.project_id ? String(row.project_id) : '',
           } : null), null);
       }
-      // 按会话当前选的供应商挑出「不限次数」的会话：Start Plan（账号型 / builtin 型）与 BigModel
+      // 按会话当前选的供应商挑出“不限次数”的会话：Start Plan（账号型 / builtin 型）与 BigModel
       // 免费档（builtin:bigmodel，apiKey 为空但走登录态）。它们在“模型繁忙”这类瞬时错误上会反复
       // 失败（实测 GLM-5.4/5.3/5.3-Flash 都可能返回 1005 余额不足或 rate_limited），次数上限会让
       // 任务停在半路
