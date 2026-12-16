@@ -38,6 +38,7 @@
 // - rowTimeTs 对 25:00 这类越界时间不校验（new Date 会自然进位到第二天），
 //   属现状，未断言。
 // - 成对括号匹配器不处理模板串插值里的正则字面量（现有源码没有这种写法）。
+import zhDict from '../src/inject/locales/zh.js';
 import { readFileSync } from 'node:fs';
 
 let failed = 0;
@@ -228,6 +229,9 @@ class FakeEl {
     for (let el = this; el; el = el.parentElement) if (selMatches(el, sel)) return el;
     return null;
   }
+  // 程序点击。真实 DOM 的 click() 会派发点击事件、界面跟着变；这里只记次数，
+  // 点了之后界面怎么变由各段测试自己在这个元素上改写 click 来模拟
+  click() { this.clicks = (this.clicks || 0) + 1; }
 }
 
 // 只支持被测代码用到的选择器形态：tag、[attr]、[attr="v"]、[attr^="v"]、
@@ -366,12 +370,14 @@ const acPermanentStatusSrc = extractBinding(acSrc, 'PERMANENT_STATUS', acMask);
 assert(!!acPermanentStatusSrc, '截取 auto-continue.js PERMANENT_STATUS 成功');
 const acIsPermanentStatusSrc = extractBinding(acSrc, 'isPermanentStatus', acMask);
 assert(!!acIsPermanentStatusSrc, '截取 auto-continue.js isPermanentStatus 成功');
+const acNoRetryReasonsSrc = extractBinding(acSrc, 'NO_RETRY_REASONS', acMask);
+assert(!!acNoRetryReasonsSrc, '截取 auto-continue.js NO_RETRY_REASONS 成功');
+const acIsNoRetrySrc = extractBinding(acSrc, 'isNoRetryFailure', acMask);
+assert(!!acIsNoRetrySrc, '截取 auto-continue.js isNoRetryFailure 成功');
 const acDelayForSrc = extractBinding(acSrc, 'delayFor', acMask);
 assert(!!acDelayForSrc, '截取 auto-continue.js delayFor 成功');
 const acRhythmOfSrc = extractBinding(acSrc, 'rhythmOf', acMask);
 assert(!!acRhythmOfSrc, '截取 auto-continue.js rhythmOf 成功');
-const acRhythmsSrc = extractBinding(acSrc, 'RHYTHMS', acMask);
-assert(!!acRhythmsSrc, '截取 auto-continue.js RHYTHMS 成功');
 const recordSrc = extractBinding(ssSrc, 'record', ssMask);
 assert(!!recordSrc, '截取 session-switch.js record 成功');
 const mruLimitSrc = extractBinding(ssSrc, 'MRU_LIMIT', ssMask);
@@ -976,14 +982,14 @@ run('isTurnStreaming', () => {
 
 // 7. 自动继续的永久失败/取消识别：五种语言的报错与官方 data-error-code
 run('auto-continue 错误识别', () => {
-  if (!acDefaultsSrc || !acCompileSrc || !acIsPermanentSrc || !acIsCancelledSrc || !acIsPermanentCodeSrc) return;
+  if (!acDefaultsSrc || !acCompileSrc || !acIsPermanentSrc || !acIsCancelledSrc || !acIsPermanentCodeSrc || !acNoRetryReasonsSrc || !acIsNoRetrySrc) return;
   let f = null;
   try {
     f = new Function(
       acDefaultsSrc + '\n' + acCompileSrc + '\n' + acIsPermanentSrc + '\n'
       + acIsCancelledSrc + '\n' + acPermanentCodesSrc + '\n' + acIsPermanentCodeSrc + '\n'
-      + acPermanentStatusSrc + '\n' + acIsPermanentStatusSrc
-      + '\nreturn { isPermanent, isCancelled, isPermanentCode, isPermanentStatus, DEFAULTS };'
+      + acPermanentStatusSrc + '\n' + acIsPermanentStatusSrc + '\n' + acNoRetryReasonsSrc + '\n' + acIsNoRetrySrc
+      + '\nreturn { isPermanent, isCancelled, isPermanentCode, isPermanentStatus, isNoRetryFailure, DEFAULTS };'
     )();
   } catch (err) {
     assert(false, '装配 auto-continue 错误识别失败: ' + (err && err.message));
@@ -1011,39 +1017,50 @@ run('auto-continue 错误识别', () => {
   assert(f.isPermanentStatus('402'), '字符串形式的状态码也认');
   assert(f.isPermanentStatus(429) === false && f.isPermanentStatus(500) === false && f.isPermanentStatus(0) === false && f.isPermanentStatus(undefined) === false,
     '429 / 5xx / 没带状态码都不判永久');
+  // 429 也不算“重试也不会好的错误码”：它是“太忙，等会儿再来”（7 天里 81 次 429，ZCode 自己判 54 次可重试）
+  assert(f.isPermanentCode('providerBusiness.429') === false && f.isPermanentCode('429') === false, '429 不判为重试也不会好的错误码');
+  // ZCode 自己判了“这次请求不再重试”、而且原因属于再发也不会好的那几种：不自动继续
+  for (const reason of ['auth_failed', 'provider_not_configured', 'invalid_request', 'context_exceeded', 'rate_limited']) {
+    assert(f.isNoRetryFailure({ retryable: false, reason }), 'ZCode 判定不再重试的 ' + reason + '：不自动继续');
+  }
+  assert(!f.isNoRetryFailure({ retryable: true, reason: 'auth_failed' }), 'ZCode 说还能重试的不算');
+  for (const reason of ['cancelled', 'unknown', 'server_error', 'network_error', '']) {
+    assert(!f.isNoRetryFailure({ retryable: false, reason }), '原因 ' + (reason || '(空)') + ' 不在名单里：照常按别的规则判断');
+  }
+  assert(!f.isNoRetryFailure({ reason: 'auth_failed' }) && !f.isNoRetryFailure({}) && !f.isNoRetryFailure(null) && !f.isNoRetryFailure(undefined),
+    '老版本宿主不带这两个字段：不判');
 });
 
 run('auto-continue 继续延迟', () => {
   if (!acDefaultsSrc || !acDelayForSrc || !acRhythmOfSrc) return;
   let f = null;
   try {
-    f = new Function(acRhythmsSrc + '\n' + acDefaultsSrc + '\n' + acRhythmOfSrc + '\n' + acDelayForSrc + '\nreturn { delayFor, rhythmOf, DEFAULTS, RHYTHMS };')();
+    f = new Function(acDefaultsSrc + '\n' + acRhythmOfSrc + '\n' + acDelayForSrc + '\nreturn { delayFor, rhythmOf, DEFAULTS };')();
   } catch (err) {
     assert(false, '装配 auto-continue delayFor 失败: ' + (err && err.message));
     return;
   }
-  const { delayFor, rhythmOf, DEFAULTS, RHYTHMS } = f;
-  // 三档预设的数字（与设置页文案、宿主 helper.mjs 一致）
-  assert(RHYTHMS.fast.startSec === 30 && RHYTHMS.fast.factor === 1.5, '快档 30 秒 ×1.5');
-  assert(RHYTHMS.standard.startSec === 120 && RHYTHMS.standard.factor === 1.5, '标准档 2 分钟 ×1.5');
-  assert(RHYTHMS.safe.startSec === 300 && RHYTHMS.safe.factor === 2, '保守档 5 分钟 ×2');
-  assert(DEFAULTS.rhythm === 'standard' && DEFAULTS.maxConsecutive === 5, '默认标准档、上限 5 次');
-  assert(delayFor(1, DEFAULTS) === 120000, '标准档第一次等 2 分钟');
-  assert(delayFor(2, DEFAULTS) === 180000, '标准档第二次 3 分钟（×1.5）');
-  assert(delayFor(3, DEFAULTS) === 270000, '标准档第三次 4.5 分钟');
-  assert(delayFor(1, { ...DEFAULTS, rhythm: 'fast' }) === 30000, '快档第一次 30 秒');
-  assert(delayFor(1, { ...DEFAULTS, rhythm: 'safe' }) === 300000, '保守档第一次 5 分钟');
-  // 自定义：用自己填的两个数，不被预设覆盖
-  const custom = { ...DEFAULTS, rhythm: 'custom', custom: { startSec: 90, factor: 2 } };
-  assert(delayFor(1, custom) === 90000, '自定义起步 90 秒');
-  assert(delayFor(3, custom) === 360000, '自定义第三次 90×4=360 秒');
-  assert(delayFor(2, { ...custom, custom: { startSec: 90, factor: 1 } }) === 90000, '倍数 1 不递增');
-  assert(delayFor(3, { ...custom, custom: { startSec: 90, factor: 0 } }) === 90000, '倍数小于 1 按 1 处理');
-  assert(delayFor(1, { ...custom, custom: { startSec: 0, factor: 1.3 } }) === 0, '起步 0 秒立即续');
-  // 未知档名回落到标准
-  assert(rhythmOf({ rhythm: 'nope' }).startSec === 120, '未知节奏名回落标准档');
-  // 自定义缺字段时回落到默认数字
-  assert(rhythmOf({ rhythm: 'custom', custom: {} }).startSec === DEFAULTS.custom.startSec, '自定义缺字段用默认起步');
+  const { delayFor, rhythmOf, DEFAULTS } = f;
+  // 设置页只留一个数字（起步等待），倍数固定 1.5（原来的标准档）
+  assert(DEFAULTS.maxConsecutive === 5, '上限默认 5 次');
+  assert(rhythmOf(DEFAULTS).factor === 1.2, '默认倍数 1.2');
+  assert(delayFor(1, DEFAULTS) === 30000, '默认起步 30 秒');
+  assert(delayFor(2, DEFAULTS) === 36000, '第二次 36 秒（×1.2）');
+  assert(delayFor(3, DEFAULTS) === 43200, '第三次 43.2 秒（×1.2²）');
+  // 起步等待取设置里的数
+  assert(delayFor(1, { custom: { startSec: 90 } }) === 90000, '起步 90 秒');
+  assert(delayFor(3, { custom: { startSec: 90 } }) === 129600, '第三次 90×1.2² 秒');
+  assert(delayFor(1, { custom: { startSec: 0 } }) === 0, '起步 0 秒立即续');
+  // 旧的 rhythm 字段（预设名）不再影响结果
+  assert(delayFor(1, { rhythm: 'fast', custom: { startSec: 90 } }) === 90000, '旧的 rhythm 字段不再覆盖起步');
+  assert(rhythmOf({ rhythm: 'safe' }).startSec === 30, '旧预设名不改变起步，回到默认 30 秒');
+  // 倍数可配置：1 表示不递增，超过 10 按 10 算
+  assert(delayFor(3, { custom: { startSec: 100, factor: 2 } }) === 400000, '倍数 2：第三次 400 秒');
+  assert(delayFor(3, { custom: { startSec: 100, factor: 1 } }) === 100000, '倍数 1：不递增');
+  assert(delayFor(3, { custom: { startSec: 100, factor: 99 } }) === 10000000, '倍数超过 10 按 10 算（100×10²=10000 秒）');
+  assert(delayFor(3, { custom: { startSec: 100, factor: 0.2 } }) === 100000, '倍数小于 1 按 1 算');
+  // 缺字段时回落到默认起步
+  assert(rhythmOf({}).startSec === DEFAULTS.custom.startSec, '缺字段用默认起步');
 });
 
 // 回归：turn.failed 的条目必须在 turn.completed 时消失。曾经只增不删，一个会话只要
@@ -1051,537 +1068,23 @@ run('auto-continue 继续延迟', () => {
 // 会话里多插一次继续（2026-12-04 实测：07:46 失败、3 毫秒后重开、11 小时后仍被当待救）
 // 继续决策：把真实的 attemptContinue 抽出来，配上假 DOM / 假 rpc / 假状态，
 // 覆盖「发不发、发几次、什么时候到上限」这几条规则
-run('auto-continue 继续决策', async () => {
-  const src = readSrc('../src/inject/features/auto-continue.js');
-  const mask = makeMask(src);
-  const parts = {};
-  for (const name of ['RHYTHMS', 'HOURLY_LIMIT', 'TRUNCATION_LIMIT', 'DEFAULTS', 'rhythmOf', 'delayFor', 'BUSY_RE', 'isBusy', 'isTrailing', 'brokenTail',
-    'STOP_SEL', 'INPUT_SEL', 'SEND_SEL', 'ROW_SEL', 'fetchState', 'sendContinue', 'refreshRow', 'logEntry', 'dequeueStuck',
-    'inPageCardFor', 'dropInPageCard', 'sendInPage', 'settleInPage', 'fillComposer', 'clickSend', 'attemptContinue', 'cardForRejected']) {
-    parts[name] = extractBinding(src, name, mask);
-  }
-  const missing = Object.keys(parts).filter((k) => !parts[k]);
-  if (missing.length) { assert(false, '截取继续决策相关函数失败: ' + missing.join(',')); return; }
-  const selOf = (name) => /'([^']+)'/.exec(parts[name])[1];
-  const SEL = { stop: selOf('STOP_SEL'), input: selOf('INPUT_SEL'), send: selOf('SEND_SEL'), row: selOf('ROW_SEL') };
 
-  // 假页面（窗口内继续用）：输入框、发送按钮、停止按钮、会话行。写入和点击都记在 env 里，
-  // 点击不会真的发消息。composer：输入框里已有的文字；sendDisabled：发送按钮一直不可点；
-  // failFill：怎么写都写不进去；trailing：横幅还在会话收尾处；tail：收尾之后多出来的那一行
-  const mkPage = (opts = {}) => {
-    const page = { composer: '', sendDisabled: false, stop: false, failFill: false, trailing: true, tail: null, ...opts };
-    const env = { commands: [], clicks: [], events: [], refreshes: [] };
-    const state = { text: page.composer };
-    const input = {
-      focus() {},
-      get textContent() { return state.text; },
-      dispatchEvent(ev) {
-        env.events.push(ev.type);
-        if (ev.type === 'input' && !page.failFill) state.text += ev.data;
-      },
-    };
-    const send = {
-      get disabled() { return page.sendDisabled; },
-      click() { env.clicks.push(state.text); state.text = ''; },
-    };
-    const row = { isConnected: true, dataset: {}, className: 'assistant', innerText: 'x'.repeat(400) + '…' };
-    const other = { isConnected: true, dataset: {}, className: 'user', innerText: '继续' };
-    // 横幅始终在 row 里；trailing 为假时收尾处又多了一行（other），横幅所在的行不再是最后一行
-    const banner = { isConnected: true, dataset: {}, closest: () => row };
-    const document = {
-      querySelector(sel) {
-        if (sel === SEL.stop) return page.stop ? { click() {} } : null;
-        if (sel === SEL.input) return input;
-        if (sel === SEL.send) return send;
-        if (sel.includes('task-item-')) { env.refreshes.push(sel); return null; }
-        return null;
-      },
-      querySelectorAll(sel) {
-        if (sel !== SEL.row) return [];
-        if (page.tail) return [row, other, page.tail];
-        return page.trailing ? [row] : [row, other];
-      },
-      createRange() { return { selectNodeContents() {} }; },
-      execCommand(cmd, ui, text) {
-        env.commands.push(cmd);
-        if (page.failFill) return false;
-        if (cmd === 'delete') state.text = '';
-        if (cmd === 'insertText') state.text += text;
-        return true;
-      },
-    };
-    return {
-      env, page, state, document, banner, row,
-      getSelection: () => ({ removeAllRanges() {}, addRange() {} }),
-      InputEvent: class { constructor(type, init) { this.type = type; Object.assign(this, init || {}); } },
-    };
-  };
-
-  const SID = 'sess_target';
-  // verify：核对结果的替身；sendOk / sendErr：/ac-continue 的应答；inPage：宿主状态里
-  // “只能在窗口里继续”的会话；page：假页面的初始状态；config：继续配置里要改的几项
-  const mkRun = ({ sessions = {}, stamps = [], sendOk = true, verify = 'unknown', sendErr = { ok: false, code: 'x', error: 'boom' }, inPage = [], unlimited = [], page = {}, config = {} } = {}) => {
-    const pg = mkPage(page);
-    let active = SID;
-    const hooks = { shown: [], closed: 0, slept: [], onSleep: null, settled: 0, onSettle: null };
-    const env = { sent: [], logs: [], states: [], sessions, hooks, pg };
-    env.setActive = (sid) => { active = sid; };
-    const body = [
-      'const rejectedSessions = new Set();', 'const inPageAway = new Set();',
-      'let stuckQueue = [];', 'let stuckCard = null;', 'let stuckCardTask = null;', 'let inPageLock = false;',
-      parts.RHYTHMS, parts.HOURLY_LIMIT, parts.TRUNCATION_LIMIT, parts.DEFAULTS, parts.rhythmOf, parts.delayFor,
-      parts.BUSY_RE, parts.isBusy,
-      // 等待换成立即返回，只记下等了多久；onSleep 用来模拟等待期间页面上的变化
-      'async function sleep(ms) { hooks.slept.push(ms); if (hooks.onSleep) await hooks.onSleep(ms); }',
-      // 真实的 waitComposerSettled 读写输入框之前先等它换成当前会话的内容（至少 800 毫秒，单独测）；
-      // 测试里立刻返回，onSettle 用来模拟这段等待里页面上的变化
-      'async function waitComposerSettled() { hooks.settled += 1; if (hooks.onSettle) await hooks.onSettle(); }',
-      parts.fetchState, parts.isTrailing, parts.brokenTail, parts.refreshRow, parts.sendContinue, parts.logEntry,
-      // 真实 verifyContinue 会等 90 秒；测试里换成按参数返回的替身
-      `async function verifyContinue() { return ${JSON.stringify(verify)}; }`,
-      parts.dequeueStuck,
-      // 弹卡用的是真实的 cardForRejected；closeStuckCard / showNextStuckCard 依赖整套卡片界面，
-      // 这里只记调用，并像真实代码那样记下“正在显示的卡片对应队列里的哪一条”（撤卡时要认条目）
-      'function closeStuckCard() { if (stuckCard) { hooks.closed += 1; stuckCard = null; stuckCardTask = null; } }',
-      'function showNextStuckCard() { hooks.shown.push(stuckQueue.length); if (stuckCard || !stuckQueue.length) return; stuckCard = { isOpen: true }; stuckCardTask = stuckQueue[0]; }',
-      parts.inPageCardFor, parts.dropInPageCard, parts.sendInPage, parts.settleInPage, parts.fillComposer, parts.clickSend,
-      parts.cardForRejected, parts.attemptContinue,
-      'return { attemptContinue, isBusy, queue: () => stuckQueue, rejected: () => [...rejectedSessions], rejectedSet: rejectedSessions, away: () => [...inPageAway] };',
-    ].join('\n');
-    const getConfig = async () => ({ enabled: true, rhythm: 'custom', custom: { startSec: 0, factor: 2 }, maxConsecutive: 3, continueText: '继续', ...config });
-    const fns = new Function(
-      'getConfig', 'document', 'rpc', 'errText', 'activeSessionId', 'hooks', 't', 'getSelection', 'InputEvent',
-      'STOP_SEL', 'INPUT_SEL', 'SEND_SEL', 'ROW_SEL',
-      body,
-    )(
-      getConfig,
-      pg.document,
-      // rpc：/ac-state 回状态、/ac-continue 记发送、/ac-log 记日志
-      async (path, opt) => {
-        if (path === '/ac-state' && (!opt || opt.method !== 'POST')) return { ok: true, sessions, stamps, unlimited, inPage };
-        if (path === '/ac-state' && opt.method === 'POST') {
-          env.states.push(opt.body);
-          if (opt.body.op === 'record-send') {
-            const rec = sessions[opt.body.sessionId] || { failures: 0, truncations: 0 };
-            if (opt.body.kind === 'truncation') rec.truncations += 1; else rec.failures += 1;
-            rec.sentFor = opt.body.failedAt || rec.sentFor;
-            sessions[opt.body.sessionId] = rec;
-            if (opt.body.kind !== 'truncation') stamps.push(Date.now());
-          }
-          return { ok: true };
-        }
-        if (path === '/ac-log') { env.logs.push(opt.body.entry); return { ok: true }; }
-        if (path === '/ac-continue') {
-          if (!sendOk) return sendErr;
-          env.sent.push(opt.body);
-          return { ok: true, started: true };
-        }
-        return { ok: false };
-      },
-      (r) => (r && r.error) || '',
-      () => active,
-      hooks,
-      () => ({ acCardPartSep: '；', acInPageReason: 'IN-PAGE-REASON', acInPageSendFailed: 'IN-PAGE-SEND-FAILED' }),
-      pg.getSelection,
-      pg.InputEvent,
-      SEL.stop, SEL.input, SEL.send, SEL.row,
-    );
-    return { ...fns, env, pg };
-  };
-  // 等不阻塞扫描的核对（几个 await）跑完
-  const flush = () => new Promise((r) => setTimeout(r, 0));
-  const el = { isConnected: true, dataset: {} };
-  const failedAt = '2026-01-01T00:00:00Z';
-  // 官方横幅（供应商业务码 3009）和日志里记的失败原因，Start Plan 繁忙时的原样
-  const BUSY = '当前系统繁忙，请更换模型、切换到 Coding Plan 订阅，或稍后再试。';
-  const LOGGED = '模型繁忙，请稍后重试或切换模型。';
-  const inPageCall = (run, extra = {}) => run.attemptContinue({ sessionId: SID, kind: 'banner', failedAt, text: '继续', el: run.pg.banner, bannerText: BUSY, loggedMsg: LOGGED, ...extra });
-
-  // 1) 首次失败：发一次、记一次计数、写一条记录
-  {
-    const { attemptContinue, env } = mkRun({});
-    const r = await attemptContinue({ sessionId: SID, kind: 'banner', failedAt, text: '继续', el });
-    assert(r === 'sent', '首次失败发一次继续（实际 ' + r + '）');
-    assert(env.sent.length === 1 && env.sent[0].sessionId === SID, '继续请求带对会话');
-    assert(env.states.some((b) => b.op === 'record-send' && b.kind === 'failure'), '发送后记 failure 计数');
-    assert(env.logs.length === 1 && /sent/.test(env.logs[0].result), '写了一条 sent 记录');
-    assert(el.dataset.zcodeproAc === '1', '元素标记为已处理');
-  }
-
-  // 2) 同一失败重复扫描：不再发
-  {
-    const { attemptContinue, env } = mkRun({ sessions: { [SID]: { failures: 1, truncations: 0, sentFor: failedAt } }, stamps: [1] });
-    const r = await attemptContinue({ sessionId: SID, kind: 'banner', failedAt, text: '继续', el: { isConnected: true, dataset: {} } });
-    assert(r === 'already-sent', '同一次失败不重复发（实际 ' + r + '）');
-    assert(env.sent.length === 0, '没有新增发送');
-  }
-
-  // 3) 到连续失败上限：不发，只记一条 cap
-  {
-    const el2 = { isConnected: true, dataset: {} };
-    const { attemptContinue, env } = mkRun({ sessions: { [SID]: { failures: 3, truncations: 0 } } });
-    const r = await attemptContinue({ sessionId: SID, kind: 'banner', failedAt: 'other', text: '继续', el: el2 });
-    assert(r === 'cap', '连续失败到 3 次停（实际 ' + r + '）');
-    assert(env.sent.length === 0, '到上限不发送');
-    assert(env.logs.length === 1 && /cap/.test(env.logs[0].result), '记录里写明 cap');
-    assert(el2.dataset.zcodeproAc === 'cap', '元素标记为 cap');
-    // 再扫一轮：不重复写记录（防刷屏）
-    await attemptContinue({ sessionId: SID, kind: 'banner', failedAt: 'other', text: '继续', el: el2 });
-    assert(env.logs.length === 1, 'cap 只记一次，不随扫描刷屏');
-  }
-
-  // 4) 截断续写：独立额度，不受失败次数影响
-  {
-    const { attemptContinue, env } = mkRun({ sessions: { [SID]: { failures: 3, truncations: 0, sentFor: 'x' } } });
-    const r = await attemptContinue({ sessionId: SID, kind: 'truncation', text: '续写', el: { isConnected: true, dataset: {} } });
-    assert(r === 'sent', '失败次数到上限不影响截断续写（实际 ' + r + '）');
-    assert(env.states.some((b) => b.op === 'record-send' && b.kind === 'truncation'), '截断记的是 truncation 计数');
-  }
-
-  // 5) 截断额度 3 次用尽
-  {
-    const { attemptContinue, env } = mkRun({ sessions: { [SID]: { failures: 0, truncations: 3 } } });
-    const r = await attemptContinue({ sessionId: SID, kind: 'truncation', text: '续写', el: { isConnected: true, dataset: {} } });
-    assert(r === 'cap', '截断续写到 3 次停（实际 ' + r + '）');
-    assert(env.sent.length === 0, '截断到上限不发送');
-  }
-
-  // 6) 每小时总量兜底
-  {
-    const stamps = Array.from({ length: 20 }, (_, i) => i);
-    const { attemptContinue, env } = mkRun({ stamps });
-    const r = await attemptContinue({ sessionId: SID, kind: 'banner', failedAt: 'y', text: '继续', el: { isConnected: true, dataset: {} } });
-    assert(r === 'cap', '一小时 20 次后停（实际 ' + r + '）');
-    assert(env.logs.some((l) => /hourly-cap/.test(l.result)), '记录里写明 hourly-cap');
-  }
-
-  // 7) 宿主带错误码拒绝：计入失败，写 error 记录，并当场弹一张写清原因的卡片
-  {
-    const { attemptContinue, env, queue, rejected } = mkRun({ sendOk: false });
-    const el3 = { isConnected: true, dataset: {} };
-    const r = await attemptContinue({ sessionId: SID, kind: 'banner', failedAt, text: '继续', el: el3, bannerText: '模型繁忙', failedAgeSec: 37 });
-    assert(r === 'send-failed', '宿主拒绝返回 send-failed（实际 ' + r + '）');
-    assert(env.sent.length === 0, '拒绝时没有发送');
-    // 行为变更（2026-12-05）：宿主拒绝继续也要计入失败。原来不计数，导致
-    // 账号型供应商这类必然失败的会话被无限重试。上限到了就停，交还用户。
-    assert(env.states.some((b) => b.op === 'record-send'), '宿主拒绝也计入失败（避免无限重试）');
-    assert(env.logs.some((l) => /error:/.test(l.result)), '记录里写明 error');
-    assert(el3.dataset.zcodeproAc === 'fail', '元素标记为 fail');
-    const q = queue();
-    assert(q.length === 1 && q[0].sticky === true && q[0].fullMsg === true && q[0].failedMsg === '模型繁忙；boom' && q[0].ageSec === 37 && q[0].inPage === undefined,
-      '宿主带错误码拒绝：弹一张卡片，写明横幅正文和宿主给的原因，带上失败距今的时间（实际 ' + JSON.stringify(q.map((x) => [x.failedMsg, x.ageSec, x.inPage])) + '）');
-    assert(env.hooks.shown.length === 1, '卡片当场请求显示');
-    assert(rejected().includes(SID), '这个会话记为“不再自动重发”');
-  }
-
-  // 7b) 宿主没带错误码（没起来、请求断了）：不弹“不再重发”的卡，到重发窗口还会再试
-  {
-    const { attemptContinue, env, queue, rejected } = mkRun({ sendOk: false, sendErr: { ok: false, error: '宿主没响应' } });
-    const r = await attemptContinue({ sessionId: SID, kind: 'banner', failedAt, text: '继续', el: { isConnected: true, dataset: {} } });
-    assert(r === 'send-failed' && queue().length === 0 && !rejected().includes(SID), '宿主没带错误码时不弹卡片、不停止重发（实际 queue=' + queue().length + '）');
-  }
-
-  // 7c) 截断继续被拒：只记日志，不弹卡片（用户正看着这个会话的回答）
-  {
-    const { attemptContinue, queue, rejected } = mkRun({ sendOk: false });
-    const r = await attemptContinue({ sessionId: SID, kind: 'truncation', failedAt: '', text: '续写', el: { isConnected: true, dataset: {} } });
-    assert(r === 'send-failed' && queue().length === 0 && !rejected().includes(SID), '截断继续被拒不弹卡片');
-  }
-
-  // 7d) 发出去了但会话没跑回合：补记一次失败，并弹卡片
-  {
-    const { attemptContinue, env, queue, rejected } = mkRun({ verify: 'no-turn' });
-    const r = await attemptContinue({ sessionId: SID, kind: 'banner', failedAt, text: '继续', el: { isConnected: true, dataset: {} }, bannerText: '模型繁忙' });
-    assert(r === 'sent', '宿主回 ok 时按已发送处理（实际 ' + r + '）');
-    await flush(); // 等不阻塞扫描的核对跑完
-    assert(env.states.some((b) => b.op === 'record-send' && b.failedAt === ''), '没跑回合时补记一次失败（计数上涨）');
-    assert(env.logs.some((l) => /no-turn:/.test(l.result)), '记录里写明 no-turn');
-    const q = queue();
-    assert(q.length === 1 && q[0].sticky === true && q[0].failedMsg === '模型繁忙',
-      '没跑回合：弹一张卡片，说明里只放错误原文（标题已经说清没接上，实际 ' + JSON.stringify(q.map((x) => x.failedMsg)) + '）');
-    assert(env.hooks.shown.length === 1 && rejected().includes(SID), '卡片当场请求显示，会话记为“不再自动重发”');
-  }
-
-  // 7e) 发出去之后会话起了新回合（还在跑）：不算失败、不弹卡
-  {
-    const { attemptContinue, env, queue, rejected } = mkRun({ verify: 'started' });
-    await attemptContinue({ sessionId: SID, kind: 'banner', failedAt, text: '继续', el: { isConnected: true, dataset: {} } });
-    await flush();
-    assert(!env.states.some((b) => b.op === 'record-send' && b.failedAt === '') && queue().length === 0 && !rejected().includes(SID),
-      '会话起了新回合：不补记失败、不弹卡片');
-  }
-
-  // 7f) 等待期间另一条路（卡死看门狗）已经继续过并被宿主拒绝：不再发第二次、不弹第二张卡
-  {
-    const { attemptContinue, env, queue, rejected, rejectedSet } = mkRun({ sendOk: false });
-    rejectedSet.add(SID);
-    const r = await attemptContinue({ sessionId: SID, kind: 'banner', failedAt, text: '继续', el: { isConnected: true, dataset: {} }, bannerText: '模型繁忙' });
-    assert(r === 'rejected', '这个会话已被宿主拒绝过：不再发（实际 ' + r + '）');
-    assert(env.sent.length === 0 && env.states.length === 0 && queue().length === 0 && rejected().length === 1,
-      '不发请求、不记计数、不弹第二张卡（实际 sent=' + env.sent.length + ' states=' + env.states.length + ' queue=' + queue().length + '）');
-  }
-
-  // 8) 等待期间回合被重新发起：不发
-  {
-    const { attemptContinue, env } = mkRun({ page: { stop: true } });
-    const r = await attemptContinue({ sessionId: SID, kind: 'banner', failedAt, text: '继续', el: { isConnected: true, dataset: {} } });
-    assert(r === 'turn-running', '等待期间有新回合就不发（实际 ' + r + '）');
-    assert(env.sent.length === 0, '没有发送');
-  }
-
-  // 9) 元素已从 DOM 移除：不发
-  {
-    const { attemptContinue, env } = mkRun({});
-    const r = await attemptContinue({ sessionId: SID, kind: 'banner', failedAt, text: '继续', el: { isConnected: false, dataset: {} } });
-    assert(r === 'stale', '目标行已消失就不发（实际 ' + r + '）');
-    assert(env.sent.length === 0, '没有发送');
-  }
-
-  // 10) Start Plan 会话（只能在窗口里继续）、繁忙：在当前打开的会话里发，不请求无头继续
-  {
-    const run = mkRun({ inPage: [SID] });
-    const r = await inPageCall(run);
-    assert(r === 'sent', '窗口内继续返回 sent（实际 ' + r + '）');
-    assert(run.env.sent.length === 0, '没有请求宿主的无头继续');
-    assert(run.pg.env.commands.join(',') === 'delete,insertText' && run.pg.state.text === '' && run.pg.env.clicks.length === 1 && run.pg.env.clicks[0] === '继续',
-      '输入框先清空再写入“继续”，点发送（实际 commands=' + run.pg.env.commands.join(',') + ' clicks=' + JSON.stringify(run.pg.env.clicks) + '）');
-    assert(run.env.states.some((b) => b.op === 'record-send' && b.kind === 'failure' && b.failedAt === failedAt), '记一次失败计数，带上这次失败的时间');
-    assert(run.env.logs.length === 1 && run.env.logs[0].path === 'in-page' && run.env.logs[0].result === 'sent (第 1 次连投，在会话窗口里发送)',
-      '记录写明在会话窗口里发送（实际 ' + JSON.stringify(run.env.logs.map((l) => [l.path, l.result])) + '）');
-    assert(run.pg.banner.dataset.zcodeproAc === '1', '横幅标记为已处理');
-    assert(run.pg.env.refreshes.length === 0, '窗口内发送后不点侧栏行（界面自己会显示新回合）');
-    assert(run.env.hooks.settled === 1, '读写输入框之前先等它换成当前会话的内容（等了 ' + run.env.hooks.settled + ' 次）');
-  }
-
-  // 11) 繁忙不计次数：连续失败早就过了上限、一小时总额也用完，照样发；每次只等节奏档的起步时间
-  {
-    const stamps = Array.from({ length: 20 }, (_, i) => i);
-    const run = mkRun({ inPage: [SID], stamps, sessions: { [SID]: { failures: 9, truncations: 0 } }, config: { custom: { startSec: 30, factor: 2 } } });
-    const r = await inPageCall(run);
-    assert(r === 'sent' && run.pg.env.clicks.length === 1, 'Start Plan 的“繁忙”失败：连续失败次数和一小时总量都到了上限也照样继续（实际 ' + r + '）');
-    assert(run.env.hooks.slept.join(',') === '30000', '每次只等所选节奏档的起步时间 30 秒（实际 ' + run.env.hooks.slept.join(',') + '）');
-    assert(run.env.states.filter((b) => b.op === 'record-send').length === 1, '照常记一次计数');
-  }
-
-  // 12) 不是繁忙的失败：照常计次数，到了上限就停；没到上限时按连续失败次数退避
-  {
-    const run = mkRun({ inPage: [SID], sessions: { [SID]: { failures: 3, truncations: 0 } } });
-    const r = await inPageCall(run, { bannerText: '出错了', loggedMsg: '网络错误' });
-    assert(r === 'cap' && run.pg.env.clicks.length === 0 && run.env.sent.length === 0, '不是繁忙的失败：连续失败到上限就停（实际 ' + r + '）');
-    assert(run.env.logs.length === 1 && run.env.logs[0].path === 'in-page' && /cap: 已有 3 次连续失败/.test(run.env.logs[0].result), '记录写明到上限（实际 ' + JSON.stringify(run.env.logs.map((l) => [l.path, l.result])) + '）');
-  }
-  {
-    const run = mkRun({ inPage: [SID], sessions: { [SID]: { failures: 1, truncations: 0 } }, config: { custom: { startSec: 30, factor: 2 } } });
-    const r = await inPageCall(run, { bannerText: '出错了', loggedMsg: '网络错误' });
-    assert(r === 'sent' && run.pg.env.clicks.length === 1, '不是繁忙的失败：没到上限时照常在窗口里继续（实际 ' + r + '）');
-    assert(run.env.hooks.slept.join(',') === '60000', '等待时间按连续失败次数退避：第 2 次 = 起步 30 秒 × 2（实际 ' + run.env.hooks.slept.join(',') + '）');
-  }
-  {
-    const stamps = Array.from({ length: 20 }, (_, i) => i);
-    const run = mkRun({ inPage: [SID], stamps });
-    const r = await inPageCall(run, { bannerText: '出错了', loggedMsg: '网络错误' });
-    assert(r === 'cap' && run.pg.env.clicks.length === 0 && /hourly-cap/.test(run.env.logs[0].result), '不是繁忙的失败：一小时总量到了上限也停');
-  }
-
-  // 13) 这个会话第一次失败（宿主状态里还没有它）：失败清单带来的 inPage 标志让它走窗口内
-  {
-    const run = mkRun({});
-    const r = await inPageCall(run, { inPageHint: true });
-    assert(r === 'sent' && run.pg.env.clicks.length === 1 && run.env.sent.length === 0, '失败清单带 inPage 标志：走窗口内发送（实际 ' + r + '）');
-  }
-
-  // 14) 宿主状态和失败清单都没带标志：/ac-continue 回绝并说明只能在窗口里继续，当场改在窗口里发
-  {
-    const run = mkRun({ sendOk: false, sendErr: { ok: false, code: 'ac-provider-unsupported', error: '这个会话用的是 Start Plan，另起的继续进程里没有它的登录信息，只能在这个会话的窗口里发送“继续”。', inPage: true } });
-    const r = await inPageCall(run);
-    assert(r === 'sent' && run.pg.env.clicks.length === 1, '宿主拒绝无头继续并带 inPage：当场改在窗口里发（实际 ' + r + '）');
-    assert(run.env.states.filter((b) => b.op === 'record-send').length === 1, '只记一次计数');
-    assert(run.env.logs.length === 1 && run.env.logs[0].path === 'in-page' && /sent/.test(run.env.logs[0].result), '不记宿主拒绝，记录写的是窗口内发送');
-    assert(run.queue().length === 0 && !run.rejected().includes(SID), '不弹卡片、不记为“不再自动重发”');
-  }
-
-  // 15) 输入框里有用户的草稿：不发送、不计数、不弹卡（soft，后面的扫描接着看）
-  {
-    const run = mkRun({ inPage: [SID], page: { composer: '我写到一半的话' } });
-    const r = await inPageCall(run);
-    assert(r === 'soft' && run.pg.env.clicks.length === 0 && run.pg.state.text === '我写到一半的话', '输入框里有用户的草稿：不发送，草稿原样留着（实际 ' + r + '）');
-    assert(run.env.states.length === 0 && run.queue().length === 0 && run.env.logs.length === 0 && !run.rejected().includes(SID), '不计数、不弹卡、不写记录');
-    assert(run.pg.banner.dataset.zcodeproAc === undefined, '横幅不做标记');
-  }
-
-  // 16) 输入框里留下的正好是同一句“继续”（上次写进去了但没点成发送）：不再写一遍，直接点发送
-  {
-    const run = mkRun({ inPage: [SID], page: { composer: '继续' } });
-    const r = await inPageCall(run);
-    assert(r === 'sent' && run.pg.env.commands.length === 0 && run.pg.env.clicks.length === 1, '输入框里已经是这句“继续”：不再写一遍，直接点发送（实际 ' + r + '）');
-    assert(run.pg.state.text === '', '点发送后输入框清空');
-  }
-
-  // 17) 发送按钮一直不可点：记一次失败，弹卡片（卡片上的“继续”走窗口内发送），会话记为不再自动重发
-  {
-    const run = mkRun({ inPage: [SID], page: { sendDisabled: true } });
-    const r = await inPageCall(run, { failedAgeSec: 37 });
-    assert(r === 'send-failed' && run.pg.env.clicks.length === 0 && run.pg.state.text === '继续', '发送按钮不可点：文本已写入但没发出去（实际 ' + r + '）');
-    assert(run.env.states.some((b) => b.op === 'record-send' && b.failedAt === failedAt), '记一次失败');
-    assert(run.env.logs.some((l) => l.path === 'in-page' && l.result === 'error: 窗口内发送没成功（send-failed）'), '记录写明没发成的原因');
-    const q = run.queue();
-    assert(q.length === 1 && q[0].sticky === true && q[0].inPage === true && q[0].fullMsg === true && q[0].failedMsg === BUSY + '；IN-PAGE-SEND-FAILED' && q[0].ageSec === 37,
-      '弹一张带窗口内标志的卡片，写明怎么手动继续（实际 ' + JSON.stringify(q.map((x) => [x.failedMsg, x.inPage, x.ageSec])) + '）');
-    assert(run.rejected().includes(SID) && run.env.hooks.shown.length === 1, '会话记为不再自动重发，卡片当场请求显示');
-    assert(run.pg.banner.dataset.zcodeproAc === 'fail', '横幅标记为 fail');
-  }
-
-  // 18) 输入框写不进去：同样记一次失败、弹卡片
-  {
-    const run = mkRun({ inPage: [SID], page: { failFill: true } });
-    const r = await inPageCall(run);
-    assert(r === 'send-failed' && run.pg.env.clicks.length === 0 && run.pg.state.text === '', '输入框写不进去：没有发送（实际 ' + r + '）');
-    assert(run.pg.env.commands.join(',') === 'delete,insertText' && run.pg.env.events.join(',') === 'beforeinput,input', 'execCommand 和事件派发两种写法都试过了');
-    assert(run.env.states.filter((b) => b.op === 'record-send').length === 1, '记一次失败');
-    const q = run.queue();
-    assert(q.length === 1 && q[0].inPage === true && q[0].failedMsg === BUSY + '；IN-PAGE-SEND-FAILED', '弹一张带窗口内标志的卡片（实际 ' + JSON.stringify(q.map((x) => x.failedMsg)) + '）');
-  }
-
-  // 19) 等待期间用户切走了（会话不在窗口里）：不发送、不计数，弹“只能在窗口里继续”的卡片
-  {
-    const run = mkRun({ inPage: [SID] });
-    run.env.hooks.onSleep = async () => { run.env.setActive('sess_other'); };
-    const r = await inPageCall(run);
-    assert(r === 'not-active' && run.pg.env.clicks.length === 0 && run.pg.env.commands.length === 0, '会话已不在窗口里：不发送（实际 ' + r + '）');
-    assert(run.env.states.length === 0, '不算失败、不计数');
-    assert(run.env.logs.length === 1 && run.env.logs[0].path === 'in-page' && run.env.logs[0].result === 'skip: 会话已不在窗口里，没有发送', '记录写明跳过的原因');
-    const q = run.queue();
-    assert(q.length === 1 && q[0].sticky === true && q[0].inPage === true && q[0].failedMsg === BUSY + '；IN-PAGE-REASON', '弹一张带窗口内标志的卡片（实际 ' + JSON.stringify(q.map((x) => x.failedMsg)) + '）');
-    assert(run.rejected().includes(SID) && run.away().includes(SID), '会话记为不再自动重发，并记下卡片是因为“不在窗口里”弹的');
-    assert(run.pg.banner.dataset.zcodeproAc === undefined, '软结果：横幅不做标记（由调用方决定）');
-  }
-
-  // 19b) 等输入框换过来的这一不到一秒里用户切走了：同样不发送、不计数，弹“只能在窗口里继续”的卡片
-  {
-    const run = mkRun({ inPage: [SID] });
-    run.env.hooks.onSettle = async () => { run.env.setActive('sess_other'); };
-    const r = await inPageCall(run);
-    assert(r === 'not-active' && run.pg.env.clicks.length === 0 && run.pg.env.commands.length === 0, '等输入框换过来的时候用户切走了：不发送（实际 ' + r + '）');
-    assert(run.env.states.length === 0 && run.env.logs.length === 1 && run.env.logs[0].result === 'skip: 会话已不在窗口里，没有发送', '不算失败、不计数，记录写明跳过的原因');
-    const q = run.queue();
-    assert(q.length === 1 && q[0].sticky === true && q[0].inPage === true && run.away().includes(SID), '弹一张带窗口内标志的卡片，记下是因为“不在窗口里”弹的');
-  }
-
-  // 20) 等待期间用户自己已经在会话里发了消息（横幅不再是最后一行）：这次作废
-  {
-    const run = mkRun({ inPage: [SID] });
-    run.env.hooks.onSleep = async () => { run.pg.page.trailing = false; };
-    const r = await inPageCall(run);
-    assert(r === 'stale' && run.pg.env.clicks.length === 0 && run.env.states.length === 0 && run.env.logs.length === 0, '横幅不再是会话收尾处：不发、不计数、不写记录（实际 ' + r + '）');
-  }
-
-  // 21) 等待期间卡死看门狗那条路已经把这次失败后继续出去了：不再发第二遍
-  {
-    const run = mkRun({ inPage: [SID] });
-    run.env.hooks.onSleep = async () => { run.env.sessions[SID] = { failures: 1, truncations: 0, sentFor: failedAt }; };
-    const r = await inPageCall(run);
-    assert(r === 'already-sent' && run.pg.env.clicks.length === 0 && run.env.states.length === 0, '这次失败已经发过：不再发第二遍（实际 ' + r + '）');
-  }
-
-  // 22) 窗口内发送后 90 秒没看到回合：补记一次失败，弹卡片
-  {
-    const run = mkRun({ inPage: [SID], verify: 'no-turn' });
-    const r = await inPageCall(run);
-    await flush();
-    assert(r === 'sent', '点成发送先按已发送处理（实际 ' + r + '）');
-    assert(run.env.states.filter((b) => b.op === 'record-send').map((b) => b.failedAt).join('|') === failedAt + '|', '发出后记一次（带失败时间），没看到回合再补记一次（不带）');
-    assert(run.env.logs.some((l) => l.path === 'in-page' && /^no-turn:/.test(l.result)), '记录写明没看到回合');
-    const q = run.queue();
-    assert(q.length === 1 && q[0].inPage === true && q[0].failedMsg === BUSY && run.rejected().includes(SID), '弹一张带窗口内标志的卡片，说明里只放错误原文，会话记为不再自动重发');
-  }
-
-  // 23) 截断续写：Start Plan 会话同样在窗口里发，额度照旧
-  {
-    const run = mkRun({ inPage: [SID] });
-    const r = await run.attemptContinue({ sessionId: SID, kind: 'truncation', failedAt: '', text: '请把剩下的写完', el: run.pg.row });
-    assert(r === 'sent' && run.pg.env.clicks.length === 1 && run.pg.env.clicks[0] === '请把剩下的写完' && run.env.sent.length === 0, '截断续写在窗口里发（实际 ' + r + '）');
-    assert(run.env.states.some((b) => b.op === 'record-send' && b.kind === 'truncation'), '截断记的是 truncation 计数');
-    assert(run.env.logs.length === 1 && run.env.logs[0].path === 'in-page' && run.env.logs[0].result === 'sent (截断续写，在会话窗口里发送)', '记录写明窗口内发送');
-    assert(run.pg.row.dataset.zcodeproAc === '1', '那一行标记为已处理');
-  }
-  {
-    const run = mkRun({ inPage: [SID], sessions: { [SID]: { failures: 0, truncations: 3 } } });
-    const r = await run.attemptContinue({ sessionId: SID, kind: 'truncation', failedAt: '', text: '请把剩下的写完', el: run.pg.row });
-    assert(r === 'cap' && run.pg.env.clicks.length === 0, '窗口内继续的截断额度一样是 3 次（实际 ' + r + '）');
-  }
-  // 等待期间会话里有了新内容，原来那一行不再是收尾：这次作废
-  {
-    const run = mkRun({ inPage: [SID] });
-    run.env.hooks.onSleep = async () => { run.pg.page.tail = { isConnected: true, dataset: {}, className: 'assistant', innerText: 'y'.repeat(500) }; };
-    const r = await run.attemptContinue({ sessionId: SID, kind: 'truncation', failedAt: '', text: '请把剩下的写完', el: run.pg.row });
-    assert(r === 'stale' && run.pg.env.clicks.length === 0 && run.env.states.length === 0, '收尾那一行变了：不往输入框里写（实际 ' + r + '）');
-  }
-
-  // 24) 之前因为“会话不在窗口里”弹过卡片：用户切到这个会话后，横幅那条路接着在窗口里发，
-  // 发成功后卡片撤掉、“不再自动重发”解除
-  {
-    const run = mkRun({ inPage: [SID] });
-    run.env.setActive('sess_other');
-    const r1 = await inPageCall(run);
-    assert(r1 === 'not-active' && run.queue().length === 1 && run.rejected().includes(SID) && run.away().includes(SID) && run.env.hooks.shown.length === 1, '会话不在窗口里时先弹卡片');
-    run.env.setActive(SID);
-    const r2 = await inPageCall(run);
-    assert(r2 === 'sent' && run.pg.env.clicks.length === 1, '用户切到这个会话后：接着在窗口里发（实际 ' + r2 + '）');
-    assert(run.queue().length === 0 && run.env.hooks.closed === 1 && !run.rejected().includes(SID) && !run.away().includes(SID), '发送成功后卡片撤掉、限制解除（实际 queue=' + run.queue().length + ' closed=' + run.env.hooks.closed + '）');
-  }
-  // 对照：不能在窗口里继续的会话被宿主拒绝过，就不一样——卡片还在时不再发（7f 已测）
-  {
-    const run = mkRun({ sendOk: false });
-    run.rejectedSet.add(SID);
-    const r = await inPageCall(run);
-    assert(r === 'rejected' && run.pg.env.clicks.length === 0 && run.queue().length === 0, '无头继续的会话被拒绝过：仍然不再发（实际 ' + r + '）');
-  }
-
-  // 25) “繁忙”的判定：官方横幅的十种界面语言（供应商业务码 3009）和日志里记的原因都算；
-  // 普通的网络错误、余额不足不算（后者属于永久性错误，更早就被跳过了）
-  {
-    const { isBusy } = mkRun({});
-    const busyBanners = [
-      '当前系统繁忙，请更换模型、切换到 Coding Plan 订阅，或稍后再试。',
-      'The system is busy. Please switch models, switch to a Coding Plan subscription, or try again later.',
-      'El sistema está ocupado. Cambia de modelo, cambia a una suscripción Coding Plan o inténtalo de nuevo más tarde.',
-      'O sistema está ocupado. Mude de modelo, mude para uma assinatura do Coding Plan ou tente novamente mais tarde.',
-      'Sistem meşgul. Lütfen başka bir modele veya Coding Plan aboneliğine geçin ya da daha sonra tekrar deneyin.',
-      'Sistem sedang sibuk. Ganti model, beralih ke langganan Coding Plan, atau coba lagi nanti.',
-      'システムが混雑しています。モデルを切り替えるか、Coding Plan サブスクリプションに切り替えるか、しばらくしてからもう一度お試しください。',
-      '시스템이 혼잡합니다. 모델을 전환하거나, Coding Plan 구독으로 전환하거나, 잠시 후 다시 시도하세요.',
-      'Система занята. Смените модель, перейдите на подписку Coding Plan или повторите попытку позже.',
-      'सिस्टम व्यस्त है। मॉडल बदलें, Coding Plan सब्सक्रिप्शन चुनें या थोड़ी देर बाद फिर कोशिश करें।',
-    ];
-    const notBusy = busyBanners.filter((s) => !isBusy(s));
-    assert(notBusy.length === 0, '官方横幅的十种界面语言都判为繁忙（漏了 ' + notBusy.length + ' 种：' + JSON.stringify(notBusy.map((s) => s.slice(0, 24))) + '）');
-    for (const s of [LOGGED, 'An error occurred: rate limit exceeded', 'Upstream returned 429', 'HTTP 429 Too Many Requests', 'The server is overloaded, please try again later.']) {
-      assert(isBusy(s), '日志原因判为繁忙：' + s);
-    }
-    for (const s of ['网络错误', 'ECONNRESET', 'Insufficient balance', '模型不存在', '', undefined]) {
-      assert(!isBusy(s), '这些不算繁忙：' + s);
-    }
-    // 横幅正文是通用文案时，日志里的原因也参与判定；两处都不像繁忙才算普通失败
-    assert(isBusy('出错了', LOGGED) === true && isBusy('出错了', '网络错误') === false, '横幅正文和日志原因合起来判');
-  }
-});
-
-// 横幅扫描（tick，2 秒一轮）：每张横幅向宿主要一次失败清单，取失败时间、日志里的失败
-// 原因和“只能在窗口里继续”的标志（Start Plan 会话第一次失败时宿主状态里还没有它，
-// 只能从清单上拿）。窗口内发送没发成、后面的扫描接着处理同一张横幅时，这些信息要还在
+// 横幅扫描（tick，2 秒一轮）：每张横幅向宿主要一次失败清单，取失败时间和日志里的失败原因。
+// 窗口内发送没发成、后面的扫描接着处理同一张横幅时，这些信息要还在
 run('auto-continue 横幅扫描：失败清单的信息一张横幅只查一次', async () => {
   const src = readSrc('../src/inject/features/auto-continue.js');
   const mask = makeMask(src);
   const parts = {};
-  for (const name of ['BANNER_SEL', 'STOP_SEL', 'INPUT_SEL', 'PERMANENT_CODES', 'PERMANENT_STATUS', 'DEFAULTS', 'compile', 'isPermanent', 'isCancelled', 'isPermanentCode', 'isPermanentStatus', 'permanentShown', 'permanentNotedAt', 'notePermanentHandled', 'isPermanentHandled', 'ackedFailures', 'ackKey', 'trailingBanner', 'fetchState', 'logEntry', 'bannerInfo', 'draftNoted', 'tick']) {
+  for (const name of ['BANNER_SEL', 'STOP_SEL', 'INPUT_SEL', 'PERMANENT_CODES', 'PERMANENT_STATUS', 'DEFAULTS', 'compile', 'isPermanent', 'isCancelled', 'isPermanentCode', 'isPermanentStatus', 'permanentShown', 'permanentNotedAt', 'notePermanentHandled',
+    'NO_RETRY_REASONS', 'isNoRetryFailure', 'ourStops', 'stoppedByUs', 'settleBanner', 'isPermanentHandled', 'ackedFailures', 'ackKey', 'trailingBanner', 'fetchState', 'logEntry', 'bannerInfo', 'unsupportedNoted', 'tick']) {
     parts[name] = extractBinding(src, name, mask);
   }
   const missing = Object.keys(parts).filter((k) => !parts[k]);
   if (missing.length) { assert(false, '截取横幅扫描相关函数失败: ' + missing.join(',')); return; }
 
   // stuckOk：宿主的失败清单拿不拿得到；results：继续决策每次的返回（只用一个时每次都返回它）；
-  // stateInPage：宿主状态里“只能在窗口里继续”的会话清单；stateOk：宿主状态拿不拿得到
-  const mk = ({ failed = null, stuckOk = true, results = [], stateInPage = [], stateOk = true } = {}) => {
+  // stateOk：宿主状态拿不拿得到
+  const mk = ({ failed = null, stuckOk = true, results = [], stateOk = true } = {}) => {
     const env = { stuckCalls: 0, stateCalls: 0, attempts: [], logs: [] };
     const banners = [];
     const rows = [{}, {}];
@@ -1597,17 +1100,18 @@ run('auto-continue 横幅扫描：失败清单的信息一张横幅只查一次'
       },
     };
     const fns = new Function(
-      'document', 'rpc', 'activeSessionId', 'continueTextFor', 'attemptContinue',
+      'document', 'rpc', 'activeSessionId', 'continueTextFor', 'attemptContinue', 'errText',
       ['let inflight = false;', 'const rescueUntil = 0;',
         parts.BANNER_SEL, parts.STOP_SEL, parts.INPUT_SEL, parts.PERMANENT_CODES, parts.PERMANENT_STATUS, parts.DEFAULTS,
         parts.compile, parts.isPermanent, parts.isCancelled, parts.isPermanentCode, parts.isPermanentStatus,
+        parts.NO_RETRY_REASONS, parts.isNoRetryFailure, parts.ourStops, parts.stoppedByUs, parts.settleBanner,
         // 永久性错误“已经报过”的记录：横幅判掉时写，看门狗据此不再弹重复的卡
         parts.permanentShown, parts.permanentNotedAt, parts.notePermanentHandled, parts.isPermanentHandled,
         parts.ackedFailures, parts.ackKey,
         // 配置：只用到开关和永久性错误关键词（代码里的默认表）
         'async function getConfig() { return { enabled: true, permanentPatterns: DEFAULTS.permanentPatterns }; }',
-        parts.trailingBanner, parts.fetchState, parts.logEntry, parts.bannerInfo, parts.draftNoted, parts.tick,
-        'return { tick, busy: () => inflight };'].join('\n'),
+        parts.trailingBanner, parts.fetchState, parts.logEntry, parts.bannerInfo, parts.unsupportedNoted, parts.tick,
+        'return { tick, busy: () => inflight, ourStops };'].join('\n'),
     )(
       document,
       async (path, opt) => {
@@ -1617,15 +1121,16 @@ run('auto-continue 横幅扫描：失败清单的信息一张横幅只查一次'
         }
         if (path === '/ac-state') {
           env.stateCalls += 1;
-          return stateOk ? { ok: true, sessions: {}, stamps: [], unlimited: [], inPage: stateInPage } : null;
+          return stateOk ? { ok: true, sessions: {}, unlimited: [] } : null;
         }
         if (path === '/ac-log') { env.logs.push(opt.body.entry); return { ok: true }; }
         return { ok: false };
       },
       () => 'sess_target',
       () => '继续',
-      // 继续决策的替身：只记下每次调用带过来的参数
-      async (args) => { env.attempts.push({ ...args }); return results.length > 1 ? results.shift() : results[0]; },
+      // 继续决策的替身：只记下每次调用带过来的参数。结果写成一个 Error 就让替身抛出它
+      async (args) => { env.attempts.push({ ...args }); const r = results.length > 1 ? results.shift() : results[0]; if (r instanceof Error) throw r; return r; },
+      (e) => String((e && e.message) || e),
     );
     env.addBanner = (text, code = '') => {
       const b = { isConnected: true, dataset: {}, innerText: text, getAttribute: () => code, closest: () => rows[1] };
@@ -1636,33 +1141,34 @@ run('auto-continue 横幅扫描：失败清单的信息一张横幅只查一次'
   };
   const SID = 'sess_target';
   const BUSY = '当前系统繁忙，请更换模型、切换到 Coding Plan 订阅，或稍后再试。';
-  // 宿主失败清单里的那一条（/ac-stuck 的 failed 条目，带 inPage 标志）
-  const F = { sessionId: SID, failedAt: '2026-12-05T07:07:46.382Z', message: '模型繁忙，请稍后重试或切换模型。', ageSec: 12, quietSec: 12, inPage: true };
+  // 宿主失败清单里的那一条（/ac-stuck 的 failed 条目）
+  const F = { sessionId: SID, failedAt: '2026-12-05T07:07:46.382Z', message: '模型繁忙，请稍后重试或切换模型。', ageSec: 12, quietSec: 12 };
 
-  // 1) 失败清单带着窗口内标志：交给继续决策时标志、失败时间、日志原因、失败距今的时间都带过去
+  // 1) 失败清单拿得到：交给继续决策时失败时间、日志原因、失败距今的时间都带过去。
+  //    不再带“只能在窗口里继续”的标志：2026-12-14 起所有会话都在会话窗口里发，这个标志没有了
   let h = mk({ failed: F, results: ['sent'] });
   let b = h.env.addBanner(BUSY, 'providerBusiness.3009');
   await h.fns.tick();
   const a = h.env.attempts[0];
-  assert(h.env.attempts.length === 1 && a.inPageHint === true && a.failedAt === F.failedAt && a.loggedMsg === F.message && a.failedAgeSec === 12
+  assert(h.env.attempts.length === 1 && !('inPageHint' in a) && a.failedAt === F.failedAt && a.loggedMsg === F.message && a.failedAgeSec === 12
     && a.bannerText === BUSY && a.kind === 'banner' && a.text === '继续' && a.sessionId === SID,
-    '失败清单的标志、失败时间、日志原因原样交给继续决策（实际 ' + JSON.stringify(h.env.attempts.map((x) => [x.inPageHint, x.failedAt, x.loggedMsg, x.failedAgeSec])) + '）');
+    '失败时间、日志原因原样交给继续决策，不带“只能在窗口里继续”的标志（实际 ' + JSON.stringify(h.env.attempts.map((x) => [x.failedAt, x.loggedMsg, x.failedAgeSec])) + '）');
   assert(h.env.stuckCalls === 1 && b.dataset.zcodeproAc === 'pending' && !h.fns.busy(), '查了一次失败清单；扫描只打“处理中”标记，发没发成由继续决策自己标记（实际 ' + b.dataset.zcodeproAc + '）');
   // 继续决策发成功后会把横幅标成已处理：之后的扫描不再碰它
   b.dataset.zcodeproAc = '1';
   await h.fns.tick();
   assert(h.env.attempts.length === 1, '横幅标成已处理之后不再进继续决策');
 
-  // 2) 失败清单没拿到（宿主没响应）：这次照常继续、不带标志，并且不缓存，下一轮再查
+  // 2) 失败清单没拿到（宿主没响应）：这次照常继续、不带失败时间，并且不缓存，下一轮再查
   h = mk({ stuckOk: false, results: ['sent'] });
   const b2 = h.env.addBanner(BUSY, 'providerBusiness.3009');
   await h.fns.tick();
-  assert(h.env.attempts.length === 1 && h.env.attempts[0].inPageHint === false && h.env.attempts[0].failedAt === '' && h.env.attempts[0].loggedMsg === '',
-    '失败清单拿不到时照常继续、不带标志');
+  assert(h.env.attempts.length === 1 && !('inPageHint' in h.env.attempts[0]) && h.env.attempts[0].failedAt === '' && h.env.attempts[0].loggedMsg === '',
+    '失败清单拿不到时照常继续、不带失败时间');
   // 继续决策发成功后会把横幅标成已处理；这里撤掉标记，模拟下一轮又遇到一张没处理完的横幅
   delete b2.dataset.zcodeproAc;
   await h.fns.tick();
-  assert(h.env.attempts.length === 2 && h.env.stuckCalls === 2 && h.env.attempts.every((x) => x.inPageHint === false && x.failedAt === ''),
+  assert(h.env.attempts.length === 2 && h.env.stuckCalls === 2 && h.env.attempts.every((x) => !('inPageHint' in x) && x.failedAt === ''),
     '失败清单拿不到时不缓存，下一轮再查一次（实际 attempts=' + h.env.attempts.length + ' stuckCalls=' + h.env.stuckCalls + '）');
 
   // 3) 窗口内发送没发成（有回合在跑、用户在写草稿）：横幅不做标记，下一轮接着处理；
@@ -1675,16 +1181,25 @@ run('auto-continue 横幅扫描：失败清单的信息一张横幅只查一次'
   await h.fns.tick();
   assert(h.env.stuckCalls === 1, '同一张横幅只向宿主查一次失败清单（实际 ' + h.env.stuckCalls + ' 次）');
   const last = h.env.attempts[h.env.attempts.length - 1];
-  assert(h.env.attempts.length === 3 && last.inPageHint === true && last.failedAt === F.failedAt && last.loggedMsg === F.message && last.failedAgeSec === 12,
-    '第三轮处理同一张横幅：窗口内标志、失败时间、日志原因、失败距今的时间都还在（实际 ' + JSON.stringify([last.inPageHint, last.failedAt, last.loggedMsg, last.failedAgeSec]) + '）');
+  assert(h.env.attempts.length === 3 && !('inPageHint' in last) && last.failedAt === F.failedAt && last.loggedMsg === F.message && last.failedAgeSec === 12,
+    '第三轮处理同一张横幅：失败时间、日志原因、失败距今的时间都还在（实际 ' + JSON.stringify([last.failedAt, last.loggedMsg, last.failedAgeSec]) + '）');
 
-  // 4) 跳过的几种结果：用户切走了、横幅不再是收尾、另一条路已经处理过、回合在跑
-  for (const res of ['not-active', 'stale', 'rejected', 'turn-running']) {
+  // 4) 跳过的几种结果：横幅不再是收尾、另一条路已经处理过、回合在跑、同一次失败已经发过、自动继续关着
+  for (const res of ['stale', 'rejected', 'turn-running', 'already-sent', 'disabled']) {
     h = mk({ results: [res] });
     const b4 = h.env.addBanner(BUSY, 'providerBusiness.3009');
     await h.fns.tick();
     assert(b4.dataset.zcodeproAc === 'skip', '结果 ' + res + '：横幅标记为跳过（实际 ' + b4.dataset.zcodeproAc + '）');
   }
+  // 等待期间用户切走了（not-active）：没有发送，也不弹卡。横幅不做标记，用户切回来后接着处理；
+  // 一直不回来，由卡死看门狗按“不在窗口里的会话”处理
+  h = mk({ results: ['not-active'] });
+  const bAway = h.env.addBanner(BUSY, 'providerBusiness.3009');
+  await h.fns.tick();
+  assert(bAway.dataset.zcodeproAc === undefined, '等待期间用户切走了：横幅不做标记，切回来后接着处理（实际 ' + bAway.dataset.zcodeproAc + '）');
+  assert(!/inPageAway\.add\(sessionId\)/.test(extractBinding(src, 'settleInPage', mask)), '用户切走时不再记成“会话不在窗口里”、不再由这里弹卡');
+  await h.fns.tick();
+  assert(h.env.attempts.length === 2, '切回来之后再处理一次');
   // 发送没成功（输入框写不进去）：横幅的标记由继续决策写，扫描这里不动
   h = mk({ results: ['send-failed'] });
   const b5 = h.env.addBanner(BUSY, 'providerBusiness.3009');
@@ -1701,141 +1216,116 @@ run('auto-continue 横幅扫描：失败清单的信息一张横幅只查一次'
   await h.fns.tick();
   assert(b7.dataset.zcodeproAc === 'skip' && h.env.attempts.length === 0 && h.env.stuckCalls === 1, '日志里是永久性错误（余额不足）：跳过');
 
-  // 6) 输入框里有草稿：不进继续决策，写一条跳过的记录
+  // 6) 会话错误就在当前会话、输入框里有草稿：扫描这里不拦（2026-12-13 改），交给继续决策——它在
+  //    当前会话里弹倒计时卡，不取消就发“继续”、发完把草稿放回。决策没发成（用户点了取消、还在
+  //    冷却窗口里、草稿里有摘得走放不回的内容）：横幅不做标记，后面的扫描接着处理
   h = mk({ failed: F, results: ['sent'] });
   h.env.composer = '写到一半';
-  h.env.addBanner(BUSY, 'providerBusiness.3009');
+  const b8 = h.env.addBanner(BUSY, 'providerBusiness.3009');
   await h.fns.tick();
-  assert(h.env.attempts.length === 0 && h.env.logs.some((l) => /skip: 输入框里有草稿/.test(l.result)), '输入框里有草稿：不打扰，记一条跳过（实际 attempts=' + h.env.attempts.length + ' logs=' + JSON.stringify(h.env.logs.map((l) => l.result)) + '）');
-  // 这条记录标的是会话继续时会走的那条路：失败清单带着窗口内标志（Start Plan）的会话标“窗口内”
-  const draftRec = h.env.logs.find((l) => /skip: 输入框里有草稿/.test(l.result));
-  assert(draftRec && draftRec.path === 'in-page' && draftRec.kind === 'failure' && draftRec.sessionId === SID,
-    'Start Plan 会话的草稿跳过记录标“窗口内”（实际 ' + JSON.stringify(draftRec) + '）');
-  assert(h.env.stateCalls === 0, '失败清单已经带着窗口内标志：不用再问宿主状态（实际问了 ' + h.env.stateCalls + ' 次）');
-  // 同一张横幅每 2 秒扫一次：草稿一直在，记录只写一条（记录只留最近 200 条，设置页分页显示）
-  await h.fns.tick();
-  await h.fns.tick();
-  assert(h.env.attempts.length === 0 && h.env.logs.filter((l) => /skip: 输入框里有草稿/.test(l.result)).length === 1,
-    '草稿一直在：同一张横幅扫描三轮只记一条（实际 ' + h.env.logs.filter((l) => /skip: 输入框里有草稿/.test(l.result)).length + ' 条）');
-  // 用户把草稿清掉：下一轮照常进继续决策（记过一条不影响后面的发送）
-  h.env.composer = '';
-  await h.fns.tick();
-  assert(h.env.attempts.length === 1, '草稿清掉之后：下一轮进继续决策（实际 attempts=' + h.env.attempts.length + '）');
-
-  // 7) 只能在窗口里继续的会话，输入框里正好是上次没发出去的“继续”：和卡死看门狗、卡片两条路一样，
-  // 进继续决策重试发送（不再当成草稿），也不记跳过
-  h = mk({ failed: F, results: ['sent'] });
-  h.env.composer = '继续';
-  h.env.addBanner(BUSY, 'providerBusiness.3009');
-  await h.fns.tick();
-  assert(h.env.attempts.length === 1 && h.env.attempts[0].inPageHint === true,
-    'Start Plan 会话的输入框里正好是“继续”：进继续决策，重试发送（实际 attempts=' + h.env.attempts.length + '）');
-  assert(!h.env.logs.some((l) => /skip: 输入框里有草稿/.test(l.result)), '输入框里正好是“继续”：不记成草稿跳过');
-  // 不是 Start Plan 的会话（失败清单里不带标志）：输入框里有“继续”也照旧不打扰——那可能是用户自己写好还没发的
-  h = mk({ failed: { ...F, inPage: false }, results: ['sent'] });
-  h.env.composer = '继续';
-  h.env.addBanner(BUSY, 'providerBusiness.3009');
-  await h.fns.tick();
-  assert(h.env.attempts.length === 0 && h.env.logs.filter((l) => /skip: 输入框里有草稿/.test(l.result)).length === 1,
-    '别的会话输入框里是“继续”：照旧不打扰，记一条跳过（实际 attempts=' + h.env.attempts.length + '）');
-  const other = h.env.logs.find((l) => /skip: 输入框里有草稿/.test(l.result));
-  assert(other && other.path === 'headless', '不是 Start Plan 的会话：草稿跳过记录标“无头”（实际 ' + JSON.stringify(other) + '）');
-  assert(h.env.stateCalls === 1, '失败清单不带窗口内标志时：写记录前向宿主状态问一次（实际 ' + h.env.stateCalls + ' 次）');
-  // Start Plan 会话，输入框里是别的内容（用户自己写的，哪怕带着“继续”两个字）：不打扰
-  h = mk({ failed: F, results: ['sent'] });
-  h.env.composer = '继续写，不过先把上一段展开说说';
-  h.env.addBanner(BUSY, 'providerBusiness.3009');
-  await h.fns.tick();
-  assert(h.env.attempts.length === 0 && h.env.logs.some((l) => /skip: 输入框里有草稿/.test(l.result)), 'Start Plan 会话输入框里是别的内容：不打扰');
-  // 失败清单拿不到时不知道是不是 Start Plan 会话：输入框里有“继续”也不发
-  h = mk({ stuckOk: false, results: ['sent'] });
-  h.env.composer = '继续';
-  h.env.addBanner(BUSY, 'providerBusiness.3009');
-  await h.fns.tick();
-  assert(h.env.attempts.length === 0, '不知道会话是不是只能在窗口里继续时：输入框里有“继续”也不发');
-
-  // 8) 不在失败清单里的会话（失败早于宿主读的日志范围，或宿主没响应），清单带不来窗口内标志。
-  // 宿主状态里记着它是 Start Plan 会话时，草稿跳过记录照样标“窗口内”；一张横幅只向宿主状态问一次
-  h = mk({ failed: null, results: ['sent'], stateInPage: [SID] });
-  h.env.composer = '写到一半';
-  h.env.addBanner(BUSY, 'providerBusiness.3009');
-  await h.fns.tick();
-  await h.fns.tick();
-  await h.fns.tick();
-  const old8 = h.env.logs.find((l) => /skip: 输入框里有草稿/.test(l.result));
-  assert(h.env.attempts.length === 0 && old8 && old8.path === 'in-page',
-    '不在失败清单里、宿主状态里记着是 Start Plan 会话：草稿跳过记录标“窗口内”（实际 ' + JSON.stringify(old8) + '）');
-  assert(h.env.stateCalls === 1, '同一张横幅只向宿主状态问一次（实际 ' + h.env.stateCalls + ' 次）');
-  // 两边都没有窗口内标志（不在失败清单里、也不在宿主状态的清单上；或宿主状态拿不到）：按无头记
-  for (const opt of [{}, { stateOk: false }]) {
-    h = mk({ failed: null, results: ['sent'], ...opt });
-    h.env.composer = '写到一半';
-    h.env.addBanner(BUSY, 'providerBusiness.3009');
+  assert(h.env.attempts.length === 1 && b8.dataset.zcodeproAc === 'pending' && !h.env.logs.some((l) => /输入框里有草稿/.test(l.result)),
+    '输入框里有草稿：照常进继续决策，扫描这里不记跳过（实际 attempts=' + h.env.attempts.length + ' 标记 ' + b8.dataset.zcodeproAc + '）');
+  for (const res of ['soft', 'cooldown', 'draft-unsupported']) {
+    h = mk({ failed: F, results: [res] });
+    const bx = h.env.addBanner(BUSY, 'providerBusiness.3009');
     await h.fns.tick();
-    const rec8 = h.env.logs.find((l) => /skip: 输入框里有草稿/.test(l.result));
-    assert(h.env.attempts.length === 0 && rec8 && rec8.path === 'headless',
-      '两边都没有窗口内标志（' + JSON.stringify(opt) + '）：草稿跳过记录标“无头”（实际 ' + JSON.stringify(rec8) + '）');
+    assert(bx.dataset.zcodeproAc === undefined, '结果 ' + res + '：横幅不做标记，后面的扫描接着处理（实际 ' + bx.dataset.zcodeproAc + '）');
   }
+  for (const res of ['stale', 'rejected', 'turn-running']) {
+    h = mk({ failed: F, results: [res] });
+    const bx = h.env.addBanner(BUSY, 'providerBusiness.3009');
+    await h.fns.tick();
+    assert(bx.dataset.zcodeproAc === 'skip', '结果 ' + res + '：横幅标记为跳过（实际 ' + bx.dataset.zcodeproAc + '）');
+  }
+
+  // 没处理成的几种：撤掉“处理中”标记，下一轮重新处理；每张横幅只写一条记录
+  //（以前标记留在横幅上没人撤，这张横幅之后再也不会被处理，记录里也什么都看不到）
+  h = mk({ failed: F, results: ['state-unavailable'] });
+  const bNoState = h.env.addBanner(BUSY, 'providerBusiness.3009');
+  for (let i = 0; i < 3; i += 1) await h.fns.tick();
+  assert(bNoState.dataset.zcodeproAc === undefined && h.env.attempts.length === 3, '没拿到宿主的状态：不做标记，下一轮重新处理（实际 attempts=' + h.env.attempts.length + '）');
+  assert(h.env.logs.filter((l) => /没拿到宿主的自动继续状态/.test(l.result)).length === 1, '没拿到宿主的状态：记录只写一条（实际 ' + h.env.logs.filter((l) => /没拿到宿主的自动继续状态/.test(l.result)).length + ' 条）');
+  h = mk({ failed: F, results: [new Error('读输入框出错')] });
+  const bErr = h.env.addBanner(BUSY, 'providerBusiness.3009');
+  for (let i = 0; i < 3; i += 1) await h.fns.tick();
+  assert(bErr.dataset.zcodeproAc === undefined && h.env.attempts.length === 3 && !h.fns.busy(), '处理时出异常：不做标记、“只许一路在发”放开，下一轮重新处理');
+  assert(h.env.logs.filter((l) => /处理这张失败横幅时出异常.*读输入框出错/.test(l.result)).length === 1, '处理时出异常：记录只写一条，带上异常内容');
+  h = mk({ failed: F, results: ['sent'] });
+  const bOk = h.env.addBanner(BUSY, 'providerBusiness.3009');
+  await h.fns.tick();
+  assert(!h.env.logs.some((l) => /error:/.test(l.result || '')), '处理成功时不写异常记录');
+
+  // ZCode 自己判了“这次请求不再重试”、原因又是再发也不会好的那几种（宿主在失败条目里带
+  // retryable 和 reason）：和永久性错误一样跳过，不进继续决策
+  h = mk({ failed: { ...F, retryable: false, reason: 'auth_failed' }, results: ['sent'] });
+  const bNr = h.env.addBanner(BUSY, 'providerBusiness.3009');
+  await h.fns.tick();
+  assert(bNr.dataset.zcodeproAc === 'skip' && h.env.attempts.length === 0, 'ZCode 判定不再重试的鉴权失败：跳过，不进继续决策');
+  assert(h.env.logs.some((l) => /ZCode 已判定这次失败不再重试（auth_failed）/.test(l.result)), '记录写明是 ZCode 判的不再重试和原因');
+  for (const extra of [{ retryable: true, reason: 'auth_failed' }, { retryable: false, reason: 'server_error' }, { retryable: false, reason: 'unknown' }, { retryable: false }]) {
+    h = mk({ failed: { ...F, ...extra }, results: ['sent'] });
+    const bx = h.env.addBanner(BUSY, 'providerBusiness.3009');
+    await h.fns.tick();
+    assert(h.env.attempts.length === 1, '失败条目 ' + JSON.stringify(extra) + '：不算“再发也不会好”，照常进继续决策');
+  }
+
+  // 停止是自动继续自己点的（用户在无响应卡片上点了“继续”）：随后的取消类失败不算用户停的，照常继续
+  const CANCEL_TEXT = 'Model request was cancelled.';
+  const justNow = new Date().toISOString();
+  h = mk({ failed: { ...F, failedAt: justNow, message: CANCEL_TEXT, stopped: true }, results: ['sent'] });
+  h.fns.ourStops.set(SID, Date.now() - 1000);
+  const bOurs = h.env.addBanner(CANCEL_TEXT, '');
+  await h.fns.tick();
+  assert(h.env.attempts.length === 1, '自己点的停止：取消类失败照常进继续决策（实际 attempts=' + h.env.attempts.length + '）');
+  // 点停止的时间太久之前的失败不认（可能是用户自己点的）
+  h = mk({ failed: { ...F, failedAt: justNow, message: CANCEL_TEXT, stopped: true }, results: ['sent'] });
+  h.fns.ourStops.set(SID, Date.now() - 3600 * 1000);
+  const bOld = h.env.addBanner(CANCEL_TEXT, '');
+  await h.fns.tick();
+  assert(bOld.dataset.zcodeproAc === 'skip' && h.env.attempts.length === 0, '一小时前点的停止不算数：按用户停的处理');
+
+  // 9) 取消类的横幅（Model request was cancelled.）：是不是用户停的看宿主按停止事件给的
+  //    stopped 标志，不看文案。2026-12-11 的日志：32 条取消里 27 条前面有点停止的事件，
+  //    另外 5 条是用户在回合还在跑时又发了一条新消息
+  const CANCELLED = 'Model request was cancelled.';
+  // 用户点停的：跳过，不进继续决策
+  h = mk({ failed: { ...F, message: CANCELLED, stopped: true }, results: ['sent'] });
+  const b9a = h.env.addBanner(CANCELLED, '');
+  await h.fns.tick();
+  assert(b9a.dataset.zcodeproAc === 'skip' && h.env.attempts.length === 0, '用户点停的取消：跳过，不进继续决策');
+  assert(h.env.logs.some((l) => /skip: 已取消/.test(l.result)), '跳过时记一条“已取消”');
+  // 宿主说不是用户停的，也没有回合在跑：照常进继续决策
+  h = mk({ failed: { ...F, message: CANCELLED, stopped: false }, results: ['sent'] });
+  const b9b = h.env.addBanner(CANCELLED, '');
+  await h.fns.tick();
+  assert(h.env.attempts.length === 1 && b9b.dataset.zcodeproAc === 'pending',
+    '不是用户停的取消：进继续决策（实际 attempts=' + h.env.attempts.length + '）');
+  // 宿主没响应：拿不到答案，按用户停的处理
+  h = mk({ stuckOk: false, results: ['sent'] });
+  const b9c = h.env.addBanner(CANCELLED, '');
+  await h.fns.tick();
+  assert(b9c.dataset.zcodeproAc === 'skip' && h.env.attempts.length === 0, '宿主没响应：取消类横幅按用户停的处理');
+  // 宿主有响应、清单里还没有这条失败：不下结论，每轮再问一次；问满 5 轮还查不到才按用户停的处理
+  h = mk({ failed: null, results: ['sent'] });
+  const b9d = h.env.addBanner(CANCELLED, '');
+  for (let i = 1; i <= 5; i += 1) await h.fns.tick();
+  assert(h.env.stuckCalls === 5 && b9d.dataset.zcodeproAc === undefined && h.env.attempts.length === 0,
+    '清单里查不到这条失败：先不下结论，每轮再问一次（实际问了 ' + h.env.stuckCalls + ' 次，标记 ' + b9d.dataset.zcodeproAc + '）');
+  await h.fns.tick();
+  assert(h.env.stuckCalls === 6 && b9d.dataset.zcodeproAc === 'skip', '问满 5 轮还查不到：按用户停的处理（实际问了 ' + h.env.stuckCalls + ' 次，标记 ' + b9d.dataset.zcodeproAc + '）');
+  await h.fns.tick();
+  assert(h.env.stuckCalls === 6, '处理完的横幅不再扫描');
+  // 横幅正文是通用文案、日志里才是取消：同样按 stopped 判断
+  h = mk({ failed: { ...F, message: CANCELLED, stopped: true }, results: ['sent'] });
+  const b9e = h.env.addBanner(BUSY, 'providerBusiness.3009');
+  await h.fns.tick();
+  assert(b9e.dataset.zcodeproAc === 'skip' && h.env.attempts.length === 0, '日志里是取消且用户点停的：跳过');
 });
 
-// Start Plan 会话不做无头继续：无头进程解析不到 Start Plan，启动后一个回合都不跑就退出
-//（2026-12-05 sess_819916f3 实测）。宿主明确拒绝并带上 inPage 标志，在 /ac-state 和
-// /ac-stuck 里标出哪些会话只能在窗口里继续；注入层据此在会话窗口里发“继续”。
-// 不往供应商配置里写东西，也不改会话的模型选择（上一次这么改，把会话的模型选择改坏了）
-run('auto-continue Start Plan 会话：宿主拒绝无头继续，并标明只能在窗口里继续', () => {
-  const src = readSrc('../src/host/helper.mjs');
-  const mask = makeMask(src);
-  assert(/async function readSessionModelSelection/.test(src), '有读取会话模型选择的实现');
-  const start = src.indexOf("url.pathname === '/ac-continue'");
-  const route = src.slice(start, src.indexOf("url.pathname === '/vision/providers'", start));
-  assert(start > 0 && route.length > 0, '找到 /ac-continue 的处理代码');
-  assert(/readSessionModelSelection\(sessionId\)/.test(route), '/ac-continue 里读了会话模型选择');
-  assert(/isInPageOnlyProvider\(sel\.providerId\)/.test(route), '/ac-continue 按会话当前选的供应商判定是不是只能在窗口里继续');
-  const iReject = route.indexOf("code: 'ac-provider-unsupported'");
-  const iSpawn = route.indexOf('spawn(process.execPath');
-  assert(iReject > 0 && iSpawn > iReject, 'Start Plan 的拒绝在启动无头进程之前');
-  const iSel = route.indexOf('const sel = await readSessionModelSelection(sessionId)');
-  const rejectBlock = route.slice(iSel, iSpawn);
-  assert(iSel > 0 && /json\(res, 400, \{\s*ok: false,/.test(rejectBlock), '拒绝应答带 ok: false');
-  assert(/inPage:\s*true/.test(rejectBlock), '拒绝应答带 inPage: true（注入层据此改在会话窗口里发）');
-  const errLine = /error: '([^']+)'/.exec(rejectBlock);
-  assert(Boolean(errLine) && /Start Plan/.test(errLine[1]) && /会话的窗口/.test(errLine[1]),
-    '原因里说明是 Start Plan 会话、只能在它的会话窗口里发（实际 ' + (errLine ? errLine[1].slice(0, 40) : '没找到') + '）');
-  assert(!/patch-start-plan-retry|sudo|补丁/.test(rejectBlock), '原因里不再让用户装补丁（不改 ZCode 本体）');
-  assert(!/startPlanPatchScript|patch-start-plan-retry/.test(src), 'helper 里不再有补丁脚本相关的代码');
-  // 供应商判定规则：account: 和 builtin: 两种前缀的 Start Plan 都算（旧版把会话改成了
-  // builtin: 前缀，这种会话留在库里）；其它供应商不算
-  const fnSrc = extractBinding(src, 'isInPageOnlyProvider', mask);
-  assert(Boolean(fnSrc), '截取到 isInPageOnlyProvider');
-  if (fnSrc) {
-    const isInPageOnly = new Function('return ' + fnSrc)();
-    for (const id of ['account:bigmodel-start-plan', 'builtin:bigmodel-start-plan', 'account:zai-start-plan']) {
-      assert(isInPageOnly(id), id + ' 只能在窗口里继续');
-    }
-    for (const id of ['builtin:bigmodel', 'account:bigmodel', '95e62afc-0000-4000-8000-000000000001', 'new-provider-3', '', undefined, null]) {
-      assert(!isInPageOnly(id), JSON.stringify(id) + ' 不属于只能在窗口里继续的');
-    }
-  }
-  // /ac-stuck 给每个失败会话标上 inPage：会话第一次失败时状态文件里还没有它，
-  // /ac-state 的清单里查不到，注入层要从这张清单拿到标志
-  const iStuck = src.indexOf("url.pathname === '/ac-stuck'");
-  const stuckRoute = src.slice(iStuck, start);
-  assert(iStuck > 0 && iStuck < start && /readSessionModelSelection\(f\.sessionId\)/.test(stuckRoute)
-    && /f\.inPage = Boolean\(sel && isInPageOnlyProvider\(sel\.providerId\)\)/.test(stuckRoute),
-    '/ac-stuck 给每个失败会话标上 inPage（按会话当前选的供应商）');
-  assert(/json\(res, 200, \{ ok: true, tasks: r\.tasks, failed: r\.failed, completed: r\.completed, started: r\.started \}\)/.test(stuckRoute),
-    '/ac-stuck 把带标志的失败清单原样返回');
-  // /ac-state 回两张清单：不限次数的、只能在窗口里继续的，都按会话当前选的供应商判定；
-  // 另外带回用户点过“知道了”的失败（acked），重载后据此不再弹同一张卡
-  assert(/json\(res, 200, \{ ok: true, sessions, stamps, unlimited: unlimitedSessions, inPage: inPageSessions, acked \}\)/.test(src),
-    '/ac-state 的应答带 unlimited 和 inPage 两张清单，以及已确认的失败清单');
-  assert(/\{ unlimited: unlimitedSessions, inPage: inPageSessions \} = await readProviderSessions\(Object\.keys\(sessions\)\)/.test(src),
-    '两张清单由 readProviderSessions 按有状态记录的会话逐个判定');
-  // 镜像供应商、临时改写会话供应商的代码全部移除；这条路由里不再写任何配置文件
-  //（restoreProviders 是供应商备份的还原，和这里无关，按整词区分）
-  assert(!/\b(?:builtinFallbackFor|patchSessionProvider|restoreProvider|MIRROR_PREFIX)\b|ac-mirror:/.test(src), '镜像供应商与临时改写会话供应商的代码已移除');
-  assert(!/writeFileSync|copyFileSync|renameSync|\.prepare\(/.test(route), '/ac-continue 不写文件、不改会话库');
-});
+// 不做无头继续：无头进程解析不到 Start Plan，启动后一个回合都不跑就退出（2026-12-05
+// sess_819916f3 实测）。所有会话都在会话窗口里发“继续”，宿主状态和 /ac-stuck 里不再有
+//“只能在窗口里继续”的标志。不往供应商配置里写东西，也不改会话的模型选择
+//（上一次这么改，把会话的模型选择改坏了）
 
 // 继续发出后 90 秒核对会话是不是真的跑起来了（真实 verifyContinue，等待换成立即返回）。
 // 2026-12-04 的日志：无头继续发出后 3 秒就有 turn.started，回合跑了 7 分多钟才完成。
@@ -1905,18 +1395,692 @@ run('auto-continue 失败条目在回合恢复后消失', () => {
   assert(tf.has('b'), '没完成的会话仍待救');
 });
 
-run('auto-continue 配置迁移与两边节奏表一致', async () => {
-  const hostMod = await import('../src/host/auto-continue-config.mjs');
-  const { migrateAutoContinueConfig, sanitizeAutoContinueConfig, AUTO_CONTINUE_RHYTHMS } = hostMod;
-  // 两份节奏表必须一致（注入层一份、宿主一份，改一处忘了另一处会在这里失败）
-  const injectSrc = acSrc;
-  const m = injectSrc.match(/const RHYTHMS = \{([\s\S]*?)\n\};/);
-  assert(!!m, '源码里有注入层节奏表');
-  const injectStr = m[1].replace(/\/\/.*$/gm, '').replace(/(\w+):/g, '"$1":').replace(/'/g, '"');
-  const injectTable = eval('({' + injectStr + '})');
-  assert(JSON.stringify(injectTable) === JSON.stringify(AUTO_CONTINUE_RHYTHMS), '注入层与宿主节奏表一致');
+run('auto-continue 倒计时秒数能保存（宿主不丢字段）；草稿静置秒数不再保存', async () => {
+  const { sanitizeAutoContinueConfig } = await import('../src/host/auto-continue-config.mjs');
+  // 回归：之前宿主只收已知键，paused / switchCountdownSec 写进去就被丢掉
+  const a = sanitizeAutoContinueConfig({ switchCountdownSec: 20, draftPromptSec: 90 });
+  assert(a.switchCountdownSec === 20, '倒计时秒数能保存');
+  // 草稿静置秒数：设置页那一行已经删掉，没有地方读它，宿主也不再保存
+  assert(!('draftPromptSec' in a), '草稿静置秒数不再保存');
+  // 暂停功能已删：配置里带 paused 也不收，迁移时清掉
+  assert(sanitizeAutoContinueConfig({ paused: true }).paused === undefined, '暂停字段不再保存');
+  const migrated = (await import('../src/host/auto-continue-config.mjs')).migrateAutoContinueConfig({ paused: true, maxRetries: 1 });
+  assert(!('paused' in migrated.cfg), '迁移时清掉废弃的 paused 字段');
+  assert(sanitizeAutoContinueConfig({ switchCountdownSec: 999 }).switchCountdownSec === 300, '倒计时秒数上限 300');
+  assert(sanitizeAutoContinueConfig({ switchCountdownSec: 0 }).switchCountdownSec === 1, '倒计时秒数下限 1');
+  assert(!('switchCountdownSec' in sanitizeAutoContinueConfig({})), '没写过不补默认值（由注入层取默认）');
+  // 2026-12-16：四个整数键只认数字和非空白的数字字符串。null、空串、布尔值、对象算“没配置”，整个键
+  // 丢掉（保存时回落到磁盘上的旧值）。以前先被 Number() 变成 0、再收窄到下限：设置页输入框清空后
+  // 存进来的空值，会让这类设置悄悄变成最小值
+  for (const [key, min] of [['maxConsecutive', 1], ['stuckAfterMin', 5], ['switchCountdownSec', 1], ['resendAfterMin', 1]]) {
+    for (const bad of [null, '', '   ', true, false, {}, []]) {
+      const out = sanitizeAutoContinueConfig({ [key]: bad });
+      assert(!(key in out), key + ' 给 ' + JSON.stringify(bad) + '：整个键丢掉（实际 ' + JSON.stringify(out[key]) + '）');
+    }
+    assert(sanitizeAutoContinueConfig({ [key]: 0 })[key] === min, key + ' 给数字 0：仍收窄到下限（这是真填了 0）');
+  }
+  assert(sanitizeAutoContinueConfig({ maxConsecutive: 'abc' }).maxConsecutive === 5, '非数字的字符串：按默认值收窄（和以前一样）');
+  assert(sanitizeAutoContinueConfig({ resendAfterMin: '12' }).resendAfterMin === 12, '数字字符串：照常收窄');
+});
 
-  // 迁移：老配置 → 自定义档，行为不变
+run('失败后会话已在跑就不再弹；取消冷却可配；旧状态升级清空', async () => {
+  const injectSrc = readSrc('../src/inject/features/auto-continue.js');
+  // 普通失败也要判“失败后已经起过回合”，不能只在永久错误那条判
+  assert(/const startedAfter = \(Array\.isArray\(res\.started\)/.test(injectSrc), '统一判失败后是否已起回合');
+  const idxStarted = injectSrc.indexOf('失败后会话已又在跑回合');
+  const idxPerm = injectSrc.indexOf('永久性错误（认证、余额、模型不存在）');
+  assert(idxStarted > 0 && idxPerm > idxStarted, '这段判断在所有分支之前');
+  // 冷却窗口可配
+  assert(/function resendAfterMs\(cfg\)/.test(injectSrc), '重发窗口按配置算');
+  assert(/resendAfterMin: 5/.test(injectSrc), '重发窗口默认 5 分钟');
+  assert(/RESEND_AFTER_MIN_DEFAULT = 5/.test(injectSrc), '重发窗口兜底常量也是 5');
+  assert(!/RESEND_AFTER_MS/.test(injectSrc), '不再用硬编码常量');
+  const host = readSrc('../src/host/auto-continue-config.mjs');
+  assert(/resendAfterMin/.test(host), '宿主收窄重发窗口');
+  // 状态版本：旧结构清空
+  const helper = readSrc('../src/host/helper.mjs');
+  assert(/AC_STATE_VERSION/.test(helper), '状态文件有版本号');
+  assert(/ensureStateVersion/.test(helper), '读到旧版本时重建状态');
+});
+
+run('失败卡显示会话标题、倒计时卡配色跟随主题', () => {
+  const injectSrc = readSrc('../src/inject/features/auto-continue.js');
+  // 侧栏没渲染时不再截成 sess_xxx…，改用会话库标题
+  assert(/function taskTitle\(sessionId, preferTitle\)/.test(injectSrc), 'taskTitle 支持外部标题');
+  assert(!/slice\(0, 20\) \+ '…'/.test(injectSrc), '不再把会话号截成 20 字加省略号');
+  assert(/taskTitle\(task\.sessionId, task\.title\)/.test(injectSrc), '卡片用宿主给的标题');
+  // 倒计时卡不用硬编码深色
+  assert(!/background:#1f2329/.test(injectSrc), '倒计时卡不再写死深色背景');
+  assert(/var\(--color-popover/.test(injectSrc), '倒计时卡用主题变量（日夜自适应）');
+  // 定位贴着输入框的圆角盒子，不用 dock（dock 顶边比圆角盒子高一截，卡片会浮太远）
+  assert(/parseFloat\(getComputedStyle\(cur\)\.borderTopLeftRadius\) > 4/.test(injectSrc), '往上找有圆角的输入框盒子');
+  assert(!/const r = dock\.getBoundingClientRect\(\);\n\s*const h = card\.offsetHeight;/.test(injectSrc), '定位不再以 dock 顶边为准');
+  const hostSrc = readSrc('../src/host/helper.mjs');
+  assert(/function readSessionTitle/.test(hostSrc), '宿主有读会话标题的函数');
+  assert(/f\.title = await readSessionTitle/.test(hostSrc), '/ac-stuck 失败条目带标题');
+});
+
+run('倒计时卡：主按钮加“发完切回”勾选，不再单给“切换继续不切回”', () => {
+  const src = readSrc('../src/inject/features/auto-continue.js');
+  // 按钮：切换继续（发送模式是“继续”）、发完切回的勾选、取消、关闭自动继续
+  for (const k of ['acSwitchNow', 'acCardContinue', 'acSwitchBackCheck', 'acCancelThis', 'acSwitchOff']) {
+    assert(src.includes('t().' + k), '卡上有按钮/勾选文案 ' + k);
+  }
+  assert(!/t\(\)\.acSwitchStay/.test(src), '不再单给“切换继续不切回”按钮');
+  assert(/backCheck\.type = 'checkbox'/.test(src), '“发完切回”是勾选框');
+  assert(/backCheck\.checked = switchBack !== false/.test(src), '勾选初值跟设置里的“继续后切回”走');
+  assert(/mode = 'switch', switchBack = true/.test(src), '卡片支持“就地发送”模式');
+  // 点按钮和倒计时走完按同一个规则算结果。以前倒计时走完不看勾选框：用户取消了勾选、没点按钮
+  // 等它自己走完，还是被切回原来的会话了
+  assert(/const outcome = \(\) => \(mode !== 'send' && backCheck && !backCheck\.checked \? 'switch-stay' : 'switch'\);/.test(src), '勾掉“发完切回”时结果是 switch-stay');
+  assert((src.match(/done\(outcome\(\)\)/g) || []).length === 2, '倒计时走完和点主按钮都按勾选框算（实际 ' + (src.match(/done\(outcome\(\)\)/g) || []).length + ' 处）');
+  // 发完切不切回：没弹卡按设置；弹了卡按用户当次勾没勾。以前设置里关了“继续后切回”时，用户在卡上
+  // 勾上也不切回；设置开着时取消勾选、等倒计时走完，照样被切回去
+  assert(/let switchBack = cfg\.inPageSwitchBack !== false;/.test(src), '没弹卡（用户空闲）时按设置里的“继续后切回”');
+  assert(/switchBack = action === 'switch';/.test(src), '弹了卡：按用户当次勾没勾决定切不切回');
+  assert(/if \(switched && switchBack && \(prev \|\| wasDraft\) && prev !== sid\) \{/.test(src), '勾掉“发完切回”时跳过切回');
+});
+
+run('当前会话认官方属性；归档会话静默跳过', () => {
+  const src = readSrc('../src/inject/features/auto-continue.js');
+  // 侧栏折叠、会话归档时 bg-selected 行会从 DOM 卸载，只认行会让“你在看别的会话”失效，
+  // 自动切换就静默发生了。先读会话面板的 data-session-id（官方属性，跟着对话视图走）
+  assert(/querySelector\('\[data-session-id\]'\)/.test(src), '当前会话优先读 data-session-id');
+  assert(/if \(pid && \/\^\(\?:sess\|session\)_\/\.test\(pid\)\) return pid/.test(src), '读到会话号就用它');
+  const paneIdx = src.indexOf("document.querySelector('[data-session-id]')");
+  const rowIdx = src.indexOf("document.querySelector('[data-task-item-key].bg-selected')");
+  assert(paneIdx > 0 && rowIdx > paneIdx, 'data-session-id 在 bg-selected 之前判');
+  // 新建会话视图（data-session-id=draft）要当成“没有打开会话”，不能回退看侧栏残留行
+  assert(/if \(pid === 'draft'\) return ''/.test(src), '草稿视图当成没有打开会话');
+  // 归档、删除过的会话不归自动继续管：静默跳过，不弹卡片催用户处理
+  assert(/skip: 会话已归档，不自动继续也不弹卡/.test(src) && /skip: 会话已删除，不自动继续也不弹卡/.test(src), '归档、删除过的会话静默跳过并记日志');
+  assert(/if \(f\.archived === true \|\| f\.deleted === true\) \{/.test(src), '归档、删除过的会话在弹卡之前就 continue');
+  assert(!/f\.archived === true \? t\(\)\.acInPageArchived/.test(src), '归档不再弹“去取消归档”的卡');
+  // 归档、删除的判断排在永久性错误、到上限之前：这两种卡片它也不该弹
+  const goneAt = src.indexOf('if (f.archived === true || f.deleted === true) {');
+  assert(goneAt > 0 && goneAt < src.indexOf('if (isPermanent(f.message || \'\', cfg) || isPermanentStatus(f.statusCode) || noRetry) {')
+    && goneAt < src.indexOf('if (!noCaps && failures >= (cfg.maxConsecutive || DEFAULTS.maxConsecutive)) {'), '先判归档和删除，再判永久性错误和到上限');
+  // 悬空的任务也一样：会话归档、删除之后侧栏里没有它的行，卡片上的“跳转任务”点不过去
+  assert(/if \(task\.archived === true \|\| task\.deleted === true\) continue;/.test(src), '归档、删除过的会话的悬空任务不进卡片队列');
+  const host = readSrc('../src/host/helper.mjs');
+  assert(/async function readTaskArchived/.test(host), '宿主能读任务索引的归档标记');
+  assert(/f\.archived = taskInfo\.archived;/.test(host) && /f\.deleted = taskInfo\.deleted;/.test(host), '失败条目带上归档、删除标记');
+});
+
+run('新建会话视图：弹卡提示 + 发完切回', () => {
+  const src = readSrc('../src/inject/features/auto-continue.js');
+  // 草稿视图里没有会话行可选中，activeSessionId() 是空串，但用户手上有这个视图
+  assert(/if \(inDraftView\(\)\) return L\.acWhyNewChat/.test(src), '停在新建会话视图时也算“在用界面”（文案取自语言文件）');
+  // 切走前记下草稿视图的键（带工作区路径），回来时按它定位到同一个项目
+  assert(/const prevDraftKey = !prev \? currentDraftKey\(\) : ''/.test(src), '切走时记下草稿视图的键');
+  assert(/\(prev \|\| wasDraft\)/.test(src), '只有草稿视图时也切回');
+  assert(/const backOk = wasDraft \? await switchTo\(prevDraftKey\) : await switchAndWait\(prev, null, 'inpage-probe', undo\)/.test(src),
+    '草稿视图用 switchTo 按工作区切回；会话视图切回由切换函数现查归属、先让它的行显示出来');
+  // 不能直接点页面上第一个“新建任务”按钮：那是侧栏第一个项目（实测点成了别的项目的草稿）
+  assert(!/switchToDraft/.test(src), '不再用“点第一个新建任务按钮”的写法');
+  const sw = readSrc('../src/inject/features/session-switch.js');
+  assert(/export function inDraftView\(\)/.test(sw), 'session-switch 暴露 inDraftView');
+  assert(/export function currentDraftKey\(\)/.test(sw), 'session-switch 暴露 currentDraftKey');
+  assert(/return ws \? newTaskKeyOf\(ws\) : ''/.test(sw), '草稿键带上工作区路径');
+  // session-switch 自己那条草稿分支是按 findProjectSection 定位项目的，复用同一套
+  assert(/const sec = await findProjectSection\(ws\)/.test(sw), '草稿视图按工作区找项目分组');
+  // 会话名不再取整行文本（含相对时间），优先用宿主给的会话库标题
+  assert(/name: String\(f\.title \|\| ''\)\.trim\(\) \|\| sessionNameOf\(sid\)/.test(src), '卡片名优先用会话库标题');
+});
+
+run('上限只数真正跑起来的失败；到上限的卡片点“继续”顺带清零恢复', () => {
+  const src = readSrc('../src/inject/features/auto-continue.js');
+  // 发出后一个回合都没跑起来（no-turn）：撤回这次计数，不算“失败了一次”。
+  // 否则自动继续自己发不出去也会把次数攒满，会话被永久锁死——上限判断在切换和倒计时
+  // 之前就 continue 了，用户永远等不到弹窗（实测 5 次全是同一秒发出即失败）
+  assert(/op: 'unrecord'/.test(src), 'no-turn 时撤回这次计数');
+  assert(!/body: \{ op: 'record-send', sessionId, kind: 'failure', failedAt: '' \}/.test(src), 'no-turn 不再额外加一次失败');
+  const host = readSrc('../src/host/helper.mjs');
+  assert(/op === 'unrecord'/.test(host), '宿主支持 unrecord');
+  assert(/failures: Math\.max\(0, \(Number\(cur\.failures\) \|\| 0\) - 1\)/.test(host), 'unrecord 只减 1 且不低于 0');
+  // 到上限的卡片不再单给“重新开始”按钮（2026-12-13 用户说看不懂它是干什么的）：
+  // 点“继续”顺带把失败次数清零、恢复自动继续，卡片正文补一句说明
+  assert(!/acCardRestart/.test(src), '不再单给“重新开始”按钮');
+  assert(/if \(task\.capped\) \{[\s\S]{0,400}?op: 'reset', sessionId: task\.sessionId \}/.test(src), '到上限的卡片点“继续”先把失败次数清零');
+  assert(/acCardCapped/.test(src) && /if \(task\.capped && rich\) rich\.push/.test(src), '到上限的卡片正文补上说明');
+  assert(/capped: true/.test(src), '到上限的条目带上 capped 标记');
+});
+
+run('没有全局每小时上限；繁忙类失败继续后不计数；取消按停止事件判断', () => {
+  const src = readSrc('../src/inject/features/auto-continue.js');
+  const host = readSrc('../src/host/helper.mjs');
+  // 1) 全局每小时 20 次上限和它用的全局时间戳都去掉了：这个上限不分会话，满了之后把
+  //    之后所有会话的继续静默丢掉（只写记录、不弹卡）
+  assert(!/HOURLY_LIMIT/.test(src), '注入层没有每小时上限常量');
+  assert(!/hourly-cap/.test(src), '注入层没有每小时上限的跳过分支');
+  assert(!/\.stamps|stamps:/.test(src), '注入层不再读全局时间戳');
+  assert(!/\.stamps|stamps:/.test(host), '宿主不再记全局时间戳');
+  // 2) 繁忙类失败：任何会话都不计次数（以前只有只能在窗口里继续的会话才算），
+  //    继续已经发出去了，不算失败
+  assert(!/inPageOnly && isBusy\(/.test(src), '繁忙判定不再限定只能在窗口里继续的会话');
+  assert(/const noCaps = busyError \|\| unlimited;/.test(src), '繁忙类失败不受次数上限约束（两处都是这个写法）');
+  assert((src.match(/const noCaps = busyError \|\| unlimited;/g) || []).length === 2, '横幅和看门狗两条路都按繁忙跳过上限');
+  assert(/noCount: !counted/.test(src), '窗口内发送按 counted 决定记不记失败');
+  assert(/body\?\.noCount !== true\) rec\.failures \+= 1/.test(host), '宿主收到 noCount 时不加失败次数');
+  assert(/if \(counted\) \{\s*await rpc\('\/ac-state', \{\s*method: 'POST',\s*body: \{ op: 'unrecord', sessionId \}/.test(src), '没计数的发送没跑起来时不撤回计数');
+  // 3) 取消：是不是用户停的看宿主按停止事件给的 stopped 标志，不看失败文案。
+  //    用户新发消息把上一回合顶掉时文案也是 Model request was cancelled.，那种靠
+  //    “失败后会话又起过回合”拦住；两者都不是的取消才继续
+  assert(!/if \(isCancelled\(f\.message/.test(src), '看门狗不再按失败文案判取消');
+  // 例外只有一种：停止是自动继续自己点的（用户在无响应卡片上点了“继续”，见 rescueStuck）
+  assert(/if \(f\.stopped === true && !stoppedByUs\(f\.sessionId, f\.failedAt\)\) \{/.test(src), '看门狗按 stopped 标志跳过用户点停的（自己点的停止除外）');
+  assert(!/if \(f\.stopped\) continue;/.test(host), '宿主不再把用户点停的条目从失败清单里过滤掉');
+  assert(/if \(info\.stopped !== false && !stoppedByUs\(sid, info\.failedAt\)\) \{/.test(src), '横幅扫描只有宿主明确说不是用户停的才继续（自己点的停止除外）');
+});
+
+// 侧栏里一个项目只显示最近 5 个会话，每点一次“显示更多”多显示 5 个；项目折起时一个都不显示
+//（应用包里任务列表的实现，2026-12-12 对照过当前页面）。会话的行不在页面里时，自动切过去之前
+// 只展开它所属的那一个分区、点它自己的“显示更多”，别的项目不碰。
+// 侧栏结构按 2026-12-12 的页面搭：项目分区 section[data-project-id]，标题按钮带 aria-expanded，
+// “显示更多”按钮带 data-task-list-show-more；不属于任何项目的会话在“任务”分区
+// section[data-testid="conversation-section"] 里，标题按钮没有 testid
+run('自动切换前只展开目标会话所属的那一个分区，不碰别的项目', async () => {
+  const src = readSrc('../src/inject/features/auto-continue.js');
+  const mask = makeMask(src);
+  const parts = {};
+  const FN_NAMES = ['SHOW_MORE_MAX_CLICKS', 'headerToggleOf', 'toggleOf', 'showMoreBtnOf', 'rowsShownOf', 'sectionByKey',
+    'noteReveal', 'restoreSidebar', 'switchToTask', 'taskRowRendered', 'ownerSectionOf', 'revealTaskRow'];
+  for (const name of FN_NAMES) {
+    parts[name] = extractBinding(src, name, mask);
+  }
+  const missing = Object.keys(parts).filter((k) => !parts[k]);
+  if (missing.length) { assert(false, '截取展开分区的函数失败: ' + missing.join(',')); return; }
+  // 把抽出的函数装进一个可跑的环境：假 DOM + 空 sleep + 记录 logEntry
+  const assemble = (doc, logs, ret) => new Function('document', 'CSS', 'sleep', 'logEntry',
+    [FN_NAMES.map((n) => parts[n]).join('\n'), 'return ' + ret + ';'].join('\n'))(
+    doc, { escape: (x) => String(x) }, async () => {}, (e) => logs.push(e),
+  );
+
+  const rowOf = (sid) => {
+    const li = new FakeEl('li');
+    li.setAttribute('data-task-item-key', '/p:' + sid);
+    li.setAttribute('data-testid', 'task-item-' + sid);
+    return li;
+  };
+  // 搭一个项目分区。open 为 null 表示这个分区没有标题按钮（只用来当“别的项目”）
+  const mkSection = (doc, attrs, { open, rows = [], more = null, toggleTestid = 'virtual-project-toggle' } = {}) => {
+    const sec = new FakeEl('section');
+    for (const [k, v] of Object.entries(attrs)) sec.setAttribute(k, v);
+    let toggle = null;
+    if (open !== null && open !== undefined) {
+      toggle = new FakeEl('button');
+      if (toggleTestid) toggle.setAttribute('data-testid', toggleTestid);
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      sec.append(toggle);
+    }
+    const list = new FakeEl('div');
+    if (open) for (const r of rows) list.append(r);
+    if (open && more) list.append(more);
+    sec.append(list);
+    doc.roots.push(sec);
+    return { sec, toggle, list };
+  };
+  const mkMore = () => {
+    const b = new FakeEl('button');
+    b.setAttribute('data-task-list-show-more', 'true');
+    return b;
+  };
+  const SID = 'sess_hidden_target';
+  // 一套固定的页面：项目 A 折着（目标会话在它里面，展开就出现在前 5 个里）；项目 B 开着、
+  // 显示了 5 个别的会话，它一共 25 个会话，目标排在第 16 个（点 3 次显示更多才出来），
+  // 点第 4 次时会话全部显示完、按钮消失；项目 C 折着；另有“全部展开/折叠”按钮一个
+  const mk = () => {
+    const doc = makeDoc();
+    const logs = [];
+    const A = mkSection(doc, { 'data-project-id': 'p-a' }, { open: false });
+    const B = mkSection(doc, { 'data-project-id': 'p-b' }, {
+      open: true,
+      rows: Array.from({ length: 5 }, (_, i) => rowOf('sess_b_' + i)),
+      more: mkMore(),
+    });
+    const C = mkSection(doc, { 'data-project-id': 'p-c' }, { open: false });
+    const all = new FakeEl('button');
+    all.setAttribute('data-testid', 'virtual-project-toggle-all');
+    doc.roots.push(all);
+    A.toggle.click = () => { A.toggle.clicks = 1; A.toggle.setAttribute('aria-expanded', 'true'); A.list.append(rowOf(SID)); };
+    // 每点一次显示更多多挂 5 个；挂满 25 个时按钮消失
+    const moreB = B.list.children[5];
+    moreB.click = () => {
+      moreB.clicks = (moreB.clicks || 0) + 1;
+      const shown = B.list.children.length - 1;
+      for (let i = shown; i < Math.min(shown + 5, 25); i += 1) B.list.append(i === 15 ? rowOf(SID) : rowOf('sess_b_' + i));
+      if (B.list.children.length - 1 >= 25) moreB.remove();
+    };
+    const fns = assemble(doc, logs, '{ revealTaskRow, ownerSectionOf, taskRowRendered }');
+    return { doc, logs, A, B, C, all, moreB, fns };
+  };
+  const clicksOf = (h) => ({ a: h.A.toggle.clicks || 0, b: h.moreB.clicks || 0, c: h.C.toggle.clicks || 0, all: h.all.clicks || 0 });
+
+  // 1) 行已经在页面里：什么都不点
+  let h = mk();
+  h.B.list.append(rowOf(SID));
+  let r = await h.fns.revealTaskRow(SID, { sessionId: SID, projectId: 'p-b', indexed: true });
+  assert(r === true && JSON.stringify(clicksOf(h)) === '{"a":0,"b":0,"c":0,"all":0}' && h.logs.length === 0,
+    '行已经显示出来：不点任何东西，也不写记录（实际 ' + JSON.stringify({ r, clicks: clicksOf(h), logs: h.logs.length }) + '）');
+
+  // 2) 不知道它属于哪个分区（宿主没带）：不去展开任何东西
+  h = mk();
+  for (const owner of [undefined, null, {}, { sessionId: SID }]) {
+    r = await h.fns.revealTaskRow(SID, owner);
+    assert(r === false && JSON.stringify(clicksOf(h)) === '{"a":0,"b":0,"c":0,"all":0}' && h.logs.length === 0,
+      '不知道属于哪个分区（' + JSON.stringify(owner) + '）：不展开任何项目（实际 ' + JSON.stringify({ r, clicks: clicksOf(h) }) + '）');
+  }
+
+  // 3) 项目折着：只展开它，别的项目、“全部展开”都不碰
+  h = mk();
+  const undoA = [];
+  r = await h.fns.revealTaskRow(SID, { sessionId: SID, projectId: 'p-a', indexed: true }, 'failure', undoA);
+  assert(r === true, '项目折着：展开它之后会话的行出来了（实际 ' + JSON.stringify(r) + '）');
+  // 动过的侧栏记在这一次操作的清单里（第四个参数 undo），这一次结束时由调用方按它收回原样
+  assert(undoA.length === 1 && undoA[0].key === 'p-a' && undoA[0].wasOpen === false, '展开的改动记进这一次的清单（实际 ' + JSON.stringify(undoA) + '）');
+  assert(clicksOf(h).a === 1 && clicksOf(h).b === 0 && clicksOf(h).c === 0 && clicksOf(h).all === 0, '只点了它所在项目的标题（实际 ' + JSON.stringify(clicksOf(h)) + '）');
+  assert(h.A.toggle.getAttribute('aria-expanded') === 'true' && h.C.toggle.getAttribute('aria-expanded') === 'false', '展开后它所在的项目是开着的，别的项目还是折着');
+  assert(h.logs.length === 1 && /侧栏: 展开了它所在的项目/.test(h.logs[0].result) && h.logs[0].sessionId === SID && h.logs[0].path === 'in-page',
+    '侧栏的样子变了：写一条记录（实际 ' + JSON.stringify(h.logs) + '）');
+
+  // 4) 项目开着、会话排在“显示更多”后面：只点它自己的“显示更多”，点到会话出来为止
+  h = mk();
+  r = await h.fns.revealTaskRow(SID, { sessionId: SID, projectId: 'p-b', indexed: true });
+  assert(r === true, '点了 3 次显示更多之后会话的行出来了（实际 ' + JSON.stringify(r) + '）');
+  assert(clicksOf(h).a === 0 && clicksOf(h).b === 3 && clicksOf(h).c === 0 && clicksOf(h).all === 0, '只点了它所在分区的显示更多（实际 ' + JSON.stringify(clicksOf(h)) + '）');
+  assert(h.logs.length === 1 && h.logs[0].result === '侧栏: 点了 3 次“显示更多”', '记录里写明点了几次（实际 ' + JSON.stringify(h.logs.map((l) => l.result)) + '）');
+  // 再调一次：行已经在页面里，不再点
+  r = await h.fns.revealTaskRow(SID, { sessionId: SID, projectId: 'p-b', indexed: true });
+  assert(r === true && clicksOf(h).b === 3 && h.logs.length === 1, '行出来之后再调：不再点，也不再写记录');
+
+  // 5) 项目折着、会话还排在“显示更多”后面：先展开，再点显示更多。
+  //    展开后界面重画、分区换成了新的节点：后面的显示更多要在新节点上找
+  {
+    const doc = makeDoc();
+    const logs = [];
+    const D = mkSection(doc, { 'data-project-id': 'p-d' }, { open: false });
+    mkSection(doc, { 'data-project-id': 'p-c2' }, { open: false });
+    const D2 = mkSection(doc, {}, { open: null }); // 只为拿一个新节点，下面替换进去；先从页面里拿掉
+    doc.roots.pop();
+    let moreClicks = 0;
+    D.toggle.click = () => {
+      D.toggle.clicks = 1;
+      const i = doc.roots.indexOf(D.sec);
+      doc.roots.splice(i, 1, D2.sec);
+      D2.sec.setAttribute('data-project-id', 'p-d');
+      const more = mkMore();
+      D2.list.append(rowOf('sess_d_0'), more);
+      more.click = () => {
+        moreClicks += 1;
+        if (moreClicks >= 2) D2.list.append(rowOf(SID));
+      };
+    };
+    const fns = assemble(doc, logs, '{ revealTaskRow }');
+    r = await fns.revealTaskRow(SID, { sessionId: SID, projectId: 'p-d', indexed: true });
+    assert(r === true && moreClicks === 2 && logs.length === 1 && logs[0].result === '侧栏: 展开了它所在的项目、点了 2 次“显示更多”' && doc.roots[1].children[0].clicks === undefined,
+      '展开后分区换了节点：显示更多是在新节点上点的，别的项目没动（实际 ' + JSON.stringify({ r, moreClicks }) + '）');
+  }
+
+  // 6) 这个会话其实不在那个项目里：会话全部显示完（按钮消失）就停，不无限点；别的项目不碰
+  h = mk();
+  r = await h.fns.revealTaskRow('sess_nobody', { sessionId: 'sess_nobody', projectId: 'p-b', indexed: true });
+  assert(r === false && clicksOf(h).b === 4 && clicksOf(h).a === 0 && clicksOf(h).c === 0,
+    '会话全部显示完还是没有它：停手（实际点了 ' + clicksOf(h).b + ' 次，结果 ' + JSON.stringify(r) + '）');
+  assert(h.logs.length === 1 && /还是没有这个会话的行/.test(h.logs[0].result), '写一条记录说明没找到（实际 ' + JSON.stringify(h.logs.map((l) => l.result)) + '）');
+
+  // 7) “显示更多”一直都在、会话一直不出来：点满上限就停
+  h = mk();
+  h.moreB.click = () => { h.moreB.clicks = (h.moreB.clicks || 0) + 1; };
+  r = await h.fns.revealTaskRow(SID, { sessionId: SID, projectId: 'p-b', indexed: true });
+  assert(r === false && clicksOf(h).b === 20, '点满 20 次还没出来就停（实际 ' + clicksOf(h).b + ' 次）');
+
+  // 8) 不属于任何项目的会话（“任务”分区）：只展开这一个分区。分区里任务行上也有带展开状态的
+  //    按钮，不能点错成它
+  {
+    const doc = makeDoc();
+    const logs = [];
+    const conv = mkSection(doc, { 'data-testid': 'conversation-section' }, { open: false, toggleTestid: null });
+    const innerBtn = new FakeEl('button');
+    innerBtn.setAttribute('aria-expanded', 'false');
+    const otherRow = rowOf('sess_conv_other');
+    otherRow.append(innerBtn);
+    conv.list.append(otherRow);
+    const P = mkSection(doc, { 'data-project-id': 'p-x' }, { open: false });
+    conv.toggle.click = () => { conv.toggle.clicks = 1; conv.toggle.setAttribute('aria-expanded', 'true'); conv.list.append(rowOf(SID)); };
+    const fns = assemble(doc, logs, '{ revealTaskRow }');
+    r = await fns.revealTaskRow(SID, { sessionId: SID, projectId: '', indexed: true });
+    assert(r === true && logs.length === 1 && logs[0].result === '侧栏: 展开了“任务”分区' && conv.toggle.clicks === 1 && innerBtn.clicks === undefined && P.toggle.clicks === undefined,
+      '“任务”分区里的会话：只展开这一个分区，没点任务行上的按钮，也没碰项目（实际 ' + JSON.stringify({ r, conv: conv.toggle.clicks, inner: innerBtn.clicks }) + '）');
+  }
+
+  // 9) 宿主说属于某个项目，页面上没有这个项目的分区：什么都不点
+  h = mk();
+  r = await h.fns.revealTaskRow(SID, { sessionId: SID, projectId: 'p-not-on-page', indexed: true });
+  assert(r === false && JSON.stringify(clicksOf(h)) === '{"a":0,"b":0,"c":0,"all":0}' && h.logs.length === 0, '页面上没有这个分区：不点任何东西');
+
+  // 10-1) 最外层“项目”大分区折着：里面的项目分区都不在页面里，先展开它（只放项目标题行
+  //      出来），再照常找项目分区。“全部展开/折叠”按钮不碰
+  {
+    const doc = makeDoc();
+    const logs = [];
+    const outer = new FakeEl('section');
+    outer.setAttribute('data-testid', 'project-section');
+    const outerToggle = new FakeEl('button');
+    outerToggle.setAttribute('aria-expanded', 'false');
+    outer.append(outerToggle);
+    const allBtn = new FakeEl('button');
+    allBtn.setAttribute('data-testid', 'virtual-project-toggle-all');
+    outer.append(allBtn);
+    doc.roots.push(outer);
+    outerToggle.click = () => {
+      outerToggle.clicks = (outerToggle.clicks || 0) + 1;
+      outerToggle.setAttribute('aria-expanded', 'true');
+      // 大分区展开：项目分区带着它的前 5 行出现在页面里
+      mkSection(doc, { 'data-project-id': 'p-a' }, { open: true, rows: [rowOf(SID)] });
+    };
+    const fns = assemble(doc, logs, '{ revealTaskRow }');
+    r = await fns.revealTaskRow(SID, { sessionId: SID, projectId: 'p-a', indexed: true });
+    assert(r === true && outerToggle.clicks === 1 && allBtn.clicks === undefined,
+      '最外层“项目”大分区折着：先展开它，会话的行跟着出来了（实际 ' + JSON.stringify({ r, outer: outerToggle.clicks, all: allBtn.clicks }) + '）');
+    assert(logs.length === 1 && logs[0].result === '侧栏: 展开了“项目”大分区',
+      '记录写明展开了“项目”大分区（实际 ' + JSON.stringify(logs.map((x) => x.result)) + '）');
+  }
+
+  // 10) 接进自动切换的两条路：卡死看门狗的自动切换、卡片上的“继续”都把宿主给的归属带进去；
+  //     “能不能自动切”不再要求行已经显示出来
+  assert(/taskRowRendered\(f\.sessionId\) \|\| canReveal\(f\)/.test(src), '能不能自动切：行没显示出来但知道显示出来的办法时也算能');
+  assert(/switched = await switchAndWait\(sid, f, undefined, undo\);/.test(src), '自动切换把失败清单里的那一条交给切换函数，改动记在这一轮自己的清单里');
+  assert(/switchAndWait\(task\.sessionId, task, 'inpage-probe', undo\)/.test(src), '卡片上的“跳转任务”和“继续”都把卡片条目交给切换函数，各用各的清单');
+  assert(/if \(!\(await revealTaskRow\(sessionId, info, kind, undo\)\)\) return false;/.test(src), '切换函数先让行显示出来，显示不出来就不切');
+  assert(!/\brevealUndo\b/.test(src), '不再有所有路共用的一份改动清单：每一路用自己的，互不掺和');
+  assert(/const info = owner && \(owner\.projectId \|\| owner\.indexed === true\) \? owner : await ownerInfoOf\(sessionId\);/.test(src),
+    '切换函数对没带归属的条目现问宿主');
+  assert(!/virtual-project-toggle-all/.test(src), '自动继续里没有“全部展开/折叠”按钮');
+  assert((src.match(/section\[data-project-id=/g) || []).length === 2 && !/querySelectorAll\('section\[data-project-id/.test(src),
+    '按项目找分区只找说的那一个（归属查询、按记录找回各一处），不遍历所有项目');
+  assert(/const why = await continueInPageFromCard\(task, continueTextFor\(cfg\.continueText\)\);/.test(src) && !/走无头继续，不切界面/.test(src),
+    '卡片上的“继续”对所有失败会话都切过去发（不再只记一笔）');
+  assert(/await restoreSidebar\(sid, undo\);/.test(src), '自动切换一轮结束把侧栏收回原样');
+  assert(!/cfg\.inPageAutoSwitch/.test(src), '自动继续不再读旧的“自动切换”开关');
+  const host = readSrc('../src/host/helper.mjs');
+  assert(/select archived, deleted, project_id from tasks where task_id = \? limit 1/.test(host), '宿主读任务索引时一并读出它属于哪个项目');
+  assert(/f\.projectId = taskInfo\.projectId;/.test(host) && /f\.indexed = true;/.test(host), '/ac-stuck 的失败条目带上它属于哪个项目');
+  assert(/\[\.\.\.\(Array\.isArray\(r\.failed\) \? r\.failed : \[\]\), \.\.\.\(Array\.isArray\(r\.tasks\) \? r\.tasks : \[\]\)\]/.test(host),
+    '悬空任务条目也带会话归属（卡片“跳转任务”“继续”要用）');
+});
+
+// 8b-5. 一轮切过去发“继续”结束之后，把为它动过的侧栏收回原样（restoreSidebar）：
+// 我们展开的项目折回去；点过“显示更多”、原来就开着的项目折起再展开把行数回到 5，再按
+// 原来显示的行数补点几次“显示更多”——折起再展开是回到 5 行的唯一办法（多显示的行数记在
+// 任务列表组件自己的状态里，应用包里是 useState）。用户在期间自己动过的项目不碰
+run('发完把侧栏收回原样：展开的折回去、多显示的行数缩回原来的行数', async () => {
+  const src = readSrc('../src/inject/features/auto-continue.js');
+  const mask = makeMask(src);
+  const parts = {};
+  const FN_NAMES = ['SHOW_MORE_MAX_CLICKS', 'headerToggleOf', 'toggleOf', 'showMoreBtnOf', 'rowsShownOf', 'sectionByKey',
+    'noteReveal', 'restoreSidebar', 'switchToTask', 'taskRowRendered', 'ownerSectionOf', 'revealTaskRow'];
+  for (const name of FN_NAMES) parts[name] = extractBinding(src, name, mask);
+  const missing = Object.keys(parts).filter((k) => !parts[k]);
+  if (missing.length) { assert(false, '截取侧栏恢复的函数失败: ' + missing.join(',')); return; }
+
+  const SID = 'sess_restore_target';
+  const rowOf = (sid) => {
+    const li = new FakeEl('li');
+    li.setAttribute('data-task-item-key', '/p:' + sid);
+    li.setAttribute('data-testid', 'task-item-' + sid);
+    return li;
+  };
+  // 一个项目分区：一共 total 个会话，目标会话排在第 target 位（0 起），初始多显示 preClicks 次。
+  // 折起再展开会把会话列表整个重建——显示的行数回到 5（行数的复原办法）
+  const mkProj = (doc, { id, name, sid = SID, open = true, total = 25, target = -1, preClicks = 0 } = {}) => {
+    const sec = new FakeEl('section');
+    sec.setAttribute('data-project-id', id);
+    sec.setAttribute('data-project-name', name);
+    const toggle = new FakeEl('button');
+    toggle.setAttribute('data-testid', 'virtual-project-toggle');
+    sec.append(toggle);
+    const list = new FakeEl('div');
+    sec.append(list);
+    let isOpen = open;
+    let l = 5 + 5 * preClicks;
+    const build = () => {
+      list.children.length = 0;
+      if (!isOpen) return;
+      for (let i = 0; i < Math.min(l, total); i += 1) list.append(i === target ? rowOf(sid) : rowOf(id + '_' + i));
+      if (l < total) {
+        const more = new FakeEl('button');
+        more.setAttribute('data-task-list-show-more', 'true');
+        more.click = () => { l += 5; more.clicks = (more.clicks || 0) + 1; build(); };
+        list.append(more);
+      }
+    };
+    toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    toggle.click = () => {
+      toggle.clicks = (toggle.clicks || 0) + 1;
+      isOpen = !isOpen;
+      if (isOpen) l = 5; // 折起再展开：列表重建，行数回到 5
+      toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      build();
+    };
+    build();
+    doc.roots.push(sec);
+    return { sec, toggle, list, rows: () => list.querySelectorAll('[data-testid^="task-item-"]').length };
+  };
+  const assemble = (doc, logs) => new Function('document', 'CSS', 'sleep', 'logEntry',
+    [FN_NAMES.map((n) => parts[n]).join('\n'), 'return { revealTaskRow, restoreSidebar };'].join('\n'))(
+    doc, { escape: (x) => String(x) }, async () => {}, (e) => logs.push(e),
+  );
+
+  // 1) 原来就开着、我们点过 1 次“显示更多”（5 → 10 行）：恢复成 5 行
+  {
+    const doc = makeDoc();
+    const logs = [];
+    const P = mkProj(doc, { id: 'p-r', name: '演示项目', total: 25, target: 7 });
+    // 这次展开动过的侧栏记在这一份清单里，恢复时按它收回
+    const undo = [];
+    const fns = assemble(doc, logs);
+    const r = await fns.revealTaskRow(SID, { sessionId: SID, projectId: 'p-r', indexed: true }, 'failure', undo);
+    assert(r === true && P.rows() === 10, '目标排在第 8 个：点 1 次“显示更多”，显示 10 行（实际 ' + P.rows() + ' 行）');
+    await fns.restoreSidebar(SID, undo);
+    assert(P.rows() === 5 && P.toggle.getAttribute('aria-expanded') === 'true', '恢复后行数回到 5，项目还开着（实际 ' + P.rows() + ' 行）');
+    assert(logs.length === 2 && logs[1].result === '侧栏: 恢复原样（把“演示项目”的会话行缩回 5 行）' && logs[1].kind === 'inpage-probe',
+      '恢复也写一条记录（实际 ' + JSON.stringify(logs.map((x) => x.result)) + '）');
+  }
+
+  // 2) 用户之前自己点过 1 次“显示更多”（10 行），我们又点了 1 次（15 行）：恢复成 10 行
+  {
+    const doc = makeDoc();
+    const logs = [];
+    const P = mkProj(doc, { id: 'p-r', name: '演示项目', total: 25, target: 12, preClicks: 1 });
+    // 这次展开动过的侧栏记在这一份清单里，恢复时按它收回
+    const undo = [];
+    const fns = assemble(doc, logs);
+    await fns.revealTaskRow(SID, { sessionId: SID, projectId: 'p-r', indexed: true }, 'failure', undo);
+    assert(P.rows() === 15, '原来 10 行、我们再点 1 次后 15 行（实际 ' + P.rows() + ' 行）');
+    await fns.restoreSidebar(SID, undo);
+    assert(P.rows() === 10, '恢复后回到用户原来的 10 行（实际 ' + P.rows() + ' 行）');
+  }
+
+  // 3) 我们展开的项目（原来折着）：恢复时折回去
+  {
+    const doc = makeDoc();
+    const logs = [];
+    const Q = mkProj(doc, { id: 'p-q', name: '折着的项目', open: false, total: 25, target: 1 });
+    // 这次展开动过的侧栏记在这一份清单里，恢复时按它收回
+    const undo = [];
+    const fns = assemble(doc, logs);
+    const r = await fns.revealTaskRow(SID, { sessionId: SID, projectId: 'p-q', indexed: true }, 'failure', undo);
+    assert(r === true && Q.toggle.getAttribute('aria-expanded') === 'true', '展开后会话的行出来了');
+    await fns.restoreSidebar(SID, undo);
+    assert(Q.toggle.getAttribute('aria-expanded') === 'false' && Q.rows() === 0, '恢复后项目折回去了（实际 ' + Q.rows() + ' 行）');
+    assert(logs.length === 2 && logs[1].result === '侧栏: 恢复原样（把“折着的项目”折回去了）',
+      '记录写明折回去了（实际 ' + JSON.stringify(logs.map((x) => x.result)) + '）');
+  }
+
+  // 4) 我们展开过最外层“项目”大分区：恢复时把它折回去
+  {
+    const doc = makeDoc();
+    const logs = [];
+    const outer = new FakeEl('section');
+    outer.setAttribute('data-testid', 'project-section');
+    const outerToggle = new FakeEl('button');
+    outerToggle.setAttribute('aria-expanded', 'false');
+    outer.append(outerToggle);
+    doc.roots.push(outer);
+    outerToggle.click = () => {
+      const nowOpen = outerToggle.getAttribute('aria-expanded') === 'true';
+      if (nowOpen) outerToggle.setAttribute('aria-expanded', 'false');
+      else {
+        outerToggle.setAttribute('aria-expanded', 'true');
+        mkProj(doc, { id: 'p-a', name: '甲项目', total: 25, target: 0 });
+      }
+    };
+    // 这次展开动过的侧栏记在这一份清单里，恢复时按它收回
+    const undo = [];
+    const fns = assemble(doc, logs);
+    const r = await fns.revealTaskRow(SID, { sessionId: SID, projectId: 'p-a', indexed: true }, 'failure', undo);
+    assert(r === true && outerToggle.getAttribute('aria-expanded') === 'true', '外层折着时先展开它');
+    await fns.restoreSidebar(SID, undo);
+    assert(outerToggle.getAttribute('aria-expanded') === 'false', '恢复后“项目”大分区折回去了');
+    assert(logs[logs.length - 1].result === '侧栏: 恢复原样（把“项目”大分区折回去了）',
+      '记录写明大分区折回去了（实际 ' + JSON.stringify(logs.map((x) => x.result)) + '）');
+  }
+
+  // 5) 用户在期间自己又点了一次“显示更多”：行数和我们放下时对不上，不碰它
+  {
+    const doc = makeDoc();
+    const logs = [];
+    const P = mkProj(doc, { id: 'p-r', name: '演示项目', total: 25, target: 7 });
+    // 这次展开动过的侧栏记在这一份清单里，恢复时按它收回
+    const undo = [];
+    const fns = assemble(doc, logs);
+    await fns.revealTaskRow(SID, { sessionId: SID, projectId: 'p-r', indexed: true }, 'failure', undo);
+    P.list.children[P.list.children.length - 1].click(); // 用户自己又点了一次“显示更多”
+    await fns.restoreSidebar(SID, undo);
+    assert(P.rows() === 15, '行数对不上（用户动过）：不碰（实际 ' + P.rows() + ' 行）');
+  }
+
+  // 6) 恢复过一次就不再恢复；没动过侧栏时不写记录
+  {
+    const doc = makeDoc();
+    const logs = [];
+    const P = mkProj(doc, { id: 'p-r', name: '演示项目', total: 25, target: 7 });
+    // 这次展开动过的侧栏记在这一份清单里，恢复时按它收回
+    const undo = [];
+    const fns = assemble(doc, logs);
+    await fns.revealTaskRow(SID, { sessionId: SID, projectId: 'p-r', indexed: true }, 'failure', undo);
+    await fns.restoreSidebar(SID, undo);
+    await fns.restoreSidebar(SID, undo);
+    assert(logs.length === 2, '第二次恢复没东西可收，也不写记录（实际 ' + logs.length + ' 条）');
+  }
+
+  // 8) 每一路用自己的清单：这一路收回时只收自己记下的改动，别的路记下的不受影响。
+  //    以前所有路共用模块里的一份清单，自动切换那一轮结束时会把卡片上手动跳转留下的改动也收回去
+  {
+    const doc = makeDoc();
+    const logs = [];
+    const SID2 = 'sess_restore_other';
+    mkProj(doc, { id: 'p-r', name: '演示项目', total: 25, target: 7 });
+    const Q = mkProj(doc, { id: 'p-q', name: '另一个项目', sid: SID2, total: 25, target: 7 });
+    const undo = [];
+    const fns = assemble(doc, logs);
+    const undoA = [];
+    const undoB = [];
+    await fns.revealTaskRow(SID, { sessionId: SID, projectId: 'p-r', indexed: true }, 'failure', undoA);
+    await fns.revealTaskRow(SID2, { sessionId: SID2, projectId: 'p-q', indexed: true }, 'failure', undoB);
+    assert(Q.rows() === 10 && undoA.length === 1 && undoB.length === 1, '两路各点过一次“显示更多”，各记各的（实际 ' + Q.rows() + ' 行，清单 ' + undoA.length + '、' + undoB.length + ' 条）');
+    await fns.restoreSidebar(SID, undoA);
+    assert(Q.rows() === 10 && undoA.length === 0 && undoB.length === 1, '这一路只收回自己清单里的改动，另一路的没动（实际另一个项目 ' + Q.rows() + ' 行）');
+    await fns.restoreSidebar(SID2, undoB);
+    assert(Q.rows() === 5 && undoB.length === 0, '另一路按自己的清单照样收得回去（实际 ' + Q.rows() + ' 行）');
+  }
+
+  // 7) 恢复原样接进了所有四条路：自动切换一轮、卡片上的“继续”、卡片上的“跳转任务”、
+  //    救回卡死任务（2026-12-13 用户定的：卡片上手动跳转也折回）
+  assert((src.match(/await restoreSidebar\(/g) || []).length === 4,
+    '四条路都调恢复原样（实际 ' + (src.match(/await restoreSidebar\(/g) || []).length + ' 处）');
+});
+
+// 11. 切回原来打开的会话时，它属于哪个分区是现问宿主的（/ac-task-info）：行已经显示在页面里就不问
+run('切回原来打开的会话：它的行不在页面里时，先向宿主问它属于哪个项目', async () => {
+  const src = readSrc('../src/inject/features/auto-continue.js');
+  const mask = makeMask(src);
+  const parts = {};
+  for (const name of ['taskRowRendered', 'ownerInfoOf']) parts[name] = extractBinding(src, name, mask);
+  if (Object.values(parts).some((p) => !p)) { assert(false, '截取 ownerInfoOf 失败'); return; }
+  const calls = [];
+  let reply = { ok: true, projectId: 'proj-1' };
+  const doc = { querySelector: (sel) => (sel === '[data-testid="task-item-s-shown"]' ? {} : null) };
+  const fns = new Function('document', 'rpc',
+    [parts.taskRowRendered, parts.ownerInfoOf, 'return { taskRowRendered, ownerInfoOf };'].join('\n'))(
+    doc,
+    async (path) => { calls.push(path); return reply; },
+  );
+  let r = await fns.ownerInfoOf('s-shown');
+  assert(r === null && calls.length === 0, '行已经显示在页面里：不问宿主');
+  r = await fns.ownerInfoOf('s/hidden x');
+  assert(calls.length === 1 && calls[0] === '/ac-task-info?sessionId=s%2Fhidden%20x', '行不在页面里：按会话 id 问宿主，id 原样编码（实际 ' + JSON.stringify(calls) + '）');
+  assert(JSON.stringify(r) === JSON.stringify({ projectId: 'proj-1', indexed: true }), '宿主说属于 proj-1：拿它当归属（实际 ' + JSON.stringify(r) + '）');
+  reply = { ok: true, projectId: '' };
+  r = await fns.ownerInfoOf('s-hidden');
+  assert(JSON.stringify(r) === JSON.stringify({ projectId: '', indexed: true }), '不属于任何项目：归到“任务”分区（实际 ' + JSON.stringify(r) + '）');
+  for (const bad of [{ ok: false }, { ok: false, error: '索引库读不到' }, null]) {
+    reply = bad;
+    r = await fns.ownerInfoOf('s-hidden');
+    assert(r === null, '宿主没查到、没响应：不知道是哪个分区，返回 null（实际 ' + JSON.stringify(r) + '）');
+  }
+  calls.length = 0;
+  assert((await fns.ownerInfoOf('')) === null && calls.length === 0, '没有会话 id 时不问');
+});
+
+run('调试 tab：模拟失败按钮开关', async () => {
+  const { sanitizeAutoContinueConfig } = await import('../src/host/auto-continue-config.mjs');
+  assert(sanitizeAutoContinueConfig({ showSimFailButton: false }).showSimFailButton === false, '开关能保存为关');
+  assert(sanitizeAutoContinueConfig({ showSimFailButton: true }).showSimFailButton === true, '开关能保存为开');
+  assert(!('showSimFailButton' in sanitizeAutoContinueConfig({})), '没写过不补默认值（由注入层默认显示）');
+  const injectSrc = readSrc('../src/inject/features/auto-continue.js');
+  assert(/showSimFailButton: true/.test(injectSrc), '注入层默认显示模拟失败按钮');
+  assert(/cfg\.showSimFailButton === false/.test(injectSrc), '按钮按配置显示');
+  const ui = readSrc('../src/inject/features/settings-dialog.js');
+  assert(/devSimFailToggle/.test(ui), '调试 tab 有显示模拟失败按钮的开关');
+  // 行序：开发者工具 → 模拟失败开关 → 重载（重载在最后一行）
+  const idxTools = ui.indexOf('devToolsRow(),');
+  const idxSim = ui.indexOf('simFailToggleRow(),');
+  const idxReload = ui.indexOf('L.devReload),');
+  assert(idxTools > 0 && idxSim > idxTools && idxReload > idxSim, '调试 tab 里重载在最后一行');
+});
+
+run('自动继续：草稿整包摘走、发完放回（不再按静置时间跳过）', () => {
+  const acSrcAll = readSrc('../src/inject/features/auto-continue.js');
+  // 设置页那一行和默认值都去掉了：注入层不读它，宿主也不保存
+  assert(!/draftPromptSec/.test(acSrcAll), '注入层不再有草稿静置秒数');
+  assert(!/draftIdle|draftLimit|trackComposerEdits|composerChangedAt/.test(acSrcAll), '注入层不再记草稿静置时间');
+  assert(/replaceDraft/.test(acSrcAll), 'sendInPage 支持暂存并还原草稿');
+  assert(/async function takeOutDraft\(/.test(acSrcAll) && /async function putBackDraft\(/.test(acSrcAll) && /function parkDraft\(/.test(acSrcAll),
+    '有摘走、放回、先存着（切会话时）三个函数');
+  const host = readSrc('../src/host/auto-continue-config.mjs');
+  assert(/'rhythm', 'draftPromptSec'/.test(host) && !/out\.draftPromptSec/.test(host), '宿主不保存草稿静置秒数，只在迁移旧配置时清掉它');
+  const uiSettings = readSrc('../src/inject/features/settings-dialog.js');
+  assert(!/acDraftPrompt|draftPromptSec/.test(uiSettings), '设置页不再有“草稿静置多久后也继续”那一行');
+});
+
+run('自动继续设置页：没有记录块、没有暂停开关', () => {
+  const ui = readSrc('../src/inject/features/settings-dialog.js');
+  assert(!/acLogTitle|acLogClear|acLogPathHeadless/.test(ui), '设置页不再有自动继续记录块');
+  assert(!/acPaused/.test(ui), '设置页不再有暂停自动继续开关');
+  assert(/acRetryFactor/.test(ui), '设置页有倍数输入');
+  assert(/acRes\.hooksEnabled === false && acCfg\.enabled !== false/.test(ui) && /L\.acHooksOffHint/.test(ui), 'ZCode 的钩子总开关关着时设置页有提示');
+  // 2026-12-16：总开关开着、自动继续也开着，但最近有会话跑完回合时钩子没跟着运行（登记变了要等
+  // 会话进程重启才生效）：设置页提示重启 ZCode。两种开关有一个关着就不提示
+  assert(/acRes\.hooksEnabled !== false && acRes\.hookStale === true && acCfg\.enabled !== false/.test(ui) && /L\.acHookStaleHint/.test(ui),
+    '钩子没跟着回合结束运行时设置页有提示，而且排在“总开关关着”那条之后（两者不同时出现）');
+});
+
+run('auto-continue 配置迁移', async () => {
+  const hostMod = await import('../src/host/auto-continue-config.mjs');
+  const { migrateAutoContinueConfig, sanitizeAutoContinueConfig } = hostMod;
+
+  // 迁移：老配置 → 起步等待和增长倍数两个数字，行为不变
   const old = {
     enabled: true,
     maxRetries: 8,
@@ -1930,7 +2094,7 @@ run('auto-continue 配置迁移与两边节奏表一致', async () => {
   };
   const r1 = migrateAutoContinueConfig(old);
   assert(r1.changed === true, '老配置被识别为需要迁移');
-  assert(r1.cfg.rhythm === 'custom', '迁移成自定义档');
+  assert(!('rhythm' in r1.cfg), '迁移后不再存节奏档名');
   assert(r1.cfg.custom.startSec === 120 && r1.cfg.custom.factor === 1.3, '迁移保留原来的 120 秒 / 1.3 倍');
   assert(r1.cfg.maxConsecutive === 5, '老 8 次不照搬，用新默认 5');
   assert(r1.cfg.stuckAfterMin === 45, '无关键保留');
@@ -1940,15 +2104,24 @@ run('auto-continue 配置迁移与两边节奏表一致', async () => {
   // 老配置从没写过等待参数（只有 cooldownBaseSec 这种死键）：旧行为来自代码默认
   // 120 秒 ×1.3，迁移必须原样保留，不能静默变成标准档的 ×1.5
   const bare = migrateAutoContinueConfig({ enabled: true, maxRetries: 8, cooldownBaseSec: 10, permanentPatterns: ['billing'] });
-  assert(bare.cfg.rhythm === 'custom', '只有死键的老配置也迁移成自定义档');
+  assert(!('rhythm' in bare.cfg), '只有死键的老配置也迁移');
   assert(bare.cfg.custom.startSec === 120 && bare.cfg.custom.factor === 1.3, '没写过等待参数时按老默认 120 秒 ×1.3');
   // 显式写过等待参数时用写过的值
   const explicit = migrateAutoContinueConfig({ continueDelaySec: 90, continueDelayFactor: 2 });
   assert(explicit.cfg.custom.startSec === 90 && explicit.cfg.custom.factor === 2, '显式写过的等待参数原样保留');
   // 老上限很小（1-3）时取老值；老上限大于 3 用新默认
   assert(migrateAutoContinueConfig({ maxRetries: 2 }).cfg.maxConsecutive === 2, '老上限 2 时沿用 2');
+  // 1.14.0 存过节奏档名的：按那一档的数字换算，升级后等待时间不变
+  const safe = migrateAutoContinueConfig({ enabled: true, rhythm: 'safe', custom: { startSec: 60, factor: 2 }, maxConsecutive: 4 });
+  assert(safe.changed === true && !('rhythm' in safe.cfg), '存过节奏档名的配置被迁移');
+  assert(safe.cfg.custom.startSec === 300 && safe.cfg.custom.factor === 2 && safe.cfg.maxConsecutive === 4, 'safe 档换算成 300 秒 ×2，别的键不动');
+  assert(migrateAutoContinueConfig({ rhythm: 'fast' }).cfg.custom.startSec === 30, 'fast 档换算成 30 秒');
+  const own = migrateAutoContinueConfig({ rhythm: 'custom', custom: { startSec: 45, factor: 1.1 } });
+  assert(own.cfg.custom.startSec === 45 && own.cfg.custom.factor === 1.1, '自定义档的两个数字是用户自己填的，原样保留');
+  const stale = migrateAutoContinueConfig({ enabled: true, custom: { startSec: 20, factor: 1 }, draftPromptSec: 60 });
+  assert(stale.changed === true && !('draftPromptSec' in stale.cfg) && stale.cfg.custom.startSec === 20, '只清掉没人读的键，自己填的数字不动');
   // 已经是新结构的配置不再迁移
-  const fresh = { enabled: true, rhythm: 'safe', custom: { startSec: 60, factor: 2 }, maxConsecutive: 4 };
+  const fresh = { enabled: true, custom: { startSec: 60, factor: 2 }, maxConsecutive: 4 };
   const r2 = migrateAutoContinueConfig(fresh);
   assert(r2.changed === false && r2.cfg === fresh, '新结构不动');
   // 空/异常输入
@@ -1957,12 +2130,12 @@ run('auto-continue 配置迁移与两边节奏表一致', async () => {
 
   // 收窄：非法值回默认/被丢弃
   const s2 = sanitizeAutoContinueConfig({ rhythm: 'bogus', maxConsecutive: 999, custom: { startSec: -5, factor: 99 }, extraPermanentPatterns: ['a', 1, 'b'] });
-  assert(!('rhythm' in s2), '非法节奏名被丢弃');
+  assert(!('rhythm' in s2), '节奏档名不再保存（请求里带了也不写）');
   assert(s2.maxConsecutive === 20, '次数上限收到 20');
   assert(s2.custom.startSec === 0 && s2.custom.factor === 10, '自定义数字收到边界');
   assert(JSON.stringify(s2.extraPermanentPatterns) === '["a","b"]', '追加关键词只留字符串');
   const s3 = sanitizeAutoContinueConfig({ rhythm: 'custom', continueDelaySec: 60 });
-  assert(s3.rhythm === 'custom', '合法的 custom 保留');
+  assert(!('rhythm' in s3), 'custom 也不保存（预设已经去掉，设置页直接填两个数字）');
   assert(!('continueDelaySec' in s3), '旧键不再进白名单');
   // 自动切换的两个开关：布尔值原样保留；不是布尔值的丢掉（注入层按默认值处理）
   const s4 = sanitizeAutoContinueConfig({ inPageAutoSwitch: false, inPageSwitchBack: true });
@@ -2400,446 +2573,118 @@ run('showCornerCard 弹出/排队/关闭', () => {
 // 8. 卡死卡改用 showCornerCard（auto-continue.js showNextStuckCard）：这里只拼标题、
 // 说明和三个按钮；句柄显示中或排队中时不重复弹，句柄失效（被界面重建带走）才再弹。
 // 按钮行为：跳转后卡片留着；继续启动失败时恢复按钮、改说明；启动成功或点“知道了”才关
-run('showNextStuckCard 改用 showCornerCard', async () => {
-  const acSrc2 = readSrc('../src/inject/features/auto-continue.js');
-  const acMask2 = makeMask(acSrc2);
-  const dequeueSrc = extractBinding(acSrc2, 'dequeueStuck', acMask2);
-  const closeSrc = extractBinding(acSrc2, 'closeStuckCard', acMask2);
-  const kindSrc = extractBinding(acSrc2, 'kindLabel', acMask2);
-  const descSrc = extractBinding(acSrc2, 'stuckDesc', acMask2);
-  const splitSrc = extractBinding(acSrc2, 'splitOnPlaceholders', acMask2);
-  const showSrc = extractBinding(acSrc2, 'showNextStuckCard', acMask2);
-  if (![dequeueSrc, closeSrc, kindSrc, descSrc, splitSrc, showSrc].every(Boolean)) { assert(false, '截取卡死卡相关函数失败'); return; }
-  const L = {
-    acCardKindSubagent: '子代理', acCardKindTurn: '主轮', acCardKindTerminal: '终端',
-    acCardKindSep: '/', acCardMore: '（还有{n}）', acCardFailedTitle: '自动继续失败',
-    acCardFailedDesc: '任务名：{title}\n失败原因：{msg}',
-    acCardStuckDesc: '任务{title}：{parts}。点知道了即可。', acCardPartSep: '；',
-    acCardTurnStalled: '主轮停了{mins}分钟', acCardSubagentSilent: '子代理{count}个没动静{mins}分钟',
-    acCardTerminalSilent: '终端{count}个没回报{mins}分钟', acCardJump: '跳转任务', acCardContinue: '继续',
-    acCardDismiss: '知道了', acCardContinueStartFailed: '继续失败：', acCardHeadlessFailed: '无头继续失败',
-  };
-  // 假 showCornerCard：记下收到的内容，返回可手动置为“显示中/排队中”的假句柄
-  const mkEnv = () => {
-    const calls = [];
-    const mkHandle = (spec) => ({
-      spec, queued: false, open: false, closed: 0, descs: [],
-      get isOpen() { return this.open; },
-      close() { this.closed += 1; this.queued = false; this.open = false; },
-      setDesc(text) { this.descs.push(text); },
-    });
-    // setTimeout 不真跑：记下安排的回调，用例里手动执行（× 关掉卡片后“关自己、弹下一张”靠它）
-    const env = { calls, jumps: [], rescue: async () => true, rpcRes: { ok: true }, timers: [] };
-    const acked = [];
-    env.fns = new Function(
-      't', 'taskTitle', 'showCornerCard', 'switchToTask', 'getConfig', 'rpc', 'continueTextFor', 'errText',
-      'rescueStuck', 'setTimeout', 'pruneStuckQueue', 'DEFAULTS', 'logEntry', 'refreshRow', 'acked',
-      ['let stuckCard = null;', 'let stuckCardTask = null;', 'let stuckQueue = [];',
-        // 这组用例不测窗口内继续：卡片上“继续”的窗口内分支给个占位（8b 里测真实的）
-        'async function continueInPageFromCard() { return "not-under-test"; }',
-        // 点“知道了”写宿主状态：这组只关心卡片行为，记下来即可
-        'function markAcked(sessionId, failedAt) { acked.push(sessionId + ":" + failedAt); }',
-        dequeueSrc, closeSrc, kindSrc, descSrc, splitSrc, showSrc,
-        'return { showNextStuckCard, setQueue: (q) => { stuckQueue = q; }, getQueue: () => stuckQueue, getCard: () => stuckCard };',
-      ].join('\n'),
-    )(
-      () => L, () => '任务T',
-      (spec) => { const hd = mkHandle(spec); calls.push(hd); return hd; },
-      (sid) => env.jumps.push(sid),
-      async () => ({}), (...a) => (typeof env.rpcRes === 'function' ? env.rpcRes(...a) : env.rpcRes), () => '继续', (r) => (r && r.error) || '',
-      (task) => env.rescue(task), (fn) => { env.timers.push(fn); }, () => {}, { stuckAfterMin: 10 },
-      () => {}, () => {}, acked,
-    );
-    return env;
-  };
-  const flush = () => new Promise((r) => setTimeout(r, 0));
-  // 执行目前已安排的回调（只执行这一批，回调里新安排的留到下次）
-  const runTimers = async (e) => { e.timers.splice(0).forEach((fn) => fn()); await flush(); };
-  const TASK = { kinds: ['terminal'], tasks: [{ taskId: 't1' }], ageSec: 600, sessionId: 's1', taskIds: ['t1'] };
-  // 队列空：不弹
-  let env = mkEnv();
-  env.fns.showNextStuckCard();
-  assert(env.calls.length === 0, '队列空时不弹卡片');
-  // 给 showCornerCard 的内容：固定 key、画 ×（要能用右上角关掉）、不画图标、标题带队列里还有几张、三个按钮
-  env.fns.setQueue([{ ...TASK }, { ...TASK, sessionId: 's2' }]);
-  env.fns.showNextStuckCard();
-  const spec = env.calls[0] && env.calls[0].spec;
-  assert(env.calls.length === 1 && spec && spec.key === 'stuck' && spec.closable === true && spec.kind === 'plain',
-    '卡死卡的内容交给 showCornerCard：固定 key，画 ×，不画图标');
-  assert(spec.title === '终端（还有1）' && spec.desc === '任务任务T：终端1个没回报10分钟。点知道了即可。', '标题和说明按任务拼出来');
-  assert(spec.actions.length === 3 && spec.actions.map((x) => x.label).join(',') === '跳转任务,继续,知道了' && spec.actions[1].primary === true,
-    '三个按钮，继续是主按钮');
-  // 句柄显示中或排队中：不重复弹
-  const handle = env.fns.getCard();
-  handle.open = true;
-  env.fns.showNextStuckCard();
-  handle.open = false;
-  handle.queued = true;
-  env.fns.showNextStuckCard();
-  assert(env.calls.length === 1, '句柄显示中或排队中时不重复弹');
-  // 句柄失效（界面重建把卡片带走了）：再弹一张
-  handle.queued = false;
-  env.fns.showNextStuckCard();
-  assert(env.calls.length === 2, '句柄失效后重新弹');
-  // 跳转任务：切到任务所在会话，卡片留着
-  const h2 = env.fns.getCard();
-  const spec2 = env.calls[1].spec;
-  spec2.actions[0].onClick();
-  assert(env.jumps[0] === 's1' && h2.closed === 0, '跳转任务后卡片留着');
-  // 继续：救援启动失败时恢复按钮、改说明，卡片不关。宿主没给原因时用通用提示
-  env.rescue = async () => ({ ok: false });
-  const btn = { disabled: false };
-  spec2.actions[1].onClick(h2, btn);
-  await flush();
-  assert(btn.disabled === false && h2.descs[0] === L.acCardHeadlessFailed && h2.closed === 0, '继续启动失败：恢复按钮、改说明，卡片不关');
-  // 宿主给了原因（比如这个会话用的是 Start Plan）：原样显示在说明里
-  env.rescue = async () => ({ ok: false, reason: '这个会话用的是 Start Plan，继续进程里没有它的登录信息' });
-  spec2.actions[1].onClick(h2, btn);
-  await flush();
-  assert(btn.disabled === false && h2.descs[1] === '这个会话用的是 Start Plan，继续进程里没有它的登录信息' && h2.closed === 0,
-    '宿主给了原因：说明里原样显示宿主的原因');
-  // 继续：救援启动成功，任务出队、卡片关掉
-  env.rescue = async () => ({ ok: true });
-  spec2.actions[1].onClick(h2, btn);
-  await flush();
-  assert(h2.closed === 1 && env.fns.getCard() === null, '继续启动成功后关卡片');
-  // 知道了：任务出队、卡片关掉
-  env = mkEnv();
-  env.fns.setQueue([{ ...TASK }]);
-  env.fns.showNextStuckCard();
-  const h3 = env.fns.getCard();
-  env.calls[0].spec.actions[2].onClick();
-  assert(h3.closed === 1 && env.fns.getCard() === null, '点知道了后关卡片');
-  // 回合失败的会话：继续走无头继续；启动失败时把报错写进说明
-  env.fns.setQueue([{ ...TASK, failedMsg: 'boom', failedAt: 1 }]);
-  env.fns.showNextStuckCard();
-  const spec4 = env.calls[1].spec;
-  assert(spec4.title === '自动继续失败' && spec4.desc === '任务名：任务T\n失败原因：boom', '失败卡的标题和说明（两行：任务名 / 失败原因）');
-  // 任务名和错误原文加粗：分段里标 bold 的就是这两段，其余是普通文本
-  assert(spec4.descRich.map((p2) => (p2.bold ? p2.text : null)).filter(Boolean).join('|') === '任务T|boom',
-    '任务名和错误原文各自加粗（实际 ' + JSON.stringify(spec4.descRich) + '）');
-  assert(spec4.descRich.map((p2) => p2.text).join('') === spec4.desc, '分段拼起来正好是说明全文');
-  env.rpcRes = { ok: false, error: 'E1' };
-  const h4 = env.fns.getCard();
-  const btn4 = { disabled: false };
-  spec4.actions[1].onClick(h4, btn4);
-  await flush();
-  assert(btn4.disabled === false && h4.descs[0] === '继续失败：E1' && h4.closed === 0, '无头继续失败：恢复按钮、说明里带报错');
-  env.rpcRes = { ok: true };
-  spec4.actions[1].onClick(h4, btn4);
-  await flush();
-  assert(h4.closed === 1, '无头继续启动成功后关卡片');
-  // 错误原文长（[1308][已达到 5 小时的使用上限…][202612071807052c7d1e48f0b54241] 这种）：
-  // 整段显示，不截半路、也不加省略号；任务名和错误原文各是一段加粗
-  env = mkEnv();
-  const LONG_MSG = '[1308][已达到 5 小时的使用上限。您的限额将在 2026-12-07 20:12:54 重置。][202612071807052c7d1e48f0b54241]';
-  env.fns.setQueue([{ ...TASK, failedMsg: LONG_MSG, failedAt: 3 }]);
-  env.fns.showNextStuckCard();
-  const spec6 = env.calls[0].spec;
-  assert(spec6.desc.includes(LONG_MSG), '超长错误原文整段显示（实际 ' + String(spec6.desc).slice(0, 80) + '…）');
-  assert(!/…$|\.\.\.$/.test(spec6.desc), '没有额外补省略号');
-  assert(spec6.descRich.filter((p2) => p2.bold).map((p2) => p2.text).join('|') === '任务T|' + LONG_MSG,
-    '任务名和超长错误原文各自加粗');
-  // 永久性错误（用量上限、认证失败…）：卡片上只有跳转和知道了，不给“继续”——
-  // 点它照样会起一个回合，额度没恢复前必然再失败一次，只在界面上多出新的失败卡
-  env = mkEnv();
-  env.fns.setQueue([{ ...TASK, failedMsg: 'usage limit', failedAt: 2, permanent: true }]);
-  env.fns.showNextStuckCard();
-  const spec5 = env.calls[0].spec;
-  assert(spec5.actions.map((x) => x.label).join(',') === '跳转任务,知道了',
-    '永久性错误的卡片没有“继续”按钮（实际: ' + spec5.actions.map((x) => x.label).join('/') + '）');
-  // 右上角的 × 关掉后要出队，否则下一轮扫描把同一条失败重新弹出来
-  const h5 = env.fns.getCard();
-  spec5.onClose();
-  assert(env.fns.getQueue().length === 0, '卡片关闭时把队列条目去掉（× 关掉后不再重复弹）');
-  assert(h5.closed === 0, 'onClose 只是清队列，关卡片本身仍由界面做');
-
-  // 右上角 × 关掉后接着弹下一张（以前要等下一轮扫描，最多 60 秒）。界面是先把卡片从
-  // 页面上拿掉、再调 onClose，这里按同样的顺序：句柄先置为没在显示，再调 onClose
-  env = mkEnv();
-  env.fns.setQueue([{ ...TASK }, { ...TASK, sessionId: 's2' }]);
-  env.fns.showNextStuckCard();
-  const hx = env.fns.getCard();
-  hx.open = true;
-  env.calls[0].spec.onClose(hx);
-  hx.open = false;
-  assert(env.fns.getQueue().length === 1 && env.fns.getQueue()[0].sessionId === 's2', '× 关掉：这一张出队，下一张留在队列里');
-  assert(env.timers.length === 1, `× 关掉后安排了“关掉自己这一张”（实际安排 ${env.timers.length} 个）`);
-  await runTimers(env);
-  assert(hx.closed === 1 && env.fns.getCard() === null, `回调关的是自己这一张（close 调用 ${hx.closed} 次）`);
-  assert(env.timers.length === 1, '接着安排了稍后弹下一张');
-  await runTimers(env);
-  assert(env.calls.length === 2 && env.fns.getCard() === env.calls[1], '下一张弹出来了（实际弹出 ' + env.calls.length + ' 张）');
-  // 队列里只有这一张：× 关掉后没有下一张可弹
-  env = mkEnv();
-  env.fns.setQueue([{ ...TASK }]);
-  env.fns.showNextStuckCard();
-  const hl = env.fns.getCard();
-  hl.open = true;
-  env.calls[0].spec.onClose(hl);
-  hl.open = false;
-  await runTimers(env);
-  assert(hl.closed === 1 && env.timers.length === 0 && env.fns.getCard() === null, '× 关掉最后一张：只关掉它，不安排弹下一张');
-
-  // 点了“继续”还在等宿主回话，这时用 × 关掉卡片、下一张已经弹出来：宿主回话后不把
-  // 新弹出的那张关掉，它的条目也还在队列里
-  env = mkEnv();
-  let answer;
-  env.rpcRes = (path) => (path === '/ac-continue' ? new Promise((r) => { answer = r; }) : { ok: true });
-  env.fns.setQueue([{ ...TASK, failedMsg: 'boom', failedAt: 1 }, { ...TASK, sessionId: 's2' }]);
-  env.fns.showNextStuckCard();
-  const hg = env.fns.getCard();
-  hg.open = true;
-  const gBtn = { disabled: false };
-  env.calls[0].spec.actions[1].onClick(hg, gBtn); // 点“继续”，宿主还没回话
-  await flush();
-  assert(typeof answer === 'function', '点“继续”后确实在等宿主回话');
-  env.calls[0].spec.onClose(hg); // 用户点了 ×
-  hg.open = false;
-  await runTimers(env); // 关掉自己这一张，安排弹下一张
-  await runTimers(env); // 下一张弹出来
-  const gNext = env.fns.getCard();
-  assert(env.calls.length === 2 && gNext === env.calls[1] && gNext !== hg, '× 之后下一张弹出来了（实际弹出 ' + env.calls.length + ' 张）');
-  answer({ ok: true }); // 宿主这时才回话：继续已启动
-  await flush();
-  await flush();
-  assert(gNext.closed === 0 && env.fns.getCard() === gNext, `宿主回话后没有关掉新弹出的那张（close 调用 ${gNext.closed} 次）`);
-  assert(env.fns.getQueue().length === 1 && env.fns.getQueue()[0].sessionId === 's2', '下一张的条目还在队列里');
-  assert(env.timers.length === 0, '宿主回话后没有再安排“弹下一张”（下一张已经在显示）');
-});
 
 // 8b. 宿主拒绝继续 / 继续没跑回合的卡片（cardForRejected + 真实 showNextStuckCard、
 // pruneStuckQueue）：失败原因 + 宿主给的原因和办法全文显示；这种卡片不跟失败条目走，
 // 会话在卡片弹出之后跑完新回合才撤。只能在窗口里继续的会话（Start Plan）的卡片上，
 // “继续”切到那个会话、在它的输入框里发
-run('宿主拒绝继续的卡片：原因全文显示，会话跑完新回合才撤', async () => {
-  const acSrc2 = readSrc('../src/inject/features/auto-continue.js');
-  const acMask2 = makeMask(acSrc2);
-  const dequeueSrc = extractBinding(acSrc2, 'dequeueStuck', acMask2);
-  const closeSrc = extractBinding(acSrc2, 'closeStuckCard', acMask2);
-  const kindSrc = extractBinding(acSrc2, 'kindLabel', acMask2);
-  const descSrc = extractBinding(acSrc2, 'stuckDesc', acMask2);
-  const splitSrc = extractBinding(acSrc2, 'splitOnPlaceholders', acMask2);
-  const showSrc = extractBinding(acSrc2, 'showNextStuckCard', acMask2);
-  const rejectSrc = extractBinding(acSrc2, 'cardForRejected', acMask2);
-  const pruneSrc = extractBinding(acSrc2, 'pruneStuckQueue', acMask2);
-  const fetchSrc = extractBinding(acSrc2, 'fetchState', acMask2);
-  const logSrc = extractBinding(acSrc2, 'logEntry', acMask2);
-  const sels = ['STOP_SEL', 'INPUT_SEL', 'SEND_SEL'].map((n) => extractBinding(acSrc2, n, acMask2));
-  // switchToTask 在这个测试里是替身（参数），switchAndWait 用真的
-  const inPageFns = ['inPageCardFor', 'sendInPage', 'fillComposer', 'clickSend', 'switchAndWait', 'continueInPageFromCard'].map((n) => extractBinding(acSrc2, n, acMask2));
-  if (![dequeueSrc, closeSrc, kindSrc, descSrc, splitSrc, showSrc, rejectSrc, pruneSrc, fetchSrc, logSrc, ...sels, ...inPageFns].every(Boolean)) { assert(false, '截取卡片相关函数失败'); return; }
+
+// 假的右下角卡片，行为照 ui.js 的 showCornerCard / closeCard：同一位置同时只放一张，位置被占就排队；
+// 画出来过的卡片关闭时调一次它的 onClose；关闭后马上把排队的卡片弹出来
+function mkCornerCards() {
+  const mounted = [];
+  const queue = [];
+  const mount = (card) => { card.el = { card }; card.wasMounted = true; mounted.push(card); };
+  const closeCard = (card) => {
+    if (card.queued) {
+      const i = queue.indexOf(card);
+      if (i >= 0) queue.splice(i, 1);
+      card.queued = false;
+    } else {
+      const i = mounted.indexOf(card);
+      if (i >= 0) mounted.splice(i, 1);
+      card.el = null;
+    }
+    for (let i = 0; i < queue.length;) {
+      if (mounted.length) { i += 1; continue; }
+      const next = queue.splice(i, 1)[0];
+      next.queued = false;
+      mount(next);
+    }
+    if (card.wasMounted && !card.closeNotified && typeof card.spec.onClose === 'function') {
+      card.closeNotified = true;
+      card.spec.onClose(card);
+    }
+  };
+  const show = (spec) => {
+    const card = { spec, el: null, queued: false, get isOpen() { return Boolean(this.el); }, close() { closeCard(this); }, setDesc(text) { card.spec.desc = text; } };
+    if (mounted.length) { queue.push(card); card.queued = true; } else mount(card);
+    return card;
+  };
+  return { show, mounted, queue };
+}
+
+run('失败卡片：条目没带会话标题，事后补上时正在显示的卡片重画一次，卡片不会因此消失', async () => {
+  const parts = {};
+  for (const name of ['cardForRejected', 'redrawStuckCard', 'showNextStuckCard', 'closeStuckCard', 'dequeueStuck', 'kindLabel', 'stuckDesc', 'splitOnPlaceholders']) {
+    parts[name] = extractBinding(acSrc, name, acMask);
+  }
+  if (Object.values(parts).some((p) => !p)) { assert(false, '截取卡片相关函数失败'); return; }
   const L = {
-    acCardFailedTitle: '自动继续失败',
-    acCardFailedDesc: '任务名：{title}\n失败原因：{msg}',
-    acCardPartSep: '；', acCardJump: '跳转任务', acCardContinue: '继续',
-    acCardDismiss: '知道了', acCardContinueStartFailed: '继续失败：',
-    acInPageReason: 'IN-PAGE-REASON', acInPageSwitchFailed: 'IN-PAGE-SWITCH-FAILED',
-    acInPageDraft: 'IN-PAGE-DRAFT', acInPageSendFailed: 'IN-PAGE-SEND-FAILED',
+    acCardFailedTitle: '自动继续失败', acCardMore: '（队列中还有 {n} 个）', acCardFailedDesc: '任务名：{title}\n失败原因：{msg}', acCardCapped: '已到上限',
+    acCardKindSubagent: '子代理无响应', acCardKindTurn: '主回合无响应', acCardKindTerminal: '后台任务无响应', acCardKindSep: '、', acCardPartSep: '；',
+    acCardTerminalSilent: '{count} 个后台任务已 {mins} 分钟没有回报', acCardSubagentSilent: '{count} 个子代理已 {mins} 分钟没有回报', acCardTurnStalled: '主回合已 {mins} 分钟没有进展',
+    acCardStuckDesc: '任务“{title}”：{parts}。', acCardJump: '跳转任务', acCardContinue: '继续', acCardDismiss: '知道了', acInPageSwitchFailed: '没切过去', acCardHeadlessFailed: '没发出去',
   };
-  const calls = [];
-  const jumps = [];
-  const logs = [];
-  let rpcRes = { ok: false, error: 'E1' };
-  const mkHandle = (spec) => ({
-    spec, queued: false, open: false, closed: 0, descs: [],
-    get isOpen() { return this.open; },
-    close() { this.closed += 1; this.queued = false; this.open = false; },
-    setDesc(text) { this.descs.push(text); },
-  });
-  // 窗口内发送用的假页面和假宿主状态：写入、点击都记下来，点击不会真的发消息
-  // sendDisabled：发送按钮一直不可点；stop：会话里有回合在跑（停止按钮在）；
-  // onSettle：等输入框稳定的那段时间里发生的事（比如用户切到了别的会话）
-  const page = { text: '', clicks: 0, commands: [], switchedTo: null, switchFails: false, sendDisabled: false, stop: false, onSettle: null };
-  const input = { focus() {}, get textContent() { return page.text; }, dispatchEvent() {} };
-  const send = { get disabled() { return page.sendDisabled; }, click() { page.clicks += 1; page.text = ''; } };
-  const document = {
-    querySelector(sel) {
-      if (sel.includes('v4-stop')) return page.stop ? { click() {} } : null;
-      if (sel.includes('v4-composer-input')) return input;
-      if (sel.includes('v4-composer-send')) return send;
-      return null;
-    },
-    createRange() { return { selectNodeContents() {} }; },
-    execCommand(cmd, ui, text) {
-      page.commands.push(cmd);
-      if (cmd === 'delete') page.text = '';
-      if (cmd === 'insertText') page.text += text;
-      return true;
-    },
-  };
-  const st = { sessions: {}, stamps: [], unlimited: [], inPage: [] };
-  const fns = new Function(
-    't', 'taskTitle', 'showCornerCard', 'switchToTask', 'getConfig', 'rpc', 'continueTextFor', 'errText', 'refreshRow', 'setTimeout',
-    'activeSessionId', 'document', 'getSelection', 'InputEvent', 'onSettle',
-    ['let stuckCard = null;', 'let stuckCardTask = null;', 'let stuckQueue = [];', 'let inPageLock = false;',
-      'const rejectedSessions = new Set();', 'const inPageAway = new Set();',
-      'async function sleep() {}', // 等界面切过去、等按钮启用：测试里不等
-      // 读写输入框之前等它稳定：这里只计数并交给 onSettle，函数本身单独测
-      'let settleWaits = 0; async function waitComposerSettled() { settleWaits += 1; await onSettle(); }',
-      ...sels, fetchSrc, logSrc,
-      dequeueSrc, closeSrc, kindSrc, descSrc, splitSrc, rejectSrc, pruneSrc, ...inPageFns, showSrc,
-      'return { cardForRejected, pruneStuckQueue, showNextStuckCard, queue: () => stuckQueue, rejected: () => [...rejectedSessions], away: () => [...inPageAway], waits: () => settleWaits, drop: dequeueStuck };',
-    ].join('\n'),
-  )(
-    () => L, () => '任务T',
-    (spec) => { const hd = mkHandle(spec); calls.push(hd); return hd; },
-    // 切会话：记下切到了谁；switchFails 模拟侧栏虚拟列表没渲染出那一行
-    (sid) => { jumps.push(sid); if (page.switchFails) return false; page.switchedTo = sid; return true; },
-    async () => ({}),
-    // rpc：/ac-state 回假状态并记下继续计数，/ac-log 记记录；其它路径回 rpcRes（/ac-continue 的应答）
-    async (path, opt) => {
-      if (path === '/ac-state') {
-        if (opt && opt.method === 'POST' && opt.body.op === 'record-send') {
-          const cur = st.sessions[opt.body.sessionId] || { failures: 0, truncations: 0 };
-          if (opt.body.kind === 'truncation') cur.truncations += 1; else cur.failures += 1;
-          cur.sentFor = opt.body.failedAt || cur.sentFor || '';
-          st.sessions[opt.body.sessionId] = cur;
-        }
-        return { ok: true, ...st };
-      }
-      if (path === '/ac-log') { logs.push(opt.body.entry); return { ok: true }; }
-      return rpcRes;
-    },
-    () => '继续', (r) => (r && r.error) || '', () => {},
-    // closeStuckCard 关卡后 500 毫秒会重新拉一次清单再弹下一张：测试里不跑这段
-    () => {},
-    // 当前打开的会话：切过去之后就是切到的那个
-    () => page.switchedTo || 'sess_now', document,
-    () => ({ removeAllRanges() {}, addRange() {} }),
-    class { constructor(type, init) { this.type = type; Object.assign(this, init || {}); } },
-    async () => { if (page.onSettle) await page.onSettle(); },
+  const cards = mkCornerCards();
+  const timers = [];
+  const acked = [];
+  const fns = new Function('showCornerCard', 'rpc', 't', 'taskTitle', 'setTimeout', 'acked',
+    ['const rejectedSessions = new Set();', 'const stuckQueue = [];', 'let stuckCard = null;', 'let stuckCardTask = null;', 'const failedShownAt = new Map();',
+      'function logEntry() {}', 'async function getConfig() { return {}; }', 'function continueTextFor() { return "继续"; }',
+      'async function continueInPageFromCard() { return ""; }', 'async function rescueStuck() { return { ok: true }; }',
+      'function markAcked(sid, at) { acked.push(sid + ":" + at); }',
+      ...Object.values(parts),
+      'return { cardForRejected, showNextStuckCard, closeStuckCard, stuckQueue, get card() { return stuckCard; } };'].join('\n'))(
+    cards.show,
+    async (path) => (path === '/ac-stuck' ? { ok: true, failed: [{ sessionId: 'sess_a', title: '周报12天' }], tasks: [], completed: [] } : { ok: true }),
+    () => L, (sid, title) => title || sid, (fn) => { timers.push(fn); }, acked,
   );
-  // 等点“继续”之后的那串异步（读配置、切会话、写入、点发送）跑完
-  const settle = () => new Promise((r) => setTimeout(r, 20));
-  const SID = 'sess_rej';
-  const RAW = '模型繁忙，请稍后重试。后面是供应商返回的一大段报错原文，卡片上放不下，要截到 60 个字';
-  const REASON = '这个会话用的是 Start Plan，另起的继续进程里没有它的登录信息，只能在这个会话的窗口里发送“继续”。';
-  // 宿主的说明没有这么长：另接一句，核对超过 60 个字的说明不被截断
-  const LONG = REASON + '如果输入框里写不进去，点“跳转任务”到会话里手动继续。';
-  const F = { sessionId: SID, failedAt: '2026-12-05T07:07:06.000Z', message: RAW, ageSec: 600 };
-  fns.cardForRejected(SID, F, LONG);
-  assert(fns.rejected().includes(SID), '会话记为“本页内不再自动重发”');
-  assert(fns.queue().length === 1 && fns.queue()[0].sticky === true && fns.queue()[0].taskId === 'rejected:' + SID, '卡片进队列，标为不跟失败条目走');
+  // “点了发送、90 秒内没有回合”的那种卡片：条目里没带会话标题（宿主事后才查到）
+  fns.cardForRejected('sess_a', { sessionId: 'sess_a', failedAt: 'F1', message: '模型繁忙', ageSec: 90 });
   fns.showNextStuckCard();
-  const h = calls[0];
-  const spec = h && h.spec;
-  assert(calls.length === 1 && spec.title === '自动继续失败' && spec.actions.length === 3, '卡片标题是“自动继续失败”，带跳转任务 / 继续 / 知道了三个按钮');
-  assert(spec.desc === `任务名：任务T\n失败原因：${RAW}；${LONG}`, '说明 = 两行（任务名 / 失败原因 + 宿主给的原因和办法，全文显示）');
-  assert(LONG.length > 60 && spec.desc.includes(LONG), '宿主的说明超过 60 字也完整显示');
-  // 跳转任务：卡片留着
-  spec.actions[0].onClick();
-  assert(jumps[0] === SID && h.closed === 0, '点“跳转任务”切到会话，卡片留着');
-  // 点“继续”：宿主还是拒绝 → 恢复按钮，说明里带宿主的原因，卡片不关
-  rpcRes = { ok: false, code: 'ac-provider-unsupported', error: '自动继续用不了：Start Plan' };
-  const btn = { disabled: false };
-  spec.actions[1].onClick(h, btn);
-  await settle();
-  assert(btn.disabled === false && h.descs[0] === '继续失败：自动继续用不了：Start Plan' && h.closed === 0,
-    '点“继续”仍被宿主拒绝：恢复按钮、说明里带原因，卡片不关');
-  // 撤卡的时机：不看失败清单，只看会话有没有在卡片弹出之后跑完新回合
-  const empty = { ok: true, tasks: [], failed: [], started: [] };
-  let removed = fns.pruneStuckQueue({ ...empty, failed: [] }, 600);
-  assert(fns.queue().length === 1 && removed === false, '失败条目消失后卡片仍在（等用户处理）');
-  removed = fns.pruneStuckQueue({ ...empty, completed: [{ sessionId: SID, completedAt: new Date(Date.now() - 1000).toISOString() }] }, 600);
-  assert(fns.queue().length === 1 && removed === false, '卡片弹出之前的完成记录不撤卡');
-  removed = fns.pruneStuckQueue({ ...empty, completed: [{ sessionId: SID, completedAt: new Date(Date.now() + 1000).toISOString() }] }, 600);
-  assert(fns.queue().length === 0 && removed === true, '会话在卡片弹出之后跑完新回合：卡片撤掉，并告诉调用方“正在显示的那张没了”');
-  // 点“知道了”：卡片出队关掉（会话仍在“不再自动重发”名单里，卡片上的继续可以手动再试）
-  h.close();
-  fns.cardForRejected(SID, F, REASON);
+  assert(cards.mounted.length === 1, '卡片弹出来了');
+  const firstCard = cards.mounted[0];
+  // 等事后查标题的那次请求回来
+  for (let i = 0; i < 4; i += 1) await new Promise((r) => setImmediate(r));
+  assert(fns.stuckQueue.length === 1, '查到标题之后条目还在队列里（实际 ' + fns.stuckQueue.length + ' 条）');
+  assert(cards.mounted.length === 1 && fns.card && fns.card.isOpen, '查到标题、卡片重画之后还有一张卡片显示着（实际显示 ' + cards.mounted.length + ' 张）');
+  assert(cards.mounted[0] && cards.mounted[0].spec.desc.includes('周报12天'), '重画的卡片说明里带着会话标题（实际 ' + JSON.stringify(cards.mounted[0] && cards.mounted[0].spec.desc) + '）');
+  assert(cards.mounted[0] !== firstCard && fns.stuckQueue.length === 1, '重画：换了一张新卡，条目没有出队（实际队列 ' + fns.stuckQueue.length + ' 条）');
+  // 用户点右上角的 ×：卡片关掉、条目移出队列，不再弹
+  cards.mounted[0].close();
+  assert(cards.mounted.length === 0 && fns.stuckQueue.length === 0, '点 × 关掉：条目移出队列');
   fns.showNextStuckCard();
-  const h2 = calls[1];
-  assert(calls.length === 2 && h2.spec.title === '自动继续失败', '上一张关掉后，重新入队的卡片能再弹出来');
-  h2.spec.actions[2].onClick();
-  assert(h2.closed === 1 && fns.queue().length === 0, '点“知道了”后卡片出队关掉');
-
-  // 只能在窗口里继续的会话（Start Plan）的卡片：点“继续”切到那个会话、在它的输入框里发，
-  // 记一次继续；卡片出队关掉，“不再自动重发”解除
-  const SP = 'sess_sp';
-  const FSP = { sessionId: SP, failedAt: '2026-12-05T07:07:46.382Z', message: RAW, ageSec: 600 };
-  // 这个会话的自动继续记录：点了卡片上的“继续”却没发成时，界面上只换一行说明，只能靠记录排查
-  const spLogs = () => logs.filter((l) => l.sessionId === SP && l.path === 'in-page').map((l) => l.result);
-  page.switchedTo = null;
-  let n = calls.length;
-  fns.cardForRejected(SP, FSP, L.acInPageReason, true);
+  assert(cards.mounted.length === 0, '点 × 之后不会再弹同一张');
+  // 带 title 的条目（宿主失败清单里来的）：不走事后查标题那一步，卡片照常显示
+  fns.cardForRejected('sess_b', { sessionId: 'sess_b', failedAt: 'F2', message: '额度用完', ageSec: 90, title: '会话乙' }, '重试也不会好');
   fns.showNextStuckCard();
-  const hs = calls[n];
-  assert(calls.length === n + 1 && hs.spec.desc === `任务名：任务T\n失败原因：${RAW}；IN-PAGE-REASON`, '窗口内继续的卡片：说明 = 两行（任务名 / 失败原因 + 只能在窗口里继续的原因）');
-  hs.spec.actions[1].onClick(hs, { disabled: false });
-  await settle();
-  assert(page.switchedTo === SP && page.commands.join(',') === 'delete,insertText' && page.clicks === 1 && page.text === '',
-    '点“继续”：切到会话，输入框清空后写入“继续”并点发送（实际 switchedTo=' + page.switchedTo + ' commands=' + page.commands.join(',') + ' clicks=' + page.clicks + '）');
-  assert(fns.waits() === 1, '切过去之后、读写输入框之前，先等输入框换成新会话的内容（等了 ' + fns.waits() + ' 次）');
-  assert(logs.some((l) => l.path === 'in-page' && l.result === 'sent (卡片按钮)'), '记录写明窗口内发送');
-  assert(st.sessions[SP] && st.sessions[SP].failures === 1 && st.sessions[SP].sentFor === FSP.failedAt, '记一次继续，带这次失败的时间（横幅和卡死两条路不会再发一遍）');
-  assert(hs.closed === 1 && fns.queue().length === 0 && !fns.rejected().includes(SP), '卡片出队关掉，“不再自动重发”解除');
-  // 切不过去（侧栏是虚拟列表，那一行没渲染出来）：卡片留着，说明里写原因，没有发送
-  // 下一次失败（失败时间变了）的卡片
-  const FSP2 = { ...FSP, failedAt: '2026-12-05T08:30:00.000Z' };
-  page.switchFails = true; page.switchedTo = null;
-  n = calls.length;
-  fns.cardForRejected(SP, FSP2, L.acInPageReason, true);
+  assert(cards.mounted.length === 1 && cards.mounted[0].spec.desc.includes('会话乙') && cards.mounted[0].spec.desc.includes('重试也不会好'), '带标题的条目：卡片显示，原因和办法全文显示');
+  // “知道了”：卡片关掉、条目移出队列；500 毫秒后那一步发现队列空了，什么都不弹
+  const know = cards.mounted[0].spec.actions.find((a) => a.label === '知道了');
+  know.onClick();
+  assert(cards.mounted.length === 0 && fns.stuckQueue.length === 0, '点“知道了”：卡片关掉，条目移出队列');
+  for (const fn of timers.splice(0)) fn();
+  for (let i = 0; i < 4; i += 1) await new Promise((r) => setImmediate(r));
+  assert(cards.mounted.length === 0, '队列空了：不再弹');
+  assert(acked.length === 0, '没发成、发了没跑起来的卡片：点“知道了”不记“这条报过了”（原因可能是一时的，重开之后还该再弹一次）');
+  // 到上限的卡片：点“知道了”和右上角 × 都记下“这条报过了”。这种失败在会话跑完新回合之前一直留在
+  // 宿主的清单里，不记的话每过一个重发窗口再弹一张一样的
+  fns.stuckQueue.push({ sessionId: 'sess_cap', failedAt: 'FC', taskId: 'sess_cap:FC', failedMsg: '模型繁忙', capped: true, ageSec: 90 });
   fns.showNextStuckCard();
-  const hs2 = calls[n];
-  hs2.spec.actions[1].onClick(hs2, { disabled: false });
-  await settle();
-  assert(hs2.descs[0] === 'IN-PAGE-SWITCH-FAILED' && hs2.closed === 0 && page.clicks === 1 && fns.queue().length === 1, '切不到会话：卡片留着并说明原因，没有发送');
-  assert(fns.waits() === 1, '切不过去时没有去等输入框（等待次数仍是 ' + fns.waits() + '）');
-  assert(spLogs().includes('card: 点了卡片上的“继续”，3 秒内没有切到这个会话，没有发送'), '切不到会话：自动继续记录里写明是点了卡片上的“继续”没切过去（实际 ' + JSON.stringify(spLogs()) + '）');
-  // 切过去了，但输入框里有用户的草稿：不发送，草稿原样留着，卡片说明原因
-  page.switchFails = false; page.text = '我写到一半的话';
-  hs2.spec.actions[1].onClick(hs2, { disabled: false });
-  await settle();
-  assert(page.switchedTo === SP && hs2.descs[1] === 'IN-PAGE-DRAFT' && hs2.closed === 0 && page.clicks === 1 && page.text === '我写到一半的话',
-    '输入框里有草稿：不发送，草稿原样留着，卡片说明原因');
-  assert(spLogs().includes('card: 点了卡片上的“继续”，输入框里有没发出去的内容，没有替他发送'), '输入框里有草稿：自动继续记录里写明没有替他发送（实际 ' + JSON.stringify(spLogs()) + '）');
-  // 切过去之前横幅那条路已经把这次失败后继续出去了：不再发第二遍，卡片照常撤掉
-  page.text = '';
-  st.sessions[SP] = { failures: 2, truncations: 0, sentFor: FSP2.failedAt };
-  hs2.spec.actions[1].onClick(hs2, { disabled: false });
-  await settle();
-  assert(page.clicks === 1 && hs2.closed === 1 && fns.queue().length === 0 && !fns.rejected().includes(SP), '这次失败已经继续过：不再发第二遍，卡片撤掉、限制解除');
-
-  // 发送按钮一直不可点（等满 6 秒还是灰的）：写入的“继续”留在输入框里，卡片留着并说明原因，
-  // 自动继续记录里写明原因
-  page.text = ''; page.sendDisabled = true; page.stop = false;
-  n = calls.length;
-  fns.cardForRejected(SP, { ...FSP, failedAt: '2026-12-05T09:00:00.000Z' }, L.acInPageReason, true);
+  assert(cards.mounted.length === 1 && cards.mounted[0].spec.desc.includes(L.acCardCapped), '到上限的卡片多一句说明');
+  cards.mounted[0].spec.actions.find((a) => a.label === '知道了').onClick();
+  assert(acked.includes('sess_cap:FC') && cards.mounted.length === 0 && fns.stuckQueue.length === 0, '到上限的卡片点“知道了”：记下这条报过了，卡片关掉、条目出队');
+  fns.stuckQueue.push({ sessionId: 'sess_perm', failedAt: 'FP', taskId: 'sess_perm:FP', failedMsg: '额度用完', permanent: true, ageSec: 90 });
   fns.showNextStuckCard();
-  const hs3 = calls[n];
-  hs3.spec.actions[1].onClick(hs3, { disabled: false });
-  await settle();
-  assert(hs3.descs[0] === 'IN-PAGE-SEND-FAILED' && hs3.closed === 0 && page.clicks === 1 && page.text === '继续',
-    '发送按钮一直不可点：卡片留着并说明原因，输入框里的“继续”留着（实际 descs=' + JSON.stringify(hs3.descs) + ' text=' + page.text + '）');
-  assert(spLogs().includes('error: 点了卡片上的“继续”，窗口内发送没成功（send-failed）'), '发送按钮一直不可点：自动继续记录里写明没发成的原因（实际 ' + JSON.stringify(spLogs()) + '）');
-  fns.drop(fns.queue()[0]); // 这张卡片用户还没处理：下一种情况从空队列开始，先把它拿掉
-
-  // 切过去之后这个会话已经有回合在跑：不用再发，卡片照常关掉，自动继续记录里写明没有再发
-  page.sendDisabled = false; page.text = ''; page.stop = true;
-  n = calls.length;
-  fns.cardForRejected(SP, { ...FSP, failedAt: '2026-12-05T09:30:00.000Z' }, L.acInPageReason, true);
-  fns.showNextStuckCard();
-  const hs4 = calls[n];
-  hs4.spec.actions[1].onClick(hs4, { disabled: false });
-  await settle();
-  assert(hs4.descs.length === 0 && hs4.closed === 1 && page.clicks === 1 && page.text === '' && fns.queue().length === 0, '会话里已经有回合在跑：不再发，卡片关掉');
-  assert(spLogs().includes('skip: 点了卡片上的“继续”，这个会话已经有回合在跑，没有再发'), '会话里已经有回合在跑：自动继续记录里写明没有再发（实际 ' + JSON.stringify(spLogs()) + '）');
-
-  // 等输入框稳定的那段时间里用户切到了别的会话：发送之前发现不是目标会话，不发送，
-  // 卡片留着并说明原因，自动继续记录里写明
-  page.stop = false; page.onSettle = () => { page.switchedTo = 'sess_other'; };
-  n = calls.length;
-  fns.cardForRejected(SP, { ...FSP, failedAt: '2026-12-05T10:00:00.000Z' }, L.acInPageReason, true);
-  fns.showNextStuckCard();
-  const hs5 = calls[n];
-  hs5.spec.actions[1].onClick(hs5, { disabled: false });
-  await settle();
-  page.onSettle = null;
-  assert(hs5.descs[0] === 'IN-PAGE-SWITCH-FAILED' && hs5.closed === 0 && page.clicks === 1 && page.text === '', '发送之前切到了别的会话：不发送，卡片留着并说明原因');
-  assert(spLogs().includes('card: 点了卡片上的“继续”，发送之前切到了别的会话，没有发送'), '发送之前切到了别的会话：自动继续记录里写明（实际 ' + JSON.stringify(spLogs()) + '）');
-  // 每种没发成各记一条，成功的和跳过的都算上共 6 条（最早已发送的那条 + 上面五种）
-  assert(spLogs().length === 6, '点了“继续”每次只记一条（实际 ' + spLogs().length + ' 条：' + JSON.stringify(spLogs()) + '）');
+  assert(cards.mounted.length === 1 && !cards.mounted[0].spec.actions.some((a) => a.label === '继续'), '永久性错误的卡片没有“继续”按钮');
+  cards.mounted[0].close();
+  assert(acked.includes('sess_perm:FP') && fns.stuckQueue.length === 0, '右上角 × 关掉的：同样记下这条报过了，条目出队');
+  // 同一个会话又来一张（先“没能切过去”，后来“发了没跑起来”）：不排第二张，更新已经在排队的那一条
+  fns.cardForRejected('sess_c', { sessionId: 'sess_c', failedAt: 'F3', message: '模型繁忙', ageSec: 90, title: '会话丙' });
+  fns.cardForRejected('sess_c', { sessionId: 'sess_c', failedAt: 'F3b', message: '额度用完', ageSec: 100, title: '会话丙' }, '重试也不会好');
+  const cs = fns.stuckQueue.filter((q) => q.sessionId === 'sess_c');
+  assert(cs.length === 1 && cs[0].failedMsg.includes('额度用完') && cs[0].failedMsg.includes('重试也不会好'), '同一个会话只留一张卡片，内容换成最新的（实际 ' + cs.length + ' 张）');
 });
 
 
@@ -2932,544 +2777,296 @@ run('切会话后等输入框稳定：至少 800 毫秒（可配置），变动�
   assert(r.elapsed === 800, '配置里写了 false：按默认的 800 毫秒等（实际 ' + r.elapsed + '）');
 });
 
-
-// 8c. stuckTick（每 60 秒一轮）处理失败会话（界面外的会话只能靠它），几种去向：
-// 宿主带错误码拒绝（会话用的是 Start Plan 等）→ 弹卡片，本页内不再自动重发；
-// 继续发出但会话没跑回合 → 补记一次失败、弹卡片，不再自动重发；
-// 宿主没响应 → 普通卡片，过重发窗口还会再试。会话跑完新回合后解除“不再自动重发”。
-// 只能在窗口里继续的会话（Start Plan）：会话正开着就在它的输入框里发——“繁忙”一直继续，
-// 其它失败照常计次数；不在窗口里时，设置里开了自动切换就切过去发、发完切回原来的会话，
-// 没开就弹卡片，用户切过去之后接着发。
-// 时间由测试推进（Date.now 换成固定值），核对函数换成按参数返回的替身
-run('stuckTick：宿主拒绝 / 没跑回合 / 没响应 / 窗口内继续', async () => {
+// 8b-3. 往输入框里写字之前（fillComposer），先等输入框真能拿到焦点。
+// 2026-12-12 在虚拟屏上的第二实例里实测：切到有的会话之后，会话面板已经换成新会话，输入框还是
+// contenteditable="false"，过 1.7 到 2 秒才可编辑、才有焦点（也有不到半秒就换完的）。窗口内发送
+// 只等 800 毫秒就去写，写不进任何地方，报“输入框写不进去”。拿不到焦点时不能接着写：全选删除和
+// 插入文字作用在当前有焦点的那一处。时间由测试推进
+run('往输入框里写字之前，先等输入框真能拿到焦点：只读的那一会儿不写，最多等 10 秒', async () => {
   const src = readSrc('../src/inject/features/auto-continue.js');
   const mask = makeMask(src);
   const parts = {};
-  for (const n of ['RHYTHMS', 'HOURLY_LIMIT', 'RESEND_AFTER_MS', 'DEFAULTS', 'rhythmOf', 'delayFor', 'BUSY_RE', 'isBusy', 'compile', 'isPermanent', 'isCancelled', 'PERMANENT_STATUS', 'isPermanentStatus',
-    'STOP_SEL', 'INPUT_SEL', 'SEND_SEL', 'TYPING_QUIET_MS', 'fetchState', 'dequeueStuck', 'inPageCardFor', 'dropInPageCard', 'sendInPage', 'settleInPage', 'fillComposer', 'clickSend',
-    'taskRowRendered', 'switchToTask', 'switchAndWait', 'continueInPageBySwitch',
-    'permanentShown', 'permanentNotedAt', 'notePermanentHandled', 'isPermanentHandled',
-    'ackedFailures', 'loadAckedFailures', 'ackKey', 'markAcked',
-    'cardForRejected', 'pruneStuckQueue', 'stuckTick']) {
-    parts[n] = extractBinding(src, n, mask);
-  }
-  const missing = Object.keys(parts).filter((k) => !parts[k]);
-  if (missing.length) { assert(false, '截取 stuckTick 相关函数失败: ' + missing.join(',')); return; }
-  const selOf = (name) => /'([^']+)'/.exec(parts[name])[1];
-  const SEL = { stop: selOf('STOP_SEL'), input: selOf('INPUT_SEL'), send: selOf('SEND_SEL') };
-
-  // startSec：起步等待秒数；sendDisabled：发送按钮一直不可点；verify：继续发出后核对的结果；
-  // continueRes：/ac-continue 的应答；autoSwitch / switchBack：设置里的“自动切过去发送”“发完切回”
-  const mkEnv = ({ continueRes = { ok: true, started: true }, verify = 'started', startSec = 0, maxConsecutive = 3, sendDisabled = false, autoSwitch = true, switchBack = true } = {}) => {
-    const env = {
-      now: Date.parse('2026-12-05T10:00:00.000Z'),
-      sends: [], logs: [], states: [], shown: 0, closed: 0, stamps: [], acked: [],
-      sessions: {}, unlimited: [], inPage: [],
-      scan: { ok: true, tasks: [], failed: [], completed: [], started: [] },
-      continueRes,
-      // 假页面的状态：clicks 是点发送时输入框里的文字，commands 是往输入框写入用到的命令
-      clicks: [], commands: [], composer: '', stop: false, active: 'sess_now',
-      // 假侧栏：rows 是渲染出来的会话行，rowClicks 是按先后点过的行；switchStuck 为真时点了行也不切换
-      rows: [], rowClicks: [], switchStuck: false,
-      // 按会话留着的草稿（没发出去的内容跟着各自的会话走）
-      drafts: {},
-      autoSwitch, switchBack,
+  for (const name of ['INPUT_SEL', 'COMPOSER_FOCUS_WAIT_MS', 'fillComposer']) parts[name] = extractBinding(src, name, mask);
+  if (Object.values(parts).some((p) => !p)) { assert(false, '截取 fillComposer 失败'); return; }
+  const SEL_INPUT = /'([^']+)'/.exec(parts.INPUT_SEL)[1];
+  // aEditableAt / bEditableAt：页面上原来那个输入框（a）、后来换上的输入框（b）在进入函数之后
+  // 第几毫秒才可编辑、才拿得到焦点（Infinity = 一直只读）；swapAt：第几毫秒 a 换成 b；
+  // focusBroken：输入框可编辑但 focus() 不起作用
+  const fill = async ({ aEditableAt = 0, bEditableAt = 0, swapAt = null, focusBroken = false } = {}) => {
+    const start = 5000000;
+    const clock = { now: start };
+    const since = () => clock.now - start;
+    const doc = { activeElement: null };
+    const calls = [];
+    const mkInput = (label, editableAt) => ({
+      label,
+      text: '',
+      events: [],
+      getAttribute: (n) => (n === 'contenteditable' ? (since() >= editableAt ? 'true' : 'false') : null),
+      get textContent() { return this.text; },
+      focus() { if (!focusBroken && since() >= editableAt) doc.activeElement = this; },
+      dispatchEvent(e) { this.events.push(e.type); },
+    });
+    const inputA = mkInput('a', aEditableAt);
+    const inputB = mkInput('b', bEditableAt);
+    doc.querySelector = (sel) => (sel !== SEL_INPUT ? null : swapAt !== null && since() >= swapAt ? inputB : inputA);
+    const sel = { ranges: [], removeAllRanges() { this.ranges = []; }, addRange(r) { this.ranges.push(r); } };
+    doc.createRange = () => ({ selectNodeContents(el) { this.el = el; } });
+    doc.execCommand = (cmd, _show, value) => {
+      calls.push({ at: since(), cmd, on: sel.ranges[0] && sel.ranges[0].el ? sel.ranges[0].el.label : '' });
+      if (cmd === 'insertText' && doc.activeElement) doc.activeElement.text = value;
+      return true;
     };
-    // 假页面（窗口内继续用）：输入框、发送按钮、停止按钮。写入和点击都记下来，点击不会真的发消息
-    const input = { focus() {}, get textContent() { return Object.prototype.hasOwnProperty.call(env.drafts, env.active) ? env.drafts[env.active] : env.composer; }, dispatchEvent() {} };
-    const send = { get disabled() { return sendDisabled; }, click() { env.clicks.push(input.textContent); env.composer = ''; } };
-    const rowRe = /^\[data-testid="task-item-([^"]+)"\]$/;
-    const document = {
-      querySelector(sel) {
-        if (sel === SEL.stop) return env.stop ? { click() {} } : null;
-        if (sel === SEL.input) return input;
-        if (sel === SEL.send) return send;
-        const row = rowRe.exec(sel);
-        // 虚拟列表只渲染出一部分行：没渲染出来的会话找不到它的行
-        if (row && env.rows.includes(row[1])) {
-          const sid = row[1];
-          return { click() { env.rowClicks.push(sid); if (!env.switchStuck) env.active = sid; } };
-        }
-        return null;
-      },
-      createRange() { return { selectNodeContents() {} }; },
-      execCommand(cmd, ui, text) {
-        env.commands.push(cmd);
-        if (cmd === 'delete') env.composer = '';
-        if (cmd === 'insertText') env.composer += text;
+    const fn = new Function('document', 'getSelection', 'sleep', 'InputEvent',
+      [parts.INPUT_SEL, parts.COMPOSER_FOCUS_WAIT_MS, parts.fillComposer, 'return fillComposer;'].join('\n'))(
+      doc,
+      () => sel,
+      async (ms) => { clock.now += ms; },
+      class { constructor(type, init) { this.type = type; Object.assign(this, init); } },
+    );
+    const ok = await fn('继续');
+    return { ok, elapsed: since(), calls, textA: inputA.text, textB: inputB.text };
+  };
+  // 输入框一上来就能写：不等，直接写
+  let r = await fill();
+  assert(r.ok === true && r.elapsed === 0 && r.textA === '继续', '输入框一上来就能写：不等，字写进去了（实际 ' + JSON.stringify(r) + '）');
+  // 切过去之后输入框先只读 2 秒：这 2 秒里一个字都不动，等到能写了再写
+  r = await fill({ aEditableAt: 2000 });
+  assert(r.ok === true && r.elapsed === 2000 && r.textA === '继续', '输入框 2 秒后才可编辑：等到 2 秒时写进去（实际等了 ' + r.elapsed + ' 毫秒，结果 ' + JSON.stringify(r) + '）');
+  assert(r.calls.length === 2 && r.calls.every((c) => c.at >= 2000 && c.on === 'a'), '只读的那一会儿没有做任何删除或插入，之后的全选、插入都落在这个输入框上（实际 ' + JSON.stringify(r.calls) + '）');
+  // 一直只读（比如这个会话的模型在当前环境里用不了）：最多等 10 秒，报写不进去，不动任何地方
+  r = await fill({ aEditableAt: Infinity });
+  assert(r.ok === false && r.elapsed === 10000 && r.calls.length === 0, '一直拿不到焦点：等满 10 秒就报写不进去，期间没有删除或插入（实际 ' + JSON.stringify(r) + '）');
+  // 可编辑但 focus() 不起作用：同样不写
+  r = await fill({ focusBroken: true });
+  assert(r.ok === false && r.calls.length === 0, '输入框拿不到焦点时不往别处写（实际 ' + JSON.stringify(r.calls) + '）');
+  // 等的过程中输入框换了节点：认新的那个，字写进新节点
+  r = await fill({ aEditableAt: Infinity, bEditableAt: 0, swapAt: 1500 });
+  assert(r.ok === true && r.elapsed === 1500 && r.textB === '继续' && r.textA === '' && r.calls.every((c) => c.on === 'b'),
+    '等的过程中输入框换了节点：换上的那个能写了就写它（实际 ' + JSON.stringify(r) + '）');
+});
+
+// 8b-4. 点发送之前（clickSend）每一轮先核对输入框里的字。
+// 2026-12-12 在虚拟屏上的第二实例里实测：切到一个这次启动后还没打开过的会话，输入框能写之后
+// 写进去的字，会在应用把输入框整个换成新的那一刻没了（切过去 3.4 到 4.3 秒，新输入框是空的）。
+// 所以：字没了就再写，最多 3 次；字变成了别的内容就不点——点下去发出去的是别人的字。
+// 时间由测试推进，fillComposer 换成替身（只记下第几毫秒写了什么）
+run('点发送之前每一轮先核对输入框里的字：被清空了就再写，变成了别的内容就不点', async () => {
+  const src = readSrc('../src/inject/features/auto-continue.js');
+  const mask = makeMask(src);
+  const parts = {};
+  for (const name of ['INPUT_SEL', 'SEND_SEL', 'SEND_REFILL_MAX', 'SEND_REFILL_FOCUS_WAIT_MS', 'clickSend']) {
+    parts[name] = extractBinding(src, name, mask);
+  }
+  if (Object.values(parts).some((p) => !p)) { assert(false, '截取 clickSend 失败'); return; }
+  const SEL_INPUT = /'([^']+)'/.exec(parts.INPUT_SEL)[1];
+  const SEL_SEND = /'([^']+)'/.exec(parts.SEND_SEL)[1];
+  // wipeAt：应用在第几毫秒把输入框清空（可以有好几次）；otherAt：第几毫秒换成别的内容；
+  // enableAt：发送按钮第几毫秒起可点（输入框空着时照例不可点）；refillOk：替身写不写得进去；
+  // text：一上来输入框里的字
+  const send = async ({ wipeAt = [], otherAt = null, enableAt = 0, refillOk = true, text = '继续' } = {}) => {
+    const start = 5000000;
+    const clock = { now: start };
+    const since = () => clock.now - start;
+    const input = { textContent: text };
+    const sendBtn = {
+      clicks: 0,
+      get disabled() { return since() < enableAt || !input.textContent.trim(); },
+      click() { this.clicks += 1; },
+    };
+    const applied = [];
+    const apply = () => {
+      for (const t of wipeAt) {
+        if (since() >= t && !applied.includes('w' + t)) { applied.push('w' + t); input.textContent = ''; }
+      }
+      if (otherAt !== null && since() >= otherAt && !applied.includes('o')) {
+        applied.push('o');
+        input.textContent = '用户自己没发出去的草稿';
+      }
+    };
+    const writes = [];
+    const fn = new Function('document', 'sleep', 'fillComposer',
+      [parts.INPUT_SEL, parts.SEND_SEL, parts.SEND_REFILL_MAX, parts.SEND_REFILL_FOCUS_WAIT_MS, parts.clickSend, 'return clickSend;'].join('\n'))(
+      { querySelector: (sel) => { apply(); return sel === SEL_INPUT ? input : sel === SEL_SEND ? sendBtn : null; } },
+      async (ms) => { clock.now += ms; apply(); },
+      async (t, waitMs) => {
+        writes.push({ at: since(), waitMs, text: t });
+        if (!refillOk) return false;
+        input.textContent = t;
         return true;
       },
-    };
-    const hooks = { shown: () => { env.shown += 1; }, closed: () => { env.closed += 1; } };
-    // Date.now 换成测试推进的固定时间；Date.parse、new Date() 照常可用
-    const fakeDate = new Proxy(Date, {
-      get: (target, prop) => (prop === 'now' ? () => env.now : Reflect.get(target, prop)),
-      construct: (target, args) => new target(...args),
-    });
-    const fns = new Function(
-      'Date', 'rpc', 'logEntry', 'refreshRow', 'verifyContinue', 'continueTextFor', 'errText', 't', 'hooks',
-      'document', 'getSelection', 'InputEvent', 'activeSessionId', 'env',
-      ['const stuckShown = new Set();', 'const failedShownAt = new Map();', 'const lastReset = new Map();',
-        'let stuckQueue = [];', 'let stuckCard = null;', 'let stuckCardTask = null;', 'let rescueUntil = 0;', 'let inflight = false;', 'let inPageLock = false;',
-        'const rejectedSessions = new Set();', 'const inPageAway = new Set();', 'const typingNoted = new Set();', 'let lastKeyAt = 0;',
-        'async function sleep() {}', // 等写入提交、等按钮启用、等界面切过去：测试里不等
-        'async function waitComposerSettled() {}', // 读写输入框之前等它换成当前会话的内容：单独测，这里不等
-        parts.RHYTHMS, parts.HOURLY_LIMIT, parts.RESEND_AFTER_MS, parts.DEFAULTS, parts.rhythmOf, parts.delayFor,
-        parts.BUSY_RE, parts.isBusy, parts.isCancelled, parts.compile, parts.isPermanent, parts.PERMANENT_STATUS, parts.isPermanentStatus,
-        parts.permanentShown, parts.permanentNotedAt, parts.notePermanentHandled, parts.isPermanentHandled,
-        parts.ackedFailures, 'let ackedLoaded = false;', parts.loadAckedFailures, parts.ackKey, parts.markAcked,
-        parts.STOP_SEL, parts.INPUT_SEL, parts.SEND_SEL, parts.TYPING_QUIET_MS,
-        parts.taskRowRendered, parts.switchToTask, parts.switchAndWait,
-        parts.fetchState, parts.dequeueStuck, parts.inPageCardFor, parts.dropInPageCard,
-        parts.sendInPage, parts.settleInPage, parts.fillComposer, parts.clickSend, parts.continueInPageBySwitch,
-        parts.cardForRejected, parts.pruneStuckQueue, parts.stuckTick,
-        // 配置：起步等待按参数（不拖慢测试）、连续失败次数上限按参数、永久性错误关键词用代码里的默认表；
-        // 两个自动切换的开关每次取 env 上的现值（测试中途改设置）
-        'async function getConfig() { return { enabled: true, rhythm: "custom", custom: { startSec: ' + startSec + ', factor: 2 }, maxConsecutive: ' + maxConsecutive + ', stuckAfterMin: 30, continueText: "继续", permanentPatterns: DEFAULTS.permanentPatterns, inPageAutoSwitch: env.autoSwitch, inPageSwitchBack: env.switchBack }; }',
-        // showNextStuckCard / closeStuckCard 依赖整套卡片界面：按真实行为维护“正在显示的卡片
-        // 对应队列里的哪一条”（撤卡时要认条目），显示和关闭各记一次；关掉后隔 500 毫秒再弹
-        // 下一张的那段不在测试里跑
-        'function closeStuckCard() { if (stuckCard) { stuckCard.close(); stuckCard = null; stuckCardTask = null; } }',
-        'function showNextStuckCard() { if (stuckCard) { if (stuckCard.isOpen || stuckCard.queued) return; stuckCard = null; } if (!stuckQueue.length) return; stuckCard = { isOpen: true, queued: false, close() { hooks.closed(); } }; stuckCardTask = stuckQueue[0]; hooks.shown(); }',
-        'return { stuckTick, queue: () => stuckQueue, rejected: () => [...rejectedSessions], away: () => [...inPageAway], ack: markAcked, ackedHas: (sid, at) => ackedFailures.has(ackKey(sid, at)), setInflight: (v) => { inflight = v; }, setLastKeyAt: (v) => { lastKeyAt = v; } };',
-      ].join('\n'),
-    )(
-      fakeDate,
-      async (path, opt) => {
-        if (path === '/ac-stuck' && (!opt || opt.method !== 'POST')) return env.scan;
-        if (path === '/ac-state' && (!opt || opt.method !== 'POST')) return { ok: true, sessions: env.sessions, stamps: env.stamps, unlimited: env.unlimited, inPage: env.inPage, acked: env.acked };
-        if (path === '/ac-state' && opt.method === 'POST') {
-          const b = opt.body;
-          env.states.push(b);
-          // 和宿主的 record-send 一致：failedAt 传了字符串就用它（空串也算），没传才沿用旧值
-          if (b.op === 'record-send') {
-            const cur = env.sessions[b.sessionId] || {};
-            const rec = {
-              failures: Number(cur.failures) || 0, truncations: Number(cur.truncations) || 0, lastAt: env.now,
-              sentFor: typeof b.failedAt === 'string' ? b.failedAt.slice(0, 40) : (cur.sentFor || ''),
-            };
-            if (b.kind === 'truncation') rec.truncations += 1;
-            else { rec.failures += 1; env.stamps.push(env.now); }
-            env.sessions[b.sessionId] = rec;
-          } else if (b.op === 'reset') {
-            delete env.sessions[b.sessionId];
-          } else if (b.op === 'ack') {
-            env.acked.push(b.sessionId + ':' + b.failedAt);
-          }
-          return { ok: true };
-        }
-        if (path === '/ac-continue') { env.sends.push(opt.body); return env.continueRes; }
-        return { ok: false };
-      },
-      (e) => { env.logs.push(e); },
-      () => {},
-      async () => verify,
-      () => '继续',
-      (r) => (r && r.error) || '',
-      () => ({ acCardPartSep: '；', acInPageReason: 'IN-PAGE-REASON', acInPageSendFailed: 'IN-PAGE-SEND-FAILED', acInPageDraft: 'IN-PAGE-DRAFT' }),
-      hooks,
-      document,
-      () => ({ removeAllRanges() {}, addRange() {} }),
-      class { constructor(type, init) { this.type = type; Object.assign(this, init || {}); } },
-      () => env.active,
-      env,
     );
-    return { fns, env };
+    const r = await fn('继续');
+    return { ...r, elapsed: since(), clicks: sendBtn.clicks, writes, text: input.textContent };
   };
-  // 等不阻塞扫描的核对（几个 await）跑完
-  const flush = () => new Promise((r) => setTimeout(r, 0));
-  const SP = 'sess_startplan';
-  const F1 = { sessionId: SP, failedAt: '2026-12-05T09:50:00.000Z', message: '模型繁忙，请稍后重试', stopped: false, ageSec: 600, quietSec: 600 };
-  const UNSUPPORTED = { ok: false, code: 'ac-provider-unsupported', error: '自动继续用不了：这个会话用的是 Start Plan' };
-  // Start Plan 繁忙时日志里记的失败原因（2026-12-05 sess_819916f3 实测）
-  const BUSY_MSG = '模型繁忙，请稍后重试或切换模型。';
-  const spFailed = (extra = {}) => ({ ...F1, message: BUSY_MSG, inPage: true, ...extra });
-  const recordsOf = (e) => e.env.states.filter((b) => b.op === 'record-send' && b.sessionId === SP);
+  // 字在、按钮可点：马上点
+  let r = await send();
+  assert(r.outcome === 'clicked' && r.elapsed === 0 && r.clicks === 1 && r.refills === 0, '字在、按钮可点：马上点（实际 ' + JSON.stringify(r) + '）');
+  // 字在、按钮要过 3 秒才可点（会话的模型还没解析出来）：不重写，等到可点再点
+  r = await send({ enableAt: 3000 });
+  assert(r.outcome === 'clicked' && r.elapsed === 3200 && r.clicks === 1 && r.refills === 0 && r.writes.length === 0,
+    '字在、按钮 3 秒后可点：不重写，等到可点再点（实际 ' + JSON.stringify(r) + '）');
+  // 写进去的字在 1.5 秒被应用清空（输入框被整个换掉）：再写一次，按钮可点后点下去
+  r = await send({ wipeAt: [1500], enableAt: 2000 });
+  assert(r.outcome === 'clicked' && r.refills === 1 && r.clicks === 1 && r.text === '继续' && r.elapsed === 2000
+    && r.writes.length === 1 && r.writes[0].text === '继续' && r.writes[0].waitMs === 2000,
+    '字被清空：再写一次（等输入框能拿到焦点最多 2 秒），按钮可点后点下去（实际 ' + JSON.stringify(r) + '）');
+  // 字被清空后换成了别的内容，按钮也可点：不点。点下去发出去的是别人的字
+  r = await send({ otherAt: 0 });
+  assert(r.outcome === 'draft' && r.clicks === 0 && r.writes.length === 0 && r.text === '用户自己没发出去的草稿',
+    '输入框里的字是别的内容：不点发送，也不重写（实际 ' + JSON.stringify(r) + '）');
+  r = await send({ wipeAt: [0], otherAt: 400, enableAt: 800 });
+  assert(r.outcome === 'draft' && r.clicks === 0 && r.refills === 1, '重写之后字又变成了别的内容：同样不点（实际 ' + JSON.stringify(r) + '）');
+  // 一次又一次被清空：最多再写 3 次，之后不再写，也不点（按钮要到第 7 秒才可点，等不到）
+  r = await send({ wipeAt: [1500, 1700, 1900, 2100], enableAt: 7000 });
+  assert(r.outcome === 'no-send' && r.refills === 3 && r.writes.length === 3 && r.clicks === 0 && r.elapsed === 6000,
+    '反复被清空：最多再写 3 次，等满 6 秒报发送按钮不可点（实际 ' + JSON.stringify(r) + '）');
+  // 按钮一直不可点（这个会话的模型在当前环境里用不了）：不重写，等满 6 秒
+  r = await send({ enableAt: Infinity });
+  assert(r.outcome === 'no-send' && r.elapsed === 6000 && r.clicks === 0 && r.writes.length === 0, '按钮一直不可点：等满 6 秒（实际 ' + JSON.stringify(r) + '）');
+  // 清空之后一直写不进去（新输入框只读）：按尝试次数计，3 次之后不再试，不会一轮一轮等到 150 秒
+  r = await send({ wipeAt: [1500], refillOk: false, enableAt: 7000 });
+  assert(r.outcome === 'no-send' && r.refills === 0 && r.writes.length === 3 && r.writes.every((w) => w.waitMs === 2000)
+    && r.elapsed === 6000, '写不进去也算一次尝试，最多 3 次（实际 ' + JSON.stringify(r) + '）');
+  // 字的两头有空白：算同一句
+  r = await send({ text: '  继续 \n' });
+  assert(r.outcome === 'clicked' && r.clicks === 1, '字的两头有空白也算刚写的那句（实际 ' + JSON.stringify(r) + '）');
+});
 
-  // 0) 正常：发出后核对到会话起了新回合 → 不弹卡、不停止重发
-  let e = mkEnv();
-  e.env.scan.failed = [{ ...F1, sessionId: 'sess_ok' }];
-  await e.fns.stuckTick();
-  await flush();
-  assert(e.env.sends.length === 1 && e.fns.queue().length === 0 && e.fns.rejected().length === 0, '继续正常跑起来：不弹卡片');
-  assert(e.env.logs.some((l) => /sent \(安静 10 分, 第 1 次\)/.test(l.result)), '记录里写明已发送');
 
-  // 1) 宿主带错误码拒绝（旧宿主：清单、状态、应答里都没有“窗口内”标志）
-  e = mkEnv({ continueRes: UNSUPPORTED });
-  e.env.unlimited = [SP]; // 宿主把 Start Plan 会话判为不限次数，和真实情况一致
-  e.env.scan.failed = [F1];
-  await e.fns.stuckTick();
-  await flush();
-  assert(e.env.sends.length === 1, '失败会话安静够久后发出一次继续');
-  assert(e.env.logs.some((l) => /^card: 宿主拒绝继续/.test(l.result)), '记录里写明宿主拒绝（' + (e.env.logs.map((l) => l.result).join(' | ')) + '）');
-  assert(e.fns.rejected().includes(SP), '会话记为“本页内不再自动重发”');
-  let card = e.fns.queue().find((q) => q.sessionId === SP);
-  assert(card && card.sticky === true && card.fullMsg === true && card.failedMsg === '模型繁忙，请稍后重试；自动继续用不了：这个会话用的是 Start Plan' && card.inPage === undefined,
-    '卡片写明失败原因和宿主给的原因（实际 ' + JSON.stringify((card || {}).failedMsg) + '）');
-  assert(e.env.shown === 1, '卡片当场请求显示');
-  // 过了重发窗口再扫两轮：不再重发，卡片不重复堆
-  e.env.now += 20 * 60 * 1000;
-  e.env.scan.failed = [{ ...F1, ageSec: 1800, quietSec: 1800 }];
-  await e.fns.stuckTick();
-  await e.fns.stuckTick();
-  assert(e.env.sends.length === 1, '被拒绝的会话过了重发窗口也不自动重发（实际发了 ' + e.env.sends.length + ' 次）');
-  assert(e.fns.queue().filter((q) => q.sessionId === SP).length === 1, '卡片只有一张');
-  // 同一会话新的失败：情况没变（没跑完过回合），照样不发
-  e.env.scan.failed = [{ ...F1, failedAt: '2026-12-05T10:20:00.000Z', ageSec: 60, quietSec: 60 }];
-  await e.fns.stuckTick();
-  assert(e.env.sends.length === 1, '会话跑完新回合之前，新的失败也不自动重发');
-  // 失败条目过了保留期消失：卡片还留着等用户处理
-  e.env.scan.failed = [];
-  await e.fns.stuckTick();
-  assert(e.fns.queue().some((q) => q.sessionId === SP && q.sticky), '失败条目消失后卡片仍保留');
-  // 用户手动续上了（会话跑完新回合）：卡片撤掉，“不再重发”解除，之后的失败照常继续
-  e.env.continueRes = { ok: true, started: true };
-  e.env.scan.completed = [{ sessionId: SP, completedAt: new Date(e.env.now).toISOString() }];
-  e.env.scan.failed = [{ ...F1, failedAt: '2026-12-05T10:25:00.000Z', ageSec: 60, quietSec: 60 }];
-  await e.fns.stuckTick();
-  await flush();
-  assert(!e.fns.queue().some((q) => q.sessionId === SP) && !e.fns.rejected().includes(SP), '会话跑完新回合：卡片撤掉，“不再重发”解除');
-  assert(e.env.sends.length === 2, '解除之后，新的失败照常继续（实际发了 ' + e.env.sends.length + ' 次）');
+// 8c. 卡死看门狗（stuckTick，每 60 秒一轮）。2026-12-14 改的几处：自动继续关着时不向宿主要清单
+//（宿主要为它读运行日志、查会话库）；归档、删除过的会话跳过，排在判永久性错误、到上限之前；
+// 到上限的卡片同一次失败只排一张，用户点过“知道了”的不再弹；启动时没读到“点过知道了”的
+// 清单就先不判失败会话。宿主的回答、继续那几步都换成替身，只看门狗自己的判断
+run('卡死看门狗：关着时不查清单；归档、删除过的会话跳过；到上限的卡片同一次失败只排一张', async () => {
+  const names = ['stuckTick', 'isCappedHandled', 'ackKey', 'noteSkipOnce', 'pruneSkipNoted'];
+  const parts = {};
+  for (const n of names) parts[n] = extractBinding(acSrc, n, acMask);
+  if (Object.values(parts).some((p) => !p)) { assert(false, '截取卡死看门狗相关函数失败'); return; }
+  const FIVE_MIN = 5 * 60 * 1000;
+  const mk = (opt = {}) => {
+    const env = { calls: [], logs: [], queue: [], cards: [], current: [], switched: [] };
+    const res = opt.res || { ok: true, tasks: [], failed: [], completed: [], started: [] };
+    const cfg = { enabled: opt.enabled !== false, stuckAfterMin: 10, maxConsecutive: 5, resendAfterMin: 5, continueText: '继续' };
+    const state = opt.state || { sessions: {}, unlimited: [] };
+    const failedShownAt = new Map();
+    const f = new Function('getConfig', 'rpc', 'rejectedSessions', 'inPageAway', 'lastReset', 'DEFAULTS', 'stuckShown', 'stuckQueue', 'skipNoted',
+      'resendAfterMs', 'failedShownAt', 'stoppedByUs', 'activeSessionId', 'document', 'isNoRetryFailure', 'isPermanentHandled',
+      'notePermanentHandled', 'permanentShown', 'permanentNotedAt', 'fetchState', 'taskRowRendered', 'canReveal', 'isBusy', 'isPermanent',
+      'isPermanentStatus', 'rhythmOf', 'delayFor', 'continueTextFor', 'continueInCurrentWindow', 'pendingCardFor', 'continueInPageBySwitch',
+      'cardForRejected', 'showNextStuckCard', 'logEntry', 'pruneStuckQueue', 'stuckCardBox', 't',
+      ['let ackedLoaded = ' + JSON.stringify(opt.ackPending !== true) + ';',
+        'const ackedFailures = new Set(' + JSON.stringify(opt.acked || []) + ');',
+        'async function loadAckedFailures() { ' + (opt.ackFail ? 'throw new Error("宿主没响应");' : 'ackedLoaded = true;') + ' }',
+        'const cappedShown = new Set();', 'let stuckCard = stuckCardBox.v;',
+        ...names.map((n) => parts[n]),
+        '\nreturn { stuckTick, cappedShown };'].join('\n'))(
+      async () => cfg,
+      async (path, o) => {
+        env.calls.push(path + (o && o.body && o.body.op ? ':' + o.body.op : ''));
+        return path === '/ac-stuck' ? res : path === '/ac-state' ? state : { ok: true };
+      },
+      new Set(), new Set(), new Map(), { stuckAfterMin: 10, maxConsecutive: 5 }, new Set(), env.queue, new Set(),
+      () => FIVE_MIN, failedShownAt, () => false, () => 'sess_me', { querySelector: () => null }, () => false, () => false,
+      () => {}, new Set(), new Map(), async () => state, () => true, () => false, () => false, () => Boolean(opt.permanent),
+      () => false, () => ({ startSec: 0 }), () => 0, () => '继续',
+      async (f2, o) => { env.current.push(f2.sessionId); },
+      () => null,
+      async (f2, o) => { env.switched.push(f2.sessionId); return 'done'; },
+      (sid, f2, reason) => { env.cards.push([sid, reason]); env.queue.push({ ...f2, sticky: true, taskId: 'rejected:' + sid }); },
+      () => {}, (e) => env.logs.push(e), () => false, { v: null }, () => zhDict);
+    return { f, env, failedShownAt };
+  };
+  const gone = { quietSec: 99999, ageSec: 99999 };
+  // 1) 自动继续关着：不向宿主要清单
+  let h = mk({ enabled: false });
+  await h.f.stuckTick();
+  assert(h.env.calls.length === 0, '关着：不向宿主要清单（实际请求了 ' + h.env.calls.join() + '）');
+  // 2) 启动时没读到“点过知道了”的清单（宿主没响应）：这一轮先不判失败会话
+  const cappedRes = { ok: true, tasks: [], failed: [{ sessionId: 'sess_bg', failedAt: 'FB', message: '普通失败', quietSec: 99999, title: '后台任务' }], completed: [], started: [] };
+  const cappedState = { sessions: { sess_bg: { failures: 5, lastAt: 0 } }, unlimited: [] };
+  h = mk({ ackPending: true, ackFail: true, res: cappedRes, state: cappedState });
+  await h.f.stuckTick();
+  assert(h.env.queue.length === 0, '没读到“点过知道了”的清单：先不判失败会话（实际排了 ' + h.env.queue.length + ' 条）');
+  // 3) 归档、删除过的会话：不自动继续也不弹卡。这两个会话已经连续失败 5 次（到上限）、失败文案又是
+  //    永久性错误：这两种卡片它也不该弹。悬空任务里归档、删除过的同样不进卡片队列
+  h = mk({
+    permanent: true,
+    res: {
+      ok: true,
+      tasks: [
+        { taskId: 't1', sessionId: 'sess_arch', kind: 'terminal', ageSec: 99999, silenceSec: 99999, archived: true },
+        { taskId: 't2', sessionId: 'sess_del', kind: 'terminal', ageSec: 99999, silenceSec: 99999, deleted: true },
+        { taskId: 't3', sessionId: 'sess_ok', kind: 'subagent', ageSec: 1200, silenceSec: 1200, title: '周报', projectId: 'p1', indexed: true },
+      ],
+      failed: [
+        { sessionId: 'sess_arch', failedAt: 'FA', message: '额度用完', ...gone, archived: true },
+        { sessionId: 'sess_del', failedAt: 'FD', message: '额度用完', ...gone, deleted: true },
+      ],
+      completed: [], started: [],
+    },
+    state: { sessions: { sess_arch: { failures: 5 }, sess_del: { failures: 5 } }, unlimited: [] },
+  });
+  await h.f.stuckTick();
+  const notes = () => h.env.logs.filter((l) => /^skip: 会话已/.test(l.result)).map((l) => l.result);
+  assert(h.env.queue.length === 1 && h.env.queue[0].sessionId === 'sess_ok', '归档、删除过的会话：不进卡片队列，它们的悬空任务也不进（实际队列 ' + h.env.queue.map((q) => q.sessionId).join() + '）');
+  assert(h.env.queue[0].title === '周报' && h.env.queue[0].projectId === 'p1' && h.env.queue[0].indexed === true, '悬空任务的条目带上会话标题和归属（卡片上的“跳转任务”要用）');
+  assert(notes().length === 2 && notes().some((x) => /已归档/.test(x)) && notes().some((x) => /已删除/.test(x)), '归档、删除各记一条跳过（实际 ' + JSON.stringify(notes()) + '）');
+  assert(!h.env.logs.some((l) => /^card:/.test(l.result)), '归档、删除过的会话：到上限、永久性错误的卡片都不弹');
+  await h.f.stuckTick();
+  assert(notes().length === 2, '同一次失败的同一种跳过只记一条');
+  // 4) 到上限：排一张卡片。过了重发窗口同一张失败再来，不排第二张；用户点过“知道了”的一开始就不排
+  h = mk({ res: cappedRes, state: cappedState });
+  await h.f.stuckTick();
+  const capCards = () => h.env.logs.filter((l) => /到上限/.test(l.result)).length;
+  assert(h.env.queue.length === 1 && h.env.queue[0].capped === true && h.env.queue[0].title === '后台任务' && capCards() === 1, '连续失败到上限：排一张到上限的卡片');
+  h.failedShownAt.clear(); // 模拟重发窗口已经过去
+  await h.f.stuckTick();
+  assert(h.env.queue.length === 1 && capCards() === 1 && h.f.cappedShown.has('capped:sess_bg:FB'), '同一次失败只排一张到上限的卡片（实际队列 ' + h.env.queue.length + ' 条）');
+  h = mk({ res: cappedRes, state: cappedState, acked: ['sess_bg:FB'] });
+  await h.f.stuckTick();
+  h.failedShownAt.clear();
+  await h.f.stuckTick();
+  assert(h.env.queue.length === 0 && capCards() === 0, '用户点过“知道了”的：重载之后也不再弹');
+});
 
-  // 2) 继续发出去了，但会话没跑回合（核对结果 no-turn）
-  e = mkEnv({ verify: 'no-turn' });
-  e.env.scan.failed = [{ ...F1, sessionId: 'sess_noturn', message: '网络错误' }];
-  await e.fns.stuckTick();
-  await flush();
-  // 记录的先后：发出后记一次（带这次失败的时间），核对到没跑回合再补记一次（不带失败时间）
-  const records = e.env.states.filter((b) => b.op === 'record-send' && b.sessionId === 'sess_noturn').map((b) => b.failedAt);
-  assert(e.env.sends.length === 1 && records.join('|') === F1.failedAt + '|',
-    '发出后记一次继续，核对到没跑回合再补记一次（实际 ' + JSON.stringify(records) + '）');
-  assert(e.env.sessions.sess_noturn.failures === 2, '补记之后计数涨到 2（实际 ' + e.env.sessions.sess_noturn.failures + '）');
-  assert(e.env.logs.some((l) => /^no-turn:/.test(l.result)), '记录里写明没跑回合');
-  card = e.fns.queue().find((q) => q.sessionId === 'sess_noturn');
-  assert(card && card.sticky === true && card.failedMsg === '网络错误', '没跑回合：弹卡片，说明里只放错误原文（实际 ' + JSON.stringify((card || {}).failedMsg) + '）');
-  assert(e.fns.rejected().includes('sess_noturn') && e.env.shown >= 1, '会话记为“本页内不再自动重发”，卡片请求显示');
-  e.env.now += 20 * 60 * 1000;
-  e.env.scan.failed = [{ ...F1, sessionId: 'sess_noturn', message: '网络错误', ageSec: 1800, quietSec: 1800 }];
-  await e.fns.stuckTick();
-  assert(e.env.sends.length === 1, '没跑回合的会话过了重发窗口也不自动重发（实际发了 ' + e.env.sends.length + ' 次）');
-
-  // 3) 宿主没响应（没起来、请求断了）：先弹一张普通卡片，过重发窗口还会再试
-  e = mkEnv({ continueRes: null });
-  e.env.scan.failed = [{ ...F1, sessionId: 'sess_noresp', message: '网络错误' }];
-  await e.fns.stuckTick();
-  await flush();
-  assert(e.env.sends.length === 1 && !e.fns.rejected().includes('sess_noresp'), '宿主没响应不算“不再重发”');
-  card = e.fns.queue().find((q) => q.sessionId === 'sess_noresp');
-  assert(card && !card.sticky && card.failedMsg === 'ac-continue failed', '宿主没响应：弹一张普通卡片留个记录');
-  e.env.now += 20 * 60 * 1000;
-  e.env.scan.failed = [{ ...F1, sessionId: 'sess_noresp', message: '网络错误', ageSec: 1800, quietSec: 1800 }];
-  await e.fns.stuckTick();
-  assert(e.env.sends.length === 2, '宿主没响应的会话过了重发窗口再试一次（实际发了 ' + e.env.sends.length + ' 次）');
-
-  // 4) 只能在窗口里继续的会话（Start Plan）不在窗口里、设置里关着自动切换：不请求无头继续、
-  //    不往输入框写、不切会话，弹一张带窗口内标志的卡片；过了重发窗口也不重复弹
-  e = mkEnv({ autoSwitch: false });
-  e.env.inPage = [SP];
-  e.env.rows = ['sess_now', SP];
-  e.env.scan.failed = [spFailed()];
-  await e.fns.stuckTick();
-  await flush();
-  assert(e.env.sends.length === 0 && e.env.clicks.length === 0 && e.env.commands.length === 0 && e.env.rowClicks.length === 0,
-    'Start Plan 会话不在窗口里、自动切换关着：既不请求无头继续，也不碰输入框，也不切会话');
-  card = e.fns.queue().find((q) => q.sessionId === SP);
-  assert(card && card.sticky === true && card.fullMsg === true && card.inPage === true && card.failedMsg === BUSY_MSG + '；IN-PAGE-REASON',
-    '卡片写明失败原因和“只能在窗口里继续”，带上窗口内标志（实际 ' + JSON.stringify((card || {}).failedMsg) + '）');
-  assert(e.fns.rejected().includes(SP) && e.fns.away().includes(SP) && e.env.shown === 1, '会话记为“本页内不再自动重发”，卡片当场请求显示');
-  assert(e.env.logs.some((l) => l.path === 'in-page' && l.result === 'card: 会话不在窗口里，继续不了'), '记录写明原因（实际 ' + JSON.stringify(e.env.logs.map((l) => l.result)) + '）');
-  e.env.now += 20 * 60 * 1000;
-  e.env.scan.failed = [spFailed({ ageSec: 1800, quietSec: 1800 })];
-  await e.fns.stuckTick();
-  assert(e.fns.queue().filter((q) => q.sessionId === SP).length === 1 && e.env.sends.length === 0, '过了重发窗口：不重复弹卡、不请求无头继续');
-
-  // 4b-1) 设置里开着自动切换（默认）：会话不在窗口里时切过去发，发完切回原来的会话。
-  //      不请求无头继续、不弹卡片；重发窗口内同一次失败不再切换
-  const awayFailed = () => { e.env.inPage = [SP]; e.env.rows = ['sess_now', SP]; e.env.scan.failed = [spFailed()]; };
-  e = mkEnv();
-  awayFailed();
-  await e.fns.stuckTick();
-  await flush();
-  assert(e.env.rowClicks.join(',') === SP + ',sess_now' && e.env.active === 'sess_now',
-    '自动切换：先点目标会话的行，发完点回原来的会话，最后停在原来的会话（实际点了 ' + JSON.stringify(e.env.rowClicks) + '，当前 ' + e.env.active + '）');
-  assert(e.env.clicks.length === 1 && e.env.clicks[0] === '继续' && e.env.sends.length === 0,
-    '在目标会话的输入框里写入“继续”、点发送，不请求无头继续（实际 clicks=' + JSON.stringify(e.env.clicks) + '）');
-  assert(e.fns.queue().length === 0 && e.fns.rejected().length === 0 && e.fns.away().length === 0, '发成功：不弹卡片');
-  assert(e.env.logs.some((l) => l.path === 'in-page' && l.result === 'sent (安静 10 分, 第 1 次，自动切到会话窗口发送)'),
-    '记录写明是自动切过去发的（实际 ' + JSON.stringify(e.env.logs.map((l) => l.result)) + '）');
-  assert(e.env.sessions[SP] && e.env.sessions[SP].failures === 1 && e.env.sessions[SP].sentFor === F1.failedAt, '记一次继续，带这次失败的时间');
-  await e.fns.stuckTick();
-  assert(e.env.rowClicks.length === 2 && e.env.clicks.length === 1, '重发窗口内：同一次失败不再切换、不再发');
-
-  // 4b-2) “发完切回原来的会话”关着：停在发了“继续”的会话里
-  e = mkEnv({ switchBack: false });
-  awayFailed();
-  await e.fns.stuckTick();
-  await flush();
-  assert(e.env.rowClicks.join(',') === SP && e.env.active === SP && e.env.clicks.length === 1, '切回关着：只切过去发，停在目标会话（实际点了 ' + JSON.stringify(e.env.rowClicks) + '）');
-
-  // 4b-3) 用户正在输入：这一轮不切、不弹卡片，同一次失败只记一条；停手满 3 秒后的下一轮照常切
-  e = mkEnv();
-  awayFailed();
-  e.fns.setLastKeyAt(e.env.now - 1000); // 1 秒前还在按键
-  await e.fns.stuckTick();
-  assert(e.env.rowClicks.length === 0 && e.fns.queue().length === 0 && e.env.clicks.length === 0, '用户正在输入：这一轮不切过去，也不弹卡片');
-  e.env.now += 60 * 1000;
-  e.fns.setLastKeyAt(e.env.now - 1000);
-  await e.fns.stuckTick();
-  const typingLogs = e.env.logs.filter((l) => /skip: 用户正在输入/.test(l.result));
-  assert(typingLogs.length === 1 && e.env.rowClicks.length === 0, '两轮都在输入：都没有切，只记了一条（实际 ' + typingLogs.length + ' 条）');
-  e.env.now += 60 * 1000; // 上一次按键在 61 秒前，早已停手
-  await e.fns.stuckTick();
-  await flush();
-  assert(e.env.rowClicks.join(',') === SP + ',sess_now' && e.env.clicks.length === 1, '停手之后的下一轮：切过去发，再切回来（实际点了 ' + JSON.stringify(e.env.rowClicks) + '）');
-
-  // 4b-4) 侧栏里没渲染出它的行（列表太长）：切不过去，退回弹卡片
-  e = mkEnv();
-  e.env.inPage = [SP];
-  e.env.rows = ['sess_now'];
-  e.env.scan.failed = [spFailed()];
-  await e.fns.stuckTick();
-  await flush();
-  card = e.fns.queue().find((q) => q.sessionId === SP);
-  assert(e.env.rowClicks.length === 0 && e.env.clicks.length === 0 && card && card.inPage === true && card.failedMsg === BUSY_MSG + '；IN-PAGE-REASON' && e.fns.away().includes(SP),
-    '侧栏里没有它的行：不切换，弹“只能在窗口里继续”的卡片');
-
-  // 4b-5) 点了行、3 秒内没有切过去：退回弹卡片
-  e = mkEnv();
-  awayFailed();
-  e.env.switchStuck = true;
-  await e.fns.stuckTick();
-  await flush();
-  card = e.fns.queue().find((q) => q.sessionId === SP);
-  assert(e.env.rowClicks.join(',') === SP && e.env.clicks.length === 0 && card && card.inPage === true && card.failedMsg === BUSY_MSG + '；IN-PAGE-REASON' && e.env.shown === 1,
-    '切不过去：不往输入框写，弹卡片');
-  assert(e.env.logs.some((l) => l.path === 'in-page' && l.result === 'card: 点了侧栏行，3 秒内没有切到这个会话'), '记录写明没能切过去');
-
-  // 4b-6) 目标会话的输入框里有没发出去的草稿：不发送、不计数，弹卡片告诉用户，照样切回原来的
-  //      会话；卡片交给用户之后，下一轮不再为它切换
-  e = mkEnv();
-  awayFailed();
-  e.env.drafts[SP] = '写到一半的话';
-  await e.fns.stuckTick();
-  await flush();
-  assert(e.env.clicks.length === 0 && e.env.states.length === 0 && e.env.drafts[SP] === '写到一半的话', '有草稿：不发送、不计数、草稿原样留着');
-  assert(e.env.rowClicks.join(',') === SP + ',sess_now' && e.env.active === 'sess_now', '有草稿：切回原来的会话（实际点了 ' + JSON.stringify(e.env.rowClicks) + '）');
-  card = e.fns.queue().find((q) => q.sessionId === SP);
-  assert(card && card.inPage === true && card.failedMsg === BUSY_MSG + '；IN-PAGE-DRAFT' && e.fns.rejected().includes(SP),
-    '用户没在看这个会话：弹卡片告诉他输入框里有草稿（实际 ' + JSON.stringify((card || {}).failedMsg) + '）');
-  await e.fns.stuckTick();
-  assert(e.env.rowClicks.length === 2 && e.env.clicks.length === 0, '卡片交给用户之后：不再为它切换');
-
-  // 4b-7) 横幅那条路正在处理当前打开的会话：这一轮不切也不弹卡片，它处理完的下一轮再切
-  e = mkEnv();
-  awayFailed();
-  e.fns.setInflight(true);
-  await e.fns.stuckTick();
-  assert(e.env.rowClicks.length === 0 && e.fns.queue().length === 0, '横幅那条路正在忙：这一轮不切、不弹卡片');
-  e.fns.setInflight(false);
-  await e.fns.stuckTick();
-  await flush();
-  assert(e.env.rowClicks.join(',') === SP + ',sess_now' && e.env.clicks.length === 1, '它处理完之后：切过去发，再切回来');
-
-  // 4b-8) 自动切换关着时弹过“会话不在窗口里”的卡片，之后设置里打开了：过了重发窗口自动切过去
-  //      发，发成功后卡片撤掉、限制解除
-  e = mkEnv({ autoSwitch: false });
-  awayFailed();
-  await e.fns.stuckTick();
-  assert(e.fns.queue().some((q) => q.sessionId === SP) && e.fns.rejected().includes(SP) && e.fns.away().includes(SP) && e.env.shown === 1, '自动切换关着：先弹了卡片');
-  e.env.autoSwitch = true;
-  e.env.now += 20 * 60 * 1000;
-  await e.fns.stuckTick();
-  await flush();
-  assert(e.env.rowClicks.join(',') === SP + ',sess_now' && e.env.clicks.length === 1, '打开自动切换之后：过了重发窗口，切过去发，再切回来（实际点了 ' + JSON.stringify(e.env.rowClicks) + '）');
-  assert(!e.fns.queue().some((q) => q.sessionId === SP) && !e.fns.rejected().includes(SP) && !e.fns.away().includes(SP) && e.env.closed === 1,
-    '发成功后卡片撤掉，“不再自动重发”解除（实际 closed=' + e.env.closed + '）');
-
-  // 5) 用户切到这个会话：下一轮在它的输入框里发，卡片撤掉、限制解除；同一次失败不再发
-  e = mkEnv({ autoSwitch: false });
-  e.env.inPage = [SP];
-  e.env.scan.failed = [spFailed()];
-  await e.fns.stuckTick(); // 先弹卡片（和上面第 4 种情况一样）
-  e.env.now += 20 * 60 * 1000; // 过了重发窗口
-  e.env.scan.failed = [spFailed({ ageSec: 1800, quietSec: 1800 })];
-  await e.fns.stuckTick(); // 还不在窗口里：卡片不重复弹
-  e.env.active = SP;
-  await e.fns.stuckTick();
-  await flush();
-  assert(e.env.clicks.length === 1 && e.env.clicks[0] === '继续' && e.env.commands.join(',') === 'delete,insertText' && e.env.composer === '' && e.env.sends.length === 0,
-    '用户切到这个会话后：输入框清空、写入“继续”、点发送，不请求无头继续（实际 clicks=' + JSON.stringify(e.env.clicks) + ' commands=' + e.env.commands.join(',') + '）');
-  assert(e.env.sessions[SP] && e.env.sessions[SP].failures === 1 && e.env.sessions[SP].sentFor === F1.failedAt, '记一次继续，带这次失败的时间');
-  assert(!e.fns.queue().some((q) => q.sessionId === SP) && !e.fns.rejected().includes(SP) && !e.fns.away().includes(SP) && e.env.closed === 1,
-    '发送成功后卡片撤掉，“不再自动重发”解除（实际 closed=' + e.env.closed + '）');
-  assert(e.env.logs.some((l) => l.path === 'in-page' && l.result === 'sent (安静 30 分, 第 1 次，在会话窗口里发送)'),
-    '记录写明窗口内发送（实际 ' + JSON.stringify(e.env.logs.map((l) => l.result)) + '）');
-  await e.fns.stuckTick();
-  assert(e.env.clicks.length === 1, '发过之后、重发窗口之内：同一次失败不再发');
-  // 过了重发窗口、失败时间还没变（继续没跑起来才会这样）：回合还在跑就不往输入框里再发一句
-  e.env.now += 20 * 60 * 1000;
-  e.env.stop = true;
-  e.env.scan.failed = [spFailed({ ageSec: 3000, quietSec: 3000 })];
-  await e.fns.stuckTick();
-  assert(e.env.clicks.length === 1 && recordsOf(e).length === 1, '回合在跑：不再往输入框里发，也不记失败');
-
-  // 6) 繁忙不计次数：连续失败早就过了上限、一小时总量也用完，照样在窗口里发；
-  //    每次只等起步时间（没安静够不发）；照常记计数
-  e = mkEnv({ startSec: 30 });
-  e.env.inPage = [SP];
-  e.env.active = SP;
-  e.env.sessions[SP] = { failures: 5, truncations: 0 };
-  e.env.stamps = Array.from({ length: 20 }, (_, i) => i);
-  e.env.scan.failed = [spFailed({ quietSec: 10 })];
-  await e.fns.stuckTick();
-  assert(e.env.clicks.length === 0, '还没安静够起步时间（30 秒）：这一轮不发');
-  // 第 6 次失败按退避要等 30 秒 × 2⁵ = 16 分钟；繁忙只等起步的 30 秒
-  e.env.scan.failed = [spFailed({ quietSec: 40 })];
-  await e.fns.stuckTick();
-  await flush();
-  assert(e.env.clicks.length === 1 && e.env.sends.length === 0, 'Start Plan 的“繁忙”失败：连续失败次数、一小时总量都到了上限，照样在窗口里继续');
-  assert(e.env.sessions[SP].failures === 6 && recordsOf(e).length === 1, '照常记一次计数（实际 ' + e.env.sessions[SP].failures + '）');
-  assert(e.fns.queue().length === 0 && e.fns.rejected().length === 0, '不弹卡片');
-  // 清单上没带标志、只有宿主状态里有（会话不是第一次失败）：一样处理
-  e = mkEnv();
-  e.env.inPage = [SP];
-  e.env.active = SP;
-  e.env.sessions[SP] = { failures: 5, truncations: 0 };
-  e.env.scan.failed = [{ ...F1, message: BUSY_MSG }];
-  await e.fns.stuckTick();
-  await flush();
-  assert(e.env.clicks.length === 1 && e.env.sessions[SP].failures === 6, '宿主状态里标了窗口内继续（清单上没带标志）：同样在窗口里发');
-
-  // 7) 不是繁忙的失败：到了上限就停，弹带窗口内标志的卡片；没到上限时照常继续并计数
-  e = mkEnv();
-  e.env.inPage = [SP];
-  e.env.active = SP;
-  e.env.sessions[SP] = { failures: 3, truncations: 0 };
-  e.env.scan.failed = [{ ...F1, message: '网络错误', inPage: true }];
-  await e.fns.stuckTick();
-  await flush();
-  assert(e.env.clicks.length === 0 && e.env.sends.length === 0 && e.env.states.length === 0, '不是繁忙的失败：连续失败到上限就停，不往输入框里发');
-  card = e.fns.queue().find((q) => q.sessionId === SP);
-  assert(card && card.inPage === true && card.failedMsg === '网络错误', '卡片带上窗口内标志，卡片上的“继续”走窗口内发送（实际 ' + JSON.stringify((card || {}).failedMsg) + '）');
-  assert(e.env.logs.some((l) => l.path === 'in-page' && l.result === 'card: 连续失败 3 次到上限'), '记录写明到上限');
-  e = mkEnv();
-  e.env.inPage = [SP];
-  e.env.active = SP;
-  e.env.sessions[SP] = { failures: 2, truncations: 0 };
-  e.env.scan.failed = [{ ...F1, message: '网络错误', inPage: true }];
-  await e.fns.stuckTick();
-  await flush();
-  assert(e.env.clicks.length === 1 && e.env.sessions[SP].failures === 3, '不是繁忙的失败：没到上限时照常在窗口里继续并计数');
-
-  // 8) 输入框里有用户的草稿：不发送、不计数、不弹卡；草稿清掉后的下一轮照常发
-  e = mkEnv();
-  e.env.inPage = [SP];
-  e.env.active = SP;
-  e.env.composer = '我写到一半的话';
-  e.env.scan.failed = [spFailed()];
-  await e.fns.stuckTick();
-  await flush();
-  assert(e.env.clicks.length === 0 && e.env.states.length === 0 && e.fns.queue().length === 0 && e.env.logs.length === 0 && e.env.composer === '我写到一半的话',
-    '输入框里有用户的草稿：不发送、不计数、不弹卡、不写记录，草稿原样留着');
-  e.env.composer = '';
-  await e.fns.stuckTick();
-  await flush();
-  assert(e.env.clicks.length === 1, '草稿清掉之后的下一轮照常发送');
-
-  // 9) 有回合在跑（停止按钮在）、或横幅那条路正在处理当前会话：都不插手
-  e = mkEnv();
-  e.env.inPage = [SP];
-  e.env.active = SP;
-  e.env.stop = true;
-  e.env.scan.failed = [spFailed()];
-  await e.fns.stuckTick();
-  await flush();
-  assert(e.env.clicks.length === 0 && e.env.commands.length === 0 && e.env.states.length === 0 && e.fns.queue().length === 0, '有回合在跑：不往输入框里写');
-  e = mkEnv();
-  e.env.inPage = [SP];
-  e.env.active = SP;
-  e.env.scan.failed = [spFailed()];
-  e.fns.setInflight(true);
-  await e.fns.stuckTick();
-  assert(e.env.clicks.length === 0 && e.env.states.length === 0, '横幅那条路正在处理这个会话：这一轮不插手，也不记处理时刻');
-  e.fns.setInflight(false);
-  await e.fns.stuckTick();
-  await flush();
-  assert(e.env.clicks.length === 1, '横幅那条路处理完之后，这一路接着发');
-
-  // 10) 清单、状态里都没有窗口内标志，宿主拒绝时才说明：卡片带窗口内标志，“继续”走窗口内发送
-  e = mkEnv({ continueRes: { ...UNSUPPORTED, error: '这个会话用的是 Start Plan，另起的继续进程里没有它的登录信息，只能在这个会话的窗口里发送“继续”。', inPage: true } });
-  e.env.scan.failed = [F1];
-  await e.fns.stuckTick();
-  await flush();
-  assert(e.env.sends.length === 1, '没有窗口内标志时先请求一次无头继续');
-  card = e.fns.queue().find((q) => q.sessionId === SP);
-  assert(card && card.sticky === true && card.inPage === true && card.fullMsg === true && card.failedMsg === F1.message + '；IN-PAGE-REASON',
-    '宿主说明只能在窗口里继续：卡片带窗口内标志，原因用界面语言（实际 ' + JSON.stringify((card || {}).failedMsg) + '）');
-  assert(e.env.logs.some((l) => l.path === 'in-page' && /^card: 宿主拒绝继续/.test(l.result)), '记录写的是窗口内这条路');
-  assert(e.fns.rejected().includes(SP) && e.env.clicks.length === 0 && e.env.states.length === 0, '记为不再自动重发；这次没有发出任何东西，不计数');
-
-  // 11) 文本写进去了、发送按钮一直不可点：记一次失败，弹卡片交还用户
-  e = mkEnv({ sendDisabled: true });
-  e.env.inPage = [SP];
-  e.env.active = SP;
-  e.env.scan.failed = [spFailed()];
-  await e.fns.stuckTick();
-  await flush();
-  assert(e.env.clicks.length === 0 && e.env.composer === '继续', '发送按钮不可点：文本写进去了，没发出去');
-  assert(recordsOf(e).length === 1 && recordsOf(e)[0].failedAt === F1.failedAt, '记一次失败，带这次失败的时间');
-  card = e.fns.queue().find((q) => q.sessionId === SP);
-  assert(card && card.sticky === true && card.inPage === true && card.failedMsg === BUSY_MSG + '；IN-PAGE-SEND-FAILED', '弹一张带窗口内标志的卡片，写明怎么手动继续（实际 ' + JSON.stringify((card || {}).failedMsg) + '）');
-  assert(e.fns.rejected().includes(SP) && e.env.logs.some((l) => l.result === 'error: 窗口内发送没成功（send-failed）'), '会话记为不再自动重发，记录写明原因');
-
-  // 12) 窗口内发出后 90 秒没看到回合：补记一次失败，弹卡片
-  e = mkEnv({ verify: 'no-turn' });
-  e.env.inPage = [SP];
-  e.env.active = SP;
-  e.env.scan.failed = [spFailed()];
-  await e.fns.stuckTick();
-  await flush();
-  assert(e.env.clicks.length === 1 && recordsOf(e).map((b) => b.failedAt).join('|') === F1.failedAt + '|',
-    '发出后记一次（带失败时间），没看到回合再补记一次（实际 ' + JSON.stringify(recordsOf(e).map((b) => b.failedAt)) + '）');
-  assert(e.env.sessions[SP].failures === 2 && e.env.logs.some((l) => l.path === 'in-page' && /^no-turn:/.test(l.result)), '补记之后计数涨到 2，记录写明没看到回合');
-  card = e.fns.queue().find((q) => q.sessionId === SP);
-  assert(card && card.sticky === true && card.inPage === true && card.failedMsg === BUSY_MSG && e.fns.rejected().includes(SP),
-    '弹一张带窗口内标志的卡片，会话记为不再自动重发（实际 ' + JSON.stringify((card || {}).failedMsg) + '）');
-
-  // 13) 永久性错误：当场弹一张不带“继续”的卡片，记录里的原因不截断
-  //     （设置页那一行按可用宽度收省略号；源码里截成 40 字只会存进半句话）
-  e = mkEnv();
-  const PERM_LONG = 'the organization is out of credit, add more to continue —— 后面还有供应商原样返回的一段说明，用来确认记录里没有在 40 字处被截断';
-  e.env.scan.failed = [{ ...F1, sessionId: 'sess_perm', message: PERM_LONG, statusCode: 402 }];
-  await e.fns.stuckTick();
-  const permCard = e.fns.queue().find((q) => q.sessionId === 'sess_perm');
-  assert(permCard && permCard.permanent === true && permCard.failedMsg === PERM_LONG, '402 判成永久错误：弹卡并标明不给“继续”（实际 ' + JSON.stringify(permCard && permCard.failedMsg) + '）');
-  assert(e.env.sends.length === 0, '永久错误不往会话里发继续');
-  const permLog = e.env.logs.find((l) => /^card: 重试也不会好/.test(l.result));
-  assert(permLog && permLog.result.includes(PERM_LONG), '记录里的原因整段写进去，不截到 40 字（实际 ' + JSON.stringify(permLog && permLog.result) + '）');
-
-  // 14) 点过“知道了”的失败写进宿主状态文件，重载后不再弹同一张卡
-  assert(e.fns.ackedHas('sess_perm', F1.failedAt) === false, '还没点“知道了”：不算已确认（宿主清单里那条要等会话跑完回合才消失）');
-  const shownBefore = e.env.shown;
-  e.fns.ack('sess_perm', F1.failedAt);
-  await flush();
-  assert(e.env.acked.includes('sess_perm:' + F1.failedAt), '点“知道了”把 sessionId:failedAt 写进宿主状态（实际 ' + JSON.stringify(e.env.acked) + '）');
-  assert(e.fns.ackedHas('sess_perm', F1.failedAt) === true, '本页立刻算已确认');
-  // 宿主清单里同一条失败还在：重扫不再为它入队、不再弹卡（卡片是用户点掉的，队列里已经没有了）
-  const permEntries = () => e.fns.queue().filter((q) => q.sessionId === 'sess_perm').length;
-  const entriesBefore = permEntries();
-  await e.fns.stuckTick();
-  assert(e.env.shown === shownBefore && permEntries() === entriesBefore, '同一条失败确认过之后不再入队、不再弹卡（实际弹了 ' + (e.env.shown - shownBefore) + ' 张，队列 ' + permEntries() + ' 条）');
-  // 新的失败（failedAt 变了）照样弹
-  e.env.scan.failed = [{ ...F1, sessionId: 'sess_perm', failedAt: '2026-12-05T10:30:00.000Z', statusCode: 402, message: PERM_LONG }];
-  await e.fns.stuckTick();
-  assert(e.env.shown === shownBefore + 1 && permEntries() === 1, '失败时间变了：当成一条新失败，照常弹卡');
-  // 模拟重载：新的沙箱，宿主状态里带着上次确认过的那条失败
-  const e2 = mkEnv();
-  e2.env.acked = ['sess_perm:' + F1.failedAt];
-  e2.env.scan.failed = [{ ...F1, sessionId: 'sess_perm', statusCode: 402, message: PERM_LONG }];
-  await e2.fns.stuckTick();
-  assert(e2.fns.queue().length === 0 && e2.env.shown === 0, '重载后从宿主读回“已确认”，同一条失败不再弹卡（实际弹了 ' + e2.env.shown + ' 张）');
+// 8d. 卡片队列每轮复核（pruneStuckQueue）：任务已终结、失败条目已消失的条目丢掉；交给用户处理的
+// 卡片不跟失败条目走，会话在卡片弹出之后跑完新回合才撤。正在显示的那张按条目本身认
+//（stuckCardTask）：队列每轮按悬了多久重排，它不一定排在第一位
+run('卡片队列复核：过期的条目丢掉；正在显示的那张按条目本身认，不按它是不是排在第一位', () => {
+  const fn = extractBinding(acSrc, 'pruneStuckQueue', acMask);
+  assert(!!fn, '截取 pruneStuckQueue');
+  const mk = (queue, current) => {
+    const card = { closed: 0, close() { this.closed += 1; } };
+    return new Function('stuckQueue', 'stuckCardBox', 'stuckCardTaskBox',  'let stuckCard = stuckCardBox.v; let stuckCardTask = stuckCardTaskBox.v;\n' + fn + '\nreturn { pruneStuckQueue };')(queue, { v: card }, { v: current });
+  };
+  const T = 600;
+  const now = Date.now();
+  const done = (sessionId, at) => ({ sessionId, completedAt: new Date(at).toISOString() });
+  // 1) 悬空任务都已终结：条目丢掉。它正是正在显示的那张（排在第二位）时返回真
+  const queue = [{ sessionId: 'sess_a', taskId: 'sess_a:F1', failedMsg: '还在的失败', failedAt: 'F1' },
+    { sessionId: 'sess_b', taskId: 'sess_b', taskIds: ['t1'], tasks: [], kinds: ['terminal'], ageSec: 100 }];
+  let h = mk(queue, queue[1]);
+  let removed = h.pruneStuckQueue({ tasks: [], failed: [{ sessionId: 'sess_a', failedAt: 'F1' }], completed: [] }, T);
+  assert(removed === true && queue.length === 1 && queue[0].sessionId === 'sess_a', '任务都已终结：条目丢掉，它是正在显示的那张时返回真（实际 ' + removed + '，队列 ' + queue.map((q) => q.sessionId).join() + '）');
+  // 2) 失败条目从宿主清单里消失了：卡片跟着撤；它不是正在显示的那张时返回假
+  h = mk(queue, null);
+  removed = h.pruneStuckQueue({ tasks: [], failed: [], completed: [] }, T);
+  assert(removed === false && queue.length === 0, '失败条目没了：卡片撤掉（实际还剩 ' + queue.length + ' 条）');
+  // 3) 悬空任务还在：条目留着，按最新的扫描结果更新
+  const q3 = [{ sessionId: 'sess_b', taskId: 'sess_b', taskIds: ['t1', 't2'], tasks: [{ taskId: 't1' }, { taskId: 't2' }], kinds: ['terminal', 'subagent'], ageSec: 100 }];
+  h = mk(q3, q3[0]);
+  removed = h.pruneStuckQueue({ tasks: [{ taskId: 't1', sessionId: 'sess_b', kind: 'terminal', ageSec: 1500, silenceSec: 1500 }], failed: [], completed: [] }, T);
+  assert(removed === false && q3.length === 1 && q3[0].tasks.length === 1 && q3[0].kinds.join() === 'terminal' && q3[0].ageSec === 1500,
+    '任务还在：条目留着，按最新的扫描结果更新（实际 ' + JSON.stringify([q3.length, q3[0] && q3[0].kinds, q3[0] && q3[0].ageSec]) + '）');
+  // 4) 交给用户处理的卡片：不跟失败条目走；会话在卡片弹出之后跑完新回合才撤
+  const q4 = [{ sessionId: 'sess_c', taskId: 'rejected:sess_c', sticky: true, shownAt: now - 1000 }];
+  h = mk(q4, q4[0]);
+  h.pruneStuckQueue({ tasks: [], failed: [], completed: [] }, T);
+  h.pruneStuckQueue({ tasks: [], failed: [], completed: [done('sess_c', now - 5000)] }, T);
+  assert(q4.length === 1, '失败条目没了、卡片弹出之前跑完的回合：都不撤');
+  removed = h.pruneStuckQueue({ tasks: [], failed: [], completed: [done('sess_c', now)] }, T);
+  assert(removed === true && q4.length === 0, '卡片弹出之后会话跑完了新回合：撤掉，它是正在显示的那张时返回真');
 });
 
 
@@ -3536,6 +3133,1696 @@ run('hr-notice tick：显示出来才记已提示', async () => {
   assert(session.get('zcodeproHrNoticeSeen') === notice.at && !!local.get('zcodeproHrNoticeShownAt'), '显示出来后才记已提示');
   await fns.tick();
   assert(shown.length === 2, '记过之后不再弹');
+});
+
+
+// —— 草稿整包摘走、放回（2026-12-13）——
+// 当前会话出错、输入框里有草稿时：发“继续”之前把草稿整包摘走（文字、图片文件、批注、网页元素），
+// 发完原样放回；每一类都走应用自己的加入、移除口子。这里截取真实函数，配上假输入框、假 React
+// 组件树（钩子里挂着附件仓库、批注清单、网页元素清单）、假附件仓库和真窗口事件（EventTarget）
+const AC_DRAFT_CONSTS = ['COMMENT_ADD_EVENT', 'COMMENT_REMOVE_EVENT', 'WEB_ELEMENT_ADD_EVENT', 'WEB_ELEMENT_REMOVE_EVENT',
+  'CONTEXT_ROW_SEL', 'ATTACHMENT_REMOVE_SEL', 'COMPOSER_CLEAR_WAIT_MS', 'READD_RETRY_MS', 'READD_WAIT_MS',
+  'ROW_SEL', 'INPUT_SEL', 'STOP_SEL', 'TYPING_QUIET_MS'];
+const AC_DRAFT_FNS = ['composerHooks', 'composerText', 'readComposerDraft', 'draftHasContent', 'draftUnsupported', 'scopeOf', 'takeOutDraft',
+  'PARK_SETTLE_MS', 'PARK_WATCH_MS', 'PARK_VERIFY_MS', 'parkedDrafts', 'parkDraft', 'putBackDraft', 'waitComposerAccepted', 'logDraftBack',
+  'unsupportedNoted', 'DRAFT_UNSUPPORTED_NOTE', 'unsupportedNotedKeys', 'noteUnsupported', 'noteUnsupportedOnce', 'interruptReason', 'canContinueInPageNow',
+  'clearComposerText', 'countdownInCurrent', 'sendInPage', 'continueInCurrentWindow', 'attemptContinue'];
+const acDraftParts = {};
+for (const name of [...AC_DRAFT_CONSTS, ...AC_DRAFT_FNS]) acDraftParts[name] = extractBinding(acSrc, name, acMask);
+assert(AC_DRAFT_CONSTS.concat(AC_DRAFT_FNS).every((n) => !!acDraftParts[n]),
+  '截取草稿相关函数失败: ' + AC_DRAFT_CONSTS.concat(AC_DRAFT_FNS).filter((n) => !acDraftParts[n]).join(','));
+const acDraftSrc = (extra) => [
+  ...AC_DRAFT_CONSTS.map((n) => acDraftParts[n]),
+  ...AC_DRAFT_FNS.filter((n) => !(extra.skip || []).includes(n)).map((n) => acDraftParts[n]),
+  'let inPageLock = false;', 'let inflight = false;', 'const failedShownAt = new Map();', 'let parkedTimer = 0;', ...(extra.more || []),
+  'return { ' + extra.ret.join(', ') + ' };'].join('\n');
+// 倒计时卡上的“为什么打扰”等文案取自语言文件（t()）：沙盒里用中文那一套
+const AC_T = () => zhDict;
+const AC_DRAFT_ARGS = ['document', 'window', 'Date', 'sleep', 'setInterval', 'clearInterval', 'activeSessionId', 'fillComposer', 'logEntry', 'Node',
+  'waitComposerSettled', 'clickSend', 'lastKeyAt', 'inDraftView', 't'];
+// 第七个参数 pendingCardFor：源码里 2026-12-14 从 inPageCardFor 改的名，参数名要跟着改
+const AC_ATTEMPT_ARGS = ['getConfig', 'fetchState', 'isBusy', 'delayFor', 'rhythmOf', 'TRUNCATION_LIMIT', 'pendingCardFor', 'cardForRejected',
+  'showNextStuckCard', 'isTrailing', 'brokenTail', 'rejectedSessions', 'resendAfterMs', 'showSwitchCountdown', 'sessionNameOf', 'settleInPage', 'DEFAULTS', 'rpc', 'cachedAtBox'];
+
+// 假 React 组件树：fiber.return 链 + memoizedState 钩子链（真实组件里这几个对象藏在数组、嵌套对象里）
+const hookListOf = (states) => {
+  let head = null;
+  let prev = null;
+  for (const s of states) {
+    const h = { memoizedState: s, next: null };
+    if (prev) prev.next = h; else head = h;
+    prev = h;
+  }
+  return head;
+};
+
+// 一套“输入区 + 组件树 + 应用的事件监听”。应用那边的反应按读应用包得到的行为来模拟：
+// 移除批注时把清单里的去掉、并调用“通知来源”；加入批注时事件可取消、接住就 preventDefault，按 id 去重；
+// 图片文件走附件仓库的方法；每次状态变完组件“重新画一遍”，钩子里的对象换成新的（旧的里留着旧清单）
+function mkDraftWorld(opt = {}) {
+  const env = {
+    calls: [], logs: [], active: opt.active ?? 'sess_a', stop: false, extraRow: false, rows: 3, rowsAfter: false, fillOk: true, inputGone: false,
+    click: { outcome: 'clicked', refills: 0 }, clock: { now: 1_000_000 }, intervals: [], card: 'switch', trailing: true,
+    editor: null, wipeAt: null, wipeText: '', clearAt: null, commentAddOff: false,
+  };
+  const calls = env.calls;
+  const clock = env.clock;
+  const fakeDate = { now: () => clock.now };
+  const fakeSleep = async (ms) => {
+    clock.now += ms;
+    if (env.wipeAt !== null && clock.now >= env.wipeAt) { env.wipeAt = null; env.editor.text = env.wipeText; env.editor.sync(); }
+    if (env.clearAt !== null && clock.now >= env.clearAt) { env.clearAt = null; env.editor.text = ''; env.editor.sync(); }
+  };
+  const fakeSetInterval = (fn, ms) => { env.intervals.push({ fn, ms, cleared: false }); return env.intervals.length; };
+  const fakeClearInterval = (id) => { if (env.intervals[id - 1]) env.intervals[id - 1].cleared = true; };
+  const holder = { att: null, cmt: null, web: null, sink: null };
+  // 应用内部的附件仓库状态：所有附件仓库对象上的方法都作用在这份状态上（旧对象上的方法照样有效），
+  // 对象上的 attachments 是它画出来那一刻的快照
+  const attStore = { list: (opt.attachments || []).slice() };
+  // 组件重新画一遍：三个清单对象换成新的（旧的留着旧清单）
+  const rerender = () => {
+    const attList = attStore.list;
+    const cmtList = holder.cmt ? holder.cmt.contexts : (opt.comments || []).slice();
+    const webList = holder.web ? holder.web.contexts : (opt.webElements || []).slice();
+    holder.att = {
+      scopeKey: 'ws|sess_a', attachments: attList, hasAttachments: attList.length > 0,
+      removeAttachment(id) { calls.push(['removeAttachment', id]); attStore.list = attStore.list.filter((a) => a.id !== id); rerender(); },
+      clearAttachments() { calls.push(['clearAttachments']); attStore.list = []; rerender(); },
+      restoreDraftAttachments(list) {
+        calls.push(['restoreDraftAttachments', list]);
+        if (opt.restoreThrows) throw new Error('restore boom');
+        attStore.list = list.map((x, i) => ({ ...x, id: 'new' + i + '-' + x.id }));
+        rerender();
+      },
+      prepareForSend() { return null; },
+    };
+    holder.cmt = { contexts: cmtList, hasContexts: cmtList.length > 0, removeContext() {}, clearContexts() {}, getContexts() { return this.contexts; } };
+    holder.web = { contexts: webList, hasContexts: webList.length > 0, removeContext() {}, clearContexts() {}, removeSentContexts() {} };
+    if (!holder.sink) holder.sink = { current: { onContextRemoved() { calls.push(['notifySource']); }, requestFocus() {} } };
+  };
+  const WS = '/ws/a';
+  const c1 = () => ({ id: 'c1', workspacePath: WS, workspaceIdentity: 'wsid', sourcePath: 'a.js', sourceTitle: 'a.js', selectedText: 'x', comment: '批注一', startLine: 1, endLine: 2 });
+  const w1 = () => ({ id: 'w1', workspacePath: WS, pageUrl: 'https://x.test/', pageTitle: '页面', tagName: 'DIV', capturedAt: 1, text: '元素' });
+  const a1 = () => ({ id: 'a1', filename: 'a.png', mimeType: 'image/png', sizeBytes: 3, file: { name: 'a.png' }, uploadStatus: 'ready' });
+  env.defaults = { WS, c1, w1, a1 };
+  const win = new EventTarget();
+  const same = (rec, x) => x.id === rec.id && x.workspacePath === rec.workspacePath;
+  win.addEventListener('zcode:code-comment-remove-from-chat', (e) => {
+    calls.push(['evt:comment-remove', e.detail]);
+    if (opt.commentRemoveOff) return; // 应用没在监听：清单不变
+    const before = holder.cmt.contexts;
+    const after = before.filter((x) => !same(e.detail, x));
+    if (after.length !== before.length) {
+      holder.cmt.contexts = after;
+      const sink = holder.sink;
+      rerender();
+      sink.current.onContextRemoved(e.detail); // 应用：批注被移除时通知来源
+    }
+  });
+  win.addEventListener('zcode:code-comment-add-to-chat', (e) => {
+    calls.push(['evt:comment-add', e.detail]);
+    if (env.commentAddOff) return; // 没在监听：不接、不 preventDefault
+    e.preventDefault();
+    const rec = { ...e.detail };
+    const i = holder.cmt.contexts.findIndex((x) => x.id === rec.id);
+    holder.cmt.contexts = i < 0 ? [...holder.cmt.contexts, rec] : holder.cmt.contexts.map((x, n) => (n === i ? rec : x));
+    rerender();
+  });
+  win.addEventListener('zcode:web-element-context-remove-from-chat', (e) => {
+    calls.push(['evt:web-remove', e.detail]);
+    holder.web.contexts = holder.web.contexts.filter((x) => x.id !== e.detail.id);
+    rerender();
+  });
+  win.addEventListener('zcode:web-element-context-add-to-chat', (e) => {
+    calls.push(['evt:web-add', e.detail]);
+    e.preventDefault();
+    const rec = { ...e.detail };
+    const i = holder.web.contexts.findIndex((x) => x.id === rec.id);
+    holder.web.contexts = i < 0 ? [...holder.web.contexts, rec] : holder.web.contexts.map((x, n) => (n === i ? rec : x));
+    rerender();
+  });
+  // 排在最前面、想骗过扫描的东西：类实例（编辑器那样的大对象）、React 元素、DOM 节点都不能被当成附件仓库、批注清单
+  class FakeEditor {}
+  class FakeNode {}
+  const decoyEditor = new FakeEditor();
+  Object.assign(decoyEditor, { attachments: [], prepareForSend() {}, removeAttachment() {}, contexts: [], getContexts() {}, removeSentContexts() {} });
+  const decoyElement = { $$typeof: Symbol('react.element'), attachments: [], prepareForSend() {}, removeAttachment() {}, contexts: [], getContexts() {}, removeSentContexts() {} };
+  const decoyNode = new FakeNode();
+  Object.assign(decoyNode, { attachments: [], prepareForSend() {}, removeAttachment() {} });
+  rerender();
+  const states = [decoyEditor, decoyElement, decoyNode, { nested: [{ deep: { box: holder } }] }];
+  const fiber = { memoizedState: hookListOf(states), return: null };
+  // 假编辑器：应用挂在输入框节点上的接口（读文字、读写编辑器内容）
+  const editor = { text: opt.text ?? '' };
+  env.editor = editor;
+  editor.sync = () => { editor.json = JSON.stringify({ root: { children: [{ text: editor.text }] } }); };
+  editor.sync();
+  const input = new FakeEl('div');
+  input.setAttribute('data-testid', 'v4-composer-input');
+  Object.defineProperty(input, 'textContent', { get: () => editor.text, configurable: true });
+  Object.defineProperty(input, 'innerText', { get: () => editor.text, configurable: true });
+  input.__zcodeLexicalInputE2E = {
+    getText: () => editor.text,
+    setText: (t) => {
+      calls.push(['setText', t]);
+      if (opt.setTextThrows) throw new Error('setText boom');
+      editor.text = t;
+      editor.sync();
+    },
+    getEditorState: () => ({ toJSON: () => JSON.parse(editor.json) }),
+    setEditorStateJson: (json) => {
+      calls.push(['setEditorStateJson', json]);
+      if (opt.setStateThrows) throw new Error('state boom');
+      editor.json = json;
+      editor.text = JSON.parse(json).root.children[0].text;
+    },
+  };
+  if (opt.noBridge) delete input.__zcodeLexicalInputE2E;
+  if (!opt.noFiber) input.__reactFiber$abc123 = fiber;
+  const attRemoveEl = new FakeEl('button');
+  const rowEl = new FakeEl('div');
+  const doc = {
+    createElement: (tag) => new FakeEl(tag),
+    querySelector(sel) {
+      if (sel === '[data-testid="v4-composer-input"]') return env.inputGone ? null : input;
+      if (sel === '[data-testid="v4-stop"]') return env.stop ? new FakeEl('button') : null;
+      if (sel === '[data-composer-context-attachments-row="true"]') {
+        return (env.extraRow || holder.cmt.contexts.length || holder.web.contexts.length) ? rowEl : null;
+      }
+      if (sel === '[data-composer-attachment-remove]') return holder.att.attachments.length ? attRemoveEl : null;
+      return null;
+    },
+    querySelectorAll(sel) {
+      if (sel === '[data-testid^="v4-row-"]') return Array.from({ length: env.rowsAfter ? env.rows + 1 : env.rows }, () => ({}));
+      return [];
+    },
+  };
+  const logEntry = (entry) => { env.logs.push(entry); };
+  // 照真实应用的行为（2026-12-13 在测试实例里实测）：输入框里已经有字时，“脚本选区 + 删除”不起作用，
+  // 写进去的字接在原来那段的后面，而且照样返回“写进去了”。所以有草稿文字时必须先用编辑器接口清掉
+  const fillComposer = async (text) => {
+    calls.push(['fill', text]);
+    if (typeof opt.onFill === 'function') opt.onFill(env);
+    if (!env.fillOk) return false;
+    editor.text = editor.text ? editor.text + text : text;
+    editor.sync();
+    return true;
+  };
+  // 照真实的 clickSend：点之前核对输入框里的字，不是刚写的那句就不点
+  const clickSend = async (text, sid) => {
+    const cur = editor.text.trim();
+    if (cur && cur !== text.trim()) return { outcome: 'draft', refills: 0 };
+    env.clicksTextAtClick = cur; // 点发送那一刻输入框里的字
+    calls.push(['click', text, sid]);
+    if (typeof opt.onClick === 'function') opt.onClick(env);
+    if (env.click.outcome === 'clicked' && !opt.accepted) env.clearAt = clock.now + 200; // 默认：应用接受发送、200 毫秒后清空输入框
+    if (env.click.outcome === 'clicked' && opt.accepted === 'left') env.rowsAfter = true;
+    if (opt.gateClick) return new Promise((res) => { env.releaseClick = () => res(env.click); }); // 点发送卡住不放（由测试放行）
+    return env.click;
+  };
+  const waitComposerSettled = () => {
+    calls.push(['settled']);
+    if (!opt.gateSettled) return undefined;
+    return new Promise((res) => { env.releaseSettled = res; });
+  };
+  return { env, calls, clock, Date: fakeDate, sleep: fakeSleep, setInterval: fakeSetInterval, clearInterval: fakeClearInterval,
+    window: win, document: doc, input, holder, logEntry, fillComposer, clickSend, waitComposerSettled, FakeNode,
+    setAttachments: (list) => { attStore.list = list; rerender(); },
+    activeSessionId: () => env.active };
+}
+
+function mkDraftFns(opt = {}) {
+  const w = mkDraftWorld(opt);
+  const fns = new Function(...AC_DRAFT_ARGS,
+    acDraftSrc({ skip: ['attemptContinue'], ret: ['composerHooks', 'composerText', 'readComposerDraft', 'draftHasContent', 'draftUnsupported',
+      'takeOutDraft', 'putBackDraft', 'waitComposerAccepted', 'parkedDrafts', 'interruptReason', 'sendInPage'] }),
+  )(w.document, w.window, w.Date, w.sleep, w.setInterval, w.clearInterval, w.activeSessionId, w.fillComposer, w.logEntry, w.FakeNode,
+    w.waitComposerSettled, w.clickSend, opt.lastKeyAt ?? 0, () => Boolean(opt.draftView), AC_T);
+  return { ...w, fns };
+}
+
+// 1. 读草稿、判有没有草稿、判有没有摘不走的内容
+run('草稿：读输入框里的整包草稿（文字、编辑器内容、图片文件、批注、网页元素）', () => {
+  let w = mkDraftFns({ text: '写到一半', attachments: [{ id: 'a1' }], comments: [{ id: 'c1', workspacePath: '/ws/a' }], webElements: [{ id: 'w1' }] });
+  let d = w.fns.readComposerDraft();
+  assert(d.text === '写到一半' && d.editorState.includes('写到一半') && d.found === true && d.hooks !== null, '有编辑器接口：文字和编辑器内容都读出来');
+  assert(d.attachments.length === 1 && d.attachments[0].id === 'a1' && d.comments.length === 1 && d.comments[0].id === 'c1' && d.webElements.length === 1 && d.webElements[0].id === 'w1',
+    '附件仓库、批注清单、网页元素清单里的东西都读到（类实例、React 元素、DOM 节点没被当成它们）');
+  assert(w.fns.draftHasContent(d, '继续') === true, '有文字、图片文件、批注：算有草稿');
+  assert(w.fns.draftUnsupported(d) === false, '几样都找得到、待发内容行是批注的：没有摘不走的内容');
+  // 文字正是上次没发干净的那句“继续”：不算草稿
+  w = mkDraftFns({ text: '继续' });
+  d = w.fns.readComposerDraft();
+  assert(w.fns.draftHasContent(d, '继续') === false && w.fns.draftHasContent(d, ' 继续 ') === false, '输入框里只有那句“继续”：不算草稿');
+  // 只有图片、没有字：算有草稿
+  w = mkDraftFns({ text: '' });
+  w.setAttachments([{ id: 'a1' }]);
+  d = w.fns.readComposerDraft();
+  assert(d.text === '' && w.fns.draftHasContent(d, '继续') === true, '没有字、贴着图片：算有草稿');
+  assert(w.fns.draftHasContent(null, '继续') === false, '没有草稿对象：不算有');
+  // 没有输入框
+  w = mkDraftFns({});
+  w.env.inputGone = true;
+  assert(w.fns.readComposerDraft() === null, '页面上没有输入框：返回 null');
+  // 不是 React 画的输入框：只知道文字
+  w = mkDraftFns({ text: '手打的', noFiber: true });
+  d = w.fns.readComposerDraft();
+  assert(d.hooks === null && d.found === false && d.text === '手打的' && d.editorState.includes('手打的'), '不是 React 画的输入框：组件里的对象不找，文字和编辑器内容照读');
+  assert(w.fns.draftUnsupported(d) === false, '不是 React 画的、页面上也没有附件和待发内容行：按没有摘不走的内容处理');
+  const docRead = w.document.querySelector;
+  w.document.querySelector = (sel) => (sel === '[data-testid="v4-composer-input"]' ? docRead(sel) : (sel === '[data-composer-attachment-remove]' ? {} : null));
+  assert(w.fns.draftUnsupported(w.fns.readComposerDraft()) === true, '不是 React 画的、页面上却贴着附件：摘不走，按有处理');
+  // 编辑器接口读不了编辑器内容：按接口给的文字算
+  w = mkDraftFns({ text: 'x' });
+  w.input.__zcodeLexicalInputE2E.getEditorState = () => { throw new Error('boom'); };
+  d = w.fns.readComposerDraft();
+  assert(d.editorState === '' && d.text === 'x', '编辑器内容读不了：没有编辑器内容，文字按接口的文字算');
+});
+
+run('草稿：哪些情况算“有摘得走、放不回的内容”', () => {
+  let w = mkDraftFns({ text: '草稿', comments: [{ id: 'c1', workspacePath: '/ws/a' }] });
+  assert(w.fns.draftUnsupported(w.fns.readComposerDraft()) === false, '待发内容行是批注的：不算');
+  // 组件里的对象没找全（应用升级后结构变了）
+  w = mkDraftFns({ text: '草稿' });
+  w.input.__reactFiber$abc123.memoizedState = hookListOf([{}]);
+  const d = w.fns.readComposerDraft();
+  assert(d.hooks !== null && d.found === false && w.fns.draftUnsupported(d) === true, '是 React 画的但三个对象没找全：说不清里面有什么，按有摘不走的内容处理');
+  // 待发内容行在，批注和网页元素都是空的：剩下的是引用对话内容那类
+  w = mkDraftFns({ text: '草稿' });
+  w.env.extraRow = true;
+  assert(w.fns.draftUnsupported(w.fns.readComposerDraft()) === true, '待发内容行在、批注和网页元素都是空的：剩下的是引用对话内容那类，按有处理');
+  w = mkDraftFns({ text: '草稿', webElements: [{ id: 'w1' }] });
+  assert(w.fns.draftUnsupported(w.fns.readComposerDraft()) === false, '待发内容行是网页元素的：不算');
+});
+
+run('草稿：找输入框组件里的对象（只认普通对象和数组）', () => {
+  const w = mkDraftFns({ text: 'x', attachments: [{ id: 'a1' }] });
+  const h = w.fns.composerHooks();
+  assert(h.attachments === w.holder.att && h.comments === w.holder.cmt && h.webElements === w.holder.web && h.commentSink === w.holder.sink,
+    '找到的四个对象就是组件里现在的那几个');
+  assert(w.fns.composerText(w.input) === 'x', '输入框文字用编辑器接口读');
+  assert(w.fns.composerText({}) === '', '没有编辑器接口、也没有文字：空串');
+  assert(w.fns.composerText({ textContent: 'dom 字' }) === 'dom 字', '没有编辑器接口：按页面上的文字');
+});
+
+// 2. 摘走
+run('草稿：摘走（图片文件走附件仓库，批注、网页元素走移除事件，摘走期间不通知批注来源）', async () => {
+  let w = mkDraftFns({ text: '草稿' });
+  w.setAttachments([w.env.defaults.a1(), { id: 'a2', filename: 'b.txt' }]);
+  w.holder.cmt.contexts = [w.env.defaults.c1()];
+  w.holder.web.contexts = [w.env.defaults.w1()];
+  let r = await w.fns.takeOutDraft(w.fns.readComposerDraft());
+  const removes = w.calls.filter((c) => c[0] === 'evt:comment-remove').map((c) => c[1]);
+  const webRemoves = w.calls.filter((c) => c[0] === 'evt:web-remove').map((c) => c[1]);
+  assert(r.ok === true, '摘干净了：返回 ok');
+  assert(w.holder.att.attachments.length === 0 && w.holder.cmt.contexts.length === 0 && w.holder.web.contexts.length === 0, '三张清单都空了');
+  assert(removes.length === 1 && removes[0].id === 'c1' && removes[0].workspacePath === '/ws/a' && removes[0].workspaceIdentity === 'wsid'
+    && Object.keys(removes[0]).join() === 'id,workspacePath,workspaceIdentity', '批注：交“移除批注”事件，只带工作区和 id');
+  assert(webRemoves.length === 1 && webRemoves[0].id === 'w1', '网页元素：交“移除网页元素”事件');
+  assert(w.calls.filter((c) => c[0] === 'removeAttachment').map((c) => c[1]).join() === 'a1,a2', '图片文件：逐个调附件仓库的移除');
+  assert(!w.calls.some((c) => c[0] === 'notifySource'), '摘走期间：批注来源没有被通知（文件预览里的批注不会跟着消失）');
+  // 摘完之后通知照常生效（没有被永久换掉）
+  w.holder.cmt.contexts = [w.env.defaults.c1()];
+  w.window.dispatchEvent(new CustomEvent('zcode:code-comment-remove-from-chat', { detail: { id: 'c1', workspacePath: '/ws/a' } }));
+  assert(w.calls.filter((c) => c[0] === 'notifySource').length === 1, '摘完之后：正常的移除仍然通知来源');
+  // 只有文字：没有要摘的
+  w = mkDraftFns({ text: '草稿' });
+  r = await w.fns.takeOutDraft(w.fns.readComposerDraft());
+  assert(r.ok === true && w.calls.length === 0, '只有文字的草稿：没有要摘的东西，不碰任何口子');
+  w = mkDraftFns({ text: '草稿', noFiber: true });
+  r = await w.fns.takeOutDraft(w.fns.readComposerDraft());
+  assert(r.ok === true && w.calls.length === 0, '不是 React 画的输入框：只知道文字，没有要摘的');
+  // 组件里找不到附件仓库：不敢动
+  w = mkDraftFns({ text: '草稿' });
+  w.input.__reactFiber$abc123 = { memoizedState: hookListOf([{ contexts: [], getContexts() {}, removeSentContexts() {} }]), return: null };
+  r = await w.fns.takeOutDraft({ ...w.fns.readComposerDraft(), comments: [{ id: 'c1', workspacePath: '/ws/a' }] });
+  assert(r.ok === false, '组件里找不到附件仓库：返回没摘成，不发');
+});
+
+run('草稿：摘走后没摘干净就不发', async () => {
+  // 应用没在监听“移除批注”：批注一直在，等 2 秒后按没摘成处理
+  const w = mkDraftFns({ text: '草稿', commentRemoveOff: true });
+  w.holder.cmt.contexts = [w.env.defaults.c1()];
+  const t0 = w.clock.now;
+  const r = await w.fns.takeOutDraft(w.fns.readComposerDraft());
+  assert(r.ok === false && w.clock.now - t0 >= 2000 && w.clock.now - t0 < 2300, '批注没被去掉：等够 2 秒返回没摘成（实际等了 ' + (w.clock.now - t0) + ' 毫秒）');
+  assert(w.holder.cmt.contexts.length === 1, '清单没变');
+});
+
+// 3. 放回
+run('草稿：放回（文字连换行原样写回，图片文件、批注、网页元素各回各位）', async () => {
+  const w = mkDraftFns({ text: '草稿原文' });
+  w.setAttachments([w.env.defaults.a1()]);
+  w.holder.cmt.contexts = [w.env.defaults.c1()];
+  w.holder.web.contexts = [w.env.defaults.w1()];
+  const readTimeAtt = w.holder.att; // 读草稿时组件里的附件仓库对象（它里面的清单之后会变旧）
+  const d = w.fns.readComposerDraft();
+  d.want = '继续';
+  assert((await w.fns.takeOutDraft(d)).ok === true, '摘走');
+  w.input.__zcodeLexicalInputE2E.setText('继续');
+  w.calls.length = 0;
+  const rep = await w.fns.putBackDraft(d);
+  assert(rep.text === 'editor' && w.calls.some((c) => c[0] === 'setEditorStateJson' && c[1] === d.editorState), '文字：按编辑器内容原样写回（输入框里是“继续”时）');
+  assert(w.holder.att.attachments.length === 1 && w.holder.cmt.contexts.length === 1 && w.holder.web.contexts.length === 1, '三张清单各回一条');
+  assert(rep.attachments === '1/1' && rep.comments === '1/1' && rep.webElements === '1/1' && rep.missing.length === 0, '放回的结果：三样都是 1/1');
+  const restore = w.calls.find((c) => c[0] === 'restoreDraftAttachments');
+  assert(restore && restore[1].length === 1 && restore[1][0].id === 'a1', '图片文件：调附件仓库的“恢复草稿附件”，带的是原来的那条记录');
+  const add = w.calls.filter((c) => c[0] === 'evt:comment-add');
+  assert(add.length === 1 && add[0][1].id === 'c1' && add[0][1].comment === '批注一' && add[0][1].startLine === 1 && add[0][1].endLine === 2,
+    '批注：把当时那条记录原样交给“加入批注”事件');
+  assert(w.calls.filter((c) => c[0] === 'evt:web-add').length === 1, '网页元素：交给“加入网页元素”事件');
+  // 读草稿时记下的那个附件仓库对象：摘走之后它里面还是旧的清单（图片文件那条还在）。放回时要是拿它去
+  // 数“现在有几条”，会把草稿里的再放一遍（多放一份）；放回用的是组件里现在的对象
+  assert(readTimeAtt !== w.holder.att && readTimeAtt.attachments.length === 1 && w.holder.att !== undefined,
+    '读草稿时记下的附件仓库对象已经旧了（里面还是摘走之前的清单），放回没有用它');
+  // 发送期间用户又贴了新附件：现在的清单里有的放前面，草稿里的接着放，同一条只放一次
+  w.calls.length = 0;
+  w.setAttachments([{ id: 'user-new', filename: 'new.txt' }]);
+  await w.fns.putBackDraft(d);
+  const restore2 = w.calls.filter((c) => c[0] === 'restoreDraftAttachments').pop();
+  assert(restore2[1].map((x) => x.id).join() === 'user-new,a1', '发送期间用户新贴的附件：一起带上，不被清掉');
+  w.calls.length = 0;
+  w.setAttachments([{ ...d.attachments[0] }]);
+  await w.fns.putBackDraft(d);
+  const restore3 = w.calls.filter((c) => c[0] === 'restoreDraftAttachments').pop();
+  assert(restore3[1].length === 1, '现在的清单里已经有草稿里的那条：不重复放');
+});
+
+run('草稿：放回文字的几种情况（输入框被清空、草稿还在、用户打了字）', async () => {
+  const mk = () => {
+    const w = mkDraftFns({ text: '草稿原文' });
+    const d = w.fns.readComposerDraft();
+    d.want = '继续';
+    return { w, d };
+  };
+  let { w, d } = mk();
+  w.input.__zcodeLexicalInputE2E.setText('');
+  let rep = await w.fns.putBackDraft(d);
+  assert(rep.text === 'editor' && w.input.__zcodeLexicalInputE2E.getText() === '草稿原文', '输入框空了（发送被接受后应用清空）：草稿的文字写回');
+  ({ w, d } = mk());
+  rep = await w.fns.putBackDraft(d);
+  assert(rep.text === 'unchanged' && !w.calls.some((c) => c[0] === 'setEditorStateJson'), '草稿的字还原样在输入框里（没发成）：不重写');
+  ({ w, d } = mk());
+  w.input.__zcodeLexicalInputE2E.setText('用户新打的字');
+  rep = await w.fns.putBackDraft(d);
+  assert(rep.text === 'user-typed' && w.input.__zcodeLexicalInputE2E.getText() === '用户新打的字', '发送期间用户又打了字：不拿草稿盖掉');
+  rep = await w.fns.putBackDraft(null);
+  assert(rep.text === 'none' && rep.attachments === '0/0', '没有草稿对象：什么都不放');
+});
+
+run('草稿：放回文字的几种退路', async () => {
+  // 没有编辑器内容（接口读不了时）、但有纯文字：按纯文字写
+  let w = mkDraftFns({ text: '纯文字草稿' });
+  let d = w.fns.readComposerDraft();
+  d.editorState = '';
+  w.env.editor.text = '';
+  let rep = await w.fns.putBackDraft(d);
+  assert(rep.text === 'text' && w.env.editor.text === '纯文字草稿', '没有编辑器内容：按纯文字用接口写回');
+  // 写编辑器内容报错：退到纯文字
+  w = mkDraftFns({ text: '纯文字草稿', setStateThrows: true });
+  d = w.fns.readComposerDraft();
+  w.env.editor.text = '';
+  rep = await w.fns.putBackDraft(d);
+  assert(rep.text === 'text' && w.env.editor.text === '纯文字草稿', '写编辑器内容报错：退到按纯文字写回');
+  // 接口写不了（没有 setText）：走往输入框写字的那条路
+  w = mkDraftFns({ text: '纯文字草稿', setStateThrows: true });
+  d = w.fns.readComposerDraft();
+  delete w.input.__zcodeLexicalInputE2E.setText;
+  w.env.editor.text = '';
+  rep = await w.fns.putBackDraft(d);
+  assert(rep.text === 'text' && w.calls.some((c) => c[0] === 'fill' && c[1] === '纯文字草稿'), '接口没有写文字的方法：走往输入框写字的那条路');
+  // 两条路都写不进去
+  w = mkDraftFns({ text: '纯文字草稿', setStateThrows: true });
+  d = w.fns.readComposerDraft();
+  delete w.input.__zcodeLexicalInputE2E.setText;
+  w.env.editor.text = '';
+  w.env.fillOk = false;
+  rep = await w.fns.putBackDraft(d);
+  assert(rep.text === 'failed', '两条路都写不进去：记成没写回');
+  // 草稿里本来没有字
+  w = mkDraftFns({ text: '' });
+  d = w.fns.readComposerDraft();
+  d.want = '继续';
+  w.env.editor.text = '继续';
+  rep = await w.fns.putBackDraft(d);
+  assert(rep.text === 'none' && w.env.editor.text === '', '草稿里没有字：文字记为 none；输入框里留下的那句没发出去的“继续”被清掉');
+  w.env.editor.text = '用户打的';
+  rep = await w.fns.putBackDraft(d);
+  assert(rep.text === 'user-typed' && w.env.editor.text === '用户打的', '草稿里没有字、输入框里是别的字（用户打的）：不碰');
+});
+
+run('草稿：放回时应用没接住批注就重试，重试不成记下来', async () => {
+  const putBackWith = (w, win, d) => new Function(...AC_DRAFT_ARGS,
+    acDraftSrc({ skip: ['attemptContinue', 'sendInPage'], ret: ['putBackDraft'] }),
+  )(w.document, win, w.Date, w.sleep, w.setInterval, w.clearInterval, w.activeSessionId, w.fillComposer, w.logEntry, w.FakeNode,
+    w.waitComposerSettled, w.clickSend, 0, () => false, AC_T).putBackDraft(d);
+  // 一直没接住：每 250 毫秒重交一次，5 秒后按“没放回”记
+  let w = mkDraftFns({ text: '' });
+  let win = new EventTarget();
+  const tries2 = [];
+  win.addEventListener('zcode:code-comment-add-to-chat', (e) => { tries2.push(w.clock.now); });
+  const t0 = w.clock.now;
+  let rep = await putBackWith(w, win, { ...w.fns.readComposerDraft(), comments: [w.env.defaults.c1()], want: '继续' });
+  assert(tries2.length === 21 && tries2[1] - tries2[0] === 250 && tries2[20] - tries2[0] === 5000 && rep.comments === '0/1' && rep.missing.join() === '批注',
+    '事件一直没人接：每 250 毫秒重交一次、交到第 5 秒为止，记为没放回（实际交了 ' + tries2.length + ' 次）');
+  assert(w.clock.now - t0 === 5150, '一直没接住：5 秒后不再重试（之后核对清单等了 150 毫秒；实际 ' + (w.clock.now - t0) + ' 毫秒）');
+  // 第三次接住：只交三次，记为放回
+  w = mkDraftFns({ text: '' });
+  win = new EventTarget();
+  const tries3 = [];
+  win.addEventListener('zcode:code-comment-add-to-chat', (e) => {
+    tries3.push(w.clock.now);
+    if (tries3.length >= 3) { e.preventDefault(); w.holder.cmt.contexts = [...w.holder.cmt.contexts, { ...e.detail }]; }
+  });
+  rep = await putBackWith(w, win, { ...w.fns.readComposerDraft(), comments: [w.env.defaults.c1()], want: '继续' });
+  assert(tries3.length === 3 && rep.comments === '1/1' && rep.missing.length === 0, '第三次接住：不再重交，记为放回（实际交了 ' + tries3.length + ' 次）');
+  // 附件仓库恢复时报错：不算放回，原因写进结果
+  w = mkDraftFns({ text: '', restoreThrows: true });
+  w.setAttachments([w.env.defaults.a1()]);
+  const d4 = w.fns.readComposerDraft();
+  const rep4 = await w.fns.putBackDraft(d4);
+  assert(rep4.missing.includes('图片文件') && /restore boom/.test(rep4.note), '附件仓库恢复时报错：记为没放回，原因留在结果里');
+  // 组件里找不到附件仓库
+  w = mkDraftFns({ text: '' });
+  w.input.__reactFiber$abc123 = { memoizedState: hookListOf([{ contexts: [], getContexts() {}, removeSentContexts() {} }]), return: null };
+  const rep5 = await w.fns.putBackDraft({ ...w.fns.readComposerDraft(), attachments: [{ id: 'a1' }] });
+  assert(rep5.missing.join() === '图片文件', '组件里找不到附件仓库：图片文件记为没放回');
+  // 用户在发送期间又贴了新附件：把新的也带上
+  w = mkDraftFns({ text: '' });
+  w.setAttachments([{ id: 'user-new', filename: 'new.txt' }]);
+  await w.fns.putBackDraft({ ...w.fns.readComposerDraft(), attachments: [w.env.defaults.a1()] });
+  const restore6 = w.calls.filter((c) => c[0] === 'restoreDraftAttachments').pop();
+  assert(restore6[1].map((x) => x.id).join() === 'user-new,a1', '发送期间用户新贴的附件：一起带上，不被清掉');
+});
+
+run('草稿：发送期间切到了别的会话——草稿先存着，回到那个会话再放回', async () => {
+  const w = mkDraftFns({ text: '草稿原文' });
+  w.setAttachments([w.env.defaults.a1()]);
+  w.holder.cmt.contexts = [w.env.defaults.c1()];
+  const d = w.fns.readComposerDraft();
+  d.want = '继续';
+  d.sessionId = 'sess_a';
+  assert((await w.fns.takeOutDraft(d)).ok === true, '摘走');
+  w.input.__zcodeLexicalInputE2E.setText('');
+  // 用户切到了别的会话：现在打开的是别的会话的输入框
+  w.env.active = 'sess_b';
+  const rep = await w.fns.putBackDraft(d);
+  assert(rep.parked === true && !w.calls.some((c) => c[0] === 'setEditorStateJson' || c[0] === 'restoreDraftAttachments' || c[0] === 'evt:comment-add'),
+    '开着的是别的会话：不往里写草稿，记为“先存着”');
+  assert(w.fns.parkedDrafts.get('sess_a') === d && w.env.intervals.length === 1 && !w.env.intervals[0].cleared, '草稿存起来，开始盯着什么时候回到这个会话');
+  assert(w.env.logs.length === 0, '还没放回：不记放回的记录');
+  // 还在别的会话：多看几轮也不放
+  for (let i = 0; i < 5; i += 1) { w.clock.now += 400; await w.env.intervals[0].fn(); }
+  assert(w.fns.parkedDrafts.size === 1 && !w.calls.some((c) => c[0] === 'setEditorStateJson'), '一直在别的会话：草稿一直存着');
+  // 回到原来的会话：要看到它连续 800 毫秒一直是当前会话才放
+  w.env.active = 'sess_a';
+  w.calls.length = 0;
+  await w.env.intervals[0].fn();
+  assert(w.fns.parkedDrafts.size === 1, '刚切回来：先不放（应用还要把输入框换成这个会话自己的草稿）');
+  w.clock.now += 500;
+  await w.env.intervals[0].fn();
+  assert(w.fns.parkedDrafts.size === 1, '切回来 500 毫秒：还没放');
+  // 中途又切走一下再回来：重新计时
+  w.env.active = 'sess_b';
+  await w.env.intervals[0].fn();
+  w.env.active = 'sess_a';
+  w.clock.now += 500;
+  await w.env.intervals[0].fn();
+  assert(w.fns.parkedDrafts.size === 1, '中途切走又切回：重新数 800 毫秒');
+  w.clock.now += 500;
+  await w.env.intervals[0].fn();
+  assert(w.fns.parkedDrafts.size === 1, '重新计时后 500 毫秒：还没放');
+  w.clock.now += 400;
+  await w.env.intervals[0].fn();
+  assert(w.fns.parkedDrafts.size === 0 && w.env.intervals[0].cleared, '连续 800 毫秒都是这个会话：放回，停止盯着');
+  assert(w.input.__zcodeLexicalInputE2E.getText() === '草稿原文' && w.holder.att.attachments.length === 1 && w.holder.cmt.contexts.length === 1,
+    '回到那个会话之后：文字、图片文件、批注都放回');
+  assert(w.env.logs.length === 1 && /草稿放回：文字=原样 图片文件=1\/1 批注=1\/1 网页元素=0\/0$/.test(w.env.logs[0].result), '记一条放回的记录');
+  // 没带会话号的草稿：不核对
+  const w2 = mkDraftFns({ text: '无会话号' });
+  const d2 = w2.fns.readComposerDraft();
+  w2.env.editor.text = '';
+  w2.env.active = 'sess_b';
+  const rep2 = await w2.fns.putBackDraft(d2);
+  assert(rep2.parked !== true && rep2.text === 'editor', '草稿没带会话号：不核对会话，照常放回');
+});
+
+run('草稿：切回会话后应用把刚放回的字盖掉了——再放一次', async () => {
+  const parked = async (w, d) => {
+    w.env.active = 'sess_b';
+    await w.fns.putBackDraft(d);
+    w.env.active = 'sess_a';
+    await w.env.intervals[0].fn(); // 记下“从现在起是当前会话”
+    w.clock.now += 800;
+    await w.env.intervals[0].fn(); // 够 800 毫秒：放回
+  };
+  // 应用在放回之后 100 毫秒把输入框换成它自己记的草稿（这里模拟成空）；核对时发现字不在了就再放
+  let w = mkDraftFns({ text: '草稿原文' });
+  let d = w.fns.readComposerDraft();
+  d.want = '继续';
+  d.sessionId = 'sess_a';
+  w.env.editor.text = '';
+  let sets = 0;
+  const orig = w.input.__zcodeLexicalInputE2E.setEditorStateJson;
+  w.input.__zcodeLexicalInputE2E.setEditorStateJson = (json) => { sets += 1; orig(json); if (sets === 1) { w.env.wipeAt = w.clock.now + 100; w.env.wipeText = ''; } };
+  await parked(w, d);
+  assert(sets === 2 && w.input.__zcodeLexicalInputE2E.getText() === '草稿原文', '第一次放回后被应用盖掉：核对时再放一次（实际写了 ' + sets + ' 次）');
+  // 应用没盖：不多放
+  w = mkDraftFns({ text: '草稿原文' });
+  d = w.fns.readComposerDraft();
+  d.want = '继续';
+  d.sessionId = 'sess_a';
+  w.env.editor.text = '';
+  let sets2 = 0;
+  const orig2 = w.input.__zcodeLexicalInputE2E.setEditorStateJson;
+  w.input.__zcodeLexicalInputE2E.setEditorStateJson = (json) => { sets2 += 1; orig2(json); };
+  await parked(w, d);
+  assert(sets2 === 1 && w.input.__zcodeLexicalInputE2E.getText() === '草稿原文', '没被盖掉：只放一次');
+  // 核对期间用户打了字：停手
+  w = mkDraftFns({ text: '草稿原文' });
+  d = w.fns.readComposerDraft();
+  d.want = '继续';
+  d.sessionId = 'sess_a';
+  w.env.editor.text = '';
+  const orig3 = w.input.__zcodeLexicalInputE2E.setEditorStateJson;
+  w.input.__zcodeLexicalInputE2E.setEditorStateJson = (json) => { orig3(json); w.env.wipeAt = w.clock.now + 100; w.env.wipeText = '用户随后打的字'; };
+  await parked(w, d);
+  assert(w.input.__zcodeLexicalInputE2E.getText() === '用户随后打的字', '核对时发现是用户打的字：不盖掉');
+});
+
+// 4. 等应用接住发送
+run('发送：等应用接住（输入框清空＝提交进会话；等够了还没清，看会话里有没有新行）', async () => {
+  // 300 毫秒后应用清空输入框
+  let w = mkDraftFns({ text: '继续' });
+  let t0 = w.clock.now;
+  w.env.clearAt = w.clock.now + 300;
+  const p = w.fns.waitComposerAccepted(3);
+  assert((await p) === 'cleared' && w.clock.now - t0 === 300, '输入框清空了：cleared');
+  // 一直不清、会话里多了一行
+  w = mkDraftFns({ text: '继续' });
+  w.env.rowsAfter = true;
+  t0 = w.clock.now;
+  assert((await w.fns.waitComposerAccepted(3)) === 'left' && w.clock.now - t0 === 8050, '8 秒还没清、会话里多了一行：left（实际 ' + (w.clock.now - t0) + ' 毫秒）');
+  // 一直不清、会话里也没有新行
+  w = mkDraftFns({ text: '继续' });
+  t0 = w.clock.now;
+  assert((await w.fns.waitComposerAccepted(3)) === 'kept' && w.clock.now - t0 === 8050, '8 秒还没清、会话里也没有新行：kept（这次点击没被接住；实际 ' + (w.clock.now - t0) + ' 毫秒）');
+  // 一开始就是空的
+  w = mkDraftFns({ text: '' });
+  assert((await w.fns.waitComposerAccepted(3)) === 'cleared', '输入框本来就是空的：立刻 cleared');
+});
+
+// 5. 发送流程（sendInPage）：摘走 → 写“继续” → 点发送 → 等应用清空 → 放回
+const orderOf = (calls) => calls.map((c) => c[0]).filter((k) => ['setText', 'evt:comment-remove', 'removeAttachment', 'fill', 'click', 'restoreDraftAttachments', 'evt:comment-add', 'setEditorStateJson', 'settled'].includes(k));
+const draftBack = (w) => w.env.editor.text === '写到一半' && w.holder.att.attachments.length === 1 && w.holder.cmt.contexts.length === 1 && w.holder.cmt.contexts[0].id === 'c1';
+const withDraft = (opt = {}) => {
+  const w = mkDraftFns({ text: '写到一半', ...opt });
+  w.setAttachments([w.env.defaults.a1()]);
+  w.holder.cmt.contexts = [w.env.defaults.c1()];
+  return w;
+};
+
+run('发送：输入框里没有草稿——写字、点发送、等应用清空', async () => {
+  const w = mkDraftFns({ text: '' });
+  const r = await w.fns.sendInPage('sess_a', '继续');
+  assert(r.ok === true, '发送成功');
+  const o = orderOf(w.calls);
+  assert(o.join() === 'settled,fill,click', '顺序：等输入框稳定 → 写字 → 点发送（实际 ' + o.join(',') + '）');
+  assert(w.env.editor.text === '', '发送被接受：输入框被应用清空');
+});
+
+run('发送：输入框里有草稿——卡片上的“继续”不打扰，倒计时走完则摘走、发、放回', async () => {
+  const w = withDraft();
+  let r = await w.fns.sendInPage('sess_a', '继续');
+  assert(r.ok === false && r.reason === 'draft' && w.calls.length === 1, '没让替换草稿（卡片上的“继续”）：不发，草稿一下没动（实际 ' + JSON.stringify(r) + '）');
+  assert(draftBack(w), '草稿原样');
+  // 倒计时走完：替换草稿
+  w.calls.length = 0;
+  r = await w.fns.sendInPage('sess_a', '继续', { replaceDraft: true });
+  assert(r.ok === true, '替换草稿发送：成功');
+  const o = orderOf(w.calls);
+  assert(o.indexOf('evt:comment-remove') < o.indexOf('fill') && o.indexOf('removeAttachment') < o.indexOf('fill') && o.indexOf('fill') < o.indexOf('click')
+    && o.indexOf('click') < o.indexOf('restoreDraftAttachments') && o.indexOf('click') < o.lastIndexOf('evt:comment-add'),
+    '顺序：先摘走批注和图片文件 → 写“继续” → 点发送 → 放回图片文件和批注（实际 ' + o.join(',') + '）');
+  assert(JSON.stringify(w.calls.find((c) => c[0] === 'click').slice(1)) === '["继续","sess_a"]', '点发送时输入框里是“继续”，带着会话号');
+  assert(draftBack(w), '发完：草稿的文字、图片文件、批注放回');
+  assert(w.holder.att.attachments[0].filename === 'a.png', '放回的图片文件是原来那张');
+  assert(!w.calls.some((c) => c[0] === 'notifySource'), '摘走批注时没有通知来源');
+  assert(w.env.logs.some((l) => /草稿放回：文字=原样 图片文件=1\/1 批注=1\/1 网页元素=0\/0$/.test(l.result)) && w.env.logs.some((l) => /发送后输入框=已清空/.test(l.result)),
+    '记录：发送后输入框已清空；草稿放回的结果');
+});
+
+run('发送：草稿的文字先用编辑器接口清掉，再写“继续”——点发送时输入框里只有“继续”；没有接口、接口清不掉时不发', async () => {
+  // 假输入框照真实应用：有字时直接写会接在后面（见 mkDraftWorld 的 fillComposer）。2026-12-13 在
+  // 测试实例里实测就是这样：输入框里成了“草稿…继续”，点发送前核对文字没过，没有发出去
+  const w = withDraft();
+  const r = await w.fns.sendInPage('sess_a', '继续', { replaceDraft: true });
+  assert(r.ok === true, '发送成功');
+  const o = orderOf(w.calls);
+  const cleared = w.calls.find((c) => c[0] === 'setText');
+  assert(Boolean(cleared) && cleared[1] === '' && o.indexOf('setText') < o.indexOf('fill') && o.indexOf('fill') < o.indexOf('click'),
+    '顺序：摘走 → 用编辑器接口清空文字 → 写“继续” → 点发送（实际 ' + o.join(',') + '）');
+  assert(w.env.clicksTextAtClick === '继续', '点发送那一刻输入框里只有“继续”（实际 ' + JSON.stringify(w.env.clicksTextAtClick) + '）');
+  assert(draftBack(w), '发完：草稿的文字、图片文件、批注放回');
+  // 只有文字的草稿：同样先清空
+  const w1 = mkDraftFns({ text: '写到一半' });
+  await w1.fns.sendInPage('sess_a', '继续', { replaceDraft: true });
+  assert(orderOf(w1.calls).join() === 'settled,setText,fill,click,setEditorStateJson' && w1.env.editor.text === '写到一半',
+    '只有文字的草稿：清空 → 写 → 点发送 → 原样写回（实际 ' + orderOf(w1.calls).join(',') + '）');
+  // 输入框节点上没有编辑器接口：草稿的文字清不掉，不发、不动草稿
+  const w2 = withDraft({ noBridge: true });
+  const r2 = await w2.fns.sendInPage('sess_a', '继续', { replaceDraft: true });
+  assert(r2.ok === false && r2.reason === 'draft-unsupported' && !w2.calls.some((c) => c[0] !== 'settled') && w2.env.editor.text === '写到一半',
+    '没有编辑器接口：不发、不动草稿（实际 ' + JSON.stringify(r2) + '，等输入框稳定之外动了 ' + w2.calls.filter((c) => c[0] !== 'settled').length + ' 下）');
+  assert(w2.fns.draftUnsupported(w2.fns.readComposerDraft()) === true, '没有编辑器接口：按“摘得走、放不回”处理，不弹倒计时卡');
+  // 摘走批注的那一下用户改了输入框里的字：新写的字不在暂存的草稿里，不清、不发，摘走的放回
+  const w4 = withDraft();
+  w4.window.addEventListener('zcode:code-comment-remove-from-chat', () => { w4.env.editor.text = '写到一半，又加了字'; w4.env.editor.sync(); });
+  const r4 = await w4.fns.sendInPage('sess_a', '继续', { replaceDraft: true });
+  assert(r4.ok === false && r4.reason === 'draft' && !w4.calls.some((c) => c[0] === 'setText' || c[0] === 'fill' || c[0] === 'click'),
+    '摘走期间用户改了字：不清、不写、不点发送（实际 ' + JSON.stringify(r4) + '）');
+  assert(w4.env.editor.text === '写到一半，又加了字' && w4.holder.att.attachments.length === 1 && w4.holder.cmt.contexts.length === 1,
+    '摘走期间用户改了字：用户新写的字留着，图片文件和批注放回');
+  // 接口清空时报错：不写不发，摘走的放回
+  const w3 = withDraft({ setTextThrows: true });
+  const r3 = await w3.fns.sendInPage('sess_a', '继续', { replaceDraft: true });
+  assert(r3.ok === false && r3.reason === 'fill-failed' && !w3.calls.some((c) => c[0] === 'fill' || c[0] === 'click') && draftBack(w3),
+    '接口清不掉：不写不发，草稿放回（实际 ' + JSON.stringify(r3) + '）');
+});
+
+run('发送：每条没发成的退路都把草稿放回', async () => {
+  // 草稿没能整包摘走（批注没被去掉）
+  let w = withDraft({ commentRemoveOff: true });
+  let r = await w.fns.sendInPage('sess_a', '继续', { replaceDraft: true });
+  assert(r.ok === false && r.reason === 'takeout-failed' && w.calls.filter((c) => c[0] === 'click').length === 0, '没摘干净：没有点发送');
+  assert(draftBack(w), '没摘干净：图片文件放回、批注没少、文字还在');
+  // 摘走之后“待发内容”那一行还在（还有摘不走的东西）
+  w = withDraft();
+  w.window.addEventListener('zcode:code-comment-remove-from-chat', () => { w.env.extraRow = true; });
+  r = await w.fns.sendInPage('sess_a', '继续', { replaceDraft: true });
+  assert(r.ok === false && r.reason === 'draft-unsupported' && w.calls.filter((c) => c[0] === 'click').length === 0, '摘走后待发内容行还在：不发');
+  assert(w.holder.att.attachments.length === 1 && w.holder.att.attachments[0].id.startsWith('new') && w.holder.cmt.contexts.length === 1, '待发内容行还在：图片文件、批注放回');
+  // 输入框写不进去
+  w = withDraft();
+  w.env.fillOk = false;
+  r = await w.fns.sendInPage('sess_a', '继续', { replaceDraft: true });
+  assert(r.ok === false && r.reason === 'fill-failed' && w.calls.filter((c) => c[0] === 'click').length === 0 && draftBack(w), '写不进输入框：不点发送，草稿放回');
+  // 写字的这几秒里用户自己发起了回合
+  w = withDraft({ onFill: (env) => { env.stop = true; } });
+  r = await w.fns.sendInPage('sess_a', '继续', { replaceDraft: true });
+  assert(r.ok === false && r.reason === 'turn-running' && w.calls.filter((c) => c[0] === 'click').length === 0, '写字期间回合跑起来了：不点发送');
+  assert(draftBack(w), '写字期间回合跑起来了：草稿放回');
+  // 写字的这几秒里用户切到了别的会话
+  w = withDraft({ onFill: (env) => { env.active = 'sess_b'; } });
+  r = await w.fns.sendInPage('sess_a', '继续', { replaceDraft: true });
+  assert(r.ok === false && r.reason === 'not-active' && w.calls.filter((c) => c[0] === 'click').length === 0 && w.fns.parkedDrafts.get('sess_a'),
+    '写字期间切走了：不点发送，草稿存着等回到这个会话');
+  // 点发送时字不是刚写的那句
+  w = withDraft();
+  w.env.click = { outcome: 'draft', refills: 0 };
+  r = await w.fns.sendInPage('sess_a', '继续', { replaceDraft: true });
+  assert(r.ok === false && r.reason === 'draft' && draftBack(w), '点发送前字变了：没点，草稿放回');
+  // 发送按钮一直不可点
+  w = withDraft();
+  w.env.click = { outcome: 'no-send', refills: 3 };
+  r = await w.fns.sendInPage('sess_a', '继续', { replaceDraft: true });
+  assert(r.ok === false && r.reason === 'send-failed' && draftBack(w), '发送按钮不可点：草稿放回');
+  // 等点发送的这几轮里切到了别的会话
+  w = withDraft();
+  w = withDraft({ onClick: (env) => { env.active = 'sess_b'; } });
+  w.env.click = { outcome: 'switched', refills: 0 };
+  r = await w.fns.sendInPage('sess_a', '继续', { replaceDraft: true });
+  assert(r.ok === false && r.reason === 'not-active' && w.fns.parkedDrafts.get('sess_a'), '点发送时发现切走了：草稿存着');
+  // 点了但应用没接住（8 秒没清空、会话里也没有新行）
+  w = withDraft({ accepted: 'kept' });
+  r = await w.fns.sendInPage('sess_a', '继续', { replaceDraft: true });
+  assert(r.ok === false && r.reason === 'send-failed' && w.calls.filter((c) => c[0] === 'click').length === 1 && draftBack(w), '点了发送但应用没接住：草稿放回');
+  // 应用没清空输入框、但会话里多了一行（消息已经进了会话）：照样放回，发送算成功
+  w = withDraft({ accepted: 'left' });
+  r = await w.fns.sendInPage('sess_a', '继续', { replaceDraft: true });
+  assert(r.ok === true && draftBack(w), '输入框没清但会话里多了行：算发出去了，草稿放回');
+  // 点完发送后用户切到了别的会话：消息照常发出，草稿不进别的会话的输入框
+  w = withDraft({ onClick: (env) => { env.active = 'sess_b'; } });
+  r = await w.fns.sendInPage('sess_a', '继续', { replaceDraft: true });
+  assert(r.ok === true && w.fns.parkedDrafts.get('sess_a') && w.env.editor.text === '', '点完发送后切走：消息照常发出，草稿存着，别的会话的输入框里没有它');
+});
+
+run('发送：不是当前会话、有回合在跑、草稿里认不得、另一次发送正在进行时不发', async () => {
+  let w = mkDraftFns({ text: '', active: 'sess_b' });
+  let r = await w.fns.sendInPage('sess_a', '继续');
+  assert(r.ok === false && r.reason === 'not-active' && w.calls.length === 0, '开着的是别的会话：不发');
+  w = mkDraftFns({ text: '' });
+  w.env.stop = true;
+  r = await w.fns.sendInPage('sess_a', '继续');
+  assert(r.ok === false && r.reason === 'turn-running' && !w.calls.some((c) => c[0] === 'fill'), '有回合在跑：不写不发');
+  // 草稿里有摘得走、放不回的内容：不动草稿
+  w = mkDraftFns({ text: '草稿' });
+  w.env.extraRow = true;
+  r = await w.fns.sendInPage('sess_a', '继续', { replaceDraft: true });
+  assert(r.ok === false && r.reason === 'draft-unsupported' && w.calls.length === 1 && w.env.editor.text === '草稿', '草稿里有摘不走的内容：不发、不动草稿');
+  // 另一次窗口内发送正在进行（第一次卡在点发送那一步，发送锁没放）
+  w = mkDraftFns({ text: '', gateClick: true });
+  const p1 = w.fns.sendInPage('sess_a', '继续');
+  for (let i = 0; i < 30; i += 1) await Promise.resolve(); // p1 走到点发送，卡在那里（第一次发送还没完）
+  const r2 = await w.fns.sendInPage('sess_a', '继续');
+  w.env.releaseClick();
+  const r1 = await p1;
+  assert(r2.ok === false && r2.reason === 'busy' && r1.ok === true && w.calls.filter((c) => c[0] === 'click').length === 1, '另一次发送正在进行：第二次不发，只点了一次发送');
+});
+
+// 5b. 要不要弹倒计时卡的原因（interruptReason）：要继续的就是当前打开的会话时，只有正在打字、
+// 有回合在跑、输入框里有草稿才算打扰，光“开着这个会话”不算。以前不看要继续的是哪个会话，
+// 只要是当前会话就一律答“你正在看别的会话”：人正看着出错的会话、输入框空着，等完起步等待
+// 还要再多弹一张 15 秒的卡，卡上还写着一句不对的原因
+run('打断原因：要继续的就是当前打开的会话、人没在用时不算打扰；只有图片文件、待发内容没有字也算草稿', () => {
+  let w = mkDraftFns({ text: '' });
+  assert(w.fns.interruptReason({}, 'sess_a') === '', '当前会话、输入框空着、没在打字、没有回合：不用弹卡');
+  assert(w.fns.interruptReason({}, 'sess_b') === zhDict.acWhyOtherSession, '要继续的是别的会话：写“你正在看别的会话”');
+  assert(w.fns.interruptReason({}) === zhDict.acWhyOtherSession, '没说要继续哪个会话：会话正开着就算在用');
+  // 草稿的三种样子：有字、只有图片文件、只有待发内容那一行
+  w = mkDraftFns({ text: '写到一半' });
+  assert(w.fns.interruptReason({}, 'sess_a') === zhDict.acWhyDraft, '有文字：草稿');
+  w = mkDraftFns({ text: '' });
+  w.setAttachments([w.env.defaults.a1()]);
+  assert(w.fns.interruptReason({}, 'sess_a') === zhDict.acWhyDraft, '只有图片文件、没有字：也算草稿（以前不算，直接发了）');
+  w = mkDraftFns({ text: '' });
+  w.env.extraRow = true;
+  assert(w.fns.interruptReason({}, 'sess_a') === zhDict.acWhyDraft, '待发内容那一行在：也算草稿');
+  // 正在打字、有回合在跑
+  w = mkDraftFns({ text: '', lastKeyAt: 999_000 });
+  assert(w.fns.interruptReason({}, 'sess_a') === zhDict.acWhyTyping, '3 秒内按过键：正在打字');
+  w = mkDraftFns({ text: '' });
+  w.env.stop = true;
+  assert(w.fns.interruptReason({}, 'sess_a') === zhDict.acWhyTurnRunning, '有回合在跑');
+  // 停在新建会话视图：没有会话号，也算在用
+  w = mkDraftFns({ text: '', draftView: true, active: '' });
+  assert(w.fns.interruptReason({}, '') === zhDict.acWhyNewChat, '停在新建会话视图：写“你正在新建会话”');
+  // 2026-12-16：上次没发干净、留在输入框里的那句“继续”正好就是要发的那句：不算草稿（和
+  // draftHasContent 同一个规则）。以前只要输入框里有字就算有草稿，弹出倒计时卡，卡上写着“输入框里有草稿”
+  w = mkDraftFns({ text: '继续' });
+  assert(w.fns.interruptReason({}, 'sess_a', '继续') === '', '输入框里留着的正是要发的那句“继续”：不算草稿，不弹卡');
+  assert(w.fns.interruptReason({}, 'sess_a', '接着写') === zhDict.acWhyDraft, '输入框里的字和要发的不是同一句：仍是草稿');
+  assert(w.fns.interruptReason({}, 'sess_a') === zhDict.acWhyDraft, '没说要发什么：输入框里有字就算草稿（和以前一样）');
+});
+
+// 5c. 草稿原来没有字、只有图片文件和批注：摘走的那一下用户打了字。以前这道核对只对“原来有字”
+// 的草稿做，没有字时照常往下写，“继续”两个字接在用户刚打的字后面
+run('发送：只有图片文件、没有字的草稿，摘走期间用户打了字——不清、不写、不点发送，字留着', async () => {
+  const w = mkDraftFns({ text: '' });
+  w.setAttachments([w.env.defaults.a1()]);
+  w.holder.cmt.contexts = [w.env.defaults.c1()];
+  w.window.addEventListener('zcode:code-comment-remove-from-chat', () => { w.env.editor.text = '刚打的'; w.env.editor.sync(); });
+  const r = await w.fns.sendInPage('sess_a', '继续', { replaceDraft: true });
+  assert(r.ok === false && r.reason === 'draft' && !w.calls.some((c) => c[0] === 'setText' || c[0] === 'fill' || c[0] === 'click'),
+    '摘走期间用户打了字：不清、不写、不点发送（实际 ' + JSON.stringify(r) + '）');
+  assert(w.env.editor.text === '刚打的', '用户刚打的字原样留着，后面没有接上“继续”（实际 ' + JSON.stringify(w.env.editor.text) + '）');
+  assert(w.holder.att.attachments.length === 1 && w.holder.cmt.contexts.length === 1, '摘走的图片文件、批注放回');
+});
+
+// 5d. 放回草稿要分几步、中间要等应用接住：每等一次都先确认还开着这个会话。以前只在写文字之前
+// 核对一次，切走之后接着把批注往别的会话的输入框里交
+run('草稿：放回的中途切到了别的会话——停手，剩下的存着等回到这个会话再放', async () => {
+  // 批注一直没人接（放回要隔 250 毫秒重交一次）：第一次交完等的那 250 毫秒里用户切到了别的会话
+  const w = withDraft();
+  w.env.commentAddOff = true; // 应用没在监听“加入批注”的事件：每次交都没人接
+  const d = w.fns.readComposerDraft();
+  d.want = '继续';
+  d.sessionId = 'sess_a';
+  assert((await w.fns.takeOutDraft(d)).ok === true, '先摘走');
+  let switched = false;
+  const fns = new Function(...AC_DRAFT_ARGS,
+    acDraftSrc({ skip: ['attemptContinue', 'sendInPage'], ret: ['putBackDraft', 'parkedDrafts'] }),
+  )(w.document, w.window, w.Date, async (ms) => { await w.sleep(ms); if (!switched) { switched = true; w.env.active = 'sess_b'; } },
+    w.setInterval, w.clearInterval, w.activeSessionId, w.fillComposer, w.logEntry, w.FakeNode,
+    w.waitComposerSettled, w.clickSend, 0, () => false, AC_T);
+  const rep = await fns.putBackDraft(d);
+  const adds = w.calls.filter((c) => c[0] === 'evt:comment-add').length;
+  assert(rep.parked === true && rep.comments === '0/1' && adds === 1, '等应用接住批注时切走了：不再往别的会话里交（实际交了 ' + adds + ' 次，结果 ' + JSON.stringify(rep) + '）');
+  assert(fns.parkedDrafts.get('sess_a') === d && w.env.intervals.length === 1, '剩下的存着，开始盯着什么时候回到这个会话');
+  // 回到这个会话、批注这次接住了：连续 800 毫秒都是当前会话之后放回
+  w.env.commentAddOff = false;
+  w.env.active = 'sess_a';
+  await w.env.intervals[0].fn();
+  w.clock.now += 800;
+  await w.env.intervals[0].fn();
+  assert(fns.parkedDrafts.size === 0 && w.holder.cmt.contexts.length === 1 && w.input.__zcodeLexicalInputE2E.getText() === '写到一半',
+    '回到这个会话：批注放回，文字还在（实际批注 ' + w.holder.cmt.contexts.length + ' 条，字 ' + JSON.stringify(w.input.__zcodeLexicalInputE2E.getText()) + '）');
+  assert(w.env.logs.some((l) => /草稿放回：文字=草稿的字还原样在输入框里，没动 .*批注=1\/1/.test(l.result)), '记一条放回的记录（实际 ' + JSON.stringify(w.env.logs.map((x) => x.result)) + '）');
+});
+
+// 5e. 盯着“存起来的草稿”的定时器每 200 毫秒看一轮。放回要等应用接住、要复核，可能超过一轮的间隔：
+// 上一轮还没放完时，这一轮不重复放
+run('草稿：上一轮的放回还没放完——下一轮不重复放', async () => {
+  const w = mkDraftFns({ text: '草稿原文' });
+  const d = w.fns.readComposerDraft();
+  d.want = '继续';
+  d.sessionId = 'sess_a';
+  w.env.editor.text = '';
+  w.env.active = 'sess_b';
+  await w.fns.putBackDraft(d); // 存起来，开始盯着
+  w.env.active = 'sess_a';
+  await w.env.intervals[0].fn(); // 记下“从现在起是当前会话”
+  w.clock.now += 800;
+  const parked = w.fns.parkedDrafts.get('sess_a');
+  parked.puttingBack = true; // 上一轮的放回还没放完
+  w.calls.length = 0;
+  await w.env.intervals[0].fn();
+  assert(w.calls.length === 0 && w.fns.parkedDrafts.get('sess_a') === parked && !w.env.intervals[0].cleared, '正在放回：这一轮不动它，定时器也不停');
+  parked.puttingBack = false;
+  await w.env.intervals[0].fn();
+  w.clock.now += 800;
+  await w.env.intervals[0].fn();
+  assert(w.fns.parkedDrafts.size === 0 && w.env.intervals[0].cleared && w.input.__zcodeLexicalInputE2E.getText() === '草稿原文', '上一轮放完了：下一轮接着放，放完停止盯着');
+});
+
+// 6. 继续决策（attemptContinue）：当前会话有草稿就弹倒计时卡，发完放回；认不得的不发不弹
+function mkAttempt(opt = {}) {
+  const w = mkDraftWorld(opt);
+  const calls = w.calls;
+  const cfg = { enabled: true, maxConsecutive: 5, resendAfterMin: 10, switchCountdownSec: 15, continueText: '继续', custom: { startSec: 0, factor: 1 } };
+  const state = { sessions: {}, unlimited: [] };
+  const fns = new Function(...AC_DRAFT_ARGS, ...AC_ATTEMPT_ARGS,
+    acDraftSrc({ more: ['let cachedAt = cachedAtBox.v;'], ret: ['attemptContinue', 'failedShownAt', 'readComposerDraft', 'draftHasContent', 'draftUnsupported', 'interruptReason', 'unsupportedNoted', 'sendInPage', 'takeOutDraft', 'putBackDraft'] }),
+  )(w.document, w.window, w.Date, w.sleep, w.setInterval, w.clearInterval, w.activeSessionId, w.fillComposer, w.logEntry, w.FakeNode,
+    w.waitComposerSettled, w.clickSend, 0, () => false, AC_T,
+    async () => cfg, async () => state, () => false, () => 0, () => ({ startSec: 0 }), 3, () => null, () => {}, () => {},
+    () => w.env.trailing, () => null, new Set(), (c) => (Number(c.resendAfterMin) || 10) * 60000,
+    async (o) => { calls.push(['card', o]); if (typeof opt.onCard === 'function') opt.onCard(w.env); return w.env.card; }, (sid) => '会话 ' + sid,
+    (r, o) => { calls.push(['settle', r, o.note]); return r.ok ? 'sent' : 'send-failed'; }, { maxConsecutive: 5 }, async (path, o) => {
+      if (path === '/ac-log') { w.env.logs.push(o.body.entry); return { ok: true }; }
+      return { ok: true };
+    }, { v: 0 });
+  return { ...w, fns };
+}
+const bannerEl = () => ({ isConnected: true, dataset: {} });
+const cardsOf = (w) => w.calls.filter((c) => c[0] === 'card');
+
+run('继续决策：当前会话出错、输入框里有草稿——弹倒计时卡，卡上写明发完把草稿放回，发完放回', async () => {
+  const w = mkAttempt({ text: '写到一半' });
+  w.setAttachments([w.env.defaults.a1()]);
+  w.holder.cmt.contexts = [w.env.defaults.c1()];
+  const el = bannerEl();
+  const r = await w.fns.attemptContinue({ sessionId: 'sess_a', kind: 'banner', failedAt: 'F1', text: '继续', el, bannerText: '模型繁忙' });
+  const card = cardsOf(w)[0];
+  assert(card && card[1].mode === 'send' && card[1].restoreDraft === true && card[1].reason === '输入框里有草稿' && card[1].seconds === 15 && card[1].name === '会话 sess_a',
+    '弹了倒计时卡：就在当前会话里发、发完把草稿放回、原因写的是“输入框里有草稿”（实际 ' + JSON.stringify(card && card[1]) + '）');
+  assert(r === 'sent' && el.dataset.zcodeproAc === '1', '倒计时走完：发送成功，横幅标成已处理（实际 ' + r + '）');
+  const o = orderOf(w.calls);
+  assert(o.indexOf('evt:comment-remove') < o.indexOf('fill') && o.indexOf('fill') < o.indexOf('click') && o.indexOf('click') < o.indexOf('restoreDraftAttachments'),
+    '顺序：摘走 → 写“继续” → 点发送 → 放回（实际 ' + o.join(',') + '）');
+  assert(draftBack(w), '发完：草稿的文字、图片文件、批注都放回');
+  // 只有图片文件、没有字：也算草稿，卡上同样写明放回
+  const w2 = mkAttempt({ text: '' });
+  w2.setAttachments([w2.env.defaults.a1()]);
+  const el2 = bannerEl();
+  await w2.fns.attemptContinue({ sessionId: 'sess_a', kind: 'banner', failedAt: 'F1', text: '继续', el: el2, bannerText: '模型繁忙' });
+  const card2 = cardsOf(w2)[0];
+  assert(card2 && card2[1].restoreDraft === true && card2[1].reason === '输入框里有草稿', '只有图片没有字：一样弹卡、写明发完放回，原因写的是“输入框里有草稿”（实际 ' + JSON.stringify(card2 && card2[1]) + '）');
+  assert(w2.holder.att.attachments.length === 1 && w2.holder.att.attachments[0].filename === 'a.png', '只有图片：发完放回');
+  // 没有草稿、也没在打字：要继续的就是当前打开的会话，直接发，不弹 15 秒的卡。以前这里也弹卡，
+  // 卡上还写着一句不对的原因“你正在看别的会话”
+  const w3 = mkAttempt({ text: '' });
+  const el3 = bannerEl();
+  const r3 = await w3.fns.attemptContinue({ sessionId: 'sess_a', kind: 'banner', failedAt: 'F1', text: '继续', el: el3, bannerText: '模型繁忙' });
+  assert(r3 === 'sent' && cardsOf(w3).length === 0 && el3.dataset.zcodeproAc === '1', '没有草稿：不弹卡，直接发（实际 ' + r3 + '，卡 ' + cardsOf(w3).length + ' 张）');
+  assert(w3.calls.filter((c) => c[0] === 'click').length === 1 && !w3.calls.some((c) => c[0] === 'restoreDraftAttachments' || c[0] === 'setEditorStateJson'), '没有草稿：不摘不放，照常发');
+});
+
+run('继续决策：草稿里有摘得走、放不回的内容——不发、不弹卡、不动草稿，一张横幅只记一条', async () => {
+  const w = mkAttempt({ text: '草稿' });
+  w.env.extraRow = true; // 引用了对话内容：待发内容行在，批注和网页元素都是空的
+  const el = bannerEl();
+  const go = () => w.fns.attemptContinue({ sessionId: 'sess_a', kind: 'banner', failedAt: 'F1', text: '继续', el, bannerText: '模型繁忙' });
+  const notes = () => w.env.logs.filter((l) => /摘得走、放不回/.test(l.result));
+  let r = await go();
+  assert(r === 'draft-unsupported' && cardsOf(w).length === 0 && !w.calls.some((c) => c[0] === 'fill' || c[0] === 'click'), '不弹卡、不写不发');
+  assert(w.env.editor.text === '草稿' && !w.calls.some((c) => c[0] === 'removeAttachment' || c[0] === 'evt:comment-remove'), '草稿没动');
+  assert(notes().length === 1 && /没有发送，也没有动草稿/.test(notes()[0].result), '记一条：没有发送，也没有动草稿');
+  await go();
+  await go();
+  assert(notes().length === 1 && cardsOf(w).length === 0, '扫描每 2 秒一轮：同一张横幅只记一条，一直不弹卡');
+  // 倒计时的这段时间里草稿里多了摘不走的内容（比如引用了一段对话）：到点了也不发
+  const w2 = mkAttempt({ text: '草稿', onCard: (env) => { env.extraRow = true; } });
+  const el2 = bannerEl();
+  r = await w2.fns.attemptContinue({ sessionId: 'sess_a', kind: 'banner', failedAt: 'F1', text: '继续', el: el2, bannerText: '模型繁忙' });
+  assert(r === 'draft-unsupported' && cardsOf(w2).length === 1 && !w2.calls.some((c) => c[0] === 'click'), '倒计时里草稿变了：弹了卡，但到点了不发');
+  assert(w2.env.logs.filter((l) => /摘得走、放不回/.test(l.result)).length === 1, '倒计时里草稿变了：记一条');
+});
+
+run('继续决策：用户点了取消——按冷却窗口到时再来；草稿没摘成——没有发送，按冷却窗口到时再来', async () => {
+  // 点了取消
+  const w = mkAttempt({ text: '写到一半' });
+  w.env.card = 'cancel';
+  const el = bannerEl();
+  const go = () => w.fns.attemptContinue({ sessionId: 'sess_a', kind: 'banner', failedAt: 'F1', text: '继续', el, bannerText: '模型繁忙' });
+  let r = await go();
+  assert(r === 'soft' && cardsOf(w).length === 1 && !w.calls.some((c) => c[0] === 'click'), '点取消：这次不发');
+  assert(w.env.editor.text === '写到一半', '点取消：草稿没动');
+  assert(w.env.logs.some((l) => /用户点了取消/.test(l.result)), '记一条：用户点了取消');
+  r = await go();
+  r = await go();
+  assert(r === 'cooldown' && cardsOf(w).length === 1, '冷却窗口内（10 分钟）：不再弹卡');
+  w.clock.now += 10 * 60000 + 1000;
+  w.env.card = 'switch';
+  r = await go();
+  assert(r === 'sent' && cardsOf(w).length === 2, '冷却窗口过了：再弹卡，倒计时走完就发');
+  // 草稿没能整包摘走
+  const w2 = mkAttempt({ text: '写到一半', commentRemoveOff: true });
+  w2.holder.cmt.contexts = [w2.env.defaults.c1()];
+  const el2 = bannerEl();
+  const go2 = () => w2.fns.attemptContinue({ sessionId: 'sess_a', kind: 'banner', failedAt: 'F1', text: '继续', el: el2, bannerText: '模型繁忙' });
+  r = await go2();
+  assert(r === 'soft' && !w2.calls.some((c) => c[0] === 'click') && !w2.calls.some((c) => c[0] === 'settle'), '草稿没摘成：没有发送，不算失败、不弹“没接上”的卡');
+  assert(w2.env.editor.text === '写到一半' && w2.holder.cmt.contexts.length === 1, '草稿没摘成：文字和批注都还在');
+  assert(w2.env.logs.some((l) => /没能整包摘走/.test(l.result)), '记一条：没能整包摘走，这次没有发送');
+  r = await go2();
+  assert(r === 'cooldown' && cardsOf(w2).length === 1, '草稿没摘成：冷却窗口内不再弹卡');
+});
+
+run('继续决策：用户在卡片上关闭了自动继续', async () => {
+  const w = mkAttempt({ text: '写到一半' });
+  w.env.card = 'off';
+  const el = bannerEl();
+  const r = await w.fns.attemptContinue({ sessionId: 'sess_a', kind: 'banner', failedAt: 'F1', text: '继续', el, bannerText: '模型繁忙' });
+  assert(r === 'soft' && !w.calls.some((c) => c[0] === 'click'), '点关闭：这次不发');
+  assert(w.env.logs.some((l) => /用户关闭了自动继续/.test(l.result)), '记一条：用户关闭了自动继续');
+});
+
+// 倒计时卡：标题和说明的各段文字取自语言文件，由代码拼成一句（2026-12-14 起跟随界面语言，
+// 以前写死中文）。中文拼出来的句子和改之前一字不差。
+// 同时测卡的收场：新卡顶掉旧卡、卡被界面重画带走时，等它的那一方立刻拿到“被顶掉”——
+// 以前只是把旧卡从页面上删掉，等它的那一方永远等不到结果
+run('倒计时卡：标题与说明按语言文件的各段拼成一句；被顶掉时按“被顶掉”收场', async () => {
+  const fn = extractBinding(acSrc, 'showSwitchCountdown', acMask);
+  const dis = extractBinding(acSrc, 'dismissCountdown', acMask);
+  const setters = extractBinding(acSrc, 'countdownSettlers', acMask);
+  assert(fn && dis && setters, '截取 showSwitchCountdown / dismissCountdown / countdownSettlers');
+  // 假页面：按 id 记元素；假定时器由测试手动推进（ clearInterval 之后那个位置留空）
+  const mkPage = () => {
+    const byId = new Map();
+    const timers = [];
+    const mkEl = (tag) => ({
+      tag, id: '', style: {}, children: [], isConnected: false, textContent: '', checked: false,
+      append(...c) { for (const x of c) this.children.push(x); },
+      appendChild(c) { this.children.push(c); c.isConnected = true; if (c.id) byId.set(c.id, c); return c; },
+      remove() { this.isConnected = false; if (this.id) byId.delete(this.id); },
+    });
+    return {
+      byId, timers,
+      document: {
+        body: mkEl('body'),
+        getElementById: (id) => byId.get(id) || null,
+        querySelector: () => null,
+        createElement: mkEl,
+        createTextNode: (text) => ({ text }),
+      },
+      window: { innerWidth: 1200, innerHeight: 800 },
+      tick() { const cb = timers.find(Boolean); if (!cb) return false; cb(); return true; },
+      card() { return byId.get('zcp-switch-countdown') || null; },
+      texts() {
+        const c = this.card();
+        return { title: c.children[0].textContent, desc: c.children[1].textContent, buttons: c.children[2].children };
+      },
+    };
+  };
+  const load = (pg) => new Function('document', 'window', 'setInterval', 'clearInterval', 'getComputedStyle', 't', 'INPUT_SEL', 'COMPOSER_DOCK_SEL',
+    setters + '\n' + dis + '\n' + fn + '\nreturn { showSwitchCountdown, dismissCountdown };')(
+    pg.document, pg.window, (cb) => { pg.timers.push(cb); return pg.timers.length; }, (id) => { pg.timers[id - 1] = null; },
+    () => ({ borderTopLeftRadius: '0px' }), AC_T, '[input]', '[dock]');
+
+  // 1) send 模式、要放回草稿：标题和说明
+  let pg = mkPage();
+  let api = load(pg);
+  let p = api.showSwitchCountdown({ name: '测试会话', seconds: 3, reason: '正在打字', mode: 'send', restoreDraft: true });
+  let tx = pg.texts();
+  assert(tx.title === '会话“测试会话”等待自动继续' && tx.title === zhDict.acCountdownTitle.replaceAll('{name}', '测试会话'), '标题：会话“某某”等待自动继续（实际 ' + tx.title + '）');
+  assert(tx.desc === '正在打字，3 秒后发“继续”，发完把草稿放回', 'send 模式说明：为什么打扰 + 几秒后发 + 发完放回草稿（实际 ' + tx.desc + '）');
+  assert(!/发完把草稿放回|秒后发/.test(fn), '这些句子不再写死在代码里，取自语言文件');
+  pg.tick();
+  assert(pg.texts().desc === '正在打字，2 秒后发“继续”，发完把草稿放回', '每过一秒数字减一');
+  pg.tick();
+  pg.tick();
+  assert((await p) === 'switch' && !pg.card() && !pg.timers.some(Boolean), '倒计时走完：按“发”收场，卡片从页面上拿掉，定时器停掉');
+
+  // 2) switch 模式：说明写明自动切过去，以及发完切回还是停在那；不勾“发完切回”时返回 switch-stay
+  pg = mkPage();
+  api = load(pg);
+  p = api.showSwitchCountdown({ name: '测试会话', seconds: 5, reason: '你正在看别的会话', switchBack: true });
+  tx = pg.texts();
+  assert(tx.desc === '你正在看别的会话，5 秒后自动切过去发“继续”，发完切回', 'switch 模式说明（实际 ' + tx.desc + '）');
+  const backCheck = tx.buttons[1].children[0];
+  backCheck.checked = false;
+  pg.tick();
+  assert(pg.texts().desc === '你正在看别的会话，4 秒后自动切过去发“继续”，发完停在那', '去掉“发完切回”的勾：说明改成“发完停在那”');
+  tx.buttons[0].onclick();
+  assert((await p) === 'switch-stay' && !pg.card(), '点“切换继续”且没勾切回：按 switch-stay 收场');
+
+  // 2b) 不点按钮、等倒计时自己走完：同样按勾选框算。以前倒计时走完不看勾选框，用户取消了勾选、
+  //     没点按钮等着它走完，还是被切回了原来的会话
+  pg = mkPage();
+  api = load(pg);
+  p = api.showSwitchCountdown({ name: '测试会话', seconds: 2, reason: '有回合在跑', switchBack: false });
+  pg.texts().buttons[1].children[0].checked = true;
+  pg.tick();
+  pg.tick();
+  assert((await p) === 'switch', '设置里关了“继续后切回”、用户在卡上勾上：倒计时走完按“发完切回”收场');
+  pg = mkPage();
+  api = load(pg);
+  p = api.showSwitchCountdown({ name: '测试会话', seconds: 2, reason: '有回合在跑', switchBack: true });
+  pg.texts().buttons[1].children[0].checked = false;
+  pg.tick();
+  pg.tick();
+  assert((await p) === 'switch-stay', '设置里开着“继续后切回”、用户在卡上取消勾选：倒计时走完按“发完停在那”收场');
+  pg = mkPage();
+  api = load(pg);
+  p = api.showSwitchCountdown({ name: 'x', seconds: 1, reason: '正在打字', mode: 'send' });
+  pg.tick();
+  assert((await p) === 'switch', 'send 模式没有勾选框：走完按“发”收场');
+
+  // 3) 取消 / 关闭自动继续
+  for (const [idx, want] of [[1, 'cancel'], [2, 'off']]) {
+    pg = mkPage();
+    api = load(pg);
+    p = api.showSwitchCountdown({ name: 'x', seconds: 9, reason: '有回合在跑', mode: 'send' });
+    assert(pg.texts().buttons.length === 3, 'send 模式三个按钮：继续、取消、关闭自动继续');
+    pg.texts().buttons[idx].onclick();
+    assert((await p) === want && !pg.card(), '按钮 ' + want + '：按 ' + want + ' 收场');
+  }
+
+  // 4) 新卡顶掉旧卡：旧卡立刻按“被顶掉”收场，页面上只剩新卡
+  pg = mkPage();
+  api = load(pg);
+  const p1 = api.showSwitchCountdown({ name: '旧', seconds: 9, reason: '正在打字', mode: 'send' });
+  const p2 = api.showSwitchCountdown({ name: '新', seconds: 9, reason: '正在打字', mode: 'send' });
+  assert((await p1) === 'interrupted', '被顶掉的卡：按“被顶掉”收场');
+  assert(pg.texts().title === '会话“新”等待自动继续', '页面上只剩新卡');
+  // 5) 卡被界面重画时从页面上带走：下一秒发现后同样按“被顶掉”收场，定时器停掉
+  //（等着它的那一方手里拿着“只许一路在发”的标记，收不到结果后面的自动继续会全部停住）
+  pg.card().isConnected = false;
+  pg.byId.delete('zcp-switch-countdown');
+  pg.tick();
+  assert((await p2) === 'interrupted' && !pg.timers.some(Boolean), '卡从页面上消失：按“被顶掉”收场，定时器停掉');
+  // 6) 收场函数：没有卡时什么都不做；有卡时按“被顶掉”收场（卡片上点“继续”救回无响应任务前会先调它）
+  api.dismissCountdown();
+  pg = mkPage();
+  api = load(pg);
+  p = api.showSwitchCountdown({ name: 'x', seconds: 9, reason: '正在打字', mode: 'send' });
+  api.dismissCountdown();
+  assert((await p) === 'interrupted' && !pg.card(), '收场函数把正显示的卡按“被顶掉”收场');
+});
+
+// 等待期间用户切走了（sendInPage 返回 not-active）：没有发送，不弹卡，也不记成“会话不在窗口里”。
+// 以前这里当场弹一张卡——用户只是切出去看了一眼别的会话，回来就多出一张卡要处理
+run('等待期间用户切走了：不弹卡，只写一条记录', async () => {
+  const settle = extractBinding(acSrc, 'settleInPage', acMask);
+  assert(!!settle, '截取 settleInPage');
+  const cards = [];
+  const logs = [];
+  const away = new Set();
+  const f = new Function('rpc', 'logEntry', 'verifyContinue', 'rejectedSessions', 'inPageAway', 'dropPendingCard', 'cardForRejected', 'showNextStuckCard', 't',
+    settle + '\nreturn settleInPage;')(
+    async () => ({ ok: true }), (e) => logs.push(e), async () => 'unknown', new Set(), away, () => {},
+    (...a) => cards.push(a), () => {}, AC_T);
+  const args = { sessionId: 'sess_a', failedAt: 'F1', kind: 'banner', note: 'n', bannerText: '出错' };
+  const r = await f({ ok: false, reason: 'not-active' }, args);
+  assert(r === 'not-active' && cards.length === 0 && !away.has('sess_a') && logs.length === 1 && /用户切到了别的会话/.test(logs[0].result),
+    '用户切走了：不弹卡、不记限制，写一条记录（实际 ' + JSON.stringify([r, cards.length, away.has('sess_a'), logs.length]) + '）');
+  // 输入框写不进去、发送按钮不可点：照旧计数、写记录、弹卡（卡片上写原因）
+  const r2 = await f({ ok: false, reason: 'fill-failed' }, args);
+  assert(r2 === 'send-failed' && cards.length === 1 && cards[0][2] === zhDict.acInPageSendFailed, '写不进输入框：弹卡，卡上写“输入框写不进去”（实际 ' + JSON.stringify([r2, cards.length]) + '）');
+});
+
+// 看门狗那条路的跳过记录：同一次失败的同一种跳过只记一条（以前每过一个重发窗口再记一条，
+// 用户点停的失败能在清单里留十几个小时，把别的记录都挤掉）
+run('看门狗的跳过记录：同一次失败只记一条，失败从清单里消失后清掉', () => {
+  const noted = extractBinding(acSrc, 'skipNoted', acMask);
+  const once = extractBinding(acSrc, 'noteSkipOnce', acMask);
+  const prune = extractBinding(acSrc, 'pruneSkipNoted', acMask);
+  assert(noted && once && prune, '截取 skipNoted / noteSkipOnce / pruneSkipNoted');
+  const logs = [];
+  const f = new Function('logEntry', noted + '\n' + once + '\n' + prune + '\nreturn { noteSkipOnce, pruneSkipNoted, skipNoted };')((e) => logs.push(e));
+  for (let i = 0; i < 5; i += 1) f.noteSkipOnce('sess_a:F1|stopped', 'sess_a', 'skip: 用户点停了');
+  f.noteSkipOnce('sess_a:F1|started', 'sess_a', 'skip: 失败后会话已又在跑回合');
+  assert(logs.length === 2 && f.skipNoted.size === 2, '同一种跳过记一条，不同种各一条（实际 ' + logs.length + ' 条）');
+  f.pruneSkipNoted([{ sessionId: 'sess_a', failedAt: 'F1' }, { sessionId: 'sess_b', failedAt: 'F2' }]);
+  assert(f.skipNoted.size === 2, '失败还在清单里：记录留着');
+  f.pruneSkipNoted([{ sessionId: 'sess_b', failedAt: 'F2' }]);
+  assert(f.skipNoted.size === 0, '失败从清单里消失：清掉');
+  f.noteSkipOnce('sess_a:F1|stopped', 'sess_a', 'skip: 用户点停了');
+  assert(logs.length === 3, '清掉之后再出现会重新记一条');
+  const src = readSrc('../src/inject/features/auto-continue.js');
+  // 四种跳过、三处调用：用户点停、失败后又在跑回合、已归档和已删除（后两种共用一处，键按原因拼）
+  assert((src.match(/noteSkipOnce\(`\$\{key\}\|(?:stopped|started|\$\{gone\})`/g) || []).length === 3, '用户点停、失败后又在跑回合、已归档或已删除这几种跳过都只记一条（共 3 处调用）');
+  assert(/const gone = f\.deleted === true \? 'deleted' : 'archived';/.test(src), '归档、删除按键里的原因分开记');
+  const logs2 = [];
+  const g = new Function('logEntry', noted + '\n' + once + '\nreturn { noteSkipOnce, skipNoted };')((e) => logs2.push(e));
+  g.noteSkipOnce('sess_a:F1|archived', 'sess_a', 'skip: 会话已归档');
+  g.noteSkipOnce('sess_a:F1|deleted', 'sess_a', 'skip: 会话已删除');
+  assert(logs2.length === 2, '归档和删除是两种跳过，各记一条');
+  assert(!/logEntry\(\{ sessionId: f\.sessionId, kind: 'failure', path: 'in-page', result: `skip: 用户点停了/.test(src), '不再每次都直接写记录');
+});
+
+// 自动切过去发“继续”（continueInPageBySwitch）：从倒计时卡弹出来起就拿着“只许一路在发”的标记，
+// 发完或者卡片关掉才放开。以前倒计时这十几秒里不拿着，另一条路能同时再弹一张卡，
+// 新卡一出旧卡被删掉、等着旧卡的那次调用永远等不到结果
+run('自动切过去发“继续”：倒计时期间也拿着“只许一路在发”的标记', async () => {
+  const wrap = extractBinding(acSrc, 'continueInPageBySwitch', acMask);
+  const now = extractBinding(acSrc, 'continueInPageBySwitchNow', acMask);
+  assert(wrap && now, '截取 continueInPageBySwitch / continueInPageBySwitchNow');
+  const seen = [];
+  const mk = (inner, busyAtStart = false) => {
+    const box = { v: busyAtStart };
+    const f = new Function('inflightBox', 'continueInPageBySwitchNow', 'let inflight = inflightBox.v;\n' + wrap
+      + '\nreturn { go: continueInPageBySwitch, busy: () => inflight };')(box, inner);
+    return { ...f, box };
+  };
+  let h = mk(async () => { seen.push(h.busy()); return 'done'; });
+  assert((await h.go({}, {})) === 'done' && seen[0] === true && h.busy() === false, '执行期间标记是拿着的，发完放开（实际 ' + JSON.stringify(seen) + '）');
+  let called = 0;
+  h = mk(async () => { called += 1; return 'done'; }, true);
+  assert((await h.go({}, {})) === 'busy' && called === 0 && h.busy() === true, '标记已被别人拿着：这一轮什么都不做，别人的标记不动');
+  h = mk(async () => { throw new Error('切会话出错'); });
+  let threw = false;
+  try { await h.go({}, {}); } catch { threw = true; }
+  assert(threw && h.busy() === false, '中途出异常：标记照样放开');
+  assert(!/inflight = (true|false)/.test(now), '真正发“继续”的那一段不再自己拿放标记');
+  assert(/if \(action === 'interrupted'\) \{[\s\S]{0,400}?return 'busy';/.test(now), '倒计时卡被顶掉：这一轮什么都不做，也不记处理时刻');
+  assert(!/if \(inflight\) continue;\s*\n\s*if \(\(await continueInPageBySwitch/.test(acSrc), '调用处不再自己先判一次标记（由函数开头统一判）');
+});
+
+// 右下角无响应卡片的“继续”：切到那个会话，点停止把悬着的回合停掉，等它真的停下来，再在它的
+// 输入框里发“继续”。以前点了停止就完事，等着 ZCode 的回合停止钩子去发“继续”——但那个钩子
+// 只在回合正常结束时运行，点停止之后不会运行，卡片上的“继续”按下去实际什么都没接上
+run('无响应卡片的“继续”：切过去、点停止、等回合停下后发“继续”', async () => {
+  const rescue = extractBinding(acSrc, 'rescueStuck', acMask);
+  const hold = extractBinding(acSrc, 'holdInflight', acMask);
+  const ours = extractBinding(acSrc, 'ourStops', acMask);
+  const isOurs = extractBinding(acSrc, 'stoppedByUs', acMask);
+  assert(rescue && hold && ours && isOurs, '截取 rescueStuck / holdInflight / ourStops / stoppedByUs');
+  const TASK = { sessionId: 'sess_stuck', taskIds: ['t1'] };
+  const mk = (opt = {}) => {
+    const env = { stop: opt.stop !== false, active: 'sess_other', switchOk: opt.switchOk !== false, clicks: 0, sends: [], logs: [], restores: 0, sleeps: 0, dismissed: 0 };
+    const stopBtn = { click() { env.clicks += 1; if (opt.stopWorks !== false) env.stop = false; } };
+    const document = { querySelector: (sel) => (sel === 'STOP' && env.stop ? stopBtn : null) };
+    const f = new Function('document', 'sleep', 'getConfig', 'settleMsOf', 'switchAndWait', 'sendInPage', 'restoreSidebar', 'dismissCountdown', 'logEntry', 't', 'activeSessionId', 'STOP_SEL', 'inflightBox', 'lockBox',
+      'readComposerDraft', 'draftHasContent', 'draftUnsupported',
+      ['let inflight = inflightBox.v;', 'let rescueUntil = 0;', 'let inPageLock = lockBox.v;', ours, isOurs, hold, rescue,
+        'return { rescueStuck, busy: () => inflight, pause: () => rescueUntil, ourStops, stoppedByUs, lock: () => inPageLock };'].join('\n'))(
+      document,
+      async (ms) => { env.sleeps += 1; if (opt.onSleep) opt.onSleep(env); },
+      async () => ({}), () => 0,
+      async (sid) => { env.inflightAtSwitch = f.busy(); if (env.switchOk) env.active = sid; return env.switchOk; },
+      async (sid, text, o) => { env.inflightAtSend = f.busy(); env.sends.push([sid, text, o]); if (opt.sendThrows) throw new Error('写输入框出错'); return opt.send || { ok: true }; },
+      async () => { env.restores += 1; },
+      () => { env.dismissed += 1; },
+      (e) => env.logs.push(e), AC_T, () => env.active, 'STOP', { v: Boolean(opt.busy) }, { v: Boolean(opt.locked) },
+      // 草稿：没带就是输入框空着；带了就是有草稿（draftUnsupported 为真表示里面有摘不走的内容）
+      () => { env.readDraftAt = f.busy(); return opt.draft || null; }, () => Boolean(opt.draft), () => Boolean(opt.draftUnsupported));
+    return { f, env };
+  };
+  // 1) 切不过去：卡片上写明，没有点停止也没有发送
+  let h = mk({ switchOk: false });
+  let r = await h.f.rescueStuck(TASK, '继续');
+  assert(!r.ok && r.reason === zhDict.acInPageSwitchFailed && h.env.clicks === 0 && h.env.sends.length === 0 && h.env.restores === 1, '切不过去：不点停止、不发送，侧栏照样折回');
+  assert(h.f.busy() === false && h.f.pause() === 0, '切不过去：标记和暂停都放开');
+  // 2) 切过去、没有回合在跑（没有停止按钮）：直接发
+  h = mk({ stop: false });
+  r = await h.f.rescueStuck(TASK, '继续');
+  assert(r.ok && h.env.clicks === 0 && h.env.sends.length === 1 && h.env.sends[0][0] === 'sess_stuck' && h.env.sends[0][1] === '继续', '没有回合在跑：直接在它的输入框里发');
+  assert(h.env.logs.some((l) => /sent \(卡片按钮/.test(l.result)), '写一条“已发送”的记录');
+  // 3) 有回合悬着：点停止，等停止按钮消失，再发。执行期间拿着“只许一路在发”的标记
+  h = mk({});
+  r = await h.f.rescueStuck(TASK, '继续');
+  assert(r.ok && h.env.clicks === 1 && h.env.sends.length === 1 && h.env.inflightAtSwitch === true && h.env.inflightAtSend === true && h.f.busy() === false,
+    '点了一次停止，停下后发“继续”；执行期间标记拿着，发完放开（实际 ' + JSON.stringify([h.env.clicks, h.env.sends.length, h.env.inflightAtSend]) + '）');
+  assert(h.f.ourStops.size === 0, '发成功后不用再记“这次停止是我们点的”');
+  // 4) 点了停止但回合 10 秒内没停：不发，卡片上写明，可以再点一次；停止还记在我们名下（回合晚点停下后会自动接着继续）
+  h = mk({ stopWorks: false });
+  r = await h.f.rescueStuck(TASK, '继续');
+  assert(!r.ok && r.reason === zhDict.acCardStopFailed && h.env.clicks === 1 && h.env.sends.length === 0 && h.f.ourStops.has('sess_stuck'), '停止没起作用：不发，写明原因（睡 ' + h.env.sleeps + ' 次）');
+  assert(h.env.sleeps >= 50 && h.env.sleeps < 60, '最多等 10 秒（每 200 毫秒看一次）');
+  assert(h.f.stoppedByUs('sess_stuck', new Date().toISOString()) === true, '刚点的停止算我们的');
+  assert(h.f.stoppedByUs('sess_stuck', new Date(Date.now() - 3600 * 1000).toISOString()) === false
+    && h.f.stoppedByUs('sess_stuck', new Date(Date.now() + 3600 * 1000).toISOString()) === false
+    && h.f.stoppedByUs('sess_stuck', '不是时间') === false && h.f.stoppedByUs('sess_other', new Date().toISOString()) === false,
+    '点停止之前很久的失败、太久之后的失败、别的会话、认不出的时间都不算');
+  // 5) 等回合停下时用户切到了别的会话：不接着发
+  h = mk({ stopWorks: false, onSleep: (env) => { if (env.sleeps === 6) env.active = 'sess_other'; } });
+  r = await h.f.rescueStuck(TASK, '继续');
+  assert(!r.ok && r.reason === zhDict.acCardLeftSession && h.env.sends.length === 0 && h.f.ourStops.has('sess_stuck'), '等的时候用户切走了：不发，停止还记在我们名下');
+  // 6) 那个会话的输入框里有没发出去的草稿：不替他发；停止不再算我们点的（失败横幅那条路不会再自己带着草稿去发）
+  h = mk({ stopWorks: true, send: { ok: false, reason: 'draft' } });
+  r = await h.f.rescueStuck(TASK, '继续');
+  assert(!r.ok && r.reason === zhDict.acInPageDraft && h.f.ourStops.size === 0 && h.env.sends.length === 1, '输入框里有草稿：卡片上叫用户先处理草稿');
+  // 7) 停下之后这个会话里已经有新回合在跑：不用再发，卡片关掉
+  h = mk({ send: { ok: false, reason: 'turn-running' } });
+  r = await h.f.rescueStuck(TASK, '继续');
+  assert(r.ok === true && h.f.ourStops.size === 0, '已有回合在跑：按续上处理');
+  // 8) 写不进输入框：卡片上写明
+  h = mk({ send: { ok: false, reason: 'fill-failed' } });
+  r = await h.f.rescueStuck(TASK, '继续');
+  assert(!r.ok && r.reason === zhDict.acInPageSendFailed, '写不进输入框：卡片上写“输入框写不进去”');
+  // 9) 处理中途出异常：标记、暂停照样放开，侧栏照样折回
+  h = mk({ sendThrows: true });
+  let threw = false;
+  try { await h.f.rescueStuck(TASK, '继续'); } catch { threw = true; }
+  assert(threw && h.f.busy() === false && h.f.pause() === 0 && h.env.restores === 1, '出异常：标记放开、暂停清掉、侧栏折回');
+  // 9b) 另一路还没结束（标记被别人拿着）：先把它弹的倒计时卡收掉，最多等 20 秒；还没完就不动手，
+  //     别人的标记不动。不能自己把标记记成“原来是被拿着的、事后还回去”——那一层早放开了，还回去会把
+  //     标记永远卡成拿着
+  h = mk({ busy: true });
+  r = await h.f.rescueStuck(TASK, '继续');
+  assert(!r.ok && r.reason === zhDict.acCardBusy && h.env.clicks === 0 && h.env.sends.length === 0 && h.env.dismissed === 1, '另一路没结束：不点停止、不发送，卡片上写明（实际 ' + JSON.stringify(r) + '）');
+  assert(h.env.sleeps === 100 && h.f.busy() === true && h.f.pause() === 0 && h.env.restores === 0, '等满 20 秒；别人的标记不动，暂停清掉，没动过侧栏（睡 ' + h.env.sleeps + ' 次）');
+  // 9c) 另一次窗口内发送还在进行：等它结束（最多 20 秒）再发
+  h = mk({ stop: false, locked: true });
+  r = await h.f.rescueStuck(TASK, '继续');
+  assert(r.ok && h.env.sends.length === 1 && h.env.sleeps === 101, '另一次窗口内发送还在进行：等满 20 秒再发（等 100 次，加上切会话后那一次，共睡 ' + h.env.sleeps + ' 次）');
+  // 10) 正显示着倒计时卡：先把它收掉（用户点了这张卡的“继续”，以他为准）
+  h = mk({ stop: false });
+  await h.f.rescueStuck(TASK, '继续');
+  assert(h.env.dismissed === 1, '动手前先把倒计时卡收掉');
+  // 11) 那个会话的输入框里有草稿：和自动继续一样整包摘走、发“继续”、发完放回（带上“替换草稿”）
+  h = mk({ stop: false, draft: { text: '写到一半', attachments: [{ id: 'a1' }], comments: [], webElements: [] } });
+  r = await h.f.rescueStuck(TASK, '继续');
+  assert(r.ok && h.env.sends.length === 1 && h.env.sends[0][2] && h.env.sends[0][2].replaceDraft === true && h.env.readDraftAt === true,
+    '有草稿：发的时候带上“替换草稿”，读草稿时已经拿着标记（实际 ' + JSON.stringify(h.env.sends[0] && h.env.sends[0][2]) + '）');
+  // 草稿里有摘得走、放不回的内容：不点停止（点了这一回合就断了，而“继续”发不出去）
+  h = mk({ draft: { text: '草稿' }, draftUnsupported: true });
+  r = await h.f.rescueStuck(TASK, '继续');
+  assert(!r.ok && r.reason === zhDict.acInPageDraft && h.env.clicks === 0 && h.env.sends.length === 0 && h.env.restores === 1 && h.f.busy() === false,
+    '有摘不走的内容：不点停止、不发送，侧栏折回，标记放开');
+  const src = readSrc('../src/inject/features/auto-continue.js');
+  assert(/r = await rescueStuck\(task, continueTextFor\(cfg\.continueText\)\)/.test(src), '卡片上的“继续”带上继续提示词');
+  assert(!/acCardHeadlessFailed|收尾交给 Stop hook/.test(src), '不再提“交给回合停止钩子接着跑”');
+});
+// 7. 卡死看门狗那条路、会话正开着（continueInCurrentWindow）：失败横幅没接着（横幅不是最后一行、
+// 页面重载过）的失败靠它。没有草稿——空闲就发、不弹卡；有草稿——和失败横幅那条路一样弹倒计时卡
+//（写明发完把草稿放回）、发完放回；有回合在跑、草稿里认不得——这一轮不发也不弹，下轮再看
+function mkWatch(opt = {}) {
+  const w = mkDraftWorld(opt);
+  const calls = w.calls;
+  const cfg = { enabled: true, maxConsecutive: 5, resendAfterMin: 10, switchCountdownSec: 15, continueText: '继续', custom: { startSec: 0, factor: 1 } };
+  const fns = new Function(...AC_DRAFT_ARGS, ...AC_ATTEMPT_ARGS,
+    acDraftSrc({ more: ['let cachedAt = cachedAtBox.v;'], ret: ['continueInCurrentWindow', 'failedShownAt', 'unsupportedNotedKeys', 'readComposerDraft', 'draftHasContent'] }),
+  )(w.document, w.window, w.Date, w.sleep, w.setInterval, w.clearInterval, w.activeSessionId, w.fillComposer, w.logEntry, w.FakeNode,
+    w.waitComposerSettled, w.clickSend, opt.lastKeyAt ?? 0, () => false, AC_T,
+    async () => cfg, async () => ({ sessions: {}, unlimited: [] }), () => false, () => 0, () => ({ startSec: 0 }), 3, () => null, () => {}, () => {},
+    () => w.env.trailing, () => null, new Set(), (c) => (Number(c.resendAfterMin) || 10) * 60000,
+    async (o) => { calls.push(['card', o]); if (typeof opt.onCard === 'function') opt.onCard(w.env); return w.env.card; }, (sid) => '会话 ' + sid,
+    (r, o) => { calls.push(['settle', r, o.note]); return r.ok ? 'sent' : 'send-failed'; }, { maxConsecutive: 5 }, async (path, o) => {
+      if (path === '/ac-log') { w.env.logs.push(o.body.entry); return { ok: true }; }
+      return { ok: true };
+    }, { v: 0 });
+  return { ...w, fns };
+}
+
+run('看门狗、会话正开着：输入框里没有草稿——空闲就发，不弹卡；正在打字、有回合在跑时这一轮不发', async () => {
+  const F = { sessionId: 'sess_a', failedAt: 'F1', message: '模型繁忙', quietSec: 30 };
+  const go = (w) => w.fns.continueInCurrentWindow(F, { text: '继续', failures: 0, cfg: {}, key: 'sess_a:F1', busyError: true });
+  const w = mkWatch({ text: '' });
+  let r = await go(w);
+  assert(r === 'handled' && cardsOf(w).length === 0 && w.calls.filter((c) => c[0] === 'click').length === 1 && w.calls.some((c) => c[0] === 'settle'),
+    '没有草稿：直接写、点发送、收尾，不弹卡（实际 ' + r + '，卡 ' + cardsOf(w).length + ' 张）');
+  assert(!w.calls.some((c) => c[0] === 'restoreDraftAttachments' || c[0] === 'setEditorStateJson' || c[0] === 'evt:comment-remove'), '没有草稿：不摘不放');
+  assert(w.fns.failedShownAt.get('sess_a:F1') > 0, '没有草稿：这次失败记下处理时刻');
+  // 正在打字（3 秒内按过键）：不打扰，这一轮不发
+  const w2 = mkWatch({ text: '', lastKeyAt: 999_999 });
+  r = await go(w2);
+  assert(r === 'later' && !w2.calls.some((c) => c[0] === 'fill' || c[0] === 'click') && cardsOf(w2).length === 0, '正在打字：不写不发不弹，下轮再看（实际 ' + r + '）');
+  // 有回合在跑
+  const w3 = mkWatch({ text: '' });
+  w3.env.stop = true;
+  r = await go(w3);
+  assert(r === 'later' && !w3.calls.some((c) => c[0] === 'fill' || c[0] === 'click') && cardsOf(w3).length === 0, '有回合在跑：不发不弹，下轮再看（实际 ' + r + '）');
+});
+
+// 有草稿的世界（文字“写到一半”、一张图片、一条批注），世界由 mk 造（mkDraftFns 或 mkWatch）
+const withDraftIn = (mk, opt = {}) => {
+  const w = mk({ text: '写到一半', ...opt });
+  w.setAttachments([w.env.defaults.a1()]);
+  w.holder.cmt.contexts = [w.env.defaults.c1()];
+  return w;
+};
+
+run('看门狗、会话正开着：输入框里有草稿——弹倒计时卡，卡上写明发完把草稿放回，发完放回', async () => {
+  const F = { sessionId: 'sess_a', failedAt: 'F1', message: '模型繁忙', quietSec: 30 };
+  const go = (w) => w.fns.continueInCurrentWindow(F, { text: '继续', failures: 0, cfg: { enabled: true, resendAfterMin: 10, switchCountdownSec: 15 }, key: 'sess_a:F1', busyError: true });
+  const w = withDraftIn(mkWatch);
+  const r = await go(w);
+  const card = cardsOf(w)[0];
+  assert(r === 'handled' && card && card[1].mode === 'send' && card[1].restoreDraft === true && card[1].reason === '输入框里有草稿',
+    '有草稿：弹倒计时卡，就在当前会话里发、写明发完把草稿放回（实际 ' + r + '，卡 ' + JSON.stringify(card && card[1]) + '）');
+  const o = orderOf(w.calls);
+  assert(o.indexOf('evt:comment-remove') < o.indexOf('fill') && o.indexOf('fill') < o.indexOf('click') && o.indexOf('click') < o.indexOf('restoreDraftAttachments'),
+    '有草稿：摘走 → 写“继续” → 点发送 → 放回（实际 ' + o.join(',') + '）');
+  assert(draftBack(w) && w.calls.some((c) => c[0] === 'settle') && w.fns.failedShownAt.get('sess_a:F1') > 0, '有草稿：发完放回，收尾，记下处理时刻');
+  // 点了取消：这次不发、不动草稿，按冷却窗口到时再来
+  const w2 = withDraftIn(mkWatch);
+  w2.env.card = 'cancel';
+  const r2 = await go(w2);
+  assert(r2 === 'handled' && cardsOf(w2).length === 1 && !w2.calls.some((c) => c[0] === 'fill' || c[0] === 'click' || c[0] === 'settle'), '点取消：不发、不收尾（实际 ' + r2 + '）');
+  assert(w2.env.editor.text === '写到一半' && w2.env.logs.some((l) => /用户点了取消/.test(l.result)) && w2.fns.failedShownAt.get('sess_a:F1') > 0, '点取消：草稿没动，记一条，记下处理时刻（冷却窗口）');
+  // 草稿没能整包摘走：没有发送，按冷却窗口下次再试
+  const w3 = withDraftIn(mkWatch, { commentRemoveOff: true });
+  const r3 = await go(w3);
+  assert(r3 === 'handled' && !w3.calls.some((c) => c[0] === 'click' || c[0] === 'settle') && w3.env.logs.some((l) => /没能整包摘走/.test(l.result)) && w3.fns.failedShownAt.get('sess_a:F1') > 0,
+    '草稿没摘成：没有发送，记一条，记下处理时刻（实际 ' + r3 + '）');
+});
+
+run('看门狗、会话正开着：草稿里有摘得走、放不回的内容——不发、不弹卡、不动草稿，一次失败只记一条', async () => {
+  const F = { sessionId: 'sess_a', failedAt: 'F1', message: '模型繁忙', quietSec: 30 };
+  const go = (w) => w.fns.continueInCurrentWindow(F, { text: '继续', failures: 0, cfg: {}, key: 'sess_a:F1', busyError: true });
+  const w = mkWatch({ text: '草稿' });
+  w.env.extraRow = true;
+  let r = await go(w);
+  const notes = () => w.env.logs.filter((l) => /摘得走、放不回/.test(l.result));
+  assert(r === 'later' && cardsOf(w).length === 0 && !w.calls.some((c) => c[0] === 'fill' || c[0] === 'click') && w.env.editor.text === '草稿', '认不得的内容：不发、不弹卡、不动草稿（实际 ' + r + '）');
+  assert(notes().length === 1 && w.fns.unsupportedNotedKeys.has('sess_a:F1') && !w.fns.failedShownAt.has('sess_a:F1'), '记一条，不进冷却窗口（下轮再看）');
+  await go(w);
+  await go(w);
+  assert(notes().length === 1 && cardsOf(w).length === 0, '每 60 秒一轮：同一次失败只记一条，一直不弹卡');
+  // 倒计时的这段时间里草稿里多了认不得的内容：到点了也不发
+  const w2 = mkWatch({ text: '草稿', onCard: (env) => { env.extraRow = true; } });
+  r = await go(w2);
+  assert(r === 'handled' && cardsOf(w2).length === 1 && !w2.calls.some((c) => c[0] === 'click' || c[0] === 'settle') && w2.env.logs.filter((l) => /摘得走、放不回/.test(l.result)).length === 1,
+    '倒计时里草稿变了：弹了卡，但到点了不发，记一条（实际 ' + r + '）');
+});
+
+// —— 2026-12-14 补：三条路的“先拿标记、再动手”和各自的结果 ——
+// 失败卡片上的“继续”（continueInPageFromCard）：以前不拿“只许一路在发”的标记，2 秒一轮的横幅扫描、
+// 正显示着的倒计时卡都能和它同时动手，两边一起往输入框里写；输入框里有一点草稿就不发
+run('失败卡片上的“继续”：先拿“只许一路在发”的标记；草稿整包摘走、发、放回；发成功撤掉“不再自动重发”', async () => {
+  const fn = extractBinding(acSrc, 'continueInPageFromCard', acMask);
+  const hold = extractBinding(acSrc, 'holdInflight', acMask);
+  assert(fn && hold, '截取 continueInPageFromCard / holdInflight');
+  const TASK = { sessionId: 'sess_t', failedAt: 'F1' };
+  const mk = (opt = {}) => {
+    const env = { sends: [], logs: [], posts: [], sleeps: 0, dismissed: 0, restored: 0, active: 'sess_other' };
+    const rejected = new Set(['sess_t']);
+    const away = new Set(['sess_t']);
+    const f = new Function('inflightBox', 'sleep', 'dismissCountdown', 'logEntry', 'switchAndWait', 'fetchState', 'rejectedSessions', 'inPageAway',
+      'readComposerDraft', 'draftHasContent', 'draftUnsupported', 'sendInPage', 'rpc', 't', 'restoreSidebar',
+      ['let inflight = inflightBox.v;', 'let rescueUntil = 0;', hold, fn,
+        '\nreturn { continueInPageFromCard, busy: () => inflight, pause: () => rescueUntil };'].join('\n'))(
+      { v: Boolean(opt.busy) },
+      async () => { env.sleeps += 1; },
+      () => { env.dismissed += 1; },
+      (e) => env.logs.push(e),
+      async (sid, task, kind, undo) => {
+        env.switchArgs = [sid, kind, Array.isArray(undo)];
+        if (opt.switchOk === false) return false;
+        env.active = sid;
+        return true;
+      },
+      async () => opt.state || { sessions: {} },
+      rejected, away,
+      () => { env.readAt = f.busy(); return opt.draft || null; }, () => Boolean(opt.draft), () => Boolean(opt.unsupported),
+      async (sid, text, o) => { env.sendAt = f.busy(); env.sends.push([sid, text, o]); if (opt.sendThrows) throw new Error('写输入框出错'); return opt.send || { ok: true }; },
+      async (path, o) => { env.posts.push([path, o && o.body]); return { ok: true }; },
+      AC_T, async () => { env.restored += 1; });
+    return { f, env, rejected, away, run: () => f.continueInPageFromCard(TASK, '继续') };
+  };
+  // 1) 输入框里有草稿：摘走、发“继续”、发完放回；发成功记下这次失败已发、撤掉“不再自动重发”
+  let h = mk({ draft: { text: '写到一半', attachments: [{ id: 'a1' }], comments: [], webElements: [] } });
+  let r = await h.run();
+  assert(r === '' && h.env.sends.length === 1 && h.env.sends[0][2].replaceDraft === true, '有草稿：照样发，带上“替换草稿”（实际 ' + JSON.stringify([r, h.env.sends[0] && h.env.sends[0][2]]) + '）');
+  assert(h.env.switchArgs[2] === true && h.env.readAt === true && h.env.sendAt === true && h.env.dismissed === 1, '切会话、读草稿、发送都在拿着标记的时候做；动手前先收掉正显示的倒计时卡');
+  assert(h.env.posts.some((p) => p[0] === '/ac-state' && p[1].op === 'record-send' && p[1].failedAt === 'F1') && !h.rejected.has('sess_t') && !h.away.has('sess_t'),
+    '发成功：记下这次失败已发，“不再自动重发”的限制撤掉');
+  assert(h.f.busy() === false && h.f.pause() === 0, '发完：标记放开、暂停清掉');
+  // 2) 没有草稿：不带“替换草稿”
+  h = mk({});
+  r = await h.run();
+  assert(r === '' && h.env.sends[0][2].replaceDraft === false, '没有草稿：照常发');
+  // 3) 草稿里有摘得走、放不回的内容：不替他发，卡片上叫用户先处理草稿
+  h = mk({ draft: { text: '草稿' }, unsupported: true });
+  r = await h.run();
+  assert(r === zhDict.acInPageDraft && h.env.sends.length === 0 && h.rejected.has('sess_t'), '有摘不走的内容：不替他发，“不再自动重发”的限制留着');
+  // 4) 另一路还没结束（标记被别人拿着）：等满 20 秒也不动手，别人的标记不动
+  h = mk({ busy: true });
+  r = await h.run();
+  assert(r === zhDict.acCardBusy && h.env.sleeps === 100 && h.env.sends.length === 0 && h.env.switchArgs === undefined && h.f.busy() === true && h.f.pause() === 0,
+    '另一路没结束：不切会话、不发送，卡片上写明（实际 ' + JSON.stringify([r, h.env.sleeps, h.f.busy()]) + '）');
+  // 5) 切过去之后横幅那条路已经把这次失败续出去了：不再发第二遍，按成功处理
+  h = mk({ state: { sessions: { sess_t: { sentFor: 'F1' } } } });
+  r = await h.run();
+  assert(r === '' && h.env.sends.length === 0 && !h.rejected.has('sess_t'), '这次失败已经发过：不再发第二遍，限制撤掉');
+  // 6) 切不过去、发送前用户切走了、这个会话已经有回合在跑
+  h = mk({ switchOk: false });
+  r = await h.run();
+  assert(r === zhDict.acInPageSwitchFailed && h.env.sends.length === 0 && h.f.busy() === false, '切不过去：卡片上写明，标记放开');
+  h = mk({ send: { ok: false, reason: 'not-active' } });
+  r = await h.run();
+  assert(r === zhDict.acInPageSwitchFailed, '发送之前用户切走了：卡片上写“没切过去”');
+  h = mk({ send: { ok: false, reason: 'turn-running' } });
+  r = await h.run();
+  assert(r === '' && h.env.posts.length === 0, '这个会话已经有回合在跑：不用再发，按成功处理');
+  h = mk({ send: { ok: false, reason: 'draft' } });
+  r = await h.run();
+  assert(r === zhDict.acInPageDraft && h.rejected.has('sess_t'), '摘草稿时用户改了字：没替他发，卡片上叫用户先处理草稿');
+  // 7) 中途出异常：标记、暂停照样放开
+  h = mk({ sendThrows: true });
+  let threw = false;
+  try { await h.run(); } catch { threw = true; }
+  assert(threw && h.f.busy() === false && h.f.pause() === 0, '出异常：标记放开、暂停清掉');
+});
+
+// 自动切过去发“继续”（continueInPageBySwitchNow）：发完切不切回原来打开的会话——没弹卡按设置，
+// 弹了卡按用户当次在卡上勾没勾“发完切回”。以前勾选框只对“点按钮”那一下管用
+run('自动切过去发“继续”：没弹卡按设置切回，弹了卡按用户当次勾没勾；点取消记下处理时刻', async () => {
+  const now = extractBinding(acSrc, 'continueInPageBySwitchNow', acMask);
+  assert(!!now, '截取 continueInPageBySwitchNow');
+  const F = { sessionId: 'sess_target', failedAt: 'F1', message: '模型繁忙', quietSec: 600, title: '目标任务' };
+  const KEY = 'sess_target:F1';
+  const mk = (opt = {}) => {
+    const env = { active: opt.active === undefined ? 'sess_prev' : opt.active, switches: [], sends: [], logs: [], posts: [] };
+    const cfg = { inPageSwitchBack: opt.switchBack !== false, switchCountdownSec: 15 };
+    const failedShownAt = new Map();
+    const f = new Function('interruptReason', 'showSwitchCountdown', 'sessionNameOf', 'getConfig', 'rpc', 'cachedAtBox', 'logEntry', 'failedShownAt',
+      'activeSessionId', 'currentDraftKey', 'switchAndWait', 'sendInPage', 'settleInPage', 'sleep', 'document', 'STOP_SEL', 'switchTo', 'restoreSidebar',
+      ['let cachedAt = cachedAtBox.v;', now, '\nreturn continueInPageBySwitchNow;'].join('\n'))(
+      () => opt.why || '',
+      async (o) => { env.card = o; return opt.action || 'switch'; },
+      () => '',
+      async () => ({}),
+      async (path, o) => { env.posts.push([path, o && o.body]); return { ok: true }; },
+      { v: 0 },
+      (e) => env.logs.push(e), failedShownAt,
+      () => env.active, () => opt.draftKey || '',
+      async (sid) => { env.switches.push(sid); if (opt.switchOk === false) return false; env.active = sid; return true; },
+      async (sid, text, o) => { env.sends.push([sid, text, o]); return opt.send || { ok: true, reason: '' }; },
+      async (r, o) => { env.settled = o; return opt.settled || 'sent'; },
+      async () => {},
+      { querySelector: () => null }, 'STOP',
+      async (k) => { env.toDraft = k; env.active = ''; return true; },
+      async (sid, undo) => { env.restored = sid; },
+    );
+    const go = () => f(F, { text: '继续', failures: 0, cfg, key: KEY, busy: false });
+    return { go, env, failedShownAt };
+  };
+  // 1) 用户空闲、没弹卡：按设置切回原来的会话
+  let h = mk({});
+  let r = await h.go();
+  assert(r === 'done' && h.env.sends.length === 1 && h.env.sends[0][2].replaceDraft === true && h.env.switches.join() === 'sess_target,sess_prev', '没弹卡、设置里要切回：发完切回（实际 ' + r + ' ' + h.env.switches.join() + '）');
+  assert(h.failedShownAt.has(KEY) && h.env.restored === 'sess_target' && h.env.settled.counted === true, '这次失败记下处理时刻；侧栏收回原样；这次发送计一次');
+  // 2) 没弹卡、设置里关了切回：发完停在那个会话
+  h = mk({ switchBack: false });
+  r = await h.go();
+  assert(r === 'done' && h.env.switches.join() === 'sess_target' && h.env.active === 'sess_target', '没弹卡、设置里不切回：发完停在那个会话');
+  // 3) 弹了卡：按用户当次勾没勾，勾选框的初值才是设置里的值
+  h = mk({ why: '有回合在跑', switchBack: false, action: 'switch' });
+  r = await h.go();
+  assert(r === 'done' && h.env.switches.join() === 'sess_target,sess_prev' && h.env.card.switchBack === false, '设置里不切回、用户在卡上勾了：发完切回');
+  h = mk({ why: '有回合在跑', action: 'switch-stay' });
+  r = await h.go();
+  assert(r === 'done' && h.env.switches.join() === 'sess_target' && h.env.card.switchBack === true, '设置里要切回、用户在卡上取消了勾：发完不切回');
+  // 4) 点取消：这次不发，记下处理时刻（重发窗口内不再为它切换）
+  h = mk({ why: '有回合在跑', action: 'cancel' });
+  r = await h.go();
+  assert(r === 'done' && h.env.sends.length === 0 && h.failedShownAt.has(KEY), '点取消：不发，记下处理时刻');
+  // 5) 卡被顶掉：什么都没做，也不记处理时刻
+  h = mk({ why: '有回合在跑', action: 'interrupted' });
+  r = await h.go();
+  assert(r === 'busy' && h.env.sends.length === 0 && !h.failedShownAt.has(KEY), '卡被顶掉：这一轮什么都没做');
+  // 6) 切不过去：交给调用方弹卡片，记下处理时刻（不然每 60 秒白切一次）
+  h = mk({ switchOk: false });
+  r = await h.go();
+  assert(r === 'card' && h.env.sends.length === 0 && h.failedShownAt.has(KEY), '切不过去：返回 card，记下处理时刻（实际 ' + r + '）');
+  // 7) 原来停在新建会话视图：记下草稿视图的键，发完按它切回去
+  h = mk({ active: '', draftKey: '/ws/x' });
+  r = await h.go();
+  assert(r === 'done' && h.env.switches.join() === 'sess_target' && h.env.toDraft === '/ws/x', '原来停在新建会话视图：发完按草稿视图的键切回去（实际 ' + JSON.stringify(h.env.toDraft) + '）');
+});
+
+// 截断续写（truncationTick）：处理时出异常、拿不到宿主的状态——这一行不标记、下一轮重新处理，
+// 同一行只写一条记录。以前异常直接往上抛，被定时器那一层吞掉，记录里什么都看不到
+run('截断续写：出异常、拿不到状态时不标记、只记一条；点取消后不标记，等冷却窗口', async () => {
+  const fn = extractBinding(acSrc, 'truncationTick', acMask);
+  assert(!!fn, '截取 truncationTick');
+  const mk = (results, opt = {}) => {
+    const env = { calls: 0, logs: [] };
+    const targetBox = { v: { el: { isConnected: true, dataset: {} } } };
+    const inflightBox = { v: Boolean(opt.busy) };
+    const rescueBox = { v: opt.pauseUntil || 0 };
+    const f = new Function('inflightBox', 'rescueUntilBox', 'targetBox', 'truncStale', 'document', 'STOP_SEL', 'brokenTail', 'activeSessionId', 'getConfig', 'truncationTextFor', 'attemptContinue', 'errText', 'logEntry',
+      ['let inflight = inflightBox.v;', 'let rescueUntil = rescueUntilBox.v;', 'const target = targetBox.v;', 'const TRUNCATION_STALE_MAX = 3;', fn,
+        '\nreturn { truncationTick, busy: () => inflight, el: target.el };'].join('\n'))(
+      inflightBox, rescueBox, targetBox, new Map(), { querySelector: () => (opt.stop ? {} : null) }, '#stop', () => targetBox.v, () => 'sess_a', async () => ({ enabled: opt.enabled !== false }),
+      () => '接着写',
+      async (o) => {
+        env.calls += 1;
+        const r = results[Math.min(env.calls - 1, results.length - 1)];
+        if (r instanceof Error) throw r;
+        return r;
+      },
+      (e) => String((e && e.message) || e), (e) => env.logs.push(e));
+    return { f, env };
+  };
+  // 出异常：不往上抛、不标记、只记一条；“只许一路在发”的标记放开
+  let h = mk([new Error('读输入框出错')]);
+  await h.f.truncationTick();
+  assert(h.f.el.dataset.zcodeproAc === undefined && h.env.logs.length === 1 && /处理截断续写时出异常.*读输入框出错/.test(h.env.logs[0].result) && !h.f.busy(),
+    '出异常：不标记，写一条带异常内容的记录，标记放开（实际 ' + JSON.stringify(h.env.logs.map((l) => l.result)) + '）');
+  await h.f.truncationTick();
+  assert(h.env.calls === 2 && h.env.logs.length === 1, '下一轮重新处理，同一行只记一条（实际记了 ' + h.env.logs.length + ' 条）');
+  // 拿不到宿主的状态：同样不标记、只记一条
+  h = mk(['state-unavailable']);
+  await h.f.truncationTick();
+  await h.f.truncationTick();
+  assert(h.f.el.dataset.zcodeproAc === undefined && h.env.logs.length === 1 && /没拿到宿主的自动继续状态/.test(h.env.logs[0].result), '拿不到宿主的状态：不标记，只记一条');
+  // 用户在倒计时卡上点了取消：不标记、不记异常，冷却窗口到时再来
+  h = mk(['cooldown']);
+  await h.f.truncationTick();
+  assert(h.f.el.dataset.zcodeproAc === undefined && h.env.logs.length === 0 && !h.f.busy(), '点取消：不标记，下一轮按冷却窗口再说');
+  // 2026-12-16 改：有回合在跑、等待期间那一行被重画，这两种不再把那一行标成跳过。以前标了之后，
+  // 回合停下来、这一行确实被掐断，也不再续写
+  h = mk(['turn-running']);
+  await h.f.truncationTick();
+  assert(h.f.el.dataset.zcodeproAc === undefined && h.env.logs.length === 0 && !h.f.busy(), '结果 turn-running：不标记、不记异常，标记放开');
+  h = mk(['stale']);
+  for (let i = 0; i < 3; i += 1) await h.f.truncationTick();
+  assert(h.f.el.dataset.zcodeproAc === undefined && h.env.calls === 3, '结果 stale：不标记，下一轮重新判断（实际调用 ' + h.env.calls + ' 次）');
+  for (let i = 0; i < 2; i += 1) await h.f.truncationTick();
+  assert(h.env.calls === 3, '连续 3 次都被重画：这个会话的截断续写停掉，不再重试（实际调用 ' + h.env.calls + ' 次）');
+  h = mk(['stale', 'stale', 'turn-running', 'stale', 'stale', 'stale']);
+  for (let i = 0; i < 6; i += 1) await h.f.truncationTick();
+  assert(h.env.calls === 6, '中间等到过“回合在跑”：连续次数从头算，之后被重画照样重试（实际调用 ' + h.env.calls + ' 次）');
+  await h.f.truncationTick();
+  assert(h.env.calls === 6, '从头算之后连续 3 次：同样停掉');
+  // 这个会话已经有一张等着用户处理的卡片：那一行标掉，不再自动续写
+  h = mk(['rejected']);
+  await h.f.truncationTick();
+  assert(h.f.el.dataset.zcodeproAc === 'skip' && h.env.logs.length === 0, '结果 rejected：标记为跳过');
+  // 回合还在跑：收尾像被掐断也只是暂时的样子，不进继续决策（以前照样认成截断、占着标记等满起步等待）
+  h = mk(['sent'], { stop: true });
+  await h.f.truncationTick();
+  assert(h.env.calls === 0 && !h.f.busy() && h.f.el.dataset.zcodeproAc === undefined, '回合还在跑：不处理、不标记');
+  // 关着自动继续、另一路正拿着标记、处于暂停期：不进继续决策
+  for (const opt of [{ enabled: false }, { busy: true }, { pauseUntil: Date.now() + 10000 }]) {
+    h = mk(['sent'], opt);
+    await h.f.truncationTick();
+    assert(h.env.calls === 0, '关着、另一路在发、暂停期（' + JSON.stringify(opt) + '）：不进继续决策');
+  }
+});
+
+// 设置页保存自动继续配置之后通知页面重新读配置：自动继续把配置缓存 30 秒，不通知的话刚在设置里
+// 关掉的自动继续，接下来半分钟里还可能接着发“继续”
+run('设置页：保存自动继续配置、改“显示模拟失败按钮”之后，通知页面重新读配置', () => {
+  const src = readSrc('../src/inject/features/settings-dialog.js');
+  const i = src.indexOf('const persistAc = async () => {');
+  assert(i > 0, '找到保存自动继续配置的那段代码');
+  const body = src.slice(i, src.indexOf('const saveAcSoon', i));
+  const dispatch = body.indexOf("window.dispatchEvent(new CustomEvent('zcodepro:config-changed'));");
+  assert(dispatch > body.indexOf('if (!res.ok)'), '保存成功之后派发“配置变了”的事件（保存失败时不派发）（实际位置 ' + dispatch + '）');
+  const j = src.indexOf("body: { config: { ...base, showSimFailButton: on } }");
+  const seg = src.slice(j, j + 420);
+  assert(j > 0 && /else window\.dispatchEvent\(new CustomEvent\('zcodepro:config-changed'\)\);/.test(seg), '“显示模拟失败按钮”保存成功后也派发');
+  const ac = readSrc('../src/inject/features/auto-continue.js');
+  assert(/window\.addEventListener\('zcodepro:config-changed', \(\) => \{ dropConfigCache\(\); \}\);/.test(ac), '自动继续收到事件后丢掉缓存的配置');
+  // 在飞的旧请求回来不能把旧值写回缓存：录屏实测开关后按钮 13~26 秒才变，靠的就是这道代数保护
+  assert(/let configGen = 0;/.test(ac) && /if \(gen !== configGen\) return merged;/.test(ac), '自动继续配置加了代数保护，在飞旧请求不写回缓存');
+});
+
+// 倒计时那项设置的说明：只要输入框里有草稿就先弹卡，不分是不是刚改过的
+run('语言文件：倒计时设置项的说明里，草稿不再说成“刚改过的”；这一组 15 条和钩子提示在各语言里都有译文', async () => {
+  assert(/输入框里有草稿/.test(zhDict.acSwitchCountdownHint) && !/刚改过草稿/.test(zhDict.acSwitchCountdownHint), '中文说明写的是“输入框里有草稿”');
+  const en = (await import('../src/inject/locales/en.js')).default;
+  assert(/have a draft in the input/.test(en.acSwitchCountdownHint) && !/just edited a draft/.test(en.acSwitchCountdownHint), 'en：说明写的是“输入框里有草稿”，不再是“刚改过的草稿”');
+  // 2026-12-16：这一组 15 条以前在其余 8 种语言里是英文原文占位。现在每种语言都要有自己的译文
+  //（以前这条测试反过来要求它们保持英文）
+  const group = ['acInPageGroup', 'acSwitchBack', 'acSwitchBackHint', 'acSwitchCountdown', 'acSwitchCountdownHint', 'acRetryDelay', 'acRetryDelayHint',
+    'acRetryFactor', 'acRetryFactorHint', 'acSwitchOff', 'acSwitchNow', 'acCancelThis', 'acMaxConsecutiveHint', 'acResendAfter', 'acResendAfterHint'];
+  for (const code of ['es', 'hi', 'id', 'ja', 'ko', 'pt', 'ru', 'tr']) {
+    const { default: d } = await import(`../src/inject/locales/${code}.js`);
+    assert(!/刚改过草稿/.test(d.acSwitchCountdownHint) && !/just edited a draft/.test(d.acSwitchCountdownHint), code + '：说明里没有“刚改过的草稿”');
+    const english = group.filter((k) => !d[k] || d[k] === en[k]);
+    assert(english.length === 0, code + '：15 条都是本语言的译文（还是英文或为空: ' + english.join(',') + '）');
+    assert(d.acHookStaleHint && d.acHookStaleHint !== en.acHookStaleHint, code + '：钩子没跟着运行的提示有译文');
+  }
+});
+
+// —— 2026-12-16 ——
+// 失败卡片上的“继续”点下去没反应：卡片是因为“没发成 / 发了没跑起来”弹的，宿主记的正好是
+// “这次失败发过一次”（就是没成的那次），卡片弹出之后并没有新的发送。以前只看失败时间对不对得上，
+// 这两种卡片上的“继续”点下去什么都不发生，卡片还照样关掉。现在要看卡片弹出之后有没有发过
+run('失败卡片上的“继续”：卡片是自己那次没发成时弹的，点了要真的发；卡片弹出之后别的路已经发过了，才不重复发', async () => {
+  const fn = extractBinding(acSrc, 'continueInPageFromCard', acMask);
+  const hold = extractBinding(acSrc, 'holdInflight', acMask);
+  assert(fn && hold, '截取 continueInPageFromCard / holdInflight');
+  const mk = (task, state) => {
+    const env = { sends: [], posts: [] };
+    const f = new Function('inflightBox', 'sleep', 'dismissCountdown', 'logEntry', 'switchAndWait', 'fetchState', 'rejectedSessions', 'inPageAway',
+      'readComposerDraft', 'draftHasContent', 'draftUnsupported', 'sendInPage', 'rpc', 't', 'restoreSidebar', 'task',
+      ['let inflight = inflightBox.v;', 'let rescueUntil = 0;', hold, fn,
+        '\nreturn { continueInPageFromCard, rejectedSessions, inPageAway };'].join('\n'))(
+      { v: false }, async () => {}, () => {}, () => {}, async () => true, async () => state,
+      new Set(['sess_t']), new Set(), () => null, () => false, () => false,
+      async (sid, text) => { env.sends.push([sid, text]); return { ok: true }; },
+      async (path, o) => { env.posts.push([path, o && o.body]); return { ok: true }; },
+      AC_T, async () => {}, task);
+    return { f, env, run: () => f.continueInPageFromCard(task, '继续') };
+  };
+  // 1) 卡片是“点了发送但没跑起来”之后弹的：宿主记的发送时间（900）早于卡片弹出时间（1000）
+  let h = mk({ sessionId: 'sess_t', failedAt: 'F1', shownAt: 1000 }, { sessions: { sess_t: { sentFor: 'F1', lastAt: 900 } } });
+  let r = await h.run();
+  assert(r === '' && h.env.sends.length === 1 && h.env.posts.some((p) => p[1] && p[1].op === 'record-send' && p[1].failedAt === 'F1'),
+    '卡片弹出之后没有新的发送：点了就发，并记下这次失败已发（实际发送 ' + h.env.sends.length + ' 次）');
+  assert(!h.f.rejectedSessions.has('sess_t'), '发成功：“不再自动重发”的限制撤掉');
+  // 2) 卡片弹出之后，横幅那条路已经为同一次失败发过了：不重复发
+  h = mk({ sessionId: 'sess_t', failedAt: 'F1', shownAt: 1000 }, { sessions: { sess_t: { sentFor: 'F1', lastAt: 1500 } } });
+  r = await h.run();
+  assert(r === '' && h.env.sends.length === 0 && !h.f.rejectedSessions.has('sess_t'), '卡片弹出之后已经发过：不再发第二遍，按成功处理');
+  // 3) 宿主记的是另一次失败：和这张卡片无关，照常发
+  h = mk({ sessionId: 'sess_t', failedAt: 'F2', shownAt: 1000 }, { sessions: { sess_t: { sentFor: 'F1', lastAt: 1500 } } });
+  r = await h.run();
+  assert(r === '' && h.env.sends.length === 1, '记录的是别的失败：照常发');
+  // 4) 卡片条目上没有弹出时间（到上限的那种卡片）：维持以前的做法，只看失败时间
+  h = mk({ sessionId: 'sess_t', failedAt: 'F1' }, { sessions: { sess_t: { sentFor: 'F1', lastAt: 900 } } });
+  r = await h.run();
+  assert(r === '' && h.env.sends.length === 0, '没有弹出时间的卡片：和以前一样按“已发过”处理');
+});
+
+// 启动器退出时，宿主的存活文件（zcodepro.pid）要留到退出才删。dispose 是热替换交棒时也用的，
+// 里面会让这一代不再管这个文件：先 dispose 再摘文件的话，文件就留在磁盘上，里面是一个已经退出的
+// 进程号，空回复续写的钩子查到它会当作 zcode-pro 没在运行
+run('启动器退出清理：先摘宿主的存活文件，再 dispose', () => {
+  const src = readSrc('../src/host/main.mjs');
+  const i = src.indexOf('const shutdownCleanup = () => {');
+  assert(i > 0, '找到退出清理函数');
+  const body = src.slice(i, src.indexOf("process.on('SIGINT'", i));
+  const a = body.indexOf('helperMod.releaseHelperPidFiles?.()');
+  const b = body.indexOf('helperMod.dispose?.()');
+  assert(a > 0 && b > 0 && a < b, '退出清理里先摘存活文件、后 dispose（实际位置 ' + a + ' / ' + b + '）');
+  // 勾选“发完切回”一变，卡片上的说明当场跟着变
+  const ac = readSrc('../src/inject/features/auto-continue.js');
+  assert(/if \(backCheck\) backCheck\.onchange = tickText;/.test(ac), '倒计时卡的“发完切回”勾选框：一变就重写说明文字');
+  // 切换那条路两种没发成的情况（摘不走、放不回的草稿）也记一条
+  assert(/reason === 'draft-unsupported' \|\| reason === 'takeout-failed'/.test(ac), '切换那条路：草稿摘不走、放不回的两种情况有记录');
+  // 宿主：截断续写不带失败时间时，不清掉原来记的那次失败
+  const host = readSrc('../src/host/helper.mjs');
+  assert(/sentFor: typeof body\?\.failedAt === 'string' && body\.failedAt \? body\.failedAt\.slice\(0, 40\) : cur\.sentFor \|\| ''/.test(host),
+    '宿主记发送：空的失败时间不覆盖原来的 sentFor');
 });
 
 await Promise.all(pendingRuns);

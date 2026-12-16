@@ -20,6 +20,26 @@ $desktopDir = [Environment]::GetFolderPath("Desktop")
 $desktopLnk = Join-Path $desktopDir "ZCode Pro.lnk"
 
 if ($Uninstall) {
+  # 回合停止钩子的登记（ZCode 的 cli/config.json 里我们那一条）一并摘掉：程序文件删了登记还留着的话，
+  # ZCode 每次回合结束都会去执行一个不存在的文件。用还没删的启动器跑一遍 setup --uninstall（它摘登记，
+  # 顺带清掉 setup 装的壁纸命令和技能，和下面删的是同一批）。跑不起来（机器上既没有 ZCode 也没有 node）
+  # 就提示手动处理，卸载照常往下走
+  $hookLauncher = $null
+  if ((Test-Path "$repo\bin\zcode-pro.cmd") -and (Test-Path "$repo\cli.mjs")) { $hookLauncher = "$repo\bin\zcode-pro.cmd" }
+  elseif ((Test-Path "$dest\bin\zcode-pro.cmd") -and (Test-Path "$dest\cli.mjs")) { $hookLauncher = "$dest\bin\zcode-pro.cmd" }
+  if ($hookLauncher) {
+    # 启动器找不到运行时会往 stderr 写提示并以非零退出：这里不让它中断卸载
+    $prevEap = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
+    try {
+      & $hookLauncher setup --uninstall | Out-Host
+      if ($LASTEXITCODE -ne 0) { $hookLauncher = $null }
+    } catch { $hookLauncher = $null } finally { $ErrorActionPreference = $prevEap }
+  }
+  if (-not $hookLauncher) {
+    Write-Host "[zcode-pro] Could not remove the Stop hook registration from ~/.zcode/cli/config.json automatically."
+    Write-Host "  Remove the hooks.events.Stop entry whose command contains stop-hook.mjs by hand (other hooks stay)."
+  }
   Remove-Item -Recurse -Force $dest -ErrorAction SilentlyContinue
   # 快捷方式删前先读归属：只删指向安装目标（$dest）的，同名的外来快捷方式保留
   #（与 setup.mjs 的“校验失败宁可漏删”一致）
@@ -49,6 +69,10 @@ if ($Uninstall) {
 # 仓库完整性校验先于写注册表：不完整仓库抛错退出时别把环境变量写了一半
 if (-not (Test-Path "$repo\dist\inject.js")) {
   throw "Missing dist\inject.js: run this script from a complete repository (with build artifacts)."
+}
+# 回合停止钩子的脚本缺了不会报错，只是“回复是空的，接着写”这一项不生效：装之前先拦下
+if (-not (Test-Path "$repo\hooks\stop-hook.mjs")) {
+  throw "Missing hooks\stop-hook.mjs: run this script from a complete repository."
 }
 
 # 自定义 ZCode 路径：校验并持久化。注意已运行的资源管理器不会继承新写入的用户
@@ -114,10 +138,12 @@ if (-not $zcodeExe) {
 }
 
 # 1. 程序文件（先删旧 bin/src：跨版本删掉的模块文件别永久残留）
-Remove-Item -Recurse -Force "$dest\bin", "$dest\src" -ErrorAction SilentlyContinue
+Remove-Item -Recurse -Force "$dest\bin", "$dest\src", "$dest\hooks" -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force -Path "$dest\dist" | Out-Null
 Copy-Item -Recurse -Force "$repo\bin" $dest
 Copy-Item -Recurse -Force "$repo\src" $dest
+# 回合停止钩子的脚本：helper.mjs 按 ../../hooks/stop-hook.mjs 找它，缺了不会登记
+Copy-Item -Recurse -Force "$repo\hooks" $dest
 Copy-Item -Force "$repo\cli.mjs", "$repo\package.json", "$repo\LICENSE" $dest
 Copy-Item -Force "$repo\dist\inject.js" "$dest\dist\"
 

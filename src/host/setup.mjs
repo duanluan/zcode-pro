@@ -615,6 +615,22 @@ export async function runSetup({ uninstall = false, platform: plat = platform(),
       console.error(`  [FAIL] ${item.title}: ${err?.message || err}`);
     }
   }
+  // 卸载时把回合停止钩子的登记一并摘掉（ZCode 的 cli/config.json 里 hooks.events.Stop 下我们那一条）：
+  // 自动继续的“回合正常结束但回复是空的，接着写”靠它，平时 zcode-pro 启动时自己登记。程序文件删了
+  // 登记还留着的话，ZCode 每次回合结束都会去执行一个不存在的文件。摘除的逻辑和登记在同一个文件里
+  //（“哪一条是我们的”用同一个判断），用到时才加载
+  if (uninstall) {
+    try {
+      const { removeStopHookRegistration } = await import('./helper.mjs');
+      const removed = removeStopHookRegistration();
+      console.log(removed
+        ? `  [OK] Stop hook registration: removed ${removed} from ZCode's hooks config`
+        : '  - Stop hook registration: none found');
+    } catch (err) {
+      failed++;
+      console.error(`  [FAIL] Stop hook registration: ${err?.message || err}`);
+    }
+  }
   console.log(uninstall ? '' : '  undo: zcode-pro setup --uninstall');
   if (failed) process.exitCode = 1;
 }

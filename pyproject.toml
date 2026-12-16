@@ -42,6 +42,8 @@ packages = ["zcode_pro"]
 "dist" = "zcode_pro/app/dist"
 # helper 从这里读版本号（设置弹窗显示的就是它），缺了会回退 0.0.0
 "package.json" = "zcode_pro/app/package.json"
+# helper.mjs 用 ../../hooks/stop-hook.mjs 找它（相对 src/host/ 上两级 = app/hooks/）
+"hooks" = "zcode_pro/app/hooks"
 
 [tool.hatch.build.targets.sdist]
 include = [
@@ -49,6 +51,7 @@ include = [
   "cli.mjs",
   "src",
   "bin",
+  "hooks",
   "README.md",
   "README.en.md",
   "LICENSE",

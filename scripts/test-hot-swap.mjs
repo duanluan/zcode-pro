@@ -3,7 +3,7 @@
 // 零外部依赖：夹具与数据根都在系统临时目录，不碰真机的 ~/.zcode。
 // 运行：node scripts/test-hot-swap.mjs
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -103,6 +103,7 @@ section('3. 真实 helper.mjs 热替换');
   const runner = join(root, 'run-hot-swap.mjs');
   writeFileSync(runner, [
     "import { fileURLToPath, pathToFileURL } from 'node:url';",
+    "import { join } from 'node:path';",
     "import { createGenerationLoader } from '" + pathToFileURL(join(repoHost, 'hot-swap.mjs')).href + "';",
     "const hostDir = " + JSON.stringify(repoHost) + ";",
     "const root = process.argv[2];",
@@ -111,9 +112,9 @@ section('3. 真实 helper.mjs 热替换');
     "const loader = createGenerationLoader(hostDir, { entry, exclude: [hostDir + '/main.mjs', hostDir + '/hot-swap.mjs'] });",
     "const snap = () => ({ watch: state.providerProxyWatchBy, health: state.forwarderHealthBy, hr: state.headroomEnsureBy, tn: state.toolNameEnsureBy });",
     "const first = await import(entry);",
-    "const s1 = await first.startHelper({ port: 19411, token: 't', dataRoot: root, state, listenTries: 30 });",
+    "const s1 = await first.startHelper({ port: 19411, token: 't', dataRoot: root, state, listenTries: 30, zcodeConfigFile: join(root, 'zcode-config.json') });",
     // 同一个实例再起一次服务：监听不该重复注册
-    "const s1b = await first.startHelper({ port: 19412, token: 't', dataRoot: root, state, listenTries: 30 });",
+    "const s1b = await first.startHelper({ port: 19412, token: 't', dataRoot: root, state, listenTries: 30, zcodeConfigFile: join(root, 'zcode-config.json') });",
     "const watchersAfterSameInstance = state.providerProxyWatchers.length;",
     "const a = snap();",
     "const oldWatchers = state.providerProxyWatchers.slice();",
@@ -125,7 +126,7 @@ section('3. 真实 helper.mjs 热替换');
     "s1b.close(); s1b.closeAllConnections?.();",
     "await new Promise((r) => setTimeout(r, 400));",
     "const second = await loader.reload('x');",
-    "const s2 = await second.startHelper({ port: 19411, token: 't', dataRoot: root, state, listenTries: 30 });",
+    "const s2 = await second.startHelper({ port: 19411, token: 't', dataRoot: root, state, listenTries: 30, zcodeConfigFile: join(root, 'zcode-config.json') });",
     "const b = snap();",
     "const out = {",
     "  fresh: first !== second && first.dispose !== second.dispose,",
@@ -160,6 +161,49 @@ section('3. 真实 helper.mjs 热替换');
   assert(out && out.redone === true, '新一代重做启动任务（供应商代理、代理链相关的四处“只做一次”都换了归属）');
   assert(out && out.oldWatchersClosed === 1, `旧实例 dispose 时关掉自己的监听（实际关了 ${out && out.oldWatchersClosed}）`);
   assert(out && out.newWatchers === 1 && out.newWatcherArray === true, `新实例注册自己的监听（实际 ${out && out.newWatchers}）`);
+}
+
+// ——— 4. 退出时宿主的存活文件被摘掉 ———
+// 启动器退出清理的顺序是“先 releaseHelperPidFiles（摘掉 zcodepro.pid），再 dispose”。dispose 是热替换
+// 交棒时也用的，里面会让这一代不再管这个文件（连退出处理一起摘掉）：先 dispose 再退出的话，文件就
+// 留在磁盘上，里面是一个已经退出的进程号，空回复续写的钩子查到它会当作 zcode-pro 没在运行。
+// 在子进程里跑真实 helper.mjs 的两种顺序，按进程退出之后文件还在不在判断
+section('4. 退出时摘掉宿主的存活文件');
+{
+  const dataRoot = join(root, 'pid');
+  mkdirSync(join(dataRoot, 'v2'), { recursive: true });
+  writeFileSync(join(dataRoot, 'v2', 'config.json'), '{}\n');
+  writeFileSync(join(dataRoot, 'v2', 'provider_config.json'), '{}\n');
+  writeFileSync(join(dataRoot, 'zcodepro.json'), '{}\n');
+  const runner = join(root, 'run-pid-exit.mjs');
+  writeFileSync(runner, [
+    "import { join } from 'node:path';",
+    "import { pathToFileURL } from 'node:url';",
+    "const mod = await import(" + JSON.stringify(pathToFileURL(join(repoHost, 'helper.mjs')).href) + ");",
+    "const root = process.argv[2];",
+    "const order = process.argv[3];",
+    "const state = { noHeadroomHook: true, noToolNameCheck: true };",
+    "const server = await mod.startHelper({ port: 19413, token: 't', dataRoot: root, state, listenTries: 30, zcodeConfigFile: join(root, 'zcode-config.json') });",
+    "server.close(); server.closeAllConnections?.();",
+    "if (order === 'dispose-first') mod.dispose();",
+    "mod.releaseHelperPidFiles();",
+    "if (order === 'release-first') mod.dispose();",
+    "process.exit(0);",
+  ].join('\n') + '\n');
+  const pidFile = join(dataRoot, 'zcodepro.pid');
+  const runOrder = (order) => {
+    rmSync(pidFile, { force: true });
+    const child = spawnSync(process.execPath, [runner, dataRoot, order], {
+      encoding: 'utf8', timeout: 90000,
+      env: { ...process.env, ZCODE_DATA_BASE_DIR: dataRoot },
+    });
+    if (child.status !== 0) console.log('  子进程输出: ' + String(child.stdout || '').slice(-300) + String(child.stderr || '').slice(-600));
+    return child.status === 0 && existsSync(pidFile);
+  };
+  const leftOld = runOrder('dispose-first');
+  assert(leftOld === true, '先 dispose 再退出（以前的顺序）：存活文件留在磁盘上，里面是已经退出的进程号');
+  const leftNew = runOrder('release-first');
+  assert(leftNew === false, '先摘存活文件再 dispose（现在的顺序）：进程退出后文件不在了');
 }
 
 rmSync(root, { recursive: true, force: true });

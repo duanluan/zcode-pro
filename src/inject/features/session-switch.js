@@ -119,6 +119,25 @@ function switchTarget(list, viewKey) {
   return list.find((k) => k !== viewKey) || null;
 }
 
+// 当前是不是停在“新建任务”草稿视图（还没发过消息）。给别的特性判断“用户手上有东西
+// 被切走”用：草稿视图里没有会话行可选中，不能让调用方以为当前没有视图、空闲可切
+export function inDraftView() {
+  const focused = document.querySelector('[data-pane-id="workspace-main"][data-focused="true"]');
+  const pane = (focused && focused.querySelector('[data-session-id]'))
+    || document.querySelector('[data-session-id]');
+  return Boolean(pane && pane.getAttribute('data-session-id') === 'draft' && pane.getClientRects().length);
+}
+
+// 当前新建任务草稿视图的视图键（<工作区路径>:__new_task__），不在草稿视图返回空串。
+// 调用方要在切走之前记下它，切回来时交给 switchTo：草稿视图得按工作区路径定位到
+// 对应项目，点那个项目的“新建任务”按钮。不能拿页面上第一个“新建任务”按钮——
+// 那是侧栏里第一个项目，可能是“日报周报”之类的别的项目，切回去会落到它的草稿里
+export function currentDraftKey() {
+  if (!inDraftView()) return '';
+  const ws = draftWorkspacePath();
+  return ws ? newTaskKeyOf(ws) : '';
+}
+
 // 工作区路径 → 项目 id（/projects-v2 的 roots 映射），用于折起/从未展开、
 // DOM 里拿不到路径的项目行定位。失败沿用上一份映射，60 秒后再试
 let projectRootsCache = { at: 0, map: new Map(), ok: false };

@@ -563,6 +563,10 @@ export async function run(argv) {
   // headroom 登记里的 chainTarget 若不清，实例会把请求发到死端口，所有经 8787
   // 的供应商全部 502（含原生 ZCode 启动的场景）
   const shutdownCleanup = () => {
+    // 先摘宿主的存活文件（zcodepro.pid），再 dispose：dispose 是热替换交棒时也用的，里面会让这一代
+    // 不再管这个文件（连退出处理一起摘掉）。顺序反了，进程退出后文件就留在那里，里面是一个已经
+    // 退出的进程号——下一次 ZCode 回合结束时空回复的钩子查到它，当作 zcode-pro 没在运行
+    try { helperMod.releaseHelperPidFiles?.(); } catch { /* ignore */ }
     try { helperMod.dispose?.(); } catch { /* ignore */ }
     try {
       const r = helperMod.shutdownProxyChainRouting?.({ dataRoot, configFile: join(dataRoot, 'zcodepro.json') });

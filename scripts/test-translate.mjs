@@ -322,7 +322,7 @@ writeFileSync(join(fakeHome, '.zcode', 'v2', 'provider_config.json'), JSON.strin
 {
   const port = 47907;
   const token = 'translate-token';
-  startHelper({ port, token, dataRoot: join(fakeHome, '.zcode'), state: {}, agentsFile: join(root, 'AG.md'), visionFile: join(root, 'v.json'), translateFile: cfgFile, listenTries: 5 });
+  startHelper({ port, token, dataRoot: join(fakeHome, '.zcode'), state: {}, agentsFile: join(root, 'AG.md'), visionFile: join(root, 'v.json'), translateFile: cfgFile, listenTries: 5, zcodeConfigFile: join(root, 'zcode-config.json') });
   const base = `http://127.0.0.1:${port}`;
   const H = { 'X-ZCodePro-Token': token, 'Content-Type': 'application/json' };
   for (let i = 0; i < 40; i++) {

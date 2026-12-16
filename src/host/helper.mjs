@@ -6,13 +6,13 @@ import { createServer } from 'node:http';
 import { connect as netConnect } from 'node:net';
 import { execFile, spawn, spawnSync } from 'node:child_process';
 import { createDecipheriv, createHash, randomBytes } from 'node:crypto';
-import { appendFileSync, chmodSync, closeSync, copyFileSync, createReadStream, createWriteStream, existsSync, mkdirSync, openSync, readdirSync, readFileSync, readlinkSync, readSync, realpathSync, renameSync, rmSync, statSync, unlinkSync, watch, writeFileSync } from 'node:fs';
+import { appendFileSync, chmodSync, closeSync, copyFileSync, createReadStream, createWriteStream, existsSync, fstatSync, mkdirSync, openSync, readdirSync, readFileSync, readlinkSync, readSync, realpathSync, renameSync, rmSync, statSync, unlinkSync, watch, writeFileSync } from 'node:fs';
 import { mkdtemp } from 'node:fs/promises'; // 注意：fs 的 mkdtemp 是回调版，await 它会把 undefined 当回调
 import { basename, delimiter, dirname, isAbsolute, join, resolve, sep } from 'node:path';
 import { homedir, tmpdir, userInfo } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { readSettings, remapSettingsPathsAtomic, isProjectOpenInTabs } from './settings.mjs';
-import { sanitizeAutoContinueConfig, migrateAutoContinueConfig, AUTO_CONTINUE_RHYTHMS } from './auto-continue-config.mjs';
+import { sanitizeAutoContinueConfig, migrateAutoContinueConfig, DEFAULT_START_SEC, DEFAULT_FACTOR } from './auto-continue-config.mjs';
 import { taskIndexPath, probeTaskIndexWritable, remapTaskIndexPaths, taskIndexDriverAvailable, listOverriddenTitles, listTaskWorkspaceMap, listTaskStatuses, listSessionsActivity, listSessionsTrace, listSessionModelUsage, listSessionTurnUsage, listSubagentChildrenActivity, listSessionAncestors, listWorkspaceSubagentActivity, listProjectsUnread, listWorkspaceTaskIds, setTaskTitleIfNotOverridden, setCustomSessionTitle, isTaskTitleOverridden, reconcileCustomTitles, getTaskProviderModel, listVirtualProjects, countTasks, readRecentQa } from './taskIndex.mjs';
 import { pickFolderSystem } from './pickFolder.mjs';
 import { reorderTasks } from './taskOrder.mjs';
@@ -50,19 +50,76 @@ function defaultVisionFile() {
 }
 
 // 自动继续（回合失败/截断自动继续）的配置：设置页“自动继续”标签读写此文件。
-// 走 resolveDataRootDir()（认 ZCODE_DATA_BASE_DIR）：数据根迁走时配置跟着走，
-// 测试也能用假家目录隔离——用 homedir() 的话测试会写到真实 ~/.zcode
-function defaultAutoContinueFile() {
-  return join(resolveDataRootDir(), 'auto-continue.json');
+// 位置用 startHelper 收到的数据根（认 ZCODE_DATA_BASE_DIR，和 zcodepro.json、v2/setting.json
+// 同一个来源）：数据根迁走时配置跟着走，测试也能用假家目录隔离——用 homedir() 的话测试会写到
+// 真实 ~/.zcode。startHelper 之前（或没经过它的导入）按同一个规则现算
+let acDataRoot = '';
+function acRoot() {
+  return acDataRoot || resolveDataRootDir();
 }
-// 自动继续的运行时状态（按会话的连续失败次数、每小时总量窗口）：与配置分开放，
+function defaultAutoContinueFile() {
+  return join(acRoot(), 'auto-continue.json');
+}
+// 自动继续的运行时状态（按会话的连续失败次数）：与配置分开放，
 // 配置是人手动改的，状态是程序写的
 function defaultAutoContinueStateFile() {
-  return join(resolveDataRootDir(), 'auto-continue-state.json');
+  return join(acRoot(), 'auto-continue-state.json');
 }
 // 自动继续的记录（最近 200 条，含跳过原因）：排查“为什么它没动”用
 function defaultAutoContinueLogFile() {
-  return join(resolveDataRootDir(), 'auto-continue-log.json');
+  return join(acRoot(), 'auto-continue-log.json');
+}
+// ZCode 回合停止钩子（hooks/stop-hook.mjs）的判定记录：钩子每次续写（或出异常）追加一行，
+// 每行一条 JSON。和上面的记录分开放——钩子是另一个进程，往同一个 JSON 数组文件里追加会互相覆盖。
+// /ac-log 读取时按时间和其它记录合在一起，条目上带 source: 'hook'。
+// 这个文件只有钩子写（追加，行数多了由钩子自己裁），宿主只读
+function defaultAutoContinueHookLogFile() {
+  return join(acRoot(), 'auto-continue-hook.log');
+}
+// 把钩子的判定记录读成和其它记录同一个形状。只取最后 200 行，不改文件
+function readHookDecisions(file) {
+  let lines;
+  try { lines = readFileSync(file, 'utf8').split('\n').filter((l) => l.trim()); } catch { return []; }
+  if (lines.length > 200) lines = lines.slice(-200);
+  const out = [];
+  for (const line of lines) {
+    try {
+      const e = JSON.parse(line);
+      if (!e || typeof e !== 'object') continue;
+      out.push({
+        at: typeof e.at === 'string' ? e.at.slice(0, 32) : '',
+        sessionId: typeof e.sessionId === 'string' ? e.sessionId.slice(0, 80) : '',
+        kind: typeof e.kind === 'string' ? e.kind.slice(0, 24) : 'hook',
+        path: 'hook',
+        result: typeof e.result === 'string' ? e.result.slice(0, 200) : '',
+        source: 'hook',
+      });
+    } catch { /* 写到一半的行：跳过 */ }
+  }
+  return out;
+}
+
+// 回合停止钩子（hooks/stop-hook.mjs）最近一次为每个会话运行的时间。钩子每跑一次，会在诊断日志
+// stop-hook.log 里记一行“收到什么”，行尾带会话号（会话=<id>）。读成两张表：
+//   seen：会话号 -> 这个会话最近一次钩子运行的时间（毫秒）
+//   times：不带会话号的那行的时间（钩子脚本升级之前写的老格式），调用方按时间对
+function readStopHookSeen(file) {
+  const seen = new Map();
+  const times = [];
+  let text;
+  try { text = readFileSync(file, 'utf8'); } catch { return { seen, times }; }
+  for (const line of text.split('\n')) {
+    const m = /^(\S+) (stdin 长度=.*)$/.exec(line);
+    if (!m) continue;
+    const t = Date.parse(m[1]);
+    if (!Number.isFinite(t)) continue;
+    // 那一行中间“回复结尾=”是一段 JSON 字符串，里面也可能出现“会话=”：前面的 .* 是贪婪的，
+    // 取到的是行尾最后一处。会话号取不到（老格式的那行，或者 ZCode 没给会话号）就归到按时间对的那组
+    const sid = /.*\s会话=(\S*)$/.exec(m[2]);
+    if (sid && sid[1]) seen.set(sid[1], Math.max(t, seen.get(sid[1]) || 0));
+    else times.push(t);
+  }
+  return { seen, times };
 }
 
 // rtk 插件的状态目录（钩子按 ${RTK_DIR:-~/.zcode-rtk} 解析，这里保持一致）
@@ -757,6 +814,7 @@ let activePromptInjection = { text: '', subagents: false };
 // 供应商代理转发器单例：正常挂 state（跨热替换实例共享——helper 热替换后旧转发器
 // 继续跑，端口不变、供应商地址不用重写）；单测直调不传 state 时退回模块级一份。
 let providerProxyManager = null;
+
 function getProviderProxyManager(state) {
   if (state && typeof state === 'object') {
     if (!state.providerProxyManager) state.providerProxyManager = providerProxyManager || new ProviderProxyManager();
@@ -2689,7 +2747,235 @@ function zcodeConfigSnapshot(dataRoot) {
   return { ok: true, values, configured, stats };
 }
 
-export function startHelper({ port, token, dataRoot, state, agentsFile = defaultAgentsFile(), listenTries = 40, rolloutDir = '', visionFile = '', translateFile = '' }) {
+// 注册自动继续的 Stop hook 到 ZCode 的 cli/config.json（每次启动核对一次）：回合正常结束、
+// 回复是空的时让它继续（判定在 hooks/stop-hook.mjs）。ZCode 也按主目录读这份配置，
+// 所以这里和设置弹窗“行为 → ZCode CLI”一样固定按主目录定位。测试可以传入另一个文件路径。
+// - 命令里写运行宿主的那个可执行文件的绝对路径和脚本的绝对路径。ZCode 是从它自己进程的
+//   PATH 里找 node 的，找不到时钩子不运行，界面上也不报错
+// - 宿主跑在 ZCode 自带的运行时里时（启动器用 ZCode 的可执行文件加 ELECTRON_RUN_AS_NODE=1
+//   起的，process.versions.electron 为真），命令里必须带上这个环境变量：ZCode 运行命令型钩子时
+//   不带它（2026-12-14 读安装包 zcode.cjs 确认，也在隔离目录里实测：不带时拉起的是 ZCode 的
+//   图形界面，脚本一行没跑就崩了）。POSIX 上写成“变量=值 命令 参数”，Windows 的 cmd 里写成
+//   set "变量=值" && 命令 参数
+// - 路径加引号：Windows 的 cmd 用双引号，POSIX 的 sh 用单引号（路径里的单引号按 shell 的写法
+//   转义）。不能用 JSON.stringify：它把反斜杠写成两个，cmd 不认这种转义
+// - 以前登记过的旧条目换成现在的：安装位置变了之后，旧条目指向的脚本已经不在；按命令全文
+//   去重的话旧条目留下来，会和新的那条重复
+// - 脚本文件不在时不登记（安装不完整）：登记了的话 ZCode 每次回合结束都会去执行一个不存在的文件
+// - 超时 10 秒：钩子只读一段输入、写一行输出，平时几十毫秒就结束；卡住时不拖着回合的收尾
+//  （ZCode 默认等 60 秒）
+// - 不改 hooks.enabled（ZCode 的钩子总开关，默认是关的）：打开它等于替用户启用所有钩子。
+//   总开关关着时这条登记不生效，设置页会提示（见 hooksSwitchOn）
+const STOP_HOOK_TIMEOUT_SEC = 10;
+// 钩子登记写到哪个文件。空串表示按主目录；测试用 startHelper 的参数换到临时文件
+let zcodeConfigFileOverride = '';
+function zcodeCliConfigFile() {
+  return zcodeConfigFileOverride || join(zcodeDataRoot(), 'cli', 'config.json');
+}
+// 按平台给路径加引号
+const shellQuote = (s, platform = process.platform) => (platform === 'win32'
+  ? '"' + s + '"'
+  : "'" + s.replace(/'/g, `'\\''`) + "'");
+// 钩子的命令：运行宿主的可执行文件 + 脚本。宿主自己就是 ZCode 的可执行文件跑成 node 时带上环境变量。
+// electron 和 platform 两个参数只有测试会传：平时按当前进程判断
+export function stopHookCommand(script, { electron = Boolean(process.versions.electron), platform = process.platform } = {}) {
+  const run = shellQuote(process.execPath, platform) + ' ' + shellQuote(script, platform);
+  if (!electron) return run;
+  return platform === 'win32'
+    ? 'set "ELECTRON_RUN_AS_NODE=1" && ' + run
+    : 'ELECTRON_RUN_AS_NODE=1 ' + run;
+}
+// 这条钩子是不是 zcode-pro 登记的。两种都算：命令里有现在这份脚本（按现在的写法加引号，或者
+// 按以前的写法用 JSON 转义过）；或者命令里有脚本名加安装目录名（zcode-pro，pip 装的是 zcode_pro，
+// 源码放在别的目录名下时靠前一种认）。只按“脚本名加目录名”认的话，仓库不在叫 zcode-pro 的
+// 目录里时每次启动都认不出上次登记的那条，会一条一条往上累加
+export function isOurStopHook(h, script = '') {
+  const c = h && typeof h.command === 'string' ? h.command : '';
+  if (script && (c.includes(script) || c.includes(JSON.stringify(script).slice(1, -1)))) return true;
+  const lower = c.toLowerCase();
+  return lower.includes('stop-hook.mjs') && (lower.includes('zcode-pro') || lower.includes('zcode_pro'));
+}
+// 把登记的条目从 hooks.events.Stop 里摘掉：返回 { next, removed }。next 是摘完之后还剩的分组，
+// 一个分组里的钩子都被摘光了，分组也去掉
+function withoutOurStopHook(stop, script) {
+  const next = [];
+  let removed = 0;
+  for (const group of Array.isArray(stop) ? stop : []) {
+    const hooks = group && typeof group === 'object' && Array.isArray(group.hooks) ? group.hooks : null;
+    const kept = hooks ? hooks.filter((h) => !isOurStopHook(h, script)) : null;
+    if (!kept || kept.length === hooks.length) { next.push(group); continue; }
+    removed += hooks.length - kept.length;
+    if (kept.length) next.push({ ...group, hooks: kept });
+  }
+  return { next, removed };
+}
+// ZCode 的钩子总开关是不是开着。没写（默认）或者写 false 都算关着：关着时配置里的钩子一条都不加载
+function hooksSwitchOn() {
+  const cfg = readZcodeConfig(zcodeCliConfigFile()) || {};
+  return Boolean(cfg.hooks) && typeof cfg.hooks === 'object' && cfg.hooks.enabled === true;
+}
+function ensureStopHook() {
+  try {
+    const file = zcodeCliConfigFile();
+    const script = fileURLToPath(new URL('../../hooks/stop-hook.mjs', import.meta.url));
+    const cfg = readZcodeConfig(file) || {};
+    if (!cfg.hooks || typeof cfg.hooks !== 'object') cfg.hooks = {};
+    const events = cfg.hooks.events && typeof cfg.hooks.events === 'object' ? cfg.hooks.events : (cfg.hooks.events = {});
+    const before = JSON.stringify(events.Stop);
+    const { next } = withoutOurStopHook(events.Stop, script);
+    if (existsSync(script)) {
+      next.push({ hooks: [{ type: 'command', command: stopHookCommand(script), timeout: STOP_HOOK_TIMEOUT_SEC }] });
+    }
+    if (JSON.stringify(next) === before) return; // 已经是现在的写法，不动用户的配置文件
+    // 没有可摘的、也没有可加的（脚本不在，配置里本来就没有这一项）：不动配置文件
+    if (!next.length && !events.Stop) return;
+    writeStopHookEvents(cfg, events, next);
+    writeJsonAtomic(file, cfg);
+  } catch { /* 注册失败不影响启动 */ }
+}
+// 把摘完之后的事件清单写回配置：Stop 下没有分组了就去掉这个键；事件清单空了也去掉，
+// hooks 只剩个空对象（用户原本没写）同样去掉，配置里不留空壳。总开关 hooks.enabled 是用户的，不动
+function writeStopHookEvents(cfg, events, next) {
+  if (next.length) events.Stop = next;
+  else delete events.Stop;
+  if (!Object.keys(events).length) delete cfg.hooks.events;
+  if (!Object.keys(cfg.hooks).length) delete cfg.hooks;
+}
+// 卸载时用（zcode-pro setup --uninstall、install.sh / install.ps1 的卸载）：把登记的那条摘掉，
+// 别的钩子和总开关不动。脚本文件删了登记还留着的话，ZCode 每次回合结束都会去执行一个不存在的文件。
+// 返回摘了几条
+export function removeStopHookRegistration() {
+  const file = zcodeCliConfigFile();
+  const cfg = readZcodeConfig(file);
+  if (!cfg || typeof cfg !== 'object' || !cfg.hooks || typeof cfg.hooks !== 'object') return 0;
+  const events = cfg.hooks.events;
+  if (!events || typeof events !== 'object' || Array.isArray(events)) return 0;
+  const script = fileURLToPath(new URL('../../hooks/stop-hook.mjs', import.meta.url));
+  const { next, removed } = withoutOurStopHook(events.Stop, script);
+  if (!removed) return 0;
+  writeStopHookEvents(cfg, events, next);
+  writeJsonAtomic(file, cfg);
+  return removed;
+}
+
+// 宿主的存活文件：服务真正开始监听之后写下自己的进程号，退出时删掉。自动继续的 Stop hook 先核对它——
+// 进程号文件不在、或者那个进程已经退出，说明 zcode-pro 没在运行（卸载之后 ZCode 的配置里
+// 可能还留着钩子的登记），钩子什么都不做。
+// 写的时机在监听成功之后：重复启动的那份大多卡在端口被占上、随后就退出，起头就写的话它会
+// 把正在运行的那份的进程号覆盖掉。删的时候只删“文件里记的还是自己的进程号”的那份：被别的
+// 进程改写过就不是自己的了，留给那个进程
+const HELPER_PID_FILE = 'zcodepro.pid';
+// 这个进程写过的进程号文件（测试里会接连启动多个数据根不同的宿主），退出时一起处理
+const helperPidFiles = new Set();
+let helperPidExit = null;
+function writeHelperPidFile(dataRoot) {
+  try {
+    const file = join(dataRoot, HELPER_PID_FILE);
+    mkdirSync(dataRoot, { recursive: true });
+    writeFileSync(file, String(process.pid) + '\n', 'utf8');
+    helperPidFiles.add(file);
+    if (!helperPidExit) {
+      helperPidExit = () => releaseHelperPidFiles();
+      process.once('exit', helperPidExit);
+    }
+  } catch { /* 写不了就不写：只是钩子不会续写空回复 */ }
+}
+// 退出时摘掉本实例写的进程号文件（进程退出时的处理调它，测试也直接调）
+export function releaseHelperPidFiles() {
+  for (const f of helperPidFiles) {
+    try {
+      // 文件里记的不是自己的进程号：别的实例改写过，不动
+      if (readFileSync(f, 'utf8').trim() !== String(process.pid)) continue;
+      unlinkSync(f);
+    } catch { /* 已经不在了 */ }
+  }
+  helperPidFiles.clear();
+}
+// 热替换交棒时由旧的一代调用（见 dispose）：新的一代会在监听成功后重新写、重新登记退出处理。
+// 旧的不再管这个文件，也不留着自己的退出处理（一代一个，攒多了每次热替换多挂一个）
+export function forgetHelperPidFiles() {
+  if (helperPidExit) {
+    try { process.removeListener('exit', helperPidExit); } catch { /* 进程已经在退出 */ }
+    helperPidExit = null;
+  }
+  helperPidFiles.clear();
+}
+
+// ZCode 自己的运行日志目录和会话库文件。两处都固定在主目录下，不跟 ZCODE_DATA_BASE_DIR 走
+//（2026-12-13 读 ZCode 安装包确认：默认值按主目录拼，docs/dev-second-instance-test.md 也记着
+// cli/config.json、cli/db/db.sqlite 挪不动）；能改位置的只有 ZCode 自己认的这两个环境变量。
+// 自动继续的看门狗靠运行日志找失败的会话、靠会话库看会话当前选的供应商和标题
+function zcodeLogDir() {
+  return (process.env.ZCODE_LOG_DIR || '').trim() || join(zcodeDataRoot(), 'cli', 'log');
+}
+function zcodeSessionDbFile() {
+  return (process.env.ZCODE_SESSION_DB_PATH || '').trim() || join(zcodeDataRoot(), 'cli', 'db', 'db.sqlite');
+}
+// 运行日志按本地日期命名（不是 UTC）
+function zcodeLogName(d) {
+  return `zcode-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}.jsonl`;
+}
+// 文件开头的一小段。用来认出“文件被整个重写了”：只在末尾追加的日志，开头这一段不会变
+function fileHead(file) {
+  let fd;
+  try {
+    fd = openSync(file, 'r');
+    const buf = Buffer.alloc(256);
+    return buf.toString('latin1', 0, readSync(fd, buf, 0, 256, 0));
+  } catch {
+    return '';
+  } finally {
+    if (fd !== undefined) { try { closeSync(fd); } catch { /* 关不上就算了 */ } }
+  }
+}
+
+// 从 start 读到文件末尾，每完整的一行交给 onLine，返回读到了哪里（字节）。
+// 分块读（每块 8MB），不把整个文件一次性读进内存。块和块之间两处可能断开，都留到下一块再拼：
+// 一行没读完（以换行为界），一个多字节的字没读完（以字节为准，不能先转成文字再拼，
+// 断在半个字上会变成乱码）。结尾那段不以换行结束的内容不算读过的：写入方可能正写到一半，
+// 它的位置不返回，下次从这里接着读
+const LOG_READ_CHUNK = 8 * 1024 * 1024;
+function readLinesFrom(file, start, onLine) {
+  const fd = openSync(file, 'r');
+  try {
+    const size = fstatSync(fd).size;
+    const buf = Buffer.allocUnsafe(Math.min(LOG_READ_CHUNK, Math.max(0, size - start)));
+    let pos = start;
+    let carry = Buffer.alloc(0);
+    while (pos < size) {
+      const want = Math.min(buf.length, size - pos);
+      if (want <= 0) break;
+      const got = readSync(fd, buf, 0, want, pos);
+      if (got <= 0) break;
+      pos += got;
+      const data = carry.length ? Buffer.concat([carry, buf.subarray(0, got)]) : buf.subarray(0, got);
+      const lastNl = data.lastIndexOf(10);
+      if (lastNl < 0) { carry = Buffer.from(data); continue; }
+      // 只解码到最后一个换行为止：它后面可能是半个字
+      const text = data.toString('utf8', 0, lastNl);
+      let from = 0;
+      for (;;) {
+        const nl = text.indexOf('\n', from);
+        if (nl < 0) break;
+        onLine(text.slice(from, nl));
+        from = nl + 1;
+      }
+      // text 不含最后的那个换行，所以循环结束后剩下的是完整的一行
+      if (from < text.length) onLine(text.slice(from));
+      carry = Buffer.from(data.subarray(lastNl + 1));
+      if (got < want) break; // 读着读着文件变小了（被截断重写）：剩下的下次从头读
+    }
+    return pos - carry.length;
+  } finally {
+    closeSync(fd);
+  }
+}
+
+export function startHelper({ port, token, dataRoot, state, agentsFile = defaultAgentsFile(), listenTries = 40, rolloutDir = '', visionFile = '', translateFile = '', zcodeConfigFile = '' }) {
+  zcodeConfigFileOverride = zcodeConfigFile || '';
+  // 自动继续的配置、状态、记录都放在这个数据根下（见文件开头 defaultAutoContinue*File）
+  acDataRoot = dataRoot || '';
+  ensureStopHook();
   if (rolloutDir) rolloutDirOverride = rolloutDir;
   if (!visionFile) visionFile = defaultVisionFile(); // 测试可覆盖，别把启动补写落到真实 ~/.zcode
   if (!translateFile) translateFile = defaultTranslateFile(); // 划词翻译配置，同上可覆盖
@@ -2700,6 +2986,10 @@ export function startHelper({ port, token, dataRoot, state, agentsFile = default
   activeProxyScopes = { ...bootConfig.proxyScopes };
   activeHeadroomProxy = String(bootConfig.headroomProxy || '').trim();
   activePromptInjection = mergePromptInjection(bootConfig.promptInjection);
+
+  // 卡死看门狗的扫描状态（findStuckTasks 用）：每个日志文件读到哪、到目前为止攒下的结论。
+  // 放在 startHelper 的作用域里——findStuckTasks 定义在请求处理中，每次请求都会重新创建
+  let stuckScan = null;
 
   const server = createServer(async (req, res) => {
     const url = new URL(req.url, `http://127.0.0.1:${port}`);
@@ -4058,134 +4348,174 @@ export function startHelper({ port, token, dataRoot, state, agentsFile = default
         json(res, 200, { ok: true, config: cfg });
         return;
       }
-      // 悬空任务扫描：识别三类卡死——
-      // 终端：background_task.tracking.started 后一直等不到 terminal（只认 exec_*；
-      //   agent_* 从不发 terminal，按 spawned/completed 单独配对）。
-      // 子代理：subagent.spawned 后等不到 subagent.completed；失败的子代理只落
-      //   turn.failed，所以子会话的 turn.completed/turn.failed 也算这个子代理终结。
-      // 主轮：turn.started 后等不到 turn.completed/turn.failed；同一会话已经有
-      //   终端/子代理条目时不再报主轮（一个原因只出一张卡）。等用户回答或等审批
-      //   的回合没在跑，不算卡死。用户点停（v4.stop）会清掉该会话未完结的主轮。
-      // 每条带 ageSec（从开始算）与 silenceSec（对应会话最后一条日志距今），阈值
-      // 由前端按配置判断。按本地日期命名的当天与前一天两份日志都扫（跨天起步的
-      // 任务在昨天那份里）。
+      // 卡死看门狗的扫描：读 ZCode 的运行日志（当天和前一天两份，按本地日期命名），识别三类卡死。
+      // 跨天起步的任务在昨天那份里。每条带 ageSec（从开始算）与 silenceSec（对应会话最后一条
+      // 日志距今），阈值由前端按配置判断。
+      //   终端：background_task.tracking.started 后一直等不到 terminal（只认 exec_*；
+      //     agent_* 从不发 terminal，按 spawned/completed 单独配对）。
+      //   子代理：subagent.spawned 后等不到 subagent.completed；失败的子代理只落 turn.failed，
+      //     所以子会话的 turn.completed/turn.failed 也算这个子代理终结。
+      //   主轮：turn.started 后等不到 turn.completed/turn.failed；同一会话已经有
+      //     终端/子代理条目时不再报主轮（一个原因只出一张卡）。等用户回答或等审批
+      //     的回合没在跑，不算卡死。用户点停（v4.stop）会清掉该会话未完结的主轮。
+      // 另外得出失败之后没有再跑过的会话（failed），交给注入层按继续节奏处理。
+      //
+      // 日志目录是 ZCode 自己的（zcodeLogDir），不是 zcode-pro 的数据根。
+      // 日志只在末尾追加，所以记住每个文件读到哪，之后只读新追加的部分（以前每问一次都把两份
+      // 整个重读：实测一天 121MB 时一次 0.93 秒、多占 298MB 内存）。攒下的结论放在 stuckScan 里，
+      // 跨天之后要读的文件换了一份，从头读；文件被重写（变小了、换了一个文件、开头的内容变了）
+      // 也从头读
       function findStuckTasks() {
-        // 跟数据根走（认 ZCODE_DATA_BASE_DIR）：数据根迁走时日志在那边，
-        // 用 homedir() 会去扫真实 ~/.zcode，既扫错地方又让测试无法隔离
-        const dir = join(resolveDataRootDir(), 'cli', 'log');
-        const openTasks = new Map(); // exec taskId -> { taskId, sessionId, startedAt }
-        const openTurns = new Map(); // `${sessionId}|${turnId}` -> { turnId, sessionId, startedAt }
-        const openSubs = new Map(); // agentId -> { agentId, sessionId, startedAt }
-        const lastEvent = new Map(); // sessionId -> { ts, name, toolName }
-        const turnFailed = new Map(); // sessionId -> 最近一次 turn.failed（附失败消息）
-        const lastTurnOutcome = new Map(); // sessionId -> 最近一次回合结束的形态（completed / failed）
-        const lastTurnStart = new Map(); // sessionId -> 最近一次 turn.started 的时间
-        const lastFailMsg = new Map(); // sessionId -> 最近一次请求失败的 { message, statusCode }
-        const lastStopMark = new Map(); // sessionId -> 最近一次 v4.stop.* 事件时间（用户点停的痕迹）
         const now = Date.now();
+        const dayKey = zcodeLogName(new Date(now));
+        if (!stuckScan || stuckScan.dayKey !== dayKey) stuckScan = { dayKey, files: {}, state: null };
+        const dir = zcodeLogDir();
+        const plan = [];
+        let reread = !stuckScan.state;
+        for (const offset of [864e5, 0]) {
+          const name = zcodeLogName(new Date(now - offset));
+          const file = join(dir, name);
+          let info;
+          try { info = statSync(file); } catch { plan.push({ name, file, missing: true }); continue; }
+          const head = fileHead(file);
+          const prev = stuckScan.files[name];
+          const appendOnly = Boolean(prev) && prev.ino === info.ino && prev.dev === info.dev
+            && prev.head === head && info.size >= prev.offset;
+          if (!appendOnly) reread = true;
+          plan.push({ name, file, size: info.size, from: appendOnly ? prev.offset : 0, ino: info.ino, dev: info.dev, head });
+        }
+        if (reread) {
+          stuckScan.state = {
+            openTasks: new Map(), // exec taskId -> { taskId, sessionId, startedAt }
+            openTurns: new Map(), // `${sessionId}|${turnId}` -> { turnId, sessionId, startedAt }
+            openSubs: new Map(), // agentId -> { agentId, sessionId, startedAt }
+            lastEvent: new Map(), // sessionId -> { ts, name, toolName }
+            turnFailed: new Map(), // sessionId -> 最近一次 turn.failed（附失败消息）
+            lastTurnOutcome: new Map(), // sessionId -> 最近一次回合结束的形态（completed / failed）
+            // sessionId -> 最近一次 turn.completed 的时间。和上面那张分开记：这张不因为之后又失败
+            // 而丢掉“它正常跑完过回合”这件事（核对回合停止钩子用，见 stopHookStale）。子代理会话不记
+            turnCompleted: new Map(),
+            lastTurnStart: new Map(), // sessionId -> 最近一次 turn.started 的时间
+            lastFailMsg: new Map(), // sessionId -> 最近一次请求失败的 { message, statusCode, reason, retryable }
+            lastStopMark: new Map(), // sessionId -> 最近一次 v4.stop.* 事件时间（用户点停的痕迹）
+          };
+          for (const p of plan) if (!p.missing) p.from = 0;
+        }
+        const { openTasks, openTurns, openSubs, lastEvent, turnFailed, lastTurnOutcome, turnCompleted, lastTurnStart, lastFailMsg, lastStopMark } = stuckScan.state;
         const closeTurns = (sessionId, turnId) => {
           if (turnId) openTurns.delete(`${sessionId}|${turnId}`);
           else for (const [k, v] of openTurns) if (v.sessionId === sessionId) openTurns.delete(k);
         };
-        for (const offset of [864e5, 0]) {
-          // 日志按本地日期命名（不是 UTC）：用本地日期拼文件名
-          const d = new Date(now - offset);
-          const name = `zcode-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}.jsonl`;
-          const file = join(dir, name);
-          if (!existsSync(file)) continue;
-          for (const line of readFileSync(file, 'utf8').split('\n')) {
-            if (!line) continue;
-            const ts = line.match(/"timestamp":"([^"]+)"/)?.[1];
-            const sid = line.match(/"sessionId":"([^"]+)"/)?.[1];
-            const evName = line.match(/"event":"([^"]+)"/)?.[1];
-            const toolName = line.match(/"toolName":"([^"]+)"/)?.[1];
-            if (ts && sid) {
-              const cur = lastEvent.get(sid);
-              if (!cur || ts > cur.ts) lastEvent.set(sid, { ts, name: evName, toolName });
+        const consume = (line) => {
+          if (!line) return;
+          const ts = line.match(/"timestamp":"([^"]+)"/)?.[1];
+          const sid = line.match(/"sessionId":"([^"]+)"/)?.[1];
+          const evName = line.match(/"event":"([^"]+)"/)?.[1];
+          const toolName = line.match(/"toolName":"([^"]+)"/)?.[1];
+          if (ts && sid) {
+            const cur = lastEvent.get(sid);
+            if (!cur || ts > cur.ts) lastEvent.set(sid, { ts, name: evName, toolName });
+          }
+          let e = null;
+          const parse = () => {
+            if (e === null) {
+              try { e = JSON.parse(line); } catch { e = {}; }
             }
-            let e = null;
-            const parse = () => {
-              if (e === null) {
-                try { e = JSON.parse(line); } catch { e = {}; }
-              }
-              return e;
-            };
-            if (line.includes('background_task.tracking.')) {
-              const taskId = parse()?.context?.taskId;
-              if (taskId && taskId.startsWith('exec_')) {
-                if (evName === 'background_task.tracking.started') {
-                  openTasks.set(taskId, { taskId, sessionId: sid, startedAt: ts });
-                } else if (evName === 'background_task.tracking.terminal') {
-                  openTasks.delete(taskId);
-                }
-              }
-            }
-            if (line.includes('"event":"subagent.spawned"') || line.includes('"event":"subagent.completed"')) {
-              const agentId = parse()?.context?.agentId;
-              if (agentId) {
-                if (evName === 'subagent.spawned') openSubs.set(agentId, { agentId, sessionId: sid, startedAt: ts });
-                else if (evName === 'subagent.completed') openSubs.delete(agentId);
-              }
-            }
-            if (line.includes('"event":"turn.started"') || line.includes('"event":"turn.completed"') || line.includes('"event":"turn.failed"') || line.includes('"event":"model.request.failed"')) {
-              const p = parse();
-              const turnId = p?.turnId || p?.context?.turnId;
-              if (evName === 'turn.started' && sid && (!lastTurnStart.has(sid) || ts > lastTurnStart.get(sid))) {
-                lastTurnStart.set(sid, ts);
-              }
-              // 回合一开头就清掉上一次请求失败的消息和状态码：turn.failed 只认本次回合内的
-              // 请求失败。不清的话，同会话早先的 401/402/403 会跟着后来的 turn.failed 一起
-              // 带出去，被注入层判成重试也不会好的错误
-              if (evName === 'turn.started' && sid) lastFailMsg.delete(sid);
-              if (evName === 'turn.started' && sid && turnId) {
-                openTurns.set(`${sid}|${turnId}`, { turnId, sessionId: sid, startedAt: ts });
-              } else if (evName === 'turn.completed' || evName === 'turn.failed') {
-                if (sid) closeTurns(sid, turnId);
-                // 子代理会话的回合结束（成功或失败）也代表这个子代理结束了
-                if (sid) {
-                  const agentId = sid.startsWith('sess_subagent_') ? sid.slice('sess_subagent_'.length) : p?.context?.agentId;
-                  if (agentId) openSubs.delete(agentId);
-                }
-                if (evName === 'turn.failed' && sid) {
-                  // 失败前 10 秒内点过停止 = 用户主动终止，不列入待救
-                  const stopped = lastStopMark.has(sid)
-                    && Date.parse(ts) - lastStopMark.get(sid) <= 10_000;
-                  // 带上失败原因对应的 HTTP 状态码：供应商换一种说法（“out of credit”
-                  // 之类）时，关键词表认不出，状态码 401/402/403 认得出来
-                  const lastFail = lastFailMsg.get(sid) || {};
-                  turnFailed.set(sid, {
-                    sessionId: sid,
-                    failedAt: ts,
-                    message: lastFail.message || '',
-                    statusCode: lastFail.statusCode || 0,
-                    stopped,
-                  });
-                  lastTurnOutcome.set(sid, { outcome: 'failed', ts });
-                } else if (evName === 'turn.completed' && sid) {
-                  // 会话正常跑完一个回合：连续失败次数在调用方据此归零；
-                  // 同时把这条失败从「待救」里删掉——不删的话，一个会话只要历史上失败过
-                  // 一次，之后跑到天亮都会被当成「还没续上」，既弹假卡片又往已恢复的会话里
-                  // 多插一次继续（实测：07:46 失败后 3 毫秒就重开了新回合，11 小时后的扫描
-                  // 仍然把它当待救，发出了一次多余的「继续」）
-                  turnFailed.delete(sid);
-                  lastTurnOutcome.set(sid, { outcome: 'completed', ts });
-                }
-              } else if (evName === 'model.request.failed' && sid && p?.context?.statusMessage) {
-                const code = Number(p.context.statusCode);
-                lastFailMsg.set(sid, {
-                  message: String(p.context.statusMessage),
-                  statusCode: Number.isFinite(code) ? code : 0,
-                });
-              }
-            }
-            if (line.includes('"event":"v4.stop')) {
-              const p = parse();
-              if (p?.sessionId) {
-                if (ts) lastStopMark.set(p.sessionId, Date.parse(ts));
-                closeTurns(p.sessionId); // 用户主动停止的回合不再算卡死
+            return e;
+          };
+          if (line.includes('background_task.tracking.')) {
+            const taskId = parse()?.context?.taskId;
+            if (taskId && taskId.startsWith('exec_')) {
+              if (evName === 'background_task.tracking.started') {
+                openTasks.set(taskId, { taskId, sessionId: sid, startedAt: ts });
+              } else if (evName === 'background_task.tracking.terminal') {
+                openTasks.delete(taskId);
               }
             }
           }
+          if (line.includes('"event":"subagent.spawned"') || line.includes('"event":"subagent.completed"')) {
+            const agentId = parse()?.context?.agentId;
+            if (agentId) {
+              if (evName === 'subagent.spawned') openSubs.set(agentId, { agentId, sessionId: sid, startedAt: ts });
+              else if (evName === 'subagent.completed') openSubs.delete(agentId);
+            }
+          }
+          if (line.includes('"event":"turn.started"') || line.includes('"event":"turn.completed"') || line.includes('"event":"turn.failed"') || line.includes('"event":"model.request.failed"')) {
+            const p = parse();
+            const turnId = p?.turnId || p?.context?.turnId;
+            if (evName === 'turn.started' && sid && (!lastTurnStart.has(sid) || ts > lastTurnStart.get(sid))) {
+              lastTurnStart.set(sid, ts);
+            }
+            // 回合一开头就清掉上一次请求失败的消息和状态码：turn.failed 只认本次回合内的
+            // 请求失败。不清的话，同会话早先的 401/402/403 会跟着后来的 turn.failed 一起
+            // 带出去，被注入层判成重试也不会好的错误
+            if (evName === 'turn.started' && sid) lastFailMsg.delete(sid);
+            if (evName === 'turn.started' && sid && turnId) {
+              openTurns.set(`${sid}|${turnId}`, { turnId, sessionId: sid, startedAt: ts });
+            } else if (evName === 'turn.completed' || evName === 'turn.failed') {
+              if (sid) closeTurns(sid, turnId);
+              // 子代理会话的回合结束（成功或失败）也代表这个子代理结束了
+              if (sid) {
+                const agentId = sid.startsWith('sess_subagent_') ? sid.slice('sess_subagent_'.length) : p?.context?.agentId;
+                if (agentId) openSubs.delete(agentId);
+              }
+              if (evName === 'turn.failed' && sid) {
+                // 失败前 10 秒内点过停止、而且那次停止之后没有再起过回合 = 用户主动终止，不列入待救。
+                // 后半句不能省：点停之后马上又发了“继续”的话，新回合很快失败时离那次点停还不到
+                // 10 秒，不能算成用户停的（卡片上的“继续”就是这么做的：点停悬着的回合，再发继续）
+                const stopAt = lastStopMark.get(sid);
+                const stopped = stopAt !== undefined
+                  && !(lastTurnStart.has(sid) && Date.parse(lastTurnStart.get(sid)) > stopAt)
+                  && Date.parse(ts) - stopAt <= 10_000;
+                // 带上失败原因对应的 HTTP 状态码：供应商换一种说法（“out of credit”
+                // 之类）时，关键词表认不出，状态码 401/402/403 认得出来
+                const lastFail = lastFailMsg.get(sid) || {};
+                turnFailed.set(sid, {
+                  sessionId: sid,
+                  failedAt: ts,
+                  message: lastFail.message || '',
+                  statusCode: lastFail.statusCode || 0,
+                  // ZCode 自己对这次失败的判定（事件里的 reason、retryable）：注入层据此认出
+                  // “ZCode 说不可重试、而且原因是重试也不会好的那几种”的失败
+                  reason: lastFail.reason || '',
+                  retryable: lastFail.retryable === true,
+                  stopped,
+                });
+                lastTurnOutcome.set(sid, { outcome: 'failed', ts });
+              } else if (evName === 'turn.completed' && sid) {
+                // 会话正常跑完一个回合：连续失败次数在调用方据此归零；
+                // 同时把这条失败从「待救」里删掉——不删的话，一个会话只要历史上失败过
+                // 一次，之后跑到天亮都会被当成「还没续上」，既弹假卡片又往已恢复的会话里
+                // 多插一次继续（实测：07:46 失败后 3 毫秒就重开了新回合，11 小时后的扫描
+                // 仍然把它当待救，发出了一次多余的「继续」）
+                turnFailed.delete(sid);
+                lastTurnOutcome.set(sid, { outcome: 'completed', ts });
+                if (!sid.startsWith('sess_subagent_')) turnCompleted.set(sid, ts);
+              }
+            } else if (evName === 'model.request.failed' && sid && p?.context && typeof p.context === 'object') {
+              const code = Number(p.context.statusCode);
+              lastFailMsg.set(sid, {
+                message: String(p.context.statusMessage || ''),
+                statusCode: Number.isFinite(code) ? code : 0,
+                reason: typeof p.context.reason === 'string' ? p.context.reason : '',
+                retryable: p.context.retryable === true,
+              });
+            }
+          }
+          if (line.includes('"event":"v4.stop')) {
+            const p = parse();
+            if (p?.sessionId) {
+              if (ts) lastStopMark.set(p.sessionId, Date.parse(ts));
+              closeTurns(p.sessionId); // 用户主动停止的回合不再算卡死
+            }
+          }
+        };
+        for (const p of plan) {
+          if (p.missing) { delete stuckScan.files[p.name]; continue; }
+          try {
+            const end = readLinesFrom(p.file, p.from, consume);
+            stuckScan.files[p.name] = { offset: end, ino: p.ino, dev: p.dev, head: p.head };
+          } catch { delete stuckScan.files[p.name]; }
         }
         const out = [];
         const lastTs = (sessionId, fallback) => Date.parse(lastEvent.get(sessionId)?.ts || fallback);
@@ -4214,13 +4544,15 @@ export function startHelper({ port, token, dataRoot, state, agentsFile = default
         // 这里只做两件事：算「失败距今多久」与「最后一条事件距今多久」，安静够不够久
         // 由调用方按继续节奏（快/标准/保守/自定义）判——之前用「失败后 60 秒内不许有
         // 事件」一刀切，遇到失败后晚到一条清理事件（实测 MCP 连接释放晚 5 分钟）就把
-        // 这次失败永久丢掉，等待参数调多小都没用。用户点停的（stopped）不救。
+        // 这次失败永久丢掉，等待参数调多小都没用。用户点停的（stopped）不救：这样的条目
+        // 照样列出来，但带上 stopped 标志，由注入层按这个标志跳过。不在这一步过滤，是因为
+        // 注入层还得靠它区分“用户自己点停的”和“用户新发消息把上一回合顶掉的”——两种的
+        // 失败文案都是 Model request was cancelled.，只看文案分不出来
         // 不按“失败距今多久”筛（2026-12-06 去掉了原来的 12 小时限制）：下午失败的会话
         // 隔夜重启后仍要被接手。能找到多早的失败由上面读的日志决定：当天和前一天两份。
         // 失败时间比现在还晚的（时钟回拨才会出现）不算
         const failed = [];
         for (const f of turnFailed.values()) {
-          if (f.stopped) continue;
           const ageSec = Math.round((now - Date.parse(f.failedAt)) / 1000);
           const lastTs = Date.parse(lastEvent.get(f.sessionId)?.ts || f.failedAt);
           const quietSec = Math.max(0, Math.round((now - lastTs) / 1000));
@@ -4240,90 +4572,143 @@ export function startHelper({ port, token, dataRoot, state, agentsFile = default
             .map(([sessionId, startedAt]) => ({ sessionId, startedAt })),
         };
       }
-      // 会话当前的权限模式存在会话库的 runtime/execution_state 条目里（切模式时原地
-      // 更新，一个会话一条）。无头 -p 不显式传 --mode 时默认 yolo（CLI 的
-      // DEFAULT_HEADLESS_PROMPT_MODE），会把 build/plan 会话的权限提上去；读出来
-      // 原样传给 --mode 才不改变用户设定的权限。读不到（旧会话、旧运行时没有
-      // node:sqlite）返回 null，调用方退回原来的默认行为。
-      async function readSessionMode(sessionId) {
+      // 回合停止钩子有没有跟着最近的回合结束一起运行。
+      // ZCode 只在会话进程启动时读一次钩子登记：登记变了（升级 zcode-pro、刚装上）之后，已经在
+      // 运行的会话还按旧登记执行；旧登记起不来时每次回合结束都什么都不发生，也没人报错
+      //（2026-12-14 实测：一个会话的进程比登记修正早启动 9 分钟，之后它每次回合结束钩子都没跑，
+      // 空回复续写整段失效，ZCode 的日志里也没有失败记录）。
+      // 核对办法：钩子每跑一次，会在诊断日志里记一行带会话号的记录（readStopHookSeen）。有会话
+      // 正常跑完了回合、却没有它那一行，就是没跟着跑。拿三天半的真实日志核过：钩子正常时，
+      // 非子代理会话的每一次回合结束前后都有它的一次运行（198 次，一次不漏）。
+      // 返回 true = 有这种会话，设置页据此提示“重启 ZCode 后生效”。acFile 是自动继续的配置文件
+      function stopHookStale(acFile) {
+        findStuckTasks(); // 把运行日志读到最新（增量读：之前扫描过就只读新追加的部分）
+        const done = stuckScan.state.turnCompleted;
+        if (!done || !done.size) return false;
+        const { seen, times } = readStopHookSeen(join(acRoot(), 'stop-hook.log'));
+        const now = Date.now();
+        // 只看宿主这个进程启动之后、最近 24 小时内的回合结束。自动继续的配置在那之后保存过的话，
+        // 从保存那次看起：关着自动继续的时候钩子不写日志，那段时间的回合结束不算它没跑
+        let since = now - Math.trunc(process.uptime() * 1000);
+        try { since = Math.max(since, Math.trunc(statSync(acFile).mtimeMs)); } catch { /* 配置文件还没有：只按进程启动时间 */ }
+        for (const [sid, at] of done) {
+          const t = Date.parse(at);
+          // 头 2 秒不看：宿主刚启动时 ZCode 可能正好在收尾一个回合
+          if (!(t > since + 2000) || now - t > 86400_000) continue;
+          // 这个会话：钩子在它这次回合结束时（前 2 秒之内）跑过，或者之后跑过
+          const mine = seen.get(sid);
+          if (mine !== undefined && mine >= t - 2000) continue;
+          // 诊断日志里还是老格式（不带会话号）的那次：退一步按时间对，前后 5 秒 / 2 秒内有任意一次运行
+          if (times.some((x) => x >= t - 5000 && x <= t + 2000)) continue;
+          return true;
+        }
+        return false;
+      }
+      // 一次请求里要读好几个会话时复用数据库连接。以前每个会话、每个库各开关一次：失败会话和
+      // 悬空任务一多，一次 /ac-stuck 要开关几十次。同一个库文件只开一个只读连接，用完由调用方关
+      function sqliteOpener() {
+        const dbs = new Map(); // 库文件路径 -> 连接
+        return {
+          async open(dbFile) {
+            if (!existsSync(dbFile)) return null;
+            let db = dbs.get(dbFile);
+            if (!db) {
+              const { DatabaseSync } = await import('node:sqlite');
+              db = new DatabaseSync(dbFile, { readOnly: true, timeout: 2000 });
+              dbs.set(dbFile, db);
+            }
+            return db;
+          },
+          close() {
+            for (const db of dbs.values()) {
+              try { db.close(); } catch { /* 已经关了 */ }
+            }
+            dbs.clear();
+          },
+        };
+      }
+      async function openSqlite(dbFile) {
+        if (!existsSync(dbFile)) return null;
+        const { DatabaseSync } = await import('node:sqlite');
+        return new DatabaseSync(dbFile, { readOnly: true, timeout: 2000 });
+      }
+      // 按会话号在库里查一行。opener 传了就复用它的连接（调用方负责关）；没传就自己开一个、查完关掉。
+      // 库不在、查不到、读不了（旧会话、旧运行时没有 node:sqlite）都返回 fallback：拿不准就当没有
+      // 这个信息，调用方按原来的办法处理
+      async function readSessionRow(dbFile, opener, sql, sessionId, pick, fallback) {
+        let own = null;
         try {
-          const dbFile = join(resolveDataRootDir(), 'cli', 'db', 'db.sqlite');
-          if (!existsSync(dbFile)) return null;
-          const { DatabaseSync } = await import('node:sqlite');
-          const db = new DatabaseSync(dbFile, { readOnly: true, timeout: 2000 });
-          try {
-            const row = db
-              .prepare(
-                "select json_extract(data, '$.mode') as mode from session_entry where session_id = ? and type = 'runtime/execution_state' order by time_created desc limit 1",
-              )
-              .get(sessionId);
-            return typeof row?.mode === 'string' ? row.mode : null;
-          } finally {
-            db.close();
-          }
+          const db = opener ? await opener.open(dbFile) : (own = await openSqlite(dbFile));
+          if (!db) return fallback;
+          return pick(db.prepare(sql).get(sessionId));
         } catch {
-          return null;
+          return fallback;
+        } finally {
+          try { own?.close(); } catch { /* 已经关了 */ }
         }
       }
-      // 会话当前选的模型。无头继续要读它：会话如果选的是 Start Plan
-      //（providerId 形如 account:bigmodel-start-plan），无头进程解析不到这个 provider
-      //——它的账号清单只认个人套餐（individual-coding-plan），Start Plan 只存在于桌面的
-      // 登录态里；CLI 报 provider-not-found 后静默退出，连 turn.started 都发不出来
-      //（2026-12-05 实测：进程启动、恢复会话、关掉 24 个 MCP、退出，全程无回合事件）。
-      // 所以这种会话不启动无头继续，直接把原因和办法告诉调用方。
-      async function readSessionModelSelection(sessionId) {
-        try {
-          const dbFile = join(resolveDataRootDir(), 'cli', 'db', 'db.sqlite');
-          if (!existsSync(dbFile)) return null;
-          const { DatabaseSync } = await import('node:sqlite');
-          const db = new DatabaseSync(dbFile, { readOnly: true, timeout: 2000 });
-          try {
-            const row = db
-              .prepare(
-                "select id, data from session_entry where session_id = ? and type = 'runtime/model_selection' order by time_created desc limit 1",
-              )
-              .get(sessionId);
+      // 会话当前选的模型。用来判“不限次数”的会话（Start Plan 这类 providerId 形如
+      // account:bigmodel-start-plan），见下面 readUnlimitedSessions
+      async function readSessionModelSelection(sessionId, opener = null) {
+        return readSessionRow(zcodeSessionDbFile(), opener,
+          "select id, data from session_entry where session_id = ? and type = 'runtime/model_selection' order by time_created desc limit 1",
+          sessionId,
+          (row) => {
             if (!row || !row.data) return null;
             const parsed = JSON.parse(row.data);
             const sel = parsed && parsed.modelSelection;
             if (!sel || typeof sel.providerId !== 'string') return null;
             return { entryId: row.id, data: parsed, providerId: sel.providerId, modelId: sel.modelId || '' };
-          } finally {
-            db.close();
-          }
-        } catch {
-          return null;
-        }
+          }, null);
       }
-      // 按会话当前选的供应商把会话分两类，一次读库两份清单都算出来：
-      // - unlimited：不受次数上限约束。Start Plan 这类套餐按量计费、繁忙时只是瞬时
-      //   429（实测 GLM-5.4/5.3/5.3-Flash 都可能返回 1005 余额不足或 rate_limited），
-      //   次数上限会让它停在半路；免费额度的 BigModel 同样会反复“模型繁忙”。
-      // - inPage：只能在会话窗口里继续。无头进程的供应商清单里没有 Start Plan
-      //  （原因见 readSessionModelSelection 上面的说明），另起进程一个回合都不跑，
-      //   只能由注入层在当前打开的会话里替用户发“继续”
-      async function readProviderSessions(sessionIds) {
-        const out = { unlimited: [], inPage: [] };
+      // 会话标题：会话库 session 表的 title。界面外的会话在侧栏虚拟列表里没渲染出来，
+      // 注入层拿不到 DOM 里的名字，只剩 sess_xxx 一串；卡片上显示这个更好认
+      async function readSessionTitle(sessionId, opener = null) {
+        const title = await readSessionRow(zcodeSessionDbFile(), opener, 'select title from session where id = ? limit 1', sessionId,
+          (row) => (row && typeof row.title === 'string' ? row.title.trim() : ''), '');
+        return title.slice(0, 120);
+      }
+      // 这个会话在侧栏里有没有行可点。侧栏读的是任务索引库（v2/tasks-index.sqlite），
+      // 只列未归档的（archived=0）；归档的会话没有行可点，注入层点不到就切不过去，
+      // 只能弹卡片。归档是界面侧自己写的标记，会话库 db.sqlite 里的 time_archived 不同步
+      //（实测 10 个归档会话全是 null），所以查索引库。
+      // 顺便读出它属于哪个项目（project_id，和侧栏分区上的 data-project-id 是同一个值；
+      // 不属于任何项目的会话这里是空的，它们列在“任务”分区里）。注入层切过去之前只展开
+      // 这一个分区，靠的就是它。
+      // 查不到（旧版本没有这个库、库被锁）返回 null：拿不准就当没有这个信息，
+      // 注入层照原样试一次，别因为读不到就误判成切不过去
+      async function readTaskArchived(sessionId, opener = null) {
+        return readSessionRow(join(acRoot(), 'v2', 'tasks-index.sqlite'), opener,
+          'select archived, deleted, project_id from tasks where task_id = ? limit 1', sessionId,
+          (row) => (row ? {
+            archived: Number(row.archived) === 1,
+            deleted: Number(row.deleted) === 1,
+            projectId: row.project_id ? String(row.project_id) : '',
+          } : null), null);
+      }
+      // 按会话当前选的供应商挑出「不限次数」的会话：Start Plan（账号型 / builtin 型）与 BigModel
+      // 免费档（builtin:bigmodel，apiKey 为空但走登录态）。它们在“模型繁忙”这类瞬时错误上会反复
+      // 失败（实测 GLM-5.4/5.3/5.3-Flash 都可能返回 1005 余额不足或 rate_limited），次数上限会让
+      // 任务停在半路
+      async function readUnlimitedSessions(sessionIds) {
+        const out = [];
         if (!Array.isArray(sessionIds) || !sessionIds.length) return out;
-        for (const sid of sessionIds) {
-          const sel = await readSessionModelSelection(sid);
-          if (!sel) continue;
-          if (isUnlimitedProvider(sel.providerId)) out.unlimited.push(sid);
-          if (isInPageOnlyProvider(sel.providerId)) out.inPage.push(sid);
+        const opener = sqliteOpener();
+        try {
+          for (const sid of sessionIds) {
+            const sel = await readSessionModelSelection(sid, opener);
+            if (sel && isUnlimitedProvider(sel.providerId)) out.push(sid);
+          }
+        } finally {
+          opener.close();
         }
         return out;
       }
-      // 供应商是否属于「不限次数」：Start Plan（账号型 / builtin 型）
-      // 与 BigModel 免费档（builtin:bigmodel，apiKey 为空但走登录态）
       function isUnlimitedProvider(providerId) {
         const id = String(providerId || '');
         if (/start-plan/.test(id)) return true;
         if (id === 'builtin:bigmodel' || id === 'account:bigmodel') return true;
         return false;
-      }
-      // 供应商是否只能在会话窗口里继续：Start Plan（账号型 / builtin 型）
-      function isInPageOnlyProvider(providerId) {
-        return /^(account|builtin):.*start-plan/.test(String(providerId || ''));
       }
       // —— 自动继续：设置弹窗“自动继续”标签页读写 ~/.zcode/auto-continue.json
       //    （回合失败/截断自动继续的开关与文案）——
@@ -4340,10 +4725,17 @@ export function startHelper({ port, token, dataRoot, state, agentsFile = default
         if (changed) {
           try {
             if (existsSync(file)) copyFileSync(file, file + '.bak');
-            writeFileSync(file, JSON.stringify(cfg, null, 2) + '\n', 'utf-8');
+            // 先写临时文件再改名：写到一半断了也不会留下半份配置
+            writeFileSync(file + '.tmp', JSON.stringify(cfg, null, 2) + '\n', 'utf-8');
+            renameSync(file + '.tmp', file);
           } catch { /* 迁移写盘失败不影响本次读取；下次 GET 再试 */ }
         }
-        json(res, 200, { ok: true, config: cfg, file, rhythms: AUTO_CONTINUE_RHYTHMS });
+        // hooksEnabled：ZCode 的钩子总开关开着没有（关着时登记了也不生效）。
+        // hookStale：总开关开着、自动继续也开着，但最近有会话跑完回合时回合停止钩子没有跟着运行
+        //（登记改了要等会话进程重启才生效，见 stopHookStale）。两种开关有一个关着就不核对
+        const hooksOn = hooksSwitchOn();
+        const hookStale = cfg.enabled !== false && hooksOn ? stopHookStale(file) : false;
+        json(res, 200, { ok: true, config: cfg, file, hooksEnabled: hooksOn, hookStale });
         return;
       }
       if (req.method === 'POST' && url.pathname === '/auto-continue') {
@@ -4353,40 +4745,53 @@ export function startHelper({ port, token, dataRoot, state, agentsFile = default
           json(res, 400, { ok: false, code: 'ac-invalid', error: '缺少 config 对象' });
           return;
         }
+        let saved = null;
         try {
           const file = defaultAutoContinueFile();
           // 只保留白名单内的已知键：旧键（maxRetries 等）不跟着回写，写一次就清干净。
-          // 合并规则：先各自收窄、再合并——请求体里的非法值（如 rhythm: 'bogus'）收窄后
-          // 整个丢掉，于是回落到磁盘上的旧值，而不是「请求体覆盖旧值 → 收窄丢弃 →
-          // 该键变成没有」，把用户原来的设置悄悄清掉。
-          // custom 是嵌套对象，单独逐字段合并，否则只改倍数的请求会把起步等待一起冲掉
-          const disk = sanitizeAutoContinueConfig(readJsonFile(file) || {});
+          // 合并规则：先各自收窄、再合并——请求体里“没配置”的数字键（给了 null、空串、布尔值，
+          // 如 maxConsecutive: null）收窄后整个丢掉，于是回落到磁盘上的旧值，不会把用户原来的
+          // 设置覆盖掉。非数字的字符串（maxConsecutive: 'abc'）不算没配置：按默认值收窄后照样覆盖
+          // custom 是嵌套对象，单独逐字段合并，否则只改倍数的请求会把起步等待一起冲掉。
+          // 磁盘上还是老结构（1.14.0 的节奏档、更早的 maxRetries 等）、而这次请求只带了一部分键时，
+          // 先按 GET 同一个规则迁移：不迁的话旧键在合并时直接丢掉，用户当时选的等待时间就变成了
+          // 新的默认值。迁移前的原件同样留 .bak
+          const { cfg: migratedDisk, changed: diskMigrated } = migrateAutoContinueConfig(readJsonFile(file) || {});
+          if (diskMigrated) {
+            try { if (existsSync(file)) copyFileSync(file, file + '.bak'); } catch { /* 留不下备份不影响这次保存 */ }
+          }
+          const disk = sanitizeAutoContinueConfig(migratedDisk);
           const patch = sanitizeAutoContinueConfig(cfg);
           const merged = { ...disk, ...patch };
           if (disk.custom || patch.custom) {
             merged.custom = {
-              startSec: patch.custom?.startSec ?? disk.custom?.startSec ?? 120,
-              factor: patch.custom?.factor ?? disk.custom?.factor ?? 1.3,
+              startSec: patch.custom?.startSec ?? disk.custom?.startSec ?? DEFAULT_START_SEC,
+              factor: patch.custom?.factor ?? disk.custom?.factor ?? DEFAULT_FACTOR,
             };
           }
           const tmp = file + '.tmp';
           writeFileSync(tmp, JSON.stringify(merged, null, 2) + '\n', 'utf-8');
           renameSync(tmp, file);
+          saved = merged;
         } catch (err2) {
           json(res, 500, { ok: false, code: 'ac-write', error: '写入 auto-continue.json 失败: ' + (err2?.message || err2) });
           return;
         }
-        json(res, 200, { ok: true, config: cfg });
+        // 返回实际写进文件的配置（收窄、合并之后的），不是请求里送来的那份
+        json(res, 200, { ok: true, config: saved });
         return;
       }
-      // —— auto-continue 自动继续记录：宿主持久化（注入层每轮扫描都会问一次），
+      // —— auto-continue 自动继续记录：宿主持久化，
       //    GET 分页返回（?offset=0&limit=10，最新的在前），POST 追加一条（含跳过原因），
-      //    DELETE 清空 ——
+      //    DELETE 清空。ZCode 回合停止钩子的判定记录（auto-continue-hook.log）只读进来合并，
+      //    清空时不动它：那是钩子另一个进程写的排查记录，哪次续写过、哪次出过异常只能从它查 ——
       if (url.pathname === '/ac-log') {
         const file = defaultAutoContinueLogFile();
         if (req.method === 'GET') {
           const list = readJsonFile(file);
-          const all = Array.isArray(list) ? list.slice().reverse() : []; // 最新的在前
+          // 最新的在前。ZCode 回合停止钩子的判定记录按时间合并进来，条目上带 source: 'hook'
+          const all = [...(Array.isArray(list) ? list.slice().reverse() : []), ...readHookDecisions(defaultAutoContinueHookLogFile())]
+            .sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0));
           // 分页：offset 从最新一条往后数，limit 默认一页 10 条（翻页控件按这个数走）
           const rawOffset = Number(url.searchParams.get('offset'));
           const rawLimit = Number(url.searchParams.get('limit'));
@@ -4402,7 +4807,13 @@ export function startHelper({ port, token, dataRoot, state, agentsFile = default
           return;
         }
         if (req.method === 'DELETE') {
-          try { writeFileSync(file, '[]\n', 'utf-8'); } catch (err2) {
+          // 只清注入层写的这份记录。以前把钩子的判定记录（auto-continue-hook.log）也一并清空：
+          // 设置页的记录列表早已去掉，清空这个操作现在没有界面入口（注入层只往这里追加），
+          // 留着它却会把“钩子哪次续写过、哪次出过异常”的唯一线索抹掉
+          try {
+            writeFileSync(file + '.tmp', '[]\n', 'utf-8');
+            renameSync(file + '.tmp', file);
+          } catch (err2) {
             json(res, 500, { ok: false, code: 'ac-log-write', error: '清空记录失败: ' + (err2?.message || err2) });
             return;
           }
@@ -4427,9 +4838,11 @@ export function startHelper({ port, token, dataRoot, state, agentsFile = default
             const old = readJsonFile(file);
             const list = Array.isArray(old) ? old : [];
             list.push(clean);
-            // 滚动保留最后 200 条：只留最近的两三天，不无限长
+            // 滚动保留最后 200 条：只留最近的两三天，不无限长。
+            // 先写临时文件再改名：写到一半断了，文件里还是上一份完整的记录
             const trimmed = list.slice(-200);
-            writeFileSync(file, JSON.stringify(trimmed, null, 2) + '\n', 'utf-8');
+            writeFileSync(file + '.tmp', JSON.stringify(trimmed, null, 2) + '\n', 'utf-8');
+            renameSync(file + '.tmp', file);
           } catch (err2) {
             json(res, 500, { ok: false, code: 'ac-log-write', error: '写入记录失败: ' + (err2?.message || err2) });
             return;
@@ -4438,15 +4851,23 @@ export function startHelper({ port, token, dataRoot, state, agentsFile = default
           return;
         }
       }
-      // —— auto-continue 运行时状态：按会话记连续失败次数、最后一次继续时间；
-      //    另记全局每小时继续时间戳（总量上限 20 次/小时）。注入层与宿主都读写 ——
+      // —— auto-continue 运行时状态：按会话记连续失败次数、最后一次继续时间。注入层与宿主都读写 ——
       if (url.pathname === '/ac-state') {
         const file = defaultAutoContinueStateFile();
+        // 状态结构版本：0.18.x 这一版把计数含义改过（不再有无头继续）。
+        // 旧文件里的连续失败次数、已确认清单都是旧机制留下的，会让升级后的
+        // 会话一上来就“已到上限”一直弹卡。版本对不上就整体清空，从零开始计。
+        // 旧文件里可能还留着 stamps（全局每小时时间戳）这个键：已经没有代码读写它，不用管
+        const AC_STATE_VERSION = 2;
+        const ensureStateVersion = (st) => {
+          if (st && typeof st === 'object' && st.version === AC_STATE_VERSION) return st;
+          const fresh = { version: AC_STATE_VERSION, sessions: {}, acked: [] };
+          try { writeFileSync(file, JSON.stringify(fresh, null, 2) + '\n', 'utf-8'); } catch { /* 写不进就只在内存里用新结构 */ }
+          return fresh;
+        };
         if (req.method === 'GET') {
-          const st = readJsonFile(file);
+          const st = ensureStateVersion(readJsonFile(file));
           const sessions = st && typeof st.sessions === 'object' && st.sessions ? st.sessions : {};
-          const hourAgo = Date.now() - 3600 * 1000;
-          const stamps = (Array.isArray(st?.stamps) ? st.stamps : []).filter((t) => typeof t === 'number' && t >= hourAgo);
           // 用户点过“知道了”（或关掉卡片）的失败，形如 sessionId:failedAt。
           // 注入层拿它判掉已经确认过的失败：宿主的失败清单要等会话跑完新回合才消失，
           // 用量上限那种要等好几个小时，不判的话重载页面、重启 ZCode 后又弹一张一样的卡
@@ -4455,60 +4876,67 @@ export function startHelper({ port, token, dataRoot, state, agentsFile = default
             .filter(Boolean);
           // 不间断继续：部分供应商（Start Plan / 免费额度的 BigModel）在“模型繁忙”
           // 这类瞬时错误上会反复失败，次数上限只会让它停在半路。这里按会话当前选的
-          // 供应商判定，命中就把 unlimited 标志带给注入层，由它跳过次数/每小时上限。
+          // 供应商判定，命中就把 unlimited 标志带给注入层，由它跳过次数上限。
           // 判定只认供应商，不看错误内容：错误已经在注入层按永久性关键词过滤过一遍。
-          // inPage 是只能在会话窗口里继续的会话（Start Plan），注入层据此不在另起的
-          // 进程里发，改为在当前打开的会话里发。两张清单只列状态文件里已有记录的会话。
-          // 窗口内继续的会话不看上面的 unlimited：注入层按失败原因判定，只有繁忙类失败
-          // 才不计次数，其它失败照常计次数
+          // 清单只列状态文件里已有记录的会话。繁忙类失败不在这里判：注入层直接按失败原因
+          // 判定，任何会话遇到繁忙都不计次数（继续已经发出去了，不算失败）
           let unlimitedSessions = [];
-          let inPageSessions = [];
           try {
-            ({ unlimited: unlimitedSessions, inPage: inPageSessions } = await readProviderSessions(Object.keys(sessions)));
+            unlimitedSessions = await readUnlimitedSessions(Object.keys(sessions));
           } catch { /* 判定失败就按普通会话处理 */ }
-          json(res, 200, { ok: true, sessions, stamps, unlimited: unlimitedSessions, inPage: inPageSessions, acked });
+          json(res, 200, { ok: true, sessions, unlimited: unlimitedSessions, acked });
           return;
         }
         if (req.method === 'POST') {
           const body = await readBody(req);
           const op = body?.op;
-          let st = readJsonFile(file);
+          let st = ensureStateVersion(readJsonFile(file));
           if (!st || typeof st !== 'object') st = {};
           if (!st.sessions || typeof st.sessions !== 'object') st.sessions = {};
-          if (!Array.isArray(st.stamps)) st.stamps = [];
           if (!Array.isArray(st.acked)) st.acked = [];
           const nowMs = Date.now();
           const sessionId = typeof body?.sessionId === 'string' ? body.sessionId : '';
-          if (!/^(sess_|session_|sess_subagent_)[A-Za-z0-9_-]+$/.test(sessionId) && op !== 'record-send') {
+          // 每一种操作都要有合法的会话号。record-send 以前例外：注入层拿不到会话号时照样能写，
+          // 状态文件里会多出一条键是空串的记录
+          if (!/^(sess_|session_|sess_subagent_)[A-Za-z0-9_-]+$/.test(sessionId)) {
             json(res, 400, { ok: false, code: 'ac-state-invalid', error: '缺少合法的 sessionId' });
             return;
           }
           if (op === 'record-send') {
-            // 发过一次：该会话连续失败 +1（截断续写另记），同时记一笔全局时间戳。
-            // sentFor 存这次失败的时间戳，同一轮失败不重复发
+            // 发过一次：该会话连续失败 +1（截断续写另记）。
+            // sentFor 存这次失败的时间戳，同一轮失败不重复发。
+            // noCount：繁忙类失败不计次数（任何会话）——继续已经发出去了，不算失败；
+            // 只记 lastAt 和 sentFor，重发窗口和“这次失败已经发过”还要靠它们
             const kind = body?.kind === 'truncation' ? 'truncation' : 'failure';
             const cur = st.sessions[sessionId] && typeof st.sessions[sessionId] === 'object' ? st.sessions[sessionId] : {};
             const rec = {
               failures: Math.max(0, Math.round(Number(cur.failures) || 0)),
               truncations: Math.max(0, Math.round(Number(cur.truncations) || 0)),
               lastAt: nowMs,
-              sentFor: typeof body?.failedAt === 'string' ? body.failedAt.slice(0, 40) : cur.sentFor || '',
+              // 截断续写不带失败时间（failedAt 是空串）：原来记的那次失败保留，不清成空串。
+              // 以前清掉之后，同一次失败的“已经发过”就认不出来了，卡死看门狗那条路会为它再发一遍
+              sentFor: typeof body?.failedAt === 'string' && body.failedAt ? body.failedAt.slice(0, 40) : cur.sentFor || '',
             };
             if (kind === 'truncation') rec.truncations += 1;
-            else rec.failures += 1;
+            else if (body?.noCount !== true) rec.failures += 1;
             st.sessions[sessionId] = rec;
-            st.stamps.push(nowMs);
           } else if (op === 'reset') {
             // 该会话正常完成了一个回合：连续失败与截断额度都归零
             delete st.sessions[sessionId];
-          } else if (op === 'truncation-sent') {
-            const cur = st.sessions[sessionId] && typeof st.sessions[sessionId] === 'object' ? st.sessions[sessionId] : {};
-            st.sessions[sessionId] = {
-              failures: Math.max(0, Math.round(Number(cur.failures) || 0)),
-              truncations: Math.max(0, Math.round(Number(cur.truncations) || 0)) + 1,
-              lastAt: nowMs,
-              sentFor: typeof body?.failedAt === 'string' ? body.failedAt.slice(0, 40) : cur.sentFor || '',
-            };
+          } else if (op === 'unrecord') {
+            // 撤回上一次 record-send：继续发出后会话根本没跑起来（没有新回合），这次不算
+            // “失败了一次”。上限只数真正跑起来的失败，否则自动继续自己发不出去也会把
+            // 次数攒满，会话被永久锁死、只剩弹卡（实测 5 次全是同一秒发出即失败）。
+            // 只减失败次数；lastAt 与 sentFor 保持不动——重发窗口
+            // 还要靠它们判断“这次失败已经发过”，清掉会让同一失败被反复重发。
+            // 调用方只在这次发送计过数时才调它（繁忙类失败发送时没计数，撤回会把别的计数减掉）
+            const cur = st.sessions[sessionId];
+            if (cur && typeof cur === 'object') {
+              st.sessions[sessionId] = {
+                ...cur,
+                failures: Math.max(0, (Number(cur.failures) || 0) - 1),
+              };
+            }
           } else if (op === 'ack') {
             // 用户在卡片上点过“知道了”（或关掉卡片）：记下这是哪一次失败（sessionId + failedAt）。
             // 注入层从 GET 拿回去，重载页面、重启 ZCode 后同一条失败不再弹卡。
@@ -4524,13 +4952,13 @@ export function startHelper({ port, token, dataRoot, state, agentsFile = default
             json(res, 400, { ok: false, code: 'ac-state-invalid', error: '未知的 op' });
             return;
           }
-          // 清理：条目超过 24 小时不再保留；全局时间戳只留最近一小时
-          const dayAgo = nowMs - 24 * 3600 * 1000;
+          // 清理：条目超过 48 小时不再保留。窗口要盖得住失败清单读的日志：清单读的是当天和前一天
+          // 两份运行日志（最长约 48 小时），条目先没了的话，昨天失败的会话会丢掉“这次失败已经
+          // 发过”和连续失败次数，被当成一次新的失败再发一遍“继续”
+          const twoDaysAgo = nowMs - 48 * 3600 * 1000;
           for (const [k, v] of Object.entries(st.sessions)) {
-            if (!v || typeof v !== 'object' || (Number(v.lastAt) || 0) < dayAgo) delete st.sessions[k];
+            if (!v || typeof v !== 'object' || (Number(v.lastAt) || 0) < twoDaysAgo) delete st.sessions[k];
           }
-          const hourAgo = nowMs - 3600 * 1000;
-          st.stamps = st.stamps.filter((t) => typeof t === 'number' && t >= hourAgo);
           // 已确认的失败只留最近 7 天：失败清单只读当天和前一天的运行日志，
           // 更早的失败不会再出现，留着只是把状态文件撑大
           const weekAgo = nowMs - 7 * 24 * 3600 * 1000;
@@ -4543,81 +4971,64 @@ export function startHelper({ port, token, dataRoot, state, agentsFile = default
             json(res, 500, { ok: false, code: 'ac-state-write', error: '写入状态失败: ' + (err2?.message || err2) });
             return;
           }
-          json(res, 200, { ok: true, sessions: st.sessions, stamps: st.stamps, acked: st.acked.map((a) => a.key) });
+          json(res, 200, { ok: true, sessions: st.sessions, acked: st.acked.map((a) => a.key) });
           return;
         }
+      }
+      // —— auto-continue：问一个会话属于哪个项目。自动继续切到别的会话发“继续”、发完要切回
+      //    原来打开的那个时，原来那个的行可能排在“显示更多”后面（项目折着）：注入层按这个
+      //    只展开它所在的那一个分区。不属于任何项目的会话 projectId 是空串（它们列在“任务”
+      //    分区里）；索引库里查不到这个会话、或者读不到库时 ok 为 false，注入层照原样试一次 ——
+      if (req.method === 'GET' && url.pathname === '/ac-task-info') {
+        const sessionId = String(url.searchParams.get('sessionId') || '');
+        if (!/^[A-Za-z0-9_-]{1,200}$/.test(sessionId)) {
+          json(res, 400, { ok: false, code: 'ac-task-info', error: 'bad sessionId' });
+          return;
+        }
+        const info = await readTaskArchived(sessionId);
+        json(res, 200, info
+          ? { ok: true, projectId: info.projectId, archived: info.archived, deleted: info.deleted }
+          : { ok: false });
+        return;
       }
       // —— auto-continue 看门狗：回合卡死（工具执行器悬死、无失败横幅）时的探测数据，
       //    返回悬空后台任务清单（started 后从未 terminal），注入层据此提示用户 ——
       if (req.method === 'GET' && url.pathname === '/ac-stuck') {
         const r = findStuckTasks();
-        // 失败会话逐个标上 inPage（只能在会话窗口里继续，Start Plan）：会话第一次失败时
-        // 状态文件里还没有它，/ac-state 的 inPage 清单里查不到；注入层从这张清单拿到
-        // 标志，就不必先被 /ac-continue 拒绝一次才知道。读不到按“不是”处理
-        for (const f of (Array.isArray(r.failed) ? r.failed : [])) {
-          if (!f || typeof f.sessionId !== 'string') continue;
-          try {
-            const sel = await readSessionModelSelection(f.sessionId);
-            f.inPage = Boolean(sel && isInPageOnlyProvider(sel.providerId));
-          } catch { f.inPage = false; }
+        // 失败会话和悬空任务逐个带上会话标题和归属：卡片上的“跳转任务”“继续”要先把会话的行
+        // 显示出来，也要知道它属于哪个分区；界面外的会话侧栏没渲染，注入层拿不到名字。
+        // 这一批共用两个只读连接（会话库一个、任务索引库一个），读完一起关
+        const opener = sqliteOpener();
+        try {
+          for (const f of [...(Array.isArray(r.failed) ? r.failed : []), ...(Array.isArray(r.tasks) ? r.tasks : [])]) {
+            if (!f || typeof f.sessionId !== 'string') continue;
+            f.title = await readSessionTitle(f.sessionId, opener);
+            // 侧栏里没有行可点的原因：归档的会话不列在侧栏，删除过的更不在。带上这两个标志，
+            // 注入层好直接跳过这个会话，不白切一次、也不弹一张没法处理的卡
+            const taskInfo = await readTaskArchived(f.sessionId, opener);
+            if (!taskInfo) continue;
+            // 它属于哪个项目：侧栏里还没显示出它的行时（项目折着，或它排在“显示更多”后面），
+            // 注入层按这个只展开它所在的那一个分区。indexed 说明索引库里查到了这个会话
+            f.projectId = taskInfo.projectId;
+            f.indexed = true;
+            f.archived = taskInfo.archived;
+            f.deleted = taskInfo.deleted;
+          }
+        } finally {
+          opener.close();
         }
         json(res, 200, { ok: true, tasks: r.tasks, failed: r.failed, completed: r.completed, started: r.started });
         return;
       }
-      // —— auto-continue 无头继续：用 ZCode 核心运行时的 headless 模式（--resume + -p）
-      //    把指定会话续上一轮，不碰桌面界面——子代理/自动化同款驱动方式，手机端/后台
-      //    等界面外会话也能续。继续回合可能跑几分钟：启动即返回，成败由下一轮
-      //    /ac-stuck 的会话活跃度验证（续上 = 有新事件，失败 = 保持静默）——
-      if (req.method === 'POST' && url.pathname === '/ac-continue') {
-        const body = await readBody(req);
-        const sessionId = typeof body?.sessionId === 'string' ? body.sessionId : '';
-        const text = typeof body?.text === 'string' ? body.text.slice(0, 500) : '';
-        if (!/^(sess_|session_)[A-Za-z0-9_-]+$/.test(sessionId) || !text.trim()) {
-          json(res, 400, { ok: false, code: 'ac-continue-invalid', error: '缺少合法的 sessionId 或 text' });
-          return;
-        }
-        const bundle = zcodeCliBundleCandidates().find((c) => existsSync(c));
-        if (!bundle) {
-          json(res, 500, { ok: false, code: 'cli-not-found', error: '未找到 ZCode CLI（resources/glm/zcode.cjs）' });
-          return;
-        }
-        // 权限模式原样带过去：能读到的五种模式显式传 --mode，避免无头默认 yolo
-        // 把用户在 build/plan 下的限制提上去。auto 是保留未实现的模式（所有工具
-        // 一律拒绝），无头继续没有意义，直接告知调用方。
-        const sessionMode = await readSessionMode(sessionId);
-        if (sessionMode === 'auto') {
-          json(res, 400, { ok: false, code: 'ac-mode-unsupported', error: '会话处于 auto 权限模式（尚未实现），不自动继续' });
-          return;
-        }
-        // Start Plan 会话不启动无头继续：无头进程解析不到 Start Plan（原因见
-        // readSessionModelSelection 上面的说明），发出去也是一个回合都不跑。
-        // 明确拒绝并带上 inPage 标志：注入层据此改为在当前打开的会话里发“继续”
-        //（回合在用户自己的会话进程里跑，登录信息是现成的）；会话不在窗口里就弹卡片
-        const sel = await readSessionModelSelection(sessionId);
-        if (sel && isInPageOnlyProvider(sel.providerId)) {
-          json(res, 400, {
-            ok: false,
-            code: 'ac-provider-unsupported',
-            inPage: true,
-            error: '这个会话用的是 Start Plan，另起的进程里没有它的登录信息，只能在这个会话的窗口里发送“继续”。',
-          });
-          return;
-        }
-        const spawnArgs = [bundle, '--resume', sessionId, '-p', text, '--surface', 'terminal'];
-        if (['build', 'edit', 'plan', 'yolo', 'guarded'].includes(sessionMode)) spawnArgs.push('--mode', sessionMode);
+      // 调试：模拟一次模型失败（注入层“模拟失败”按钮调它）。掐掉转发器在飞的请求
+      //（正在跑的回合当场失败），并让下一次请求返回 API 错误，好测自动继续的接续
+      if (req.method === 'POST' && url.pathname === '/ac-simfail') {
         try {
-          // zcode-pro 本就跑在 ZCode 二进制上：ELECTRON_RUN_AS_NODE=1 直接拿它当 node 用
-          spawn(process.execPath, spawnArgs, {
-            detached: true,
-            stdio: 'ignore',
-            env: { ...process.env, ...proxyEnv({}, 'none'), ELECTRON_RUN_AS_NODE: '1', ...zcodeBuiltinConfigEnv(bundle) },
-            windowsHide: true,
-          }).on('error', () => { /* 启动失败由活跃度验证兜底 */ }).unref();
-        } catch (err2) {
-          json(res, 500, { ok: false, code: 'ac-continue-spawn', error: '启动无头方式继续失败: ' + (err2?.message || err2) });
-          return;
+          getProviderProxyManager(state).simulateFailure();
+          json(res, 200, { ok: true });
+        } catch (err) {
+          json(res, 500, { ok: false, code: 'ac-simfail', error: String(err?.message || err) });
         }
-        json(res, 200, { ok: true, started: true });
         return;
       }
       // 供应商下拉取数（视觉代理“供应商”组合框用）：合并两张供应商表，只回 id/名称/别名，不含密钥
@@ -5376,6 +5787,8 @@ export function startHelper({ port, token, dataRoot, state, agentsFile = default
       } catch { /* 无配置或不可写不影响启动 */ }
       // 服务就绪即安排 headroom 代理兜底（内部延迟 5 秒执行，避开启动高峰）
       server.listen(port, '127.0.0.1', () => {
+        // 监听成功了才写进程号文件：这时才真是“这一份在运行”（见 writeHelperPidFile）
+        writeHelperPidFile(dataRoot);
         ensureHeadroomAtStartup(state);
         ensureToolNamesAtStartup(state, { dataRoot, configFile });
         // 启动后对齐一次（延迟 4 秒，避开启动高峰）。这是唯一的对齐入口：
@@ -5425,6 +5838,8 @@ let rolloutRecsCache = null;
 let statsResultCache = { sig: '', key: '', result: null };
 // 供启动器热替换前调用：旧模块实例被 ESM 模块表永久持有，清掉大块缓存省内存
 export function dispose() {
+  // 这一代不再管宿主的进程号文件和它的退出处理：新的一代监听成功后会重新写（见 forgetHelperPidFiles）
+  forgetHelperPidFiles();
   // 本实例注册的配置文件监听先关：回调闭包指向的是本实例的代码，不关的话热替换后
   // 配置文件一变仍会跑旧代码（新实例在 startHelper 里注册自己的监听）
   for (const w of providerProxyWatchers) {

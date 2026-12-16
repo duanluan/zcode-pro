@@ -84,7 +84,8 @@ writeFileSync(configFile, JSON.stringify({
 const readJson = (f) => (existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : null);
 
 // ——— 起 helper ———
-const server = await startHelper({ port: HELPER_PORT, token: TOKEN, dataRoot: root, state, listenTries: 30 });
+// 钩子登记（ZCode 的 cli/config.json）换到临时目录，不写开发者真实的 ~/.zcode/cli/config.json
+const server = await startHelper({ port: HELPER_PORT, token: TOKEN, dataRoot: root, state, listenTries: 30, zcodeConfigFile: join(root, 'zcode-config.json') });
 const rpc = async (path, options = {}) => {
   const r = await fetch(`http://127.0.0.1:${HELPER_PORT}${path}`, {
     method: options.method || 'GET',

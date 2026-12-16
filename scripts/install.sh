@@ -23,6 +23,23 @@ uninstall() {
     echo "  If you installed with a custom PREFIX, retry with the same PREFIX, e.g.: sudo PREFIX=/opt/zcode-pro $0 --uninstall" >&2
     exit 1
   fi
+  # 回合停止钩子的登记（ZCode 的 cli/config.json 里我们那一条）在删掉程序文件之前一并摘掉：
+  # 删了之后登记还留着的话，ZCode 每次回合结束都会去执行一个不存在的文件。用还没删的启动器跑一遍
+  # setup --uninstall（它摘登记，顺带清掉 setup 装的壁纸命令和技能，和下面删的是同一批）。
+  # 跑不起来（机器上既没有 ZCode 也没有 node）就提示手动处理，卸载照常往下走
+  ZP_HOOK_LAUNCHER=
+  if [ -f "$REPO_DIR/cli.mjs" ] && [ -f "$REPO_DIR/bin/zcode-pro" ]; then
+    ZP_HOOK_LAUNCHER="$REPO_DIR/bin/zcode-pro"
+  elif [ -f "$SHARE/cli.mjs" ] && [ -f "$SHARE/bin/zcode-pro" ]; then
+    ZP_HOOK_LAUNCHER="$SHARE/bin/zcode-pro"
+  fi
+  if [ -n "$ZP_HOOK_LAUNCHER" ]; then
+    "$ZP_HOOK_LAUNCHER" setup --uninstall || ZP_HOOK_LAUNCHER=
+  fi
+  if [ -z "$ZP_HOOK_LAUNCHER" ]; then
+    echo "[zcode-pro] Could not remove the Stop hook registration from ~/.zcode/cli/config.json automatically." >&2
+    echo "  Remove the hooks.events.Stop entry whose command contains stop-hook.mjs by hand (other hooks stay)." >&2
+  fi
   rm -rf "$SHARE"
   rm -f "$BIN/zcode-pro"
   if [ "$OS" = "Linux" ]; then
@@ -78,6 +95,11 @@ if [ ! -f "$REPO_DIR/dist/inject.js" ]; then
   echo "[zcode-pro] Missing dist/inject.js: run this script from a complete repository (with build artifacts)." >&2
   exit 1
 fi
+# 回合停止钩子的脚本缺了不会报错，只是“回复是空的，接着写”这一项不生效：装之前先拦下
+if [ ! -f "$REPO_DIR/hooks/stop-hook.mjs" ]; then
+  echo "[zcode-pro] Missing hooks/stop-hook.mjs: run this script from a complete repository." >&2
+  exit 1
+fi
 
 # 安装前拦截：机器上没有 ZCode 时装了也启动不了。DESTDIR 是打包测试场景（构建机上
 # 没有 ZCode），跳过检查。查找清单与 bin/zcode-pro 的 find_zcode_binary 同款，改一处同步
@@ -99,10 +121,13 @@ fi
 
 # 1. 程序文件
 mkdir -p "$SHARE"
-rm -rf "$SHARE/bin" "$SHARE/src" "$SHARE/cli.mjs" "$SHARE/dist"
+rm -rf "$SHARE/bin" "$SHARE/src" "$SHARE/hooks" "$SHARE/cli.mjs" "$SHARE/dist"
 mkdir -p "$SHARE/dist"
 cp -R "$REPO_DIR/bin" "$SHARE/bin"
 cp -R "$REPO_DIR/src" "$SHARE/src"
+# 回合停止钩子的脚本：helper.mjs 按 ../../hooks/stop-hook.mjs 找它，缺了不会登记，
+# “回合正常结束但回复是空的，接着写”这一项就不生效
+cp -R "$REPO_DIR/hooks" "$SHARE/hooks"
 cp "$REPO_DIR/cli.mjs" "$REPO_DIR/package.json" "$REPO_DIR/LICENSE" "$SHARE/"
 cp "$REPO_DIR/dist/inject.js" "$SHARE/dist/inject.js"
 chmod +x "$SHARE/bin/zcode-pro"

@@ -254,7 +254,7 @@ const AWAY = `http://127.0.0.1:${away.address().port}`;
 
 const port = 47905;
 const token = 'pm-token';
-const helperServer = await startHelper({ port, token, dataRoot: root, state: { noHeadroomHook: true, noToolNameCheck: true }, agentsFile: join(root, 'AGENTS.md'), visionFile: join(root, 'v.json'), listenTries: 5 });
+const helperServer = await startHelper({ port, token, dataRoot: root, state: { noHeadroomHook: true, noToolNameCheck: true }, agentsFile: join(root, 'AGENTS.md'), visionFile: join(root, 'v.json'), listenTries: 5, zcodeConfigFile: join(root, 'zcode-config.json') });
 const base = `http://127.0.0.1:${port}`;
 const call = (body) => fetch(`${base}/provider-models`, {
   method: 'POST',
