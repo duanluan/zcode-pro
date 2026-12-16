@@ -1,6 +1,6 @@
 // setup 安装/卸载干跑回归测试：沙箱 HOME 下真实跑 runSetup 两遍装两遍卸。
 // 零依赖，node scripts/test-setup-run.mjs（或 npm test）直接跑，全绿退出码 0。
-// 覆盖：Linux 菜单/桌面条目与壁纸文档的安装落盘、卸载清干净、重复装卸幂等、
+// 覆盖：Linux 菜单/桌面条目与壁纸文档的安装落盘、卸载清干净（含回合停止钩子的登记）、重复装卸幂等、
 // 外来同名条目（不带归属标记）不覆盖不删除、macOS 应用包的生成与移除
 //（Windows 计划另有 test-wallpaper-setup 覆盖）。
 import { mkdirSync, mkdtempSync, rmSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -51,10 +51,25 @@ assert(existsSync(desktopEntry), '桌面条目落盘');
 assert(existsSync(cmdDoc) && existsSync(skillDir), '壁纸命令与技能文档装上');
 
 // —— 卸载清干净 ——
+// 回合停止钩子的登记（ZCode 的 cli/config.json 里 hooks.events.Stop 下我们那一条）卸载时一并摘掉：
+// 程序文件删了登记还留着的话，ZCode 每次回合结束都会去执行一个不存在的文件。别的钩子和总开关不动
+const zcodeConfig = join(process.env.HOME, '.zcode', 'cli', 'config.json');
+mkdirSync(dirname(zcodeConfig), { recursive: true });
+writeFileSync(zcodeConfig, JSON.stringify({
+  hooks: { enabled: true, events: { Stop: [{ hooks: [{ type: 'command', command: 'node /x/zcode_pro/app/hooks/stop-hook.mjs' }, { type: 'command', command: 'echo keep' }] }] } },
+  model: { default: 'm' },
+}, null, 2));
 await run({ platform: 'linux', uninstall: true, desktop: true });
 removeWallpaperDocs(join(process.env.HOME, '.zcode')); // setup --uninstall 同款：main.mjs 卸载时清壁纸文档
 assert(!existsSync(menuEntry) && !existsSync(desktopEntry), '菜单与桌面条目卸干净');
 assert(!existsSync(cmdDoc) && !existsSync(skillDir), '壁纸文档卸干净');
+{
+  const z = JSON.parse(readFileSync(zcodeConfig, 'utf8'));
+  const stop = z.hooks.events.Stop.flatMap((g) => (g.hooks || []).map((h) => h.command));
+  assert(stop.length === 1 && stop[0] === 'echo keep' && z.hooks.enabled === true && z.model.default === 'm',
+    '卸载时把回合停止钩子的登记摘掉，别的钩子、总开关和配置里别的内容不动（实际 ' + JSON.stringify(z) + '）');
+  assert(!existsSync(zcodeConfig + '.tmp'), '写配置用的临时文件已经改名顶替，不留下来');
+}
 
 // —— 重复装两遍卸两遍：幂等不报错 ——
 await run({ platform: 'linux', desktop: true });

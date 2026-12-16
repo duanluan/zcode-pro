@@ -21,7 +21,7 @@ const assert = (cond, msg) => {
 
 const port = 47903;
 const token = 'conc-token';
-const helperServer = await startHelper({ port, token, dataRoot: root, state: {}, agentsFile: join(root, 'AGENTS.md'), visionFile: join(root, 'v.json'), listenTries: 5 });
+const helperServer = await startHelper({ port, token, dataRoot: root, state: {}, agentsFile: join(root, 'AGENTS.md'), visionFile: join(root, 'v.json'), listenTries: 5, zcodeConfigFile: join(root, 'zcode-config.json') });
 const base = `http://127.0.0.1:${port}`;
 for (let i = 0; i < 30; i++) {
   try { await fetch(base + '/health', { headers: { 'X-ZCodePro-Token': token } }); break; } catch { await new Promise((r) => setTimeout(r, 100)); }

@@ -245,6 +245,11 @@ class ProviderForwarder {
     // 算头用的函数挂在实例上，测试可以换掉（真实 Go 端点连不进沙箱）
     this.opencodeGoCompat = false;
     this.compatHeaders = opencodeGoHeaders;
+    // 调试：一次性模型失败。setFailNext 后，下一次转发的请求直接回一个 API 错误
+    //（不发往上游），模拟“模型返回失败”，好测自动继续。abortInflight 掐掉在飞的
+    // 上游请求，让正在跑的回合当场失败（不掐的话它会继续输出完，看不出失败）。
+    this.failNext = false;
+    this.inflight = new Set();
   }
 
   setUpstream(url) { this.upstream = String(url || '').trim(); }
@@ -269,6 +274,16 @@ class ProviderForwarder {
   setInjector(fn) { this.injector = typeof fn === 'function' ? fn : null; }
   setLoopbackProxy(v) { this.loopbackProxy = v === true; }
   setOpencodeGoCompat(v) { this.opencodeGoCompat = v === true; }
+  setFailNext(v) { this.failNext = v !== false; }
+  // 掐掉在飞的请求，让正在跑的回合当场失败。光断上游不够：转发器→ZCode 的连接
+  // 若被正常收尾，ZCode 只看到“截断但结束”的流（思考到一半停住、回答卡在工作中），
+  // 不当失败。所以转发器→ZCode 的响应连接也要断，ZCode 收到连接错误才会走 turn.failed
+  abortInflight() {
+    for (const { upReq, res } of this.inflight) {
+      try { res.destroy(); } catch { /* ignore */ }
+      try { upReq.destroy(); } catch { /* ignore */ }
+    }
+  }
 
   async start(port) {
     if (this.server) await this.stop();
@@ -344,6 +359,14 @@ class ProviderForwarder {
   }
 
   async handle(req, res) {
+    // 调试：一次性模型失败。不发往上游，直接回一个 API 错误（Anthropic 风格），
+    // ZCode 收到就走真实的回合失败（turn.failed），自动继续再接上
+    if (this.failNext) {
+      this.failNext = false;
+      res.writeHead(529, { 'content-type': 'application/json' });
+      res.end(JSON.stringify({ type: 'error', error: { type: 'overloaded_error', message: '模拟失败：模型繁忙，请稍后重试。' } }));
+      return;
+    }
     // 上游可能是固定的，也可能按请求里的 API key 动态决定（代理链压缩后的分流）
     const upstreamRaw = String(this.resolveUpstream(req) || '').trim();
     if (!upstreamRaw) {
@@ -440,6 +463,10 @@ class ProviderForwarder {
         upRes.pipe(res, { end: true });
       },
     );
+    // 调试：记下在飞的请求（上游请求 + 给 ZCode 的响应连接），模拟失败时一起断
+    const inflightEntry = { upReq, res };
+    this.inflight.add(inflightEntry);
+    upReq.once('close', () => this.inflight.delete(inflightEntry));
     upReq.once('error', (err) => {
       if (!res.headersSent) res.writeHead(502, { 'content-type': 'text/plain; charset=utf-8' });
       res.end(`转发失败：${err.message}`);
@@ -528,6 +555,15 @@ export class ProviderProxyManager {
     for (const fw of this.forwarders.values()) {
       if (fw.injectorFixed) continue; // 链转发器的声明（null=这条链不注入）不许被广播覆盖
       fw.setInjector(this.injector);
+    }
+  }
+
+  // 调试：模拟一次模型失败。掐掉所有转发器在飞的请求（正在跑的回合当场失败），
+  // 并让下一次请求返回 API 错误（一次性），好测自动继续
+  simulateFailure() {
+    for (const fw of this.forwarders.values()) {
+      fw.abortInflight();
+      fw.setFailNext(true);
     }
   }
 

@@ -3210,10 +3210,52 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
             h('div', { class: 'mt-0.5 text-ui-xs/relaxed text-foreground-subtle' }, L.devToolsSwitchDesc)),
           sw);
       };
+      // “显示模拟失败按钮”开关：读的是自动继续配置（showSimFailButton），写回 /auto-continue。
+      // 输入框旁那个按钮由一个每秒轮询的扫描维护，配置一变下一轮就会显示/移除
+      const simFailToggleRow = () => {
+        let on = true;
+        // 开关结构必须和 devToolsRow 一致：外层 span 带 knob 子元素，否则只剩一个空色块
+        const sw = h('span', { class: 'zcodepro-switch', 'data-zcodepro-switch': '', 'data-state': 'on' },
+          h('span', { class: 'zcodepro-switch-knob' }));
+        const setState = (v) => {
+          on = v;
+          sw.setAttribute('data-state', v ? 'on' : 'off');
+          wrap.setAttribute('aria-checked', String(v));
+        };
+        const toggle = () => {
+          setState(!on);
+          void (async () => {
+            const cur = await rpc('/auto-continue').catch(() => null);
+            const base = cur && cur.ok && cur.config ? cur.config : {};
+            const r = await rpc('/auto-continue', { method: 'POST', body: { config: { ...base, showSimFailButton: on } } }).catch(() => null);
+            if (!r || !r.ok) showToast(L.failed + ': ' + errText(r || {}), 'error');
+            else window.dispatchEvent(new CustomEvent('zcodepro:config-changed')); // 自动继续重新读配置
+          })();
+        };
+        const wrap = h('button', {
+          type: 'button', role: 'switch', 'aria-checked': 'true',
+          class: 'relative inline-flex shrink-0 cursor-pointer items-center',
+          onClick: toggle,
+        }, sw);
+        // 读当前值（失败就按默认开显示）
+        void (async () => {
+          const r = await rpc('/auto-continue').catch(() => null);
+          if (r && r.ok && r.config && r.config.showSimFailButton === false) setState(false);
+        })();
+        return h('div', { class: 'flex items-center justify-between gap-2 px-2 py-1.5' },
+          h('div', { class: 'min-w-0' },
+            h('div', { class: 'text-ui-sm font-medium text-foreground' }, L.devSimFailToggle),
+            h('div', { class: 'mt-0.5 text-ui-xs/relaxed text-foreground-subtle' }, L.devSimFailToggleDesc)),
+          wrap);
+      };
       paneDebug.append(
         h('p', { class: 'text-ui-sm/relaxed text-foreground-subtle' }, L.devModeDesc),
         h('div', { class: 'mt-3 divide-y divide-border rounded-xl border border-border' },
           devToolsRow(),
+          // 输入框旁边那个“模拟失败”按钮显不显示。调试用：点一下让下一次模型请求返回错误，
+          // 走真实的回合失败来验证自动继续
+          simFailToggleRow(),
+          // 重载放在最后一行
           h('div', { class: 'flex items-center justify-between gap-2 px-2 py-1.5' },
             h('div', { class: 'min-w-0' },
               h('div', { class: 'text-ui-sm font-medium text-foreground' }, L.devReload),
@@ -4585,27 +4627,18 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
       //    配置在 ~/.zcode/auto-continue.json。参数表见 ADR 0006——
       let acRes = null;
       let acCfg = null;
-      let acLog = null; // 自动继续记录：当前页的条目
-      let acLogTotal = 0; // 记录总数（翻页控件算总页数用）
-      let acLogOffset = 0; // 当前页从最新一条往后数的偏移
-      const AC_LOG_PAGE_SIZE = 10;
       let acSaveTimer = null;
       const persistAc = async () => {
         const res = await rpc('/auto-continue', { method: 'POST', body: { config: acCfg } });
-        if (!res.ok) showToast(L.failed + ': ' + errText(res), 'error');
+        if (!res.ok) { showToast(L.failed + ': ' + errText(res), 'error'); return; }
+        // 通知页面里的自动继续重新读配置：它把配置缓存 30 秒，不通知的话刚在设置里关掉的
+        // 自动继续，接下来半分钟里还可能接着发“继续”
+        window.dispatchEvent(new CustomEvent('zcodepro:config-changed'));
       };
       const saveAcSoon = () => {
         clearTimeout(acSaveTimer);
         acSaveTimer = setTimeout(() => { void persistAc(); }, 500);
       };
-      // 节奏档的显示顺序与文案
-      const RHYTHM_ORDER = ['fast', 'standard', 'safe', 'custom'];
-      const rhythmLabels = () => ({
-        fast: L.acRhythmFast,
-        standard: L.acRhythmStandard,
-        safe: L.acRhythmSafe,
-        custom: L.acRhythmCustom,
-      });
       const renderAutoContinue = () => {
         if (!acRes || !acRes.ok) {
           paneAutoContinue.replaceChildren(
@@ -4622,17 +4655,18 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
             // 空的已保存值保持为空：改其它开关时不能把当前语言的默认提示词写进配置，
             // 否则之后切换语言就不会再跟随（运行时空值才取当前语言默认）
             continueText: typeof raw.continueText === 'string' && raw.continueText.trim() ? raw.continueText : '',
-            rhythm: ['fast', 'standard', 'safe', 'custom'].includes(raw.rhythm) ? raw.rhythm : 'standard',
             // 自定义数字独立存着：切走再切回不被预设覆盖
             custom: {
-              startSec: Number.isFinite(custom.startSec) ? custom.startSec : 120,
-              factor: Number.isFinite(custom.factor) ? custom.factor : 1.3,
+              startSec: Number.isFinite(custom.startSec) ? custom.startSec : 30,
+              factor: Number.isFinite(custom.factor) ? custom.factor : 1.2,
             },
             maxConsecutive: Number.isFinite(raw.maxConsecutive) ? raw.maxConsecutive : 5,
             stuckAfterMin: Number.isFinite(raw.stuckAfterMin) ? raw.stuckAfterMin : 30,
             // Start Plan 会话不在窗口里时自动切过去发、发完切回来：没存过按开
             inPageAutoSwitch: raw.inPageAutoSwitch !== false,
             inPageSwitchBack: raw.inPageSwitchBack !== false,
+            switchCountdownSec: Number.isFinite(Number(raw.switchCountdownSec)) && Number(raw.switchCountdownSec) > 0 ? Number(raw.switchCountdownSec) : 15,
+            resendAfterMin: Number.isFinite(Number(raw.resendAfterMin)) && Number(raw.resendAfterMin) > 0 ? Number(raw.resendAfterMin) : 5,
           };
         }
         // 每项独占一行：标题与说明在左，数值输入在右。step 支持小数（增长倍数 1.3）；
@@ -4651,20 +4685,6 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
         const area = h('textarea', { class: 'zcodepro-textarea zcodepro-textarea-sm', rows: '3', placeholder: L.acPrompt, title: L.acPrompt });
         area.value = acCfg.continueText || defaultContinueText(); // 空值显示当前语言默认，但保存时仍为空
         area.addEventListener('input', () => { acCfg.continueText = area.value; saveAcSoon(); });
-        // 本页自己的下拉：selectField 定义在外观页的局部作用域里，这里够不着
-        const rhythmSelect = () => {
-          const sel = h('select', { class: 'h-7 rounded-lg border border-border bg-input px-1.5 text-ui-sm text-foreground outline-none' });
-          const labels = rhythmLabels();
-          for (const k of RHYTHM_ORDER) sel.append(h('option', { value: k }, labels[k]));
-          sel.value = acCfg.rhythm;
-          sel.addEventListener('change', () => {
-            acCfg.rhythm = sel.value;
-            saveAcSoon();
-            renderAutoContinue();
-          });
-          return sel;
-        };
-
         // 分组小标题（与外观页同一个样式）
         const section = (title) => h('div', { class: 'mt-3 mb-1.5 text-ui-xs font-medium text-foreground-subtle' }, title);
 
@@ -4678,38 +4698,28 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
               renderAutoContinue();
             }))),
         ];
-        // 节奏档：下拉 + 选中「自定义」时在同位置展开两个数字
-        const rhythmRow = () => h('div', { class: 'p-2' },
-          h('div', { class: 'flex items-center gap-2' },
-            h('div', { class: 'min-w-0 flex-1' },
-              h('div', { class: 'text-ui-sm font-medium text-foreground' }, L.acRhythm),
-              h('div', { class: 'mt-0.5 text-ui-xs/relaxed text-foreground-subtle', title: L.acRhythmHint }, L.acRhythmHint)),
-            h('div', { class: 'shrink-0' },
-              rhythmSelect())),
-          acCfg.rhythm === 'custom'
-            ? h('div', { class: 'mt-2 flex flex-wrap items-center justify-end gap-3' },
-              h('span', { class: 'text-ui-xs text-foreground-subtle' }, L.acCustomStart),
-              numberField({
-                value: acCfg.custom.startSec, fallback: acCfg.custom.startSec, min: 0, max: 3600,
-                onCommit: (v) => { acCfg.custom.startSec = v; saveAcSoon(); },
-              }).el,
-              h('span', { class: 'text-ui-xs text-foreground-subtle' }, L.acCustomFactor),
-              numberField({
-                value: acCfg.custom.factor, fallback: acCfg.custom.factor, min: 1, max: 10, step: 0.1,
-                onCommit: (v) => { acCfg.custom.factor = v; saveAcSoon(); },
-              }).el)
-            : null);
-
+        // ZCode 的钩子总开关关着时，空回复续写不会生效（zcode-pro 只登记那一条命令，不动总开关）。
+        // 自动继续开着才提示：关着的时候本来就不需要它
+        if (acRes.hooksEnabled === false && acCfg.enabled !== false) {
+          parts.push(h('p', { class: 'mt-2 text-ui-sm/relaxed text-destructive' }, L.acHooksOffHint));
+        }
+        // 总开关开着，但最近有会话跑完回合时这条钩子没有跟着运行：多半是登记变了之后会话进程
+        // 还没重启（ZCode 只在会话进程启动时读一次钩子登记）。和上面一样，自动继续开着才提示
+        if (acRes.hooksEnabled !== false && acRes.hookStale === true && acCfg.enabled !== false) {
+          parts.push(h('p', { class: 'mt-2 text-ui-sm/relaxed text-amber-500' }, L.acHookStaleHint));
+        }
         parts.push(
           h('div', { class: 'mt-3 rounded-xl border border-border p-2' },
             h('div', { class: 'mb-1 text-ui-xs font-medium text-foreground-subtle' }, L.acPrompt),
             area),
           h('div', { class: 'mt-2 divide-y divide-border rounded-xl border border-border' },
-            rhythmRow(),
-            numRow(L.acMaxConsecutive, L.acMaxConsecutiveHint, acCfg.maxConsecutive, 1, 20, (v) => { acCfg.maxConsecutive = v; })),
+            numRow(L.acRetryDelay, L.acRetryDelayHint, acCfg.custom.startSec, 0, 3600, (v) => { acCfg.custom.startSec = v; }),
+            numRow(L.acRetryFactor, L.acRetryFactorHint, acCfg.custom.factor, 1, 10, (v) => { acCfg.custom.factor = v; }, 0.1),
+            numRow(L.acMaxConsecutive, L.acMaxConsecutiveHint, acCfg.maxConsecutive, 1, 20, (v) => { acCfg.maxConsecutive = v; }),
+            numRow(L.acResendAfter, L.acResendAfterHint, acCfg.resendAfterMin, 1, 1440, (v) => { acCfg.resendAfterMin = v; })),
         );
 
-        // Start Plan 会话单独成组：别的会话继续时不动界面，这类会话要切到它的窗口里发
+        // 切到别的会话里发“继续”的那组设置（所有会话都适用）
         const switchRow = (labelText, hint, key) => settingRow(labelText, hint, acCfg[key] !== false, () => {
           acCfg[key] = !(acCfg[key] !== false);
           saveAcSoon();
@@ -4718,8 +4728,9 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
         parts.push(
           section(L.acInPageGroup),
           h('div', { class: 'divide-y divide-border rounded-xl border border-border' },
-            switchRow(L.acAutoSwitch, L.acAutoSwitchHint, 'inPageAutoSwitch'),
-            switchRow(L.acSwitchBack, L.acSwitchBackHint, 'inPageSwitchBack')),
+            switchRow(L.acSwitchBack, L.acSwitchBackHint, 'inPageSwitchBack'),
+            // 用户正用界面时切过去前的倒计时秒数（默认 15）
+            numRow(L.acSwitchCountdown, L.acSwitchCountdownHint, acCfg.switchCountdownSec, 1, 300, (v) => { acCfg.switchCountdownSec = v; })),
         );
 
         // 无响应提醒单独成组：它只弹卡片不动手，和上面那些会动手的参数性质相反，
@@ -4730,90 +4741,10 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
             numRow(L.acStuckAfterMin, L.acStuckAfterMinHint, acCfg.stuckAfterMin, 5, 720, (v) => { acCfg.stuckAfterMin = v; })),
         );
 
-        // 自动继续记录：含跳过原因；先显示最新的，一页 AC_LOG_PAGE_SIZE 条，超过一页时下面给翻页控件
-        if (acLog) {
-          const kindLabel = {
-            failure: L.acLogKindFailure,
-            truncation: L.acLogKindTruncation,
-            stall: L.acLogKindStall,
-          };
-          const pathLabel = { headless: L.acLogPathHeadless, 'in-page': L.acLogPathInPage };
-          // 每行第一行的文字（类型 · 路径）：显示和悬停提示用同一份
-          const kindPath = (e) => [kindLabel[e.kind] || e.kind, pathLabel[e.path] || e.path].filter(Boolean).join(' · ');
-          const rows = Array.isArray(acLog) ? acLog : [];
-          const pageSize = AC_LOG_PAGE_SIZE;
-          const pages = Math.max(1, Math.ceil(acLogTotal / pageSize));
-          const page = Math.floor(acLogOffset / pageSize) + 1;
-          const filled = (s, vals) => String(s || '').replace(/\{(\w+)\}/g, (m, k) => (k in vals ? String(vals[k]) : m));
-          // 翻页：重新按 offset 拉一页再整块重画。最后一条被清空后当前页可能超出范围，
-          // 拉回来是空列表时回退到上一页
-          const gotoPage = (target) => {
-            const next = Math.max(0, Math.min((pages - 1) * pageSize, target * pageSize));
-            void (async () => {
-              const r = await rpc('/ac-log?offset=' + next + '&limit=' + pageSize).catch(() => null);
-              if (!r || !r.ok) { showToast(L.failed + ': ' + errText(r || {}), 'error'); return; }
-              const got = Array.isArray(r.entries) ? r.entries : [];
-              const total = Number.isFinite(Number(r.total)) ? Number(r.total) : got.length;
-              if (!got.length && next > 0) { gotoPage(Math.max(0, Math.ceil(total / pageSize) - 1)); return; }
-              acLog = got;
-              acLogTotal = total;
-              acLogOffset = next;
-              renderAutoContinue();
-            })();
-          };
-          // 翻页控件只在超过一页时出现；首/末页对应方向的按钮置灰
-          const pagerBtn = (label, onClick, disabled) => {
-            const b = btnSmall(label, onClick);
-            b.disabled = disabled;
-            return b;
-          };
-          const pager = acLogTotal > pageSize
-            ? h('div', { class: 'flex items-center justify-end gap-2 border-t border-border p-2' },
-              pagerBtn(L.acLogPagePrev, () => gotoPage(page - 2), page <= 1),
-              h('span', { class: 'text-ui-xs tabular-nums text-foreground-subtle' }, filled(L.acLogPageInfo, { page, pages })),
-              pagerBtn(L.acLogPageNext, () => gotoPage(page), page >= pages))
-            : null;
-          parts.push(
-            section(L.acLogTitle),
-            h('div', { class: 'rounded-xl border border-border' },
-              rows.length
-                ? h('div', { class: 'divide-y divide-border' }, ...rows.map((e) => h('div', { class: 'flex items-start gap-2 p-2' },
-                  h('span', { class: 'shrink-0 text-ui-xs tabular-nums text-foreground-subtle' }, formatAcTime(e.at)),
-                  h('div', { class: 'min-w-0 flex-1 text-ui-xs' },
-                    // 两行都只占一行：宽度放不下时由 truncate 收省略号，全文放进 title，悬停能看全。
-                    // 会话号也不截——以前截成前 12 位，右边大半个列空着，看不出是哪个会话
-                    h('div', { class: 'truncate text-foreground', title: [kindPath(e), e.sessionId].filter(Boolean).join(' ') },
-                      kindPath(e),
-                      e.sessionId ? h('span', { class: 'ml-1 text-foreground-subtle' }, e.sessionId) : null),
-                    h('div', { class: 'mt-0.5 truncate text-foreground-subtle', title: e.result || null }, e.result || '')))))
-                : h('div', { class: 'p-2 text-ui-xs text-foreground-subtle' }, L.acLogEmpty),
-              pager,
-              h('div', { class: 'flex justify-end border-t border-border p-2' },
-                btnSmall(L.acLogClear, () => {
-                  void (async () => {
-                    const r = await rpc('/ac-log', { method: 'DELETE' });
-                    if (r.ok) { acLog = []; acLogTotal = 0; acLogOffset = 0; renderAutoContinue(); } else showToast(L.failed + ': ' + errText(r), 'error');
-                  })();
-                }))),
-          );
-        }
         paneAutoContinue.replaceChildren(...parts);
       };
-      const formatAcTime = (iso) => {
-        const d = new Date(iso);
-        if (Number.isNaN(d.getTime())) return String(iso || '');
-        const p2 = (n) => String(n).padStart(2, '0');
-        return `${p2(d.getMonth() + 1)}-${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`;
-      };
       void (async () => {
-        const [cfgRes, logRes] = await Promise.all([
-          rpc('/auto-continue'),
-          rpc('/ac-log?offset=0&limit=' + AC_LOG_PAGE_SIZE).catch(() => null),
-        ]);
-        acRes = cfgRes;
-        acLog = logRes && logRes.ok && Array.isArray(logRes.entries) ? logRes.entries : null;
-        acLogTotal = logRes && Number.isFinite(Number(logRes.total)) ? Number(logRes.total) : (Array.isArray(acLog) ? acLog.length : 0);
-        acLogOffset = 0;
+        acRes = await rpc('/auto-continue');
         renderAutoContinue();
       })();
 

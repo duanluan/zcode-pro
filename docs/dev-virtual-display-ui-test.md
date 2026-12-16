@@ -210,7 +210,7 @@ CDP_PORT=9557 node scripts/cdp-drive.mjs eval \
 
 设置弹窗的二级 tab 会记住上次打开的位置。如果上次就停在目标页，那个 tab 按钮可能根本不在当前可见栏里，"点中了没有"这个断言会误报。
 
-**改成断言结果**：点完等一会儿，检查面板内容（如"继续节奏"这几个字）是否在 `textContent` 里。
+**改成断言结果**：点完等一会儿，检查面板内容（如"失败后等多久再继续"这几个字）是否在 `textContent` 里。
 
 ## 断言写法
 
@@ -232,7 +232,7 @@ console.log('  诊断: 点击前可见 tab = ' + tabs.join(','));
 不要等真实的时间间隔。把配置改成最小值：
 
 ```js
-{ rhythm: 'custom', custom: { startSec: 0, factor: 1 }, maxConsecutive: 2, stuckAfterMin: 5 }
+{ custom: { startSec: 0, factor: 1 }, maxConsecutive: 2, stuckAfterMin: 5 }
 ```
 
 - 起步等待 0 秒、倍数 1 → 失败后立刻续，不用等几分钟
@@ -251,6 +251,7 @@ console.log('  诊断: 点击前可见 tab = ' + tabs.join(','));
 | `xdotool type` 打不进字 | 没有窗口管理器，元素没焦点 | 起 `twm`，先 CDP `focus()` |
 | 测试一开始就卡住 | 上一轮实例占着端口 | 按端口 `kill -9` |
 | 实例启动后立刻退出 | 凭据解密失败（数据根没拷全）或 X 显示已死 | 整份拷数据根；重启 `Xvfb` |
+| 跑到一半截图全部超时（一张都没写出来），最后报 `CDP … 20 秒没有应答`；或者第二实例起来后 90 秒内不出页面 | 虚拟屏卡住了（`xdpyinfo -display :97` 不返回），原因没查实。2026-12-14 实测：带着 twm 跑两轮，一轮卡在开头、一轮卡在最后；不带窗口管理器重跑正常 | 先按下面“清理”停掉实例和 `Xvfb`，再用 `AC_UI_NO_WM=1` 重跑 |
 | `Missing X server or $DISPLAY` | `Xvfb` 进程在但 socket 坏了 | 换显示号重起，清 `/tmp/.X11-unix/` |
 | 实例退了，`ps` 里还有一批 `serena`、语言服务进程 | zcode-pro 的 MCP 桥接守护进程独立于实例运行，不占上面两个端口 | 按环境变量里的 `HOME` 找出来停掉，见下面“清理” |
 
