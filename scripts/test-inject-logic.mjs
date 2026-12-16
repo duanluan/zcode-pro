@@ -3135,6 +3135,103 @@ run('hr-notice tick：显示出来才记已提示', async () => {
   assert(shown.length === 2, '记过之后不再弹');
 });
 
+// 11. ws-running.js 项目根归属：共用路径不点亮别人的项目行，多目录项目
+// 的正常提示不丢（截取真实函数跑真实结构）
+run('ws-running 项目根归属：共用根不串台，多目录项目照常提示', () => {
+  const src = readSrc('../src/inject/features/ws-running.js');
+  const mask = makeMask(src);
+  const parts = ['projectRootOwnerMap', 'computeActiveProjectPaths'].map((n) => extractBinding(src, n, mask));
+  if (!parts.every(Boolean)) { assert(false, '截取项目根归属函数失败'); return; }
+  const fns = new Function([...parts, 'return { projectRootOwnerMap, computeActiveProjectPaths };'].join('\n'))();
+  const R = (path, primary) => ({ path, primary });
+
+  // 现状数据：galaxy 目录曾被同时登记成 zcode 项目的次根（复现这次误报的条件）
+  const galaxy = '/home/njcm/workspaces/my/projects/galaxy-trading-platform';
+  const zcodeDir = '/home/njcm/workspaces/my/projects/zcode';
+  const dup = [
+    { id: 'p-galaxy', name: 'galaxy-trading-platform', roots: [R(galaxy + '/', true)] },
+    { id: 'p-zcode', name: 'zcode', roots: [R(galaxy + '/', false), R(zcodeDir + '/', true)] },
+  ];
+  const { ownerOf, rootsOf } = fns.projectRootOwnerMap(dup);
+  assert(ownerOf.get(galaxy) === 'p-galaxy', '共用路径归它的主根项目，不归把它当次根的项目');
+  assert(rootsOf.get('p-zcode').length === 1 && rootsOf.get('p-zcode')[0] === zcodeDir,
+    '被别的项目当作主根的路径不进本项目的根清单');
+
+  // 复现误报：zcode 目录有会话在跑
+  const live = (id) => id === 'run';
+  const active = fns.computeActiveProjectPaths(dup, new Map([[zcodeDir, ['run']]]), live);
+  assert(active.size === 1 && active.has(zcodeDir),
+    'zcode 有任务在跑时只点亮 zcode 自己的目录，不点亮共用的 galaxy 目录');
+
+  // galaxy 自己有任务在跑时仍要亮
+  const active2 = fns.computeActiveProjectPaths(dup, new Map([[galaxy, ['run']]]), live);
+  assert(active2.size === 1 && active2.has(galaxy), 'galaxy 自己有任务在跑照常点亮');
+
+  // 多目录项目（现状：平陆 5 个根、青岛/日照卡口 2 个根）任一目录有任务，
+  // 项目全部根都点亮——原有提示不能丢
+  const pl = [
+    { id: 'p-pl', name: '平陆', roots: [
+      R('/a/chuanzha-monitor/', true), R('/a/daft-detection/', false),
+      R('/a/passage-sprv/', false), R('/a/smart-lock/', false), R('/a/zhenjiang/', false),
+    ] },
+  ];
+  const a3 = fns.computeActiveProjectPaths(pl, new Map([['/a/daft-detection', ['run']]]), live);
+  assert(a3.size === 5, '多目录项目任一次根有任务，项目全部 5 个根都点亮');
+  assert(!fns.computeActiveProjectPaths(pl, new Map([['/a/daft-detection', ['done']]]), (id) => id === 'run').size,
+    '多目录项目里没有存活会话时不点亮');
+
+  const qr = [{ id: 'p-qr', name: '青岛/日照卡口', roots: [R('/q/qingdao/', true), R('/q/rizhao/', false)] }];
+  const a4 = fns.computeActiveProjectPaths(qr, new Map([['/q/rizhao', ['run']]]), live);
+  assert(a4.size === 2, '青岛/日照卡口：日照有任务时两个根都点亮');
+
+  // 非项目工作区（draft 等）不在任何项目的根里，不该点亮项目行
+  const a5 = fns.computeActiveProjectPaths(dup, new Map([['/home/njcm/.zcode/workspace/draft-x', ['run']]]), live);
+  assert(a5.size === 0, '非项目工作区有任务不点亮任何项目行');
+
+  // 同名项目：键按 id 区分，两个同名项目各自的根不互相覆盖
+  const sameName = [
+    { id: 'h1-zcode', name: 'zcode', roots: [R('/h1/zcode/', true)] },
+    { id: 'h2-zcode', name: 'zcode', roots: [R('/h2/zcode/', true)] },
+  ];
+  const sn = fns.projectRootOwnerMap(sameName);
+  assert(sn.rootsOf.get('h1-zcode')[0] === '/h1/zcode' && sn.rootsOf.get('h2-zcode')[0] === '/h2/zcode',
+    '同名项目按 id 分开，各自的根清单不互相覆盖');
+  assert(fns.computeActiveProjectPaths(sameName, new Map([['/h1/zcode', ['run']]]), live).size === 1,
+    '同名项目之一有任务时只点亮它自己的根');
+
+  // 没有 id 时退回名称键（旧数据/老版本结构），不能整组丢失
+  const noId = [{ name: 'solo', roots: [R('/solo/', true)] }];
+  assert(fns.projectRootOwnerMap(noId).ownerOf.get('/solo') === 'solo', '没有 id 时退回项目名作键');
+
+  // 同一路径被两个项目都当主根（数据异常）：先出现的为准，后一个不接管
+  const twoPrimary = [
+    { id: 'a', name: 'A', roots: [R('/shared/', true)] },
+    { id: 'b', name: 'B', roots: [R('/shared/', true)] },
+  ];
+  const tp = fns.projectRootOwnerMap(twoPrimary);
+  assert(tp.ownerOf.get('/shared') === 'a' && tp.rootsOf.get('b').length === 0,
+    '两个项目都把同一路径当主根时按先出现的归属，后者不接管');
+
+  // isLive 漏传要报错，不能静默当成“全部活跃”点亮所有项目
+  let threw = false;
+  try { fns.computeActiveProjectPaths(dup, new Map([[zcodeDir, ['run']]])); } catch { threw = true; }
+  assert(threw, 'isLive 漏传时报错，不静默点亮所有项目行');
+
+  // 脏数据不抛错：项目/根为 null、roots 不是数组、项目没有 id 也没有名字
+  const dirty = [
+    null,
+    { id: 'ok', name: 'ok', roots: [null, { path: '/ok/', primary: true }] },
+    { id: 'bad', name: 'bad', roots: 'oops' },
+    { roots: [{ path: '/anon/', primary: true }] },
+  ];
+  let dirtyOk = true;
+  let dirtyOut = null;
+  try { dirtyOut = fns.computeActiveProjectPaths(dirty, new Map([['/ok', ['run']], ['/anon', ['run']]]), live); }
+  catch { dirtyOk = false; }
+  assert(dirtyOk && dirtyOut && dirtyOut.size === 1 && dirtyOut.has('/ok'),
+    '脏数据（null 项目/根、roots 非数组、无 id 无名）不抛错，正常项目照常判定');
+});
+
 
 // —— 草稿整包摘走、放回（2026-12-13）——
 // 当前会话出错、输入框里有草稿时：发“继续”之前把草稿整包摘走（文字、图片文件、批注、网页元素），
