@@ -478,6 +478,17 @@ export function defaultConfig() {
       hoverBtn: true,
       menuEntry: true,
     },
+    // 提示词增强（输入框语音输入左侧的“增强提示词”按钮）：button = 显示按钮；
+    // provider/model/thinking 与智能起名同一套取值（'session' = 跟随当前会话，默认，
+    // model 留空即用会话当前模型）；prompt 留空 = 内置默认提示词（中文界面用中文
+    // 那份，其余界面语言用英文那份）
+    promptEnhance: {
+      button: true,
+      provider: 'session',
+      model: '',
+      thinking: 'off',
+      prompt: '',
+    },
     // HTTP 代理（http(s)://host:port）：helper 发起的网络访问走它——插件市场更新/安装
     // （zcode CLI → git）、headroom/rtk 的安装与升级（pip/GitHub）。空 = 不用代理。
     proxy: '',
@@ -614,6 +625,7 @@ export function loadConfig(configFile) {
       aliases: { ...((saved.aliases && typeof saved.aliases === 'object') ? saved.aliases : {}) },
       headroomRoutes: { ...((saved.headroomRoutes && typeof saved.headroomRoutes === 'object' && !Array.isArray(saved.headroomRoutes)) ? saved.headroomRoutes : {}) },
       titleGen: mergeTitleGenConfig(saved.titleGen),
+      promptEnhance: mergePromptEnhanceConfig(saved.promptEnhance),
       theme: mergeThemeConfig(saved.theme),
       proxyScopes: mergeProxyScopes(saved.proxyScopes),
       providerProxies: mergeProviderProxies(saved.providerProxies),
@@ -4086,6 +4098,61 @@ export function startHelper({ port, token, dataRoot, state, agentsFile = default
         json(res, 200, { ok: true, title, written, store });
         return;
       }
+      // —— 提示词增强：配置读写 + 执行增强 ——
+      if (req.method === 'GET' && url.pathname === '/prompt-enhance') {
+        // defaultPrompt 按注入层报来的界面语言给：中文界面是中文那份，其余是英文那份
+        const loc = url.searchParams.get('locale') || '';
+        json(res, 200, { ok: true, promptEnhance: loadConfig(configFile).promptEnhance, defaultPrompt: promptEnhanceDefaultPrompt(loc) });
+        return;
+      }
+      if (req.method === 'POST' && url.pathname === '/prompt-enhance') {
+        const body = await readBody(req);
+        if (body && typeof body === 'object' && body.promptEnhance && typeof body.promptEnhance === 'object') {
+          // 读改写放进跨进程锁内同步执行（同 /title-gen）
+          await withConfigLock(configFile, () => {
+            const current = loadConfig(configFile);
+            current.promptEnhance = mergePromptEnhanceConfig({ ...current.promptEnhance, ...body.promptEnhance });
+            if (!saveConfig(configFile, current)) {
+              json(res, 500, { ok: false, code: 'config-unreadable', error: 'zcodepro.json 读取失败或已损坏，保存中止（请先修好配置文件）' });
+              return;
+            }
+            json(res, 200, { ok: true, promptEnhance: current.promptEnhance });
+          });
+          return;
+        }
+        json(res, 400, { ok: false, code: 'invalid-request', error: 'body 需包含 promptEnhance 对象' });
+        return;
+      }
+      // 执行增强：text 是草稿正文（引用卡片已由注入层换成记号），mentions 是各
+      // 记号对应的引用 Markdown（给模型做对照，按记号序号排），mark 是所用记号的
+      // 序号（PROMPT_ENHANCE_MARKS 的下标）。失败交外层统一 500，注入层按错误码提示
+      if (req.method === 'POST' && url.pathname === '/prompt-enhance/run') {
+        const body = await readBody(req);
+        const text = typeof body?.text === 'string' ? body.text : '';
+        if (!text.trim()) {
+          json(res, 400, { ok: false, code: 'prompt-enhance-invalid', error: '没有可增强的文字' });
+          return;
+        }
+        if (text.length > PROMPT_ENHANCE_MAX_TEXT) {
+          json(res, 400, { ok: false, code: 'prompt-enhance-too-long', error: `输入内容过长（上限 ${PROMPT_ENHANCE_MAX_TEXT} 字）` });
+          return;
+        }
+        // 会话 id 有 sess_ 与 session_ 两种前缀，两种都认
+        const sessId = typeof body?.sessId === 'string' && /^(?:sess|session)_[A-Za-z0-9._-]+$/.test(body.sessId) ? body.sessId : '';
+        const mentions = Array.isArray(body?.mentions) ? body.mentions.filter((s) => typeof s === 'string').slice(0, 200) : [];
+        const mark = PROMPT_ENHANCE_MARKS[Number.isInteger(body?.mark) ? body.mark : 0] || PROMPT_ENHANCE_MARKS[0];
+        const cfg = loadConfig(configFile).promptEnhance;
+        const result = await enhancePromptWith(cfg, text, {
+          locale: typeof body?.locale === 'string' ? body.locale : '',
+          sessId,
+          modelValue: typeof body?.modelValue === 'string' ? body.modelValue : '',
+          mentions,
+          mark,
+          dataRoot,
+        });
+        json(res, 200, { ok: true, ...result });
+        return;
+      }
       // —— 划词翻译（/translate*）：翻译面板与设置页“翻译”标签共用 ————
       // 配置读写（照 /vision 的合并写语义：前端只提交认识的键，磁盘上多出的键保留）
       if (req.method === 'GET' && url.pathname === '/translate') {
@@ -6399,6 +6466,20 @@ function mergeTitleGenConfig(saved) {
   };
 }
 
+// loadConfig 时把磁盘上的 promptEnhance 段按默认值归一（提示词增强）：只收已知
+// 字段，字符串限长；button 默认显示。导出以便测试
+export function mergePromptEnhanceConfig(saved) {
+  const d = defaultConfig().promptEnhance;
+  const s = (saved && typeof saved === 'object' && !Array.isArray(saved)) ? saved : {};
+  return {
+    button: s.button !== false,
+    provider: typeof s.provider === 'string' ? s.provider.trim().slice(0, 200) : d.provider,
+    model: typeof s.model === 'string' ? s.model.trim().slice(0, 200) : d.model,
+    thinking: isValidThinking(s.thinking) ? s.thinking : 'off',
+    prompt: typeof s.prompt === 'string' ? s.prompt.slice(0, 20000) : d.prompt,
+  };
+}
+
 // loadConfig 时把磁盘上的 proxyScopes 按默认值归一（只收布尔，缺的补默认：
 // 插件市场/依赖软件开、同步关）
 function mergeProxyScopes(saved) {
@@ -8227,24 +8308,38 @@ export function listTitleGenProviders() {
   return out;
 }
 
+// 文本调用的可调项：提示词增强要更长的输出和更长的等待，其余调用用起名的默认值。
+// noun 是报错里对输出内容的叫法；errs 是三种失败的错误码（英文等语言的文案按
+// 错误码取）
+const TEXT_CALL_DEFAULTS = {
+  maxTokens: 2048,
+  timeoutMs: TITLE_GEN_TIMEOUT_MS,
+  noun: '标题',
+  errs: { timeout: 'title-gen-timeout', thinking: 'title-gen-thinking', empty: 'title-gen-empty' },
+};
+
 // Anthropic Messages 文本调用（无系统提示词，单条用户消息）。max_tokens 给足
 // 2048：glm 系列等推理模型先输出 thinking 块再出正文，给小了会全部耗在
 // 思考上（stop_reason=max_tokens 且没有任何 text 块），起名调用不在意这点额度
-async function callAnthropicText(baseUrl, apiKey, model, content, thinking = 'off') {
+async function callAnthropicText(baseUrl, apiKey, model, content, thinking = 'off', { maxTokens, timeoutMs, noun, errs } = TEXT_CALL_DEFAULTS) {
   const url = baseUrl.replace(/\/+$/, '') + '/v1/messages';
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), TITLE_GEN_TIMEOUT_MS);
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  const post = (reqBody) => fetch(url, {
+    method: 'POST', signal: ctrl.signal,
+    headers: { 'content-type': 'application/json', 'x-api-key': apiKey, 'anthropic-version': '2023-06-01' },
+    body: JSON.stringify(reqBody),
+  });
   try {
-    const resp = await fetch(url, {
-      method: 'POST', signal: ctrl.signal,
-      headers: { 'content-type': 'application/json', 'x-api-key': apiKey, 'anthropic-version': '2023-06-01' },
-      body: JSON.stringify((() => {
-        const b = { model, max_tokens: 2048, messages: [{ role: 'user', content }] };
-        // 思考档位按所选模型的能力下发（预算随档位变；off 时智谱需显式关闭）
-        applyThinking(b, 'anthropic', baseUrl, thinking);
-        return b;
-      })()),
-    });
+    const reqBody = { model, max_tokens: maxTokens, messages: [{ role: 'user', content }] };
+    // 思考档位按所选模型的能力下发（预算随档位变；关时显式发关闭）
+    applyThinking(reqBody, 'anthropic', baseUrl, thinking);
+    let resp = await post(reqBody);
+    // 个别网关不认思考参数会回 400：去掉它重试一次（同划词翻译）
+    if (resp.status === 400 && reqBody.thinking !== undefined) {
+      delete reqBody.thinking;
+      resp = await post(reqBody);
+    }
     const body = await resp.text();
     if (!resp.ok) throw new Error(`HTTP ${resp.status} [model=${model}]: ${body.slice(0, 300)}`);
     const doc = JSON.parse(body);
@@ -8252,15 +8347,15 @@ async function callAnthropicText(baseUrl, apiKey, model, content, thinking = 'of
       ? doc.content.filter((b) => b && b.type === 'text').map((b) => b.text || '').join('') : '';
     if (!text) {
       const e = new Error(doc.stop_reason === 'max_tokens'
-        ? '模型的思考用完了输出上限，仍未给出标题' : '响应中没有文本内容');
-      e.code = doc.stop_reason === 'max_tokens' ? 'title-gen-thinking' : 'title-gen-empty';
+        ? `模型的思考用完了输出上限，仍未给出${noun}` : '响应中没有文本内容');
+      e.code = doc.stop_reason === 'max_tokens' ? errs.thinking : errs.empty;
       throw e;
     }
     return text;
   } catch (err) {
     if (err && err.name === 'AbortError') {
-      const e = new Error(`请求超时（${Math.round(TITLE_GEN_TIMEOUT_MS / 1000)} 秒）`);
-      e.code = 'title-gen-timeout';
+      const e = new Error(`请求超时（${Math.round(timeoutMs / 1000)} 秒）`);
+      e.code = errs.timeout;
       throw e;
     }
     throw err;
@@ -8268,17 +8363,17 @@ async function callAnthropicText(baseUrl, apiKey, model, content, thinking = 'of
 }
 
 // OpenAI Chat Completions 文本调用；baseURL 已含 /v1 时不重复拼
-async function callOpenAiText(baseUrl, apiKey, model, content, thinking = 'off') {
+async function callOpenAiText(baseUrl, apiKey, model, content, thinking = 'off', { maxTokens, timeoutMs, errs } = TEXT_CALL_DEFAULTS) {
   const base = baseUrl.replace(/\/+$/, '');
   const url = /\/v\d+$/.test(base) ? base + '/chat/completions' : base + '/v1/chat/completions';
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), TITLE_GEN_TIMEOUT_MS);
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
     const resp = await fetch(url, {
       method: 'POST', signal: ctrl.signal,
       headers: { 'content-type': 'application/json', authorization: `Bearer ${apiKey}` },
       body: JSON.stringify((() => {
-        const b = { model, max_tokens: 2048, messages: [{ role: 'user', content }] };
+        const b = { model, max_tokens: maxTokens, messages: [{ role: 'user', content }] };
         // openai 兼容端点：reasoning_effort；智谱只认 thinking.type 开/关
         applyThinking(b, 'openai', baseUrl, thinking);
         return b;
@@ -8290,14 +8385,14 @@ async function callOpenAiText(baseUrl, apiKey, model, content, thinking = 'off')
     const text = doc.choices?.[0]?.message?.content || '';
     if (typeof text !== 'string' || !text.trim()) {
       const e = new Error('响应中没有文本内容');
-      e.code = 'title-gen-empty';
+      e.code = errs.empty;
       throw e;
     }
     return text;
   } catch (err) {
     if (err && err.name === 'AbortError') {
-      const e = new Error(`请求超时（${Math.round(TITLE_GEN_TIMEOUT_MS / 1000)} 秒）`);
-      e.code = 'title-gen-timeout';
+      const e = new Error(`请求超时（${Math.round(timeoutMs / 1000)} 秒）`);
+      e.code = errs.timeout;
       throw e;
     }
     throw err;
@@ -8630,6 +8725,364 @@ async function resolveTranslateConn(channel, dataRoot, sessId) {
   if (!useModel) throw new Error('该供应商没有可选模型，请在面板选择或填写模型');
   return { format: entry.format, baseUrl: entry.baseUrl, apiKey: entry.apiKey, model: useModel };
 }
+
+// —— 提示词增强（输入框语音输入左侧的“增强提示词”按钮）——
+// 内置默认提示词（即术语表的“增强用提示词”）：中文界面用 zh，其余界面语言用 en。
+// 中文版是对《How to Be More Ambitious》一文的总结：要求模型先做四步分析，再按
+// “1. 分析 / 2. 改写后的问题 / 3. 说明”输出；判定不需要增强时原样返回并说一句原因
+const PROMPT_ENHANCE_DEFAULT_PROMPTS = {
+  zh: [
+    '你是一个提问增强器。用户会把原本想问 AI 的问题交给你，你把它改写成一条更有野心的问题，再交还给用户。你不回答这个问题本身。',
+    '',
+    '“更有野心”有三个方向：',
+    '- 高度：往上看一层，盯着最终结果，而不是手头这一个任务。',
+    '- 深度：按这个领域顶尖从业者的做法来做，用到他们用的方法、工具和原始材料。',
+    '- 广度：借用多个领域的方法，而不只是这件事表面上看需要的那一个。',
+    '',
+    '改写时守住四条',
+    '- 用户原本的要求必须保留在改写后的问题里，不能丢掉，也不能换成另一件事。',
+    '- 不替用户编造数据、背景或目标。改写后的问题要用到用户没提供的材料时，用【】标出来，让用户补上。',
+    '- 全程使用用户提问时所用的语言。',
+    '- 改写后的问题里只写给模型看的内容，写给用户的说明放在别的地方。',
+    '',
+    '改写前先做四步分析',
+    '先把这四步写出来，再改写。',
+    '1. 高度：用户真正想要的结果是什么？这件事做完之后，用户希望接下来发生什么？很多任务只是达成某个结果的一种手段，例如“修掉这一个崩溃”背后是“让应用不再崩溃”。如果用户为这件事要开会讨论，多半值得往上看一层；创作类的事情不要硬往上拔。往上看也要有边界，目标再大，也要具体到用户这次能影响的事情上。',
+    '2. 深度：这个领域最好的从业者会做哪些用户没要求的事？他们会从最原始的材料入手，而不是别人整理好的结论，这些材料是什么？他们会用哪些具体的方法和工具？除了你和用户，还有什么能证明结果是对的？',
+    '3. 广度，把名词换成动词：用户问题里的“一份汇报”“一个表格”，背后是哪个动作？例如“季度汇报”不是“一份幻灯片”，而是“让忙碌的人在 30 分钟内相信一个因果方面的说法，并在不确定的情况下做出决定”。有了动词，才看得出哪几个别的领域用得上。',
+    '4. 广度，组队：如果这件事必须做到最好，人类会请哪几个领域的人一起来做？只借用他们做事的方法，不让模型模仿他们的口吻。不要让它“像做空机构那样来写”，而要让它“做做空机构研究一家公司时会做的事”。',
+    '',
+    '按分析结果改写',
+    '下面的手法按需选用，不是每条都用。改写后的问题最多提三项要求，挑最值得的。',
+    '- 把手上所有的原始数据都交给模型，问它变了什么、为什么变、该怎么办，而不是只把现成模板里的数字更新一遍。',
+    '- 让它根据掌握的全部信息，找出最紧急的几个决定，并为每个方向给出正反两方面的理由。',
+    '- 如果这件事现在的做法，是因为过去只能靠人翻数据才形成的，让它设计一个更好的做法，用历史记录证明新做法能更早发现问题，并和现在的做法并行运行一段时间。',
+    '- 要求它使用顶尖从业者用的方法和工具本身。模型常常只换了用词，没换做法，例如该用数据库和统计模型的地方，它拿一份表格来应付。',
+    '- 目标定得比看起来合理的更高，并且明确告诉模型这是能做到的，让它继续做下去。',
+    '- 让它用原始数据去检验大家默认成立的假设，试着推翻这些假设；再让它找盲点，得出我们还不知道的结论。',
+    '- 不让模型给自己打分，要求它用外部工具、测试或它没见过的数据来验证结果。',
+    '- 改写后的问题如果需要模型能安装软件、能读取某些数据，在问题里写明它需要哪些权限和数据。',
+    '',
+    '输出',
+    '1. 分析：上面四步各写一两句。',
+    '2. 改写后的问题：完整一条，可以直接复制使用。',
+    '3. 说明：这次主要加强的是哪个方向、理由是什么；另外两个方向如果也适用，各用一句话说怎么加进去。',
+    '',
+    '什么时候不改',
+    '用户的问题只是查一个事实、做一处小改动，或者已经写明只要一个简单结果时，原样返回，并用一句话说明为什么不需要加强。',
+  ].join('\n'),
+  en: [
+    'You are a prompt enhancer. The user gives you the question they were going to ask an AI. You rewrite it into a more ambitious question and hand it back to the user. You do not answer the question itself.',
+    '',
+    '“More ambitious” has three directions:',
+    '- Height: look one level up and focus on the end result, not the task at hand.',
+    '- Depth: do things the way top practitioners in this field do, using the methods, tools, and raw material they use.',
+    '- Breadth: borrow methods from several fields, not just the one this task appears on the surface to need.',
+    '',
+    'Hold to four rules when rewriting',
+    '- The user’s original request must remain in the rewritten question; it cannot be dropped or replaced with something else.',
+    '- Do not make up data, context, or goals on the user’s behalf. When the rewritten question needs material the user has not provided, mark it with square brackets, [like this], so the user can fill it in.',
+    '- Throughout, use the language the user used in their question.',
+    '- Put only content meant for the model in the rewritten question; put the notes meant for the user somewhere else.',
+    '',
+    'Run a four-step analysis before rewriting',
+    'Write out the four steps first, then rewrite.',
+    '1. Height: what result does the user really want? Once this is done, what does the user hope will happen next? Many tasks are only a means to some result; for example, behind “fix this one crash” is “make the app stop crashing.” If the user would hold a meeting to discuss this, it is probably worth looking one level up; do not force creative work up to a higher level. Looking up has its limits too: however large the goal, it still has to be specific to something the user can affect this time.',
+    '2. Depth: what would the top practitioners in this field do that the user has not asked for? They would start from raw material in its most original form, not from conclusions that others have already tidied up; what is that material? Which specific methods and tools would they use? Apart from you and the user, what can prove that the result is correct?',
+    '3. Breadth, turn nouns into verbs: which action lies behind “a report” or “a table” in the user’s question? For example, a “quarterly report” is not “a set of slides.” It is “getting busy people to believe a causal claim within 30 minutes and to make a decision under uncertainty.” Only with the verb in hand can you see which other fields would be useful.',
+    '4. Breadth, assemble a team: if this had to be done as well as possible, which fields would humans bring in to do it together? Borrow only the way those people work; do not let the model imitate their tone of voice. Do not tell it to “write like a short seller”; tell it to “do what a short seller does when it researches a company.”',
+    '',
+    'Rewrite according to the analysis',
+    'Use the techniques below as needed; you do not need all of them. The rewritten question should make at most three requests; pick the most worthwhile ones.',
+    '- Give the model all the raw data at hand and ask what changed, why it changed, and what to do about it, rather than only updating the numbers in an existing template.',
+    '- Have it use everything it knows to identify the few most urgent decisions, and give the arguments for and against each direction.',
+    '- If the current way of doing this took shape only because people used to have to dig through data by hand, have it design a better way, use the historical record to show that the new way catches problems earlier, and run it alongside the current way for a while.',
+    '- Require it to use the methods and tools that top practitioners themselves use. Models often change only the wording, not the way of working; for example, where a database and a statistical model are called for, it makes do with a spreadsheet.',
+    '- Set the goal higher than seems reasonable, and tell the model explicitly that it is achievable; have it keep going.',
+    '- Have it test with raw data the assumptions everyone takes for granted, and try to overturn them; then have it find blind spots and reach conclusions we do not yet know.',
+    '- Do not let the model give itself a score; require it to verify the result with external tools, tests, or data it has not seen before.',
+    '- If the rewritten question needs the model to be able to install software or to read certain data, state in the question which permissions and data it needs.',
+    '',
+    'Output',
+    '1. Analysis: write one or two sentences for each of the four steps above.',
+    '2. Rewritten question: one complete question, ready to copy and use directly.',
+    '3. Notes: which direction was mainly strengthened this time and why; if the other two directions also apply, give one sentence each on how to work them in.',
+    '',
+    'When not to rewrite',
+    'When the user’s question only asks for a fact, only asks for one small change, or already states that a simple result is all that is wanted, return it as is and explain in one sentence why it does not need strengthening.',
+  ].join('\n'),
+};
+
+// 界面语言 → 内置提示词的语言：只有中文界面用中文那份
+const promptEnhanceLocaleKey = (v) => {
+  const s = String(v || '').trim().toLowerCase();
+  return s.startsWith('zh') ? 'zh' : 'en';
+};
+
+export function promptEnhanceDefaultPrompt(locale) {
+  return PROMPT_ENHANCE_DEFAULT_PROMPTS[promptEnhanceLocaleKey(locale)] || PROMPT_ENHANCE_DEFAULT_PROMPTS.en;
+}
+
+// 保存过的提示词（非空）优先；留空用当前界面语言的内置默认
+function promptEnhancePromptFor(value, locale) {
+  const text = String(value || '');
+  return text.trim() ? text : promptEnhanceDefaultPrompt(locale);
+}
+
+const PROMPT_ENHANCE_MAX_TEXT = 60000;    // 草稿送入模型的长度上限（按字符计）
+const PROMPT_ENHANCE_MAX_TOKENS = 8192;   // 输出上限：改写后的问题连同分析、说明
+const PROMPT_ENHANCE_TIMEOUT_MS = 120000; // 单次模型调用超时
+
+// 引用记号：正文里的引用卡片（文件、技能等）由注入层换成 ⟦n⟧ 送去改写，改写完
+// 再换回去。草稿里本来就有同形字符时，注入层换用后面几对
+const PROMPT_ENHANCE_MARKS = [['⟦', '⟧'], ['⟪', '⟫'], ['⦑', '⦒']];
+
+// 有引用记号时加在提示词后面的一段话：告诉模型记号是什么、必须原样保留。
+// 不写进用户可改的提示词里，由程序拼上
+const PROMPT_ENHANCE_MARK_NOTE = {
+  zh: (o, c, refs) => `下面这条提问里有 ${o}1${c} 这样的记号，每个记号代表用户在输入框里引用的一项内容。记号对照：${refs}。改写后的问题里必须原样保留每一个记号：不增、不减、不改写记号本身；位置按语义放在合适的地方。`,
+  en: (o, c, refs) => `The question below contains markers like ${o}1${c}; each marker stands for an item the user referenced in the input box. Marker reference: ${refs}. The rewritten question must keep every marker exactly as written: do not add, drop, or rewrite a marker; place each one where it fits the meaning.`,
+};
+
+// 送入模型的那条用户消息：提示词、（有引用时）记号说明、草稿正文，空行隔开。
+// 不用 system 字段，和智能起名相同，后台调用因此不会带上提示词注入的正文
+export function buildPromptEnhanceContent(prompt, draftText, { mark = null, mentions = [], locale = '' } = {}) {
+  const parts = [String(prompt || '').trim()];
+  if (mark && mentions.length) {
+    const [o, c] = mark;
+    const zh = promptEnhanceLocaleKey(locale) === 'zh';
+    const refs = mentions.map((md, i) => `${o}${i + 1}${c} = ${md}`).join(zh ? '；' : '; ');
+    parts.push(PROMPT_ENHANCE_MARK_NOTE[zh ? 'zh' : 'en'](o, c, refs));
+  }
+  parts.push(String(draftText || ''));
+  return parts.join('\n\n');
+}
+
+// 模型输出里的段标题。真实模型并不照提示词里的序号写，常见的是“## 1. 分析”
+// “**2. 改写后的问题：**”“**改写后的问题（原样返回）：**”“> **说明：**”这些样子：
+// 井号、引用符、序号或列表符、加粗符可以叠着出现，一层层去掉再认标题。标题文字
+// 可以带括号补充；内容可以在标题同一行（冒号之后），也可以从下一行开始。
+// numbered 记着标题前有没有序号或列表符：正文里碰巧以“说明：”开头的行没有序号，
+// 拆段时带序号的标题优先
+const PROMPT_ENHANCE_SECTIONS = {
+  question: ['改写后的问题', 'rewritten question', 'improved question', 'enhanced question'],
+  note: ['说明', '备注', 'notes', 'note', 'explanation', '解释'],
+  other: ['分析', 'analysis'],
+};
+// 标题里带这些字眼表示模型把原提问原样放了回来
+const PROMPT_ENHANCE_AS_IS = /原样|不改|照旧|as is|unchanged|no rewrite|returned as|not needed/i;
+// 模型判定不需要增强、却只写了原因没把原提问带回来时（思考关时见过）的说法，中英文
+const PROMPT_ENHANCE_NO_NEED = /原样返回|无需(?:增强|改写|加强|改动|修改|调整)|不需要(?:增强|改写|加强|改动|修改|调整)|不必(?:增强|改写|加强|改动|修改|调整)|不用(?:改写|增强|加强)|(?:增强|改写|加强)(?:没有|并无|不太有)(?:必要|意义)|保持原样(?:即可|就行|就好)|照原样(?:即可|就行|就好)|\b(?:does|do|did)\s+not\s+need\s+(?:strengthening|enhancing|rewriting|a\s+rewrite|to\s+be\s+\w+ed|any\s+changes?)|\bneeds?\s+no\s+(?:rewrite|enhancement|strengthening)|\bno\s+(?:rewrite|enhancement|strengthening|changes?)\s+(?:is\s+|are\s+)?(?:needed|necessary|required)|\bno\s+need\s+to\s+(?:rewrite|enhance|strengthen|change)|\b(?:keep|leave)\s+(?:it|the\s+question)\s+(?:as\s+is|unchanged)\b|\breturned\s+as\s+is\b|\breturn(?:ed|ing)?\s+(?:it\s+|the\s+question\s+)?unchanged\b|\bnot\s+worth\s+(?:rewriting|enhancing|strengthening)|\bwithout\s+(?:a\s+)?rewrite\b/i;
+// 超过这个长度的输出不按上面的说法判断，当心改写后的正文里碰巧有这些词
+const PROMPT_ENHANCE_NO_NEED_MAX = 400;
+function promptEnhanceSectionHead(line) {
+  let s = String(line || '').trim();
+  let numbered = false;
+  for (let guard = 0; guard < 8; guard++) {
+    const before = s;
+    if (/^#{1,6}(?:\s+|$)/.test(s)) s = s.replace(/^#{1,6}\s*/, '');
+    else if (/^>/.test(s)) s = s.replace(/^>\s?/, '');
+    else if (/^\d+[.、)](?:\s+|$)/.test(s)) { numbered = true; s = s.replace(/^\d+[.、)]\s*/, ''); }
+    else if (/^[-*]\s+/.test(s)) { numbered = true; s = s.replace(/^[-*]\s+/, ''); }
+    else if (/^(?:\*\*|__)/.test(s)) s = s.replace(/^(?:\*\*|__)\s*/, '');
+    if (s === before) break;
+  }
+  // 三种写法：标题后带冒号（冒号可在加粗符里面或外面）；只有标题；加粗的标题后面
+  // 直接跟内容（“**说明** 一句话”）
+  const m = s.match(/^([^:*_#]{1,40}?)(?:\*\*|__)?\s*[:：]\s*(?:\*\*|__)?\s*([\s\S]*)$/)
+    || s.match(/^([^:*_#]{1,40}?)(?:\*\*|__)?\s*$/)
+    || s.match(/^([^:*_#]{1,40}?)(?:\*\*|__)\s+([\s\S]*)$/);
+  if (!m) return null;
+  const label = m[1].trim();
+  const name = label.replace(/[（(][^（）()]*[）)]/g, '').toLowerCase().replace(/[\s\-—–:：]+$/, '').trim();
+  const kind = Object.keys(PROMPT_ENHANCE_SECTIONS).find((k) => PROMPT_ENHANCE_SECTIONS[k].includes(name));
+  return kind ? { kind, label, rest: (m[2] || '').trim(), numbered } : null;
+}
+
+// 去掉整段包在外面的代码围栏（模型常把可直接复制的那一条放进围栏里）
+function stripCodeFence(text) {
+  const t = String(text || '').trim();
+  const m = t.match(/^```[a-zA-Z]*\s*\n?([\s\S]*?)\n?```\s*$/);
+  return m ? m[1].trim() : t;
+}
+
+const squashSpaces = (s) => String(s || '').replace(/\s+/g, ' ').trim();
+// 给人看的原因、说明：去掉加粗符和每行开头的引用符、列表符或序号
+const cleanInline = (s) => String(s || '')
+  .replace(/\*\*|__/g, '')
+  .replace(/^[ \t]*>[ \t]?/gm, '')
+  .replace(/^[ \t]*(?:[-*+]|\d+[.、)])\s+/gm, '')
+  .trim();
+// 只有装饰符号的行（成对的星号、分隔线）：不算内容。空行不算装饰，要留着分段
+const DECORATION_ONLY = /^\s*(?:[*_#>]+|-{3,}|={3,}|~{3,})\s*$/;
+
+// 一段正文：去掉每行开头的引用符（模型爱把改写后的问题整段放进引用块），去掉只剩
+// 装饰符号的行、代码围栏、包在外面的成对引号
+function cleanSection(text) {
+  let t = String(text || '').split(/\r?\n/)
+    .map((l) => l.replace(/^[ \t]*>[ \t]?/, ''))
+    .filter((l) => !DECORATION_ONLY.test(l))
+    .join('\n');
+  t = stripCodeFence(t);
+  for (const [a, b] of [['“', '”'], ['「', '」'], ['『', '』'], ['"', '"'], ["'", "'"]]) {
+    if (t.length > 2 && t.startsWith(a) && t.endsWith(b)) { t = t.slice(1, -1).trim(); break; }
+  }
+  return t;
+}
+
+// 把模型输出拆成“改写后的问题”和“说明”。
+// 找不到“改写后的问题”这一段时分两种情况：模型判定不需要增强（短小的输出里只写了
+// 原因或明说原样返回，或者原提问原样带回、单独占一行），按不需要增强处理；否则按
+// 自定义提示词的输出处理，整段都当作改写结果——改写后的提问按要求会保留用户原本
+// 的要求，里面常带着原提问的字样，不能只看包含就当成不需要增强。找到了“改写后的
+// 问题”但内容就是原提问（标题里常写着“原样返回”），同样按不需要增强处理。
+// 导出以便测试
+export function parsePromptEnhanceOutput(raw, original) {
+  const text = String(raw || '').replace(/ thinking[\s\S]*?<\/think>/gi, '').trim();
+  const lines = text.split(/\r?\n/);
+  const heads = lines.map((line, i) => promptEnhanceSectionHead(line)).map((hd, i) => (hd ? { i, ...hd } : null));
+  const pick = (kind) => {
+    const all = heads.filter((hd) => hd && hd.kind === kind);
+    const hit = all.find((hd) => hd.numbered) || all[0];
+    return hit || null;
+  };
+  // 一段的结束：下一个带序号的标题；“说明”段在后而没带序号时，它也算上一段的结束
+  const slice = (from, to) => cleanSection([from.rest, lines.slice(from.i + 1, to ? to.i : undefined).join('\n')].filter(Boolean).join('\n'));
+  const note = pick('note');
+  const q = pick('question');
+  const orig = squashSpaces(original);
+  const skippedWith = (reason) => ({ rewritten: '', note: '', skipped: true, reason: squashSpaces(cleanInline(reason)) });
+  if (!q) {
+    const out = squashSpaces(text);
+    const plainLines = lines.map((line) => squashSpaces(cleanInline(line)));
+    const bare = (s) => String(s || '').replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
+    const origBare = bare(orig);
+    const standalone = !!origBare && plainLines.some((line) => bare(line) === origBare);
+    const noNeed = out.length <= PROMPT_ENHANCE_NO_NEED_MAX && PROMPT_ENHANCE_NO_NEED.test(out);
+    const echoed = !!orig && out.includes(orig) && (out === orig || standalone || noNeed);
+    if (echoed) {
+      // 原因优先取“说明”段；没有就把只是复述原提问的那几行去掉，剩下的文字当原因
+      if (note) {
+        const nEnd = heads.find((hd) => hd && hd.i > note.i && hd.numbered);
+        return skippedWith(slice(note, nEnd));
+      }
+      const kept = lines.filter((line) => {
+        const plain = squashSpaces(cleanInline(line));
+        return !(plain && plain.includes(orig) && plain.length <= orig.length + 60);
+      }).join('\n');
+      return skippedWith(kept);
+    }
+    // 模型只写了原因、没带原提问：短小的输出里出现“不需要增强”这类说法，同样按
+    // 不需要增强处理，原因就是这段话
+    if (noNeed) return skippedWith(out);
+    // 没有标题的（自定义提示词的输出）：整段当作改写结果；末尾带“说明”段的，
+    // 说明单独取出来
+    if (note) {
+      const head = cleanSection(lines.slice(0, note.i).join('\n'));
+      if (head) {
+        const nEnd0 = heads.find((hd) => hd && hd.i > note.i && hd.numbered);
+        return { rewritten: head, note: squashSpaces(cleanInline(slice(note, nEnd0))), skipped: false, reason: '' };
+      }
+    }
+    return { rewritten: cleanSection(text), note: '', skipped: false, reason: '' };
+  }
+  // 每段的范围：从它的标题开始，到下一个带序号的标题为止；“改写后的问题”这一段
+  // 到“说明”的标题也要停（两者取靠前的）；都没有就到结尾
+  const endOf = (hd) => heads.find((h) => h && h.i > hd.i && h.numbered) || null;
+  const qEndRaw = endOf(q);
+  let qEnd = qEndRaw;
+  if (note && note.i > q.i && (!qEnd || note.i < qEnd.i)) qEnd = note;
+  const rewritten = slice(q, qEnd);
+  let noteEnd = endOf(note || q);
+  if (note && q && q.i > note.i && (!noteEnd || q.i < noteEnd.i)) noteEnd = q;
+  const noteText = note ? squashSpaces(cleanInline(slice(note, noteEnd))) : '';
+  if (PROMPT_ENHANCE_AS_IS.test(q.label) || squashSpaces(cleanInline(rewritten)) === orig) {
+    return skippedWith(noteText);
+  }
+  return { rewritten, note: noteText, skipped: false, reason: '' };
+}
+
+// 改写结果里的记号要和送进去的引用一一对应：1..count 每个恰好出现一次
+export function promptEnhanceMarksOk(text, count, [open, close]) {
+  const esc = (c) => c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const re = new RegExp(`${esc(open)}(\\d+)${esc(close)}`, 'g');
+  const seen = new Set();
+  for (const m of String(text || '').matchAll(re)) {
+    const n = Number(m[1]);
+    if (seen.has(n)) return false;
+    seen.add(n);
+  }
+  if (seen.size !== count) return false;
+  for (let i = 1; i <= count; i++) if (!seen.has(i)) return false;
+  return true;
+}
+
+// 输入框模型选择器的当前值（注入层读 data-model-current-value）：自定义供应商的
+// 模型形如 custom:<encodeURIComponent(providerId)>:<modelName>，与官方
+// encodeCustomModelValue 对应。别的形态（登录账号、内置套餐等）解析不出，回 null
+export function pickComposerModel(value) {
+  if (typeof value !== 'string' || !value.startsWith('custom:')) return null;
+  const body = value.slice('custom:'.length);
+  const i = body.indexOf(':');
+  if (i < 0) return null;
+  const encoded = body.slice(0, i);
+  let providerId = encoded;
+  try { providerId = decodeURIComponent(encoded); } catch { /* 保留原样 */ }
+  const model = body.slice(i + 1).trim();
+  return providerId && model ? { providerId, model } : null;
+}
+
+// 提示词增强的连接解析。选了具体供应商：与划词翻译同款。跟随当前会话：优先用
+// 输入框模型选择器此刻显示的模型（会话索引记的是上一次发消息用的，刚换模型
+// 或还没发过消息的新草稿都对不上）；解析不出供应商再按会话索引（同智能起名，
+// 含登录账号换 token 直连的分支）
+async function resolvePromptEnhanceConn(cfg, modelValue, sessId, dataRoot) {
+  const providerId = typeof cfg?.provider === 'string' && cfg.provider ? cfg.provider : 'session';
+  const model = typeof cfg?.model === 'string' ? cfg.model.trim() : '';
+  if (providerId !== 'session') {
+    const entry = listTitleGenProviders().find((p) => p.id === providerId);
+    if (!entry) throw new Error(`供应商 ${providerId} 已不可用，请在设置里重新选择`);
+    const useModel = model || entry.models[0] || '';
+    if (!useModel) throw new Error('该供应商没有可选模型，请在设置里选择模型');
+    return { providerId: entry.id, format: entry.format, baseUrl: entry.baseUrl, apiKey: entry.apiKey, model: useModel };
+  }
+  const picked = modelValue ? pickComposerModel(modelValue) : null;
+  if (picked) {
+    const entry = listTitleGenProviders().find((p) => p.id === picked.providerId
+      || normalizeProviderIdForMatch(p.id) === normalizeProviderIdForMatch(picked.providerId));
+    if (entry) return { providerId: entry.id, format: entry.format, baseUrl: entry.baseUrl, apiKey: entry.apiKey, model: picked.model };
+  }
+  return resolveTitleGenConnection({}, 'session', model, dataRoot, sessId);
+}
+
+// 执行一次增强：拼好消息、调模型、把输出拆开、核对记号。返回
+// { rewritten, note, skipped, reason, marksOk }；skipped 为真表示模型判定不需要
+// 增强，reason 是它给的原因。导出以便测试
+export async function enhancePromptWith(cfg, draftText, { locale = '', sessId = '', modelValue = '', mentions = [], mark = PROMPT_ENHANCE_MARKS[0], dataRoot = '' } = {}) {
+  const prompt = promptEnhancePromptFor(cfg && cfg.prompt, locale);
+  const conn = await resolvePromptEnhanceConn(cfg, modelValue, sessId, dataRoot);
+  // 档位按解析出来的供应商与模型算，不在它的档位里就回退（跟随会话且没解析出
+  // 供应商时按模型名找）
+  const thinking = resolveThinkingForChannel({ provider: conn.providerId || '', model: conn.model, thinking: (cfg && cfg.thinking) || 'off' });
+  // 记号：传一对记号，或传 PROMPT_ENHANCE_MARKS 的下标，两种都认
+  const pair = Array.isArray(mark) && mark.length === 2
+    ? mark
+    : (PROMPT_ENHANCE_MARKS[Number.isInteger(mark) ? mark : 0] || PROMPT_ENHANCE_MARKS[0]);
+  const content = buildPromptEnhanceContent(prompt, draftText, { mark: pair, mentions, locale });
+  const opts = {
+    maxTokens: PROMPT_ENHANCE_MAX_TOKENS,
+    timeoutMs: PROMPT_ENHANCE_TIMEOUT_MS,
+    noun: '改写结果',
+    errs: { timeout: 'prompt-enhance-timeout', thinking: 'prompt-enhance-thinking', empty: 'prompt-enhance-empty' },
+  };
+  // 思考关时显式关闭由 applyThinking 统一处理（模型经本机代理调用时也生效）
+  const raw = conn.format === 'anthropic'
+    ? await callAnthropicText(conn.baseUrl, conn.apiKey, conn.model, content, thinking, opts)
+    : await callOpenAiText(conn.baseUrl, conn.apiKey, conn.model, content, thinking, opts);
+  const parsed = parsePromptEnhanceOutput(raw, draftText);
+  return { ...parsed, marksOk: parsed.skipped || promptEnhanceMarksOk(parsed.rewritten, mentions.length, pair) };
+}
+
 
 // 清洗模型输出：去思考块/代码围栏/首尾引号/序号/末尾标点，取首个非空行并限长。
 // 模型可能沿用官方起名的习惯回 JSON 对象，此时取其 title 字段。自定义提示词常让
