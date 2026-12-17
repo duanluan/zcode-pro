@@ -166,6 +166,9 @@ assert(guessSourceLang('12345') === '', '纯数字猜不出返回空串');
   assert(ah.doc.thinking.budget_tokens === 2048 && ah.doc.max_tokens > 2048, 'anthropic 思考档位映射思考预算且 max_tokens 更大');
   assert(ar.trans.text === 'anthropic 文本', 'anthropic 思考块被过滤只取文本');
 
+  await translateJson(anthropicConn, { text: 'a longer paragraph of english text', isWord: false, prompt: 'P', targetLang: 'zh', thinking: 'off' });
+  assert(upstreamHits[upstreamHits.length - 1].doc.thinking?.type === 'disabled', 'anthropic 思考关：显式发 disabled（地址是本机的也发）');
+
   rejectEffort = true;
   const before = upstreamHits.length;
   const rr = await translateJson(openaiConn, { text: 'another paragraph here', isWord: false, prompt: 'P', targetLang: 'zh', thinking: 'high' });
@@ -256,10 +259,18 @@ assert(guessSourceLang('12345') === '', '纯数字猜不出返回空串');
   applyThinking(a, 'anthropic', 'https://api.anthropic.com', 'high');
   assert(a.thinking?.type === 'enabled' && a.thinking.budget_tokens === 12288, 'anthropic 高档位 → 预算 12288');
   assert(a.max_tokens > a.thinking.budget_tokens, 'max_tokens 大于思考预算');
-  // off 不写键（非智谱）
+  // off 显式发关闭，不分地址：模型常经本机代理调用，地址认不出是不是智谱，
+  // 而 GLM、MiMo 这些模型默认开思考，不发关闭就等于没关
   const b = { model: 'm', max_tokens: 2048, messages: [] };
   applyThinking(b, 'anthropic', 'https://api.anthropic.com', 'off');
-  assert(b.thinking === undefined, 'anthropic off 时不写思考键');
+  assert(b.thinking?.type === 'disabled', 'anthropic off 时显式发 disabled（不分地址）');
+  const b2 = { model: 'm', max_tokens: 2048, messages: [] };
+  applyThinking(b2, 'anthropic', 'http://127.0.0.1:18731', 'off');
+  assert(b2.thinking?.type === 'disabled', 'anthropic off：本机代理地址同样显式发 disabled');
+  // openai：非智谱地址没有各家通用的关闭参数，off 不写键
+  const b3 = { model: 'm', messages: [] };
+  applyThinking(b3, 'openai', 'https://api.openai.com', 'off');
+  assert(b3.thinking === undefined && b3.reasoning_effort === undefined, 'openai off（非智谱）时不写思考键');
   // 智谱 anthropic：off 要显式 disabled（GLM-4.5+ 默认开）
   const c = { model: 'm', max_tokens: 2048, messages: [] };
   applyThinking(c, 'anthropic', 'https://open.bigmodel.cn/api/anthropic', 'off');

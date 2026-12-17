@@ -45,8 +45,9 @@ async function runAutoRename(key) {
   }
 }
 
-// 自动起名图标：四角星 + 小闪星（纯手绘路径，风格随所在按钮的 stroke 设置）
-function sparklesSvg(cls) {
+// 自动起名图标：四角星 + 小闪星（纯手绘路径，风格随所在按钮的 stroke 设置）。
+// 输入框的“增强提示词”按钮（prompt-enhance.js）也用它
+export function sparklesSvg(cls) {
   const ns = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(ns, 'svg');
   svg.setAttribute('viewBox', '0 0 24 24');

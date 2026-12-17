@@ -12,6 +12,7 @@ import { THEME_SKINS, CUSTOM_DEFAULTS } from './theme.js';
 import { copyToClipboard, hCopyIcon } from './copy-path.js';
 import { claimAutoUpdateRun, getPluginsStatus } from './plugin-updates.js';
 import { defaultContinueText } from './auto-continue.js';
+import { promptSettingFromInput } from './prompt-enhance.js';
 import { createSessionImportPane } from './session-import.js';
 
 // 调宿主桥在系统浏览器打开外链；宿主没暴露该能力时静默忽略
@@ -264,7 +265,7 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
       }
       // 十一个只读请求相互独立：并行取（串行时 headroom 的版本探测一项就约
       // 700ms，弹窗打开明显卡顿）
-      const [health, config, agentsRes, visionRes, titleGenRes, titleGenProvidersRes, rtkRes, headroomRes, zcodeConfigRes, translateRes, translateProvidersRes, translateSessionRes] = await Promise.all([
+      const [health, config, agentsRes, visionRes, titleGenRes, titleGenProvidersRes, rtkRes, headroomRes, zcodeConfigRes, translateRes, translateProvidersRes, translateSessionRes, promptEnhanceRes] = await Promise.all([
         rpc('/health'),
         getConfig(true),
         rpc('/agents'),
@@ -277,6 +278,7 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
         rpc('/translate'),
         rpc('/translate/providers'),
         rpc('/translate/session-model'),
+        rpc('/prompt-enhance?locale=' + encodeURIComponent(uiLocale())),
       ]);
       // 供应商表（含各供应商可选模型）：视觉代理的模型下拉也用这份
       const titleGenProviders = titleGenProvidersRes.ok && Array.isArray(titleGenProvidersRes.providers)
@@ -751,6 +753,7 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
       const panePlugins = h('div', { role: 'tabpanel', style: 'display:none' });
       const paneAutoContinue = h('div', { role: 'tabpanel', style: 'display:none' });
       const paneTitleGen = h('div', { role: 'tabpanel', style: 'display:none' });
+      const panePromptEnhance = h('div', { role: 'tabpanel', style: 'display:none' });
       const paneTranslate = h('div', { role: 'tabpanel', style: 'display:none' });
       const paneDebug = h('div', { role: 'tabpanel', style: 'display:none' });
       const panes = { features: paneFeatures, shortcuts: paneShortcuts, styles: paneStyles, perf: panePerf, agents: paneAgents, proxy: paneProxy, sync: paneSync, import: paneImport, plugins: panePlugins, translate: paneTranslate, debug: paneDebug };
@@ -2099,18 +2102,19 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
         h('div', { class: 'mt-3 flex justify-end' }, agentsSaveBtn),
         h('div', { class: 'mt-5' }, injectBlock),
       );
-      const AGENTS_SUBS = ['zcode', 'prompt', 'titleGen', 'autoContinue'];
+      const AGENTS_SUBS = ['zcode', 'prompt', 'titleGen', 'promptEnhance', 'autoContinue'];
       // 从外面直达行为页时（右下角卡片的“去自动重命名设置”“去运行时设置”）用指定的
       // 二级页签，与代理页的规则一致；否则用记住的
       const wantedAgentsSub = (initialTab === 'agents' && AGENTS_SUBS.includes(initialSub)) ? initialSub : savedSub('agents', '');
       let agentsSubTab = AGENTS_SUBS.includes(wantedAgentsSub) ? wantedAgentsSub : 'zcode';
-      const agentsSubPanes = { zcode: paneZcode, prompt: agentsPromptPane, titleGen: paneTitleGen, autoContinue: paneAutoContinue };
+      const agentsSubPanes = { zcode: paneZcode, prompt: agentsPromptPane, titleGen: paneTitleGen, promptEnhance: panePromptEnhance, autoContinue: paneAutoContinue };
       const agentsSubList = h('div', { role: 'tablist', 'aria-orientation': 'horizontal', class: 'zcodepro-tablist' });
       const renderAgentsSubTabs = () => {
         agentsSubList.replaceChildren(...[
           ['zcode', L.tabZcode],
           ['prompt', L.tabAgents],
           ['titleGen', L.tabTitleGen],
+          ['promptEnhance', L.tabPromptEnhance],
           ['autoContinue', L.tabAutoContinue],
         ].map(([id, label]) => h('button', {
           type: 'button', role: 'tab', class: 'zcodepro-tab',
@@ -2127,7 +2131,7 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
       for (const [pid, pane] of Object.entries(agentsSubPanes)) pane.style.display = pid === agentsSubTab ? '' : 'none';
       renderAgentsSubTabs();
       subTabBars.agents = agentsSubList;
-      paneAgents.append(paneZcode, agentsPromptPane, paneTitleGen, paneAutoContinue);
+      paneAgents.append(paneZcode, agentsPromptPane, paneTitleGen, panePromptEnhance, paneAutoContinue);
 
       // “代理”：为 helper 发起的网络访问（插件市场更新/安装、headroom 本体升级）设
       // HTTP 代理；保存即生效（helper 子进程环境变量注入），不影响 ZCode 应用与模型请求。
@@ -4622,6 +4626,99 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
         );
       };
       renderTitleGenPane();
+
+      // “提示词增强”（位于“行为”标签页的二级标签）：输入框“增强提示词”按钮的
+      // 显示开关、供应商 + 模型 + 思考级别、提示词。配置读写走 /prompt-enhance
+      //（存 zcodepro.json 的 promptEnhance 段）；供应商下拉数据与自动重命名同源。
+      // 结构性改动即时保存，提示词防抖保存
+      let peCfg = promptEnhanceRes.ok && promptEnhanceRes.promptEnhance && typeof promptEnhanceRes.promptEnhance === 'object'
+        ? structuredClone(promptEnhanceRes.promptEnhance) : null;
+      let peSaveTimer = null;
+      const persistPe = async () => {
+        const res = await rpc('/prompt-enhance', { method: 'POST', body: { promptEnhance: peCfg } });
+        clearConfigCache();
+        // 输入框里的按钮按显示开关立即出现或撤掉
+        window.dispatchEvent(new CustomEvent('zcodepro:config-changed'));
+        if (!res.ok) showToast(L.failed + ': ' + errText(res), 'error');
+        return res.ok;
+      };
+      const savePeSoon = () => {
+        clearTimeout(peSaveTimer);
+        peSaveTimer = setTimeout(() => { void persistPe(); }, 500);
+      };
+      const renderPromptEnhancePane = () => {
+        if (!peCfg) {
+          panePromptEnhance.replaceChildren(
+            h('p', { class: 'mt-3 text-ui-sm/relaxed text-foreground-subtle' }, L.peShortDesc),
+            h('p', { class: 'mt-2 text-ui-sm text-destructive' }, L.peLoadFailed + ': ' + errText(promptEnhanceRes)),
+          );
+          return;
+        }
+        // 供应商 + 模型 + 思考级别走统一封装（与自动重命名同一实现）；只有“跟随
+        // 当前会话”和具体供应商两项，不提供“不跟随（自填地址）”
+        const pePmt = providerModelThinkingFields({
+          providers: titleGenProviders,
+          L,
+          provider: peCfg.provider || '',
+          model: peCfg.model || '',
+          thinking: peCfg.thinking || 'off',
+          sessionInfo: translateSessionRes.ok ? translateSessionRes.session : null,
+          withManual: false,
+          labels: { provider: L.titleGenProvider, model: L.titleGenModel, thinking: L.translateThinking },
+          onChange: (patch) => {
+            peCfg.provider = patch.provider;
+            peCfg.model = patch.model;
+            peCfg.thinking = patch.thinking;
+            savePeSoon();
+          },
+          requestRender: () => { void persistPe(); renderPromptEnhancePane(); },
+        });
+        // 提示词：没有自己保存的那份时，输入框里直接显示内置默认提示词的全文（中文
+        // 界面是中文那份，其余界面语言是英文那份），能看也能直接改。改过才存成自己
+        // 的；留空、或和内置一字不差，都算继续用内置的，内置的更新会跟着变。
+        // “使用默认提示词”丢掉自己存的那份，输入框恢复成内置全文
+        const peDefaultPrompt = promptEnhanceRes.ok && typeof promptEnhanceRes.defaultPrompt === 'string'
+          ? promptEnhanceRes.defaultPrompt : '';
+        const pePromptArea = h('textarea', {
+          class: 'zcodepro-textarea zcodepro-textarea-sm', rows: '8',
+          placeholder: L.pePromptPlaceholder,
+        });
+        const peUsingDefault = !String(peCfg.prompt || '').trim();
+        pePromptArea.value = peUsingDefault ? peDefaultPrompt : peCfg.prompt;
+        // 输入框下一行写明现在用的是哪一份，输入时跟着变
+        const pePromptState = h('div', { class: 'mt-1 text-ui-xs/relaxed text-foreground-subtle' },
+          peUsingDefault ? L.peUsingDefault : L.peUsingCustom);
+        pePromptArea.addEventListener('input', () => {
+          peCfg.prompt = promptSettingFromInput(pePromptArea.value, peDefaultPrompt);
+          pePromptState.textContent = peCfg.prompt ? L.peUsingCustom : L.peUsingDefault;
+          savePeSoon();
+        });
+        panePromptEnhance.replaceChildren(
+          // 信息卡：一句话简介在左，显示开关右对齐
+          h('div', { class: 'mt-3 flex items-center justify-between gap-2 rounded-xl border border-border p-2' },
+            h('span', { class: 'min-w-0 text-ui-sm/relaxed text-foreground-subtle' }, L.peShortDesc),
+            h('div', { class: 'shrink-0' }, settingRow(L.peShowButton, '', peCfg.button !== false, async () => {
+              peCfg.button = !(peCfg.button !== false);
+              await persistPe();
+              renderPromptEnhancePane();
+            }))),
+          h('div', { class: 'mt-2 grid grid-cols-1 gap-2 rounded-xl border border-border p-2 sm:grid-cols-3' },
+            ...pePmt.fields),
+          h('div', { class: 'mt-2 rounded-xl border border-border p-2' },
+            h('div', { class: 'mb-1 flex items-center justify-between gap-2' },
+              h('span', { class: 'text-ui-xs font-medium text-foreground-subtle' }, L.titleGenPrompt),
+              btnSmall(L.titleGenPromptReset, () => {
+                pePromptArea.value = peDefaultPrompt;
+                peCfg.prompt = '';
+                void persistPe();
+                pePromptState.textContent = L.peUsingDefault;
+                pePromptArea.focus();
+              })),
+            pePromptArea,
+            pePromptState),
+        );
+      };
+      renderPromptEnhancePane();
 
       // —— auto-continue（自动继续）设置页：回合失败/截断自动继续的开关与文案，
       //    配置在 ~/.zcode/auto-continue.json。参数表见 ADR 0006——

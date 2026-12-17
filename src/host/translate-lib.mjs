@@ -329,9 +329,13 @@ export function applyThinking(body, format, baseUrl, level) {
   const isBigmodel = /bigmodel\.cn/.test(baseUrl);
   const off = !level || level === 'off';
   if (off) {
-    // 智谱 GLM-4.5+ 默认开思考，显式关闭时必须发 disabled
+    // 关：智谱 GLM-4.5+、MiMo 这些模型默认开思考，不显式发关闭就等于没关。
+    // anthropic 格式一律发（开思考时本来就不分地址地在发这个参数）；以前只对智谱
+    // 官网发，可模型经本机代理调用时地址是 127.0.0.1，按地址认不出来。不认这个
+    // 参数的网关会回 400，调用处去掉它重试一次。
+    // openai 格式没有各家通用的关闭参数，仍然只对智谱官网发
     if (format === 'openai' && isBigmodel) body.thinking = { type: 'disabled' };
-    if (format === 'anthropic' && isBigmodel) body.thinking = { type: 'disabled' };
+    if (format === 'anthropic') body.thinking = { type: 'disabled' };
     return;
   }
   if (format === 'anthropic') {
