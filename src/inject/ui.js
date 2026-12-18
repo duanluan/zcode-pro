@@ -378,7 +378,7 @@ const contentClass = 'w-full sm:max-w-md rounded-2xl border-none bg-popover/98 p
 // Esc 只关最上层，避免一次 Esc 把两层一起关掉
 let dialogStack = [];
 
-export function openDialog({ title, description, onMount, onClose, width = 'sm:max-w-md', overlay = 'dim', draggable = false, posKey = '', resizable = false, sizeKey = '', dismissOnOutside = true, bodyClass = '', closable = false }) {
+export function openDialog({ title, description, onMount, onClose, width = 'sm:max-w-md', overlay = 'dim', draggable = false, posKey = '', resizable = false, minWidth = 320, sizeKey = '', dismissOnOutside = true, bodyClass = '', closable = false }) {
   const L = t();
   const prevActive = document.activeElement;
   let cleanupDrag = null;
@@ -538,7 +538,7 @@ export function openDialog({ title, description, onMount, onClose, width = 'sm:m
   // 只支持改宽度：高度保持内容自适应（各标签页内容多少差别大，固定高度会
   // 留下大片空白）。左右两条透明热区，拖动改宽度，松开写 localStorage 记住
   if (resizable) {
-    const MIN_W = 320;
+    const MIN_W = minWidth;
     const edges = [
       ['w', 'left:0;top:10px;bottom:10px;width:6px;cursor:ew-resize'],
       ['e', 'right:0;top:10px;bottom:10px;width:6px;cursor:ew-resize'],
@@ -569,8 +569,11 @@ export function openDialog({ title, description, onMount, onClose, width = 'sm:m
             const shift = newLeft - sl;
             content.style.marginLeft = (ml0 + shift) + 'px';
           } else {
-            // 拖右边：左边界不动，宽度跟鼠标走
+            // 拖右边：左边界不动，宽度跟鼠标走。卡片在 flex 遮罩里居中，
+            // 宽度变化会让左右两边各动一半；用 margin-left 抵消宽度变化，
+            // 左边界才能不动
             w = Math.max(MIN_W, Math.min(sw + dx, window.innerWidth - sl - 8));
+            content.style.marginLeft = (ml0 + (w - sw)) + 'px';
           }
           content.style.width = w + 'px';
           content.style.maxWidth = 'none';
@@ -964,6 +967,87 @@ export function ensureStyle() {
       color: var(--color-foreground, #111);
       box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
     }
+    /* 设置弹窗：左侧导航与正文并排；默认宽度 56rem，高度按运行时页内容高度固定 */
+    .zcodepro-settings-card { width: 100%; max-width: 56rem; }
+    .zcodepro-settings-layout {
+      display: flex;
+      flex: 1 1 auto;
+      min-height: 0;
+      gap: 12px;
+      margin-top: 10px;
+    }
+    .zcodepro-settings-layout > .zcodepro-dialog-body {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+    /* 设置弹窗的滚动条：不滚动时透明隐藏，滚动时短暂显示滑块。
+       皮肤给滑块颜色加了 !important，这里的选择器要比它更具体并带 !important 才能盖过 */
+    .zcodepro-settings-layout > .zcodepro-dialog-body::-webkit-scrollbar,
+    .zcodepro-settings-nav::-webkit-scrollbar { width: 8px; height: 8px; }
+    .zcodepro-settings-layout > .zcodepro-dialog-body::-webkit-scrollbar-track,
+    .zcodepro-settings-nav::-webkit-scrollbar-track { background: transparent; }
+    html body .zcodepro-settings-card .zcodepro-settings-layout > .zcodepro-dialog-body::-webkit-scrollbar-thumb,
+    html body .zcodepro-settings-card .zcodepro-settings-layout > .zcodepro-settings-nav::-webkit-scrollbar-thumb {
+      border-radius: 9999px;
+      background-color: transparent !important;
+    }
+    html body .zcodepro-settings-card .zcodepro-settings-layout > .zcodepro-dialog-body.zcodepro-scrolling::-webkit-scrollbar-thumb,
+    html body .zcodepro-settings-card .zcodepro-settings-layout > .zcodepro-settings-nav.zcodepro-scrolling::-webkit-scrollbar-thumb {
+      background-color: color-mix(in oklab, var(--color-foreground, #888) 28%, transparent) !important;
+    }
+    .zcodepro-settings-nav {
+      /* 宽度贴合当前语言的最长条目：中文较窄，换成更长的译文时自动增宽 */
+      flex: 0 0 auto;
+      width: max-content;
+      min-width: 6rem;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding-right: 8px;
+      border-right: 1px solid color-mix(in oklab, var(--color-foreground, #888) 10%, transparent);
+    }
+    .zcodepro-settings-nav-item,
+    .zcodepro-settings-nav-group {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      min-height: 26px;
+      padding: 0 8px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      cursor: pointer;
+      text-align: left;
+      font-size: 12px;
+      line-height: 1.2;
+      white-space: nowrap;
+      color: var(--color-muted-foreground, #888);
+      transition: color 0.15s ease, background-color 0.15s ease;
+    }
+    .zcodepro-settings-nav-group { font-weight: 600; }
+    .zcodepro-settings-nav-sub { padding-left: 18px; }
+    /* 一级分组之间留一点间距，子项紧跟所属一级项 */
+    .zcodepro-settings-nav > .zcodepro-settings-nav-group:not(:first-child),
+    .zcodepro-settings-nav > .zcodepro-settings-nav-item:not(.zcodepro-settings-nav-sub):not(:first-child) {
+      margin-top: 6px;
+    }
+    .zcodepro-settings-nav-item:not([data-state="active"]):hover,
+    .zcodepro-settings-nav-group:not([data-state="active"]):hover {
+      background-color: color-mix(in oklab, var(--color-foreground, #888) 6%, transparent);
+      color: var(--color-foreground, #111);
+    }
+    .zcodepro-settings-nav-group[data-state="active"] { color: var(--color-foreground, #111); }
+    .zcodepro-settings-nav-item[data-state="active"] {
+      background-color: var(--color-background, #fff);
+      color: var(--color-foreground, #111);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+    }
+    /* 侧边栏导航没有顶部标签栏，各页最上方不再保留以前标签栏下方的间距 */
+    .zcodepro-settings-layout [role="tabpanel"] { margin-top: 0; }
+    .zcodepro-settings-layout [role="tabpanel"] > :first-child { margin-top: 0; }
     /* 主题（样式 → 主题）：皮肤卡片（色块预览 + 名称）与背景缩略图 */
     .zcodepro-skin-card {
       display: flex; flex-direction: column; gap: 6px;

@@ -220,6 +220,9 @@ const zhLabel = (key) => {
 };
 // 单引号、双引号的值都能读
 const zhAny = (key) => zhText(key) || zhLabel(key);
+// 设置侧边栏的一级页与“自动继续”二级页文案同样从中文语言文件读，文案改名后测试仍能点到
+const SETTINGS_BEHAVIOR_LABEL = zhAny('tabBehavior');
+const SETTINGS_AC_SUB_LABEL = zhAny('tabAutoContinue');
 // 隔离数据根里当前的自动继续配置（设置页和注入层都是写这个文件）
 const readAcConfig = () => JSON.parse(readFileSync(join(DATA, 'auto-continue.json'), 'utf8'));
 
@@ -387,7 +390,13 @@ async function main() {
   const cfg = JSON.parse(readFileSync(join(DATA, 'zcodepro.json'), 'utf8'));
   cfg.toolNameAuto = false;
   if (cfg.titleGen) cfg.titleGen.enabled = false;
-  if (cfg.features) { cfg.features.autoUpdatePlugins = false; cfg.features.idleReclaim = false; cfg.features.sandboxReclaim = false; }
+  cfg.features = {
+    ...(cfg.features || {}),
+    autoUpdatePlugins: false,
+    autoUpdateSelf: false,
+    idleReclaim: false,
+    sandboxReclaim: false,
+  };
   cfg.proxyChainEnabled = false;
   cfg.devMode = false;
   writeFileSync(join(DATA, 'zcodepro.json'), JSON.stringify(cfg, null, 2));
@@ -1167,7 +1176,7 @@ async function main() {
     timeoutMs: 15000, label: '设置页签出现',
   });
   const tabs = await cdp.evalJs(`(() => {
-    const b = [...document.querySelectorAll('button[role=tab]')].find((x) => x.textContent.trim() === '行为');
+    const b = [...document.querySelectorAll('button[role=tab]')].find((x) => x.textContent.trim() === ${JSON.stringify(SETTINGS_BEHAVIOR_LABEL)});
     if (b) b.click();
     return 'clicked';
   })()`);
@@ -1179,7 +1188,7 @@ async function main() {
       .filter((b) => b.getBoundingClientRect().width > 0)
       .map((b) => b.textContent.trim());
     const target = [...document.querySelectorAll('button[role=tab]')]
-      .filter((b) => b.getBoundingClientRect().width > 0 && b.textContent.trim() === '自动继续')[0];
+      .filter((b) => b.getBoundingClientRect().width > 0 && b.textContent.trim() === ${JSON.stringify(SETTINGS_AC_SUB_LABEL)})[0];
     if (target) { target.click(); return { clicked: true, tabs: all }; }
     return { clicked: false, tabs: all };
   })()`);
@@ -1250,9 +1259,9 @@ async function main() {
     })()`);
     await waitFor(() => cdp.evalJs('!!document.querySelector("[data-zcodepro-settings]")'), { timeoutMs: 20000, label: '设置弹窗再次打开' }).catch(() => {});
     await waitFor(() => cdp.evalJs('[...document.querySelectorAll("button[role=tab]")].some((b) => b.getBoundingClientRect().width > 0)'), { timeoutMs: 15000, label: '设置页签再次出现' }).catch(() => {});
-    await cdp.evalJs(`(() => { const b = [...document.querySelectorAll('button[role=tab]')].find((x) => x.textContent.trim() === '行为'); if (b) b.click(); })()`);
+    await cdp.evalJs(`(() => { const b = [...document.querySelectorAll('button[role=tab]')].find((x) => x.textContent.trim() === ${JSON.stringify(SETTINGS_BEHAVIOR_LABEL)}); if (b) b.click(); })()`);
     await sleep(600);
-    await cdp.evalJs(`(() => { const t = [...document.querySelectorAll('button[role=tab]')].filter((b) => b.getBoundingClientRect().width > 0 && b.textContent.trim() === '自动继续')[0]; if (t) t.click(); })()`);
+    await cdp.evalJs(`(() => { const t = [...document.querySelectorAll('button[role=tab]')].filter((b) => b.getBoundingClientRect().width > 0 && b.textContent.trim() === ${JSON.stringify(SETTINGS_AC_SUB_LABEL)})[0]; if (t) t.click(); })()`);
     await sleep(900);
     return hit;
   };
