@@ -11,6 +11,7 @@ import { applyStyles, STYLE_DEFAULTS, showStyleHighlight, hideStyleHighlight } f
 import { THEME_SKINS, CUSTOM_DEFAULTS } from './theme.js';
 import { copyToClipboard, hCopyIcon } from './copy-path.js';
 import { claimAutoUpdateRun, getPluginsStatus } from './plugin-updates.js';
+import { checkSelfUpdate, peekSelfUpdateCheck, getSelfStatus, startSelfAutoUpdate } from './self-updates.js';
 import { defaultContinueText } from './auto-continue.js';
 import { promptSettingFromInput } from './prompt-enhance.js';
 import { createSessionImportPane } from './session-import.js';
@@ -194,6 +195,7 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
   // Headroom / rtk 升级进度轮询的停止句柄：面板代码在 onMount 里赋值，关弹窗时停掉
   let hrUpgradePollStop = null;
   let rtkUpgradePollStop = null;
+  let selfUpgradePollStop = null;
   // “正在启动压缩代理”的自动续刷链：每次刷新自续 3 秒、约 2 分钟封顶；
   // 状态本身来自 helper（进程在不在），切页签/重开弹窗重新查询即可接上
   let hrStatusTimer = null;
@@ -216,6 +218,7 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
       openSettingsHandle = null;
       if (hrUpgradePollStop) hrUpgradePollStop();
       if (rtkUpgradePollStop) rtkUpgradePollStop();
+      if (selfUpgradePollStop) selfUpgradePollStop();
       if (hrStatusTimer) { clearTimeout(hrStatusTimer); hrStatusTimer = null; }
       // 通知外部（翻译面板等）设置已关闭：它们可能在打开期间临时降了层级
       window.dispatchEvent(new CustomEvent('zcodepro:settings-closed'));
@@ -265,7 +268,7 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
       }
       // 十一个只读请求相互独立：并行取（串行时 headroom 的版本探测一项就约
       // 700ms，弹窗打开明显卡顿）
-      const [health, config, agentsRes, visionRes, titleGenRes, titleGenProvidersRes, rtkRes, headroomRes, zcodeConfigRes, translateRes, translateProvidersRes, translateSessionRes, promptEnhanceRes] = await Promise.all([
+      const [health, config, agentsRes, visionRes, titleGenRes, titleGenProvidersRes, rtkRes, headroomRes, zcodeConfigRes, translateRes, translateProvidersRes, translateSessionRes, promptEnhanceRes, selfRes] = await Promise.all([
         rpc('/health'),
         getConfig(true),
         rpc('/agents'),
@@ -279,6 +282,7 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
         rpc('/translate/providers'),
         rpc('/translate/session-model'),
         rpc('/prompt-enhance?locale=' + encodeURIComponent(uiLocale())),
+        getSelfStatus(),
       ]);
       // 供应商表（含各供应商可选模型）：视觉代理的模型下拉也用这份
       const titleGenProviders = titleGenProvidersRes.ok && Array.isArray(titleGenProvidersRes.providers)
@@ -415,6 +419,245 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
         setPluginsStatus(n > 0
           ? L.pluginsUpdatesFound.replaceAll('{n}', String(n))
           : L.pluginsUpToDate);
+      })();
+
+      // ZCode Pro 自身更新行：安装方式与当前版本来自 GET /self；检查走 POST /self，
+      // 升级是 helper 后台任务，轮询 GET /self/upgrade 显示进度；关弹窗不中断，重开接回。
+      const selfStatusLine = h('span', { class: 'zcodepro-wrap-text text-ui-xs/relaxed text-foreground-subtle' }, '…');
+      const setSelfStatus = (text, kind = '') => {
+        const shown = text || '';
+        selfStatusLine.textContent = shown;
+        selfStatusLine.setAttribute('title', shown);
+        selfStatusLine.className = 'zcodepro-wrap-text text-ui-xs/relaxed '
+          + (kind === 'error' ? 'text-destructive' : 'text-foreground-subtle');
+      };
+      let selfMethod = '';
+      let selfCurrent = '';
+      let selfLatest = '';
+      let selfNotify = false; // 手动操作时把结果也弹 toast；自动更新由启动检查弹
+      let selfCheckBusy = false;
+      let selfUpgrading = false;
+      let selfPollTimer = null;
+      const selfMethodLabel = (m) => (m === 'npm' ? L.selfMethodNpm
+        : m === 'pypi' ? L.selfMethodPypi
+        : m === 'aur' ? L.selfMethodAur
+        : m === 'script' ? L.selfMethodScript : '');
+      const showSelfIdle = () => {
+        if (selfMethod && selfCurrent) {
+          setSelfStatus(L.selfUpdateIdle.replaceAll('{v}', selfCurrent).replaceAll('{method}', selfMethodLabel(selfMethod)));
+        } else if (selfCurrent) {
+          setSelfStatus(L.selfUpdateIdleUnknown.replaceAll('{v}', selfCurrent));
+        } else {
+          setSelfStatus('');
+        }
+      };
+      const selfLastLine = (out) => {
+        const lines = String(out || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+        return lines[lines.length - 1] || '';
+      };
+      const selfShortLine = (line) => {
+        const v = line.replace(/[.…]{3,}\s*$/, '').trimEnd();
+        if (v.length <= 80) return v;
+        return v.slice(0, 40) + '…' + v.slice(-39);
+      };
+      const stopSelfPoll = () => { if (selfPollTimer) { clearInterval(selfPollTimer); selfPollTimer = null; } };
+      selfUpgradePollStop = stopSelfPoll;
+      const selfShowError = (msg) => {
+        setSelfStatus(msg, 'error');
+        if (selfNotify) showToast(msg, 'error');
+      };
+      const selfShowSuccess = (msg) => {
+        setSelfStatus(msg);
+        if (selfNotify) showToast(msg, 'success');
+      };
+      const selfTick = async () => {
+        const res = await rpc('/self/upgrade');
+        if (!res.ok) {
+          stopSelfPoll();
+          selfUpgrading = false;
+          selfLatest = '';
+          selfBtn.disabled = false;
+          selfBtn.textContent = L.upgradeCheck;
+          selfShowError(L.selfUpdateFailed + ': ' + (errText(res) || L.failed));
+          return;
+        }
+        const snap = res.upgrade || {};
+        if (snap.running || (!snap.done && !snap.canceled && !snap.error && snap.startedAt != null)) {
+          selfUpgrading = true;
+          selfBtn.disabled = false;
+          selfBtn.textContent = L.upgradeStop;
+          setSelfStatus(selfShortLine(selfLastLine(snap.output)) || L.upgradeRunning);
+          return;
+        }
+        stopSelfPoll();
+        selfUpgrading = false;
+        selfBtn.disabled = false;
+        selfBtn.textContent = L.upgradeCheck;
+        selfLatest = '';
+        // helper 重启后任务快照为空（无 startedAt）：按已停止收尾，别一直轮询
+        if (snap.canceled || (!snap.done && !snap.error && snap.startedAt == null)) {
+          setSelfStatus(L.upgradeStopped);
+          return;
+        }
+        if (snap.error) {
+          selfShowError(String(snap.error).split('\n')[0]);
+          return;
+        }
+        if (snap.upToDate) {
+          if (snap.version) selfCurrent = String(snap.version);
+          setSelfStatus(L.upgradeUpToDate.replaceAll('{v}', selfCurrent));
+          return;
+        }
+        if (snap.version) selfCurrent = String(snap.version);
+        selfShowSuccess(L.selfUpdateDoneRestart.replaceAll('{v}', selfCurrent || snap.version || ''));
+      };
+      const startSelfPoll = () => {
+        stopSelfPoll();
+        selfUpgrading = true;
+        selfBtn.disabled = false;
+        selfBtn.textContent = L.upgradeStop;
+        setSelfStatus(L.upgradeRunning);
+        selfPollTimer = setInterval(() => { void selfTick(); }, 1500);
+        void selfTick();
+      };
+      const startSelfUpgrade = async () => {
+        if (selfUpgrading) return;
+        selfNotify = true;
+        const res = await rpc('/self', { method: 'POST', body: { upgrade: true, lang: uiLocale() } });
+        if (!res.ok) {
+          selfBtn.textContent = L.upgradeNow;
+          selfShowError(L.selfUpdateFailed + ': ' + (errText(res) || L.failed));
+          return;
+        }
+        startSelfPoll();
+      };
+      const onSelfCancel = async () => {
+        const res = await rpc('/self', { method: 'POST', body: { cancelUpgrade: true } });
+        if (!res.ok) showToast(L.failed + ': ' + errText(res), 'error');
+      };
+      const onSelfCheck = async () => {
+        if (selfCheckBusy) return;
+        selfCheckBusy = true;
+        selfNotify = true;
+        selfBtn.disabled = true;
+        setSelfStatus(L.upgradeChecking);
+        const res = await checkSelfUpdate({ force: true });
+        selfCheckBusy = false;
+        selfBtn.disabled = false;
+        // 等检查结果期间初始检查可能已触发了自动更新：保留升级状态，别把按钮和文案改回检查结果
+        if (selfUpgrading) return;
+        if (!res.ok) {
+          selfBtn.textContent = L.upgradeCheck;
+          selfShowError(L.upgradeCheckFailed + ': ' + (errText(res) || L.failed));
+          return;
+        }
+        selfCurrent = String(res.current || selfCurrent || '');
+        selfMethod = typeof res.method === 'string' ? res.method : selfMethod;
+        if (res.upToDate) {
+          selfLatest = '';
+          selfBtn.textContent = L.upgradeCheck;
+          setSelfStatus(L.upgradeUpToDate.replaceAll('{v}', selfCurrent));
+          return;
+        }
+        if (!selfMethod) {
+          selfLatest = '';
+          selfBtn.textContent = L.upgradeCheck;
+          setSelfStatus(L.selfUpdateFoundManual.replaceAll('{v}', res.latest || ''));
+          return;
+        }
+        selfLatest = String(res.latest || '');
+        selfBtn.textContent = L.upgradeNow;
+        setSelfStatus(L.upgradeFound.replaceAll('{v}', selfLatest));
+      };
+      const onSelfBtn = async () => {
+        if (selfUpgrading) { await onSelfCancel(); return; }
+        if (selfLatest && !selfCheckBusy) { await startSelfUpgrade(); return; }
+        await onSelfCheck();
+      };
+      const selfBtn = btnSmall(L.upgradeCheck, () => { void onSelfBtn(); }, 'shrink-0');
+      // 初始状态来自 GET /self：有升级在跑就接回进度，否则显示版本与安装方式
+      if (selfRes && selfRes.ok) {
+        selfCurrent = String(selfRes.current || '');
+        selfMethod = typeof selfRes.method === 'string' ? selfRes.method : '';
+        if (selfRes.upgrade && selfRes.upgrade.running) startSelfPoll();
+        else showSelfIdle();
+      } else if (selfRes) {
+        setSelfStatus(errText(selfRes) || L.failed, 'error');
+      }
+      // 打开弹窗时拿到检查结果后的显示与自动更新；开了自动更新且本次启动
+      // 还没自动更新过就直接更，否则只显示检查结果
+      const applySelfCheckResult = async (res) => {
+        if (selfUpgrading) return; // 升级已在跑（如启动时触发）：保留进度显示
+        selfBtn.disabled = false;
+        if (!res.ok) {
+          selfNotify = false;
+          selfBtn.textContent = L.upgradeCheck;
+          selfShowError(L.upgradeCheckFailed + ': ' + (errText(res) || L.failed));
+          return;
+        }
+        selfCurrent = String(res.current || selfCurrent || '');
+        selfMethod = typeof res.method === 'string' ? res.method : selfMethod;
+        if ((config.features || {}).autoUpdateSelf === true && !res.upToDate && selfMethod) {
+          const run = startSelfAutoUpdate();
+          if (run) {
+            selfLatest = String(res.latest || '');
+            selfNotify = false;
+            selfUpgrading = true;
+            selfBtn.disabled = false;
+            selfBtn.textContent = L.upgradeStop;
+            setSelfStatus(L.upgradeRunning);
+            const out = await run;
+            if (!selfUpgrading) return;
+            selfUpgrading = false;
+            selfBtn.textContent = L.upgradeCheck;
+            selfLatest = '';
+            if (!out.ok) { selfShowError(L.selfUpdateFailed + ': ' + (out.error || '')); return; }
+            if (out.canceled) { setSelfStatus(L.upgradeStopped); return; }
+            if (out.upToDate) {
+              if (out.version) selfCurrent = String(out.version);
+              setSelfStatus(L.upgradeUpToDate.replaceAll('{v}', selfCurrent));
+              return;
+            }
+            if (out.version) selfCurrent = String(out.version);
+            else if (res.latest) selfCurrent = String(res.latest);
+            setSelfStatus(L.selfUpdateDoneRestart.replaceAll('{v}', selfCurrent));
+            return;
+          }
+        }
+        if (res.upToDate) {
+          selfLatest = '';
+          selfBtn.textContent = L.upgradeCheck;
+          setSelfStatus(L.upgradeUpToDate.replaceAll('{v}', selfCurrent));
+          return;
+        }
+        if (!selfMethod) {
+          selfLatest = '';
+          selfBtn.textContent = L.upgradeCheck;
+          setSelfStatus(L.selfUpdateFoundManual.replaceAll('{v}', res.latest || ''));
+          return;
+        }
+        selfLatest = String(res.latest || '');
+        selfBtn.textContent = L.upgradeNow;
+        setSelfStatus(L.upgradeFound.replaceAll('{v}', selfLatest));
+      };
+      void (async () => {
+        // 打开设置弹窗时：先找回本页里最近一次成功检查的结果（关掉再打开直接显示，
+        // 不重复请求也不让用户再点）；没有缓存或版本/安装方式已变（例如刚更新完）才重新查。
+        // 重新查时与启动检查共用同一条在途请求
+        const cached = peekSelfUpdateCheck();
+        const cachedFresh = cached && selfRes && selfRes.ok
+          && String(cached.current || '') === String(selfRes.current || '')
+          && String(cached.method || '') === String(selfRes.method || '');
+        if (cachedFresh) {
+          await applySelfCheckResult(cached);
+          return;
+        }
+        if (selfUpgrading) return;
+        selfBtn.disabled = true;
+        setSelfStatus(L.upgradeChecking);
+        const res = await checkSelfUpdate({ force: true });
+        if (selfUpgrading) return;
+        await applySelfCheckResult(res);
       })();
 
       // 会话快捷切换：入口键位（“快捷键”标签页可改）；此处定义在 refreshRows 之前，
@@ -580,6 +823,22 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
               descEl.classList.remove('zcodepro-row-desc');
               descEl.replaceChildren(pluginsStatusLine);
               descEl.setAttribute('title', descEl.textContent.trim());
+            }
+            return row;
+          })(),
+          (() => {
+            const row = settingRow('', '', f.autoUpdateSelf === true, async () => {
+              const next = !(f.autoUpdateSelf === true);
+              if (await setFeature('autoUpdateSelf', next)) f.autoUpdateSelf = next;
+              refreshRows();
+            }, h('div', { class: 'flex items-center gap-2' }, selfBtn));
+            const nameEl = row.querySelector('.text-ui-sm.font-medium');
+            if (nameEl) nameEl.textContent = L.featureAutoUpdateSelf;
+            const descEl = row.querySelector('[data-zcodepro-row-desc]');
+            if (descEl) {
+              descEl.classList.remove('zcodepro-row-desc');
+              descEl.replaceChildren(selfStatusLine);
+              descEl.setAttribute('title', selfStatusLine.textContent.trim());
             }
             return row;
           })(),
