@@ -708,7 +708,7 @@ const tr = {
   "acCardJump": "Göreve git",
   "acSimFail": "Hatayı simüle et",
   "acCardContinue": "Devam et",
-  "acCardCapped": "Arka arkaya başarısızlıkların ardından otomatik devam duraklatıldı. Sayacı sıfırlamak ve devam etmek için “Devam”ı tıklayın.",
+  "acCardCapped": "Art arda {n} başarısızlıktan sonra otomatik devam duraklatıldı. Devam etmek için “Devam”ı tıklayın.",
   "acCardDismiss": "Kapat",
   "acInPageSendFailed": "Devam mesajı oturumun giriş alanından gönderilemedi (metin yazılamadı ya da gönder düğmesi hiç tıklanabilir olmadı). “Göreve git” ile oturumdan elle devam edin.",
   "acInPageSwitchFailed": "Bu oturuma geçilemedi (kenar çubuğu uzun olduğunda satırı henüz çizilmemiş olabilir). Önce oturumu kenar çubuğundan açın, sonra “Devam et”e tıklayın.",

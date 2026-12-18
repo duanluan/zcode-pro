@@ -708,7 +708,7 @@ const pt = {
   "acCardJump": "Ir para a tarefa",
   "acSimFail": "Simular falha",
   "acCardContinue": "Continuar",
-  "acCardCapped": "As continuações automáticas foram pausadas após várias falhas seguidas. Clique em “Continuar” para redefinir a contagem e retomar.",
+  "acCardCapped": "As continuações automáticas foram pausadas após {n} falhas seguidas. Clique em “Continuar” para retomar.",
   "acCardDismiss": "Dispensar",
   "acInPageSendFailed": "Não foi possível enviar o aviso de continuar no campo de entrada da sessão (o texto não pôde ser digitado, ou o botão de enviar nunca ficou clicável). Use “Ir para a tarefa” e continue pela sessão você mesmo.",
   "acInPageSwitchFailed": "Não foi possível mudar para esta sessão (com uma barra lateral longa, a linha dela pode não estar renderizada). Abra a sessão pela barra lateral primeiro e depois clique em “Continuar”.",

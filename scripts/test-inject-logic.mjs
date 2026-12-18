@@ -1499,7 +1499,7 @@ run('当前会话认官方属性；归档会话静默跳过', () => {
   // 归档、删除的判断排在永久性错误、到上限之前：这两种卡片它也不该弹
   const goneAt = src.indexOf('if (f.archived === true || f.deleted === true) {');
   assert(goneAt > 0 && goneAt < src.indexOf('if (isPermanent(f.message || \'\', cfg) || isPermanentStatus(f.statusCode) || noRetry) {')
-    && goneAt < src.indexOf('if (!noCaps && failures >= (cfg.maxConsecutive || DEFAULTS.maxConsecutive)) {'), '先判归档和删除，再判永久性错误和到上限');
+    && goneAt < src.indexOf('if (!noCaps && failures >= maxConsecutive) {'), '先判归档和删除，再判永久性错误和到上限');
   // 悬空的任务也一样：会话归档、删除之后侧栏里没有它的行，卡片上的“跳转任务”点不过去
   assert(/if \(task\.archived === true \|\| task\.deleted === true\) continue;/.test(src), '归档、删除过的会话的悬空任务不进卡片队列');
   const host = readSrc('../src/host/helper.mjs');
@@ -1542,7 +1542,8 @@ run('上限只数真正跑起来的失败；到上限的卡片点“继续”顺
   // 点“继续”顺带把失败次数清零、恢复自动继续，卡片正文补一句说明
   assert(!/acCardRestart/.test(src), '不再单给“重新开始”按钮');
   assert(/if \(task\.capped\) \{[\s\S]{0,400}?op: 'reset', sessionId: task\.sessionId \}/.test(src), '到上限的卡片点“继续”先把失败次数清零');
-  assert(/acCardCapped/.test(src) && /if \(task\.capped && rich\) rich\.push/.test(src), '到上限的卡片正文补上说明');
+  assert(/acCardCapped/.test(src) && /if \(cappedText && rich\) rich\.push\(\{ text: '\\n' \+ cappedText \}\)/.test(src), '到上限的卡片正文另起一行补上说明');
+  assert(/cappedCount: failures/.test(src), '到上限的条目带上连续失败次数');
   assert(/capped: true/.test(src), '到上限的条目带上 capped 标记');
 });
 
@@ -2621,7 +2622,7 @@ run('失败卡片：条目没带会话标题，事后补上时正在显示的卡
   }
   if (Object.values(parts).some((p) => !p)) { assert(false, '截取卡片相关函数失败'); return; }
   const L = {
-    acCardFailedTitle: '自动继续失败', acCardMore: '（队列中还有 {n} 个）', acCardFailedDesc: '任务名：{title}\n失败原因：{msg}', acCardCapped: '已到上限',
+    acCardFailedTitle: '自动继续失败', acCardMore: '（队列中还有 {n} 个）', acCardFailedDesc: '任务名：{title}\n失败原因：{msg}', acCardCapped: '已连续失败 {n} 次',
     acCardKindSubagent: '子代理无响应', acCardKindTurn: '主回合无响应', acCardKindTerminal: '后台任务无响应', acCardKindSep: '、', acCardPartSep: '；',
     acCardTerminalSilent: '{count} 个后台任务已 {mins} 分钟没有回报', acCardSubagentSilent: '{count} 个子代理已 {mins} 分钟没有回报', acCardTurnStalled: '主回合已 {mins} 分钟没有进展',
     acCardStuckDesc: '任务“{title}”：{parts}。', acCardJump: '跳转任务', acCardContinue: '继续', acCardDismiss: '知道了', acInPageSwitchFailed: '没切过去', acCardHeadlessFailed: '没发出去',
@@ -2670,9 +2671,9 @@ run('失败卡片：条目没带会话标题，事后补上时正在显示的卡
   assert(acked.length === 0, '没发成、发了没跑起来的卡片：点“知道了”不记“这条报过了”（原因可能是一时的，重开之后还该再弹一次）');
   // 到上限的卡片：点“知道了”和右上角 × 都记下“这条报过了”。这种失败在会话跑完新回合之前一直留在
   // 宿主的清单里，不记的话每过一个重发窗口再弹一张一样的
-  fns.stuckQueue.push({ sessionId: 'sess_cap', failedAt: 'FC', taskId: 'sess_cap:FC', failedMsg: '模型繁忙', capped: true, ageSec: 90 });
+  fns.stuckQueue.push({ sessionId: 'sess_cap', failedAt: 'FC', taskId: 'sess_cap:FC', failedMsg: '模型繁忙', capped: true, cappedCount: 5, ageSec: 90 });
   fns.showNextStuckCard();
-  assert(cards.mounted.length === 1 && cards.mounted[0].spec.desc.includes(L.acCardCapped), '到上限的卡片多一句说明');
+  assert(cards.mounted.length === 1 && cards.mounted[0].spec.desc.includes('\n已连续失败 5 次') && !cards.mounted[0].spec.desc.includes('上限'), '到上限的卡片另起一行写明连续失败次数，不重复写上限（实际 ' + JSON.stringify(cards.mounted[0] && cards.mounted[0].spec.desc) + '）');
   cards.mounted[0].spec.actions.find((a) => a.label === '知道了').onClick();
   assert(acked.includes('sess_cap:FC') && cards.mounted.length === 0 && fns.stuckQueue.length === 0, '到上限的卡片点“知道了”：记下这条报过了，卡片关掉、条目出队');
   fns.stuckQueue.push({ sessionId: 'sess_perm', failedAt: 'FP', taskId: 'sess_perm:FP', failedMsg: '额度用完', permanent: true, ageSec: 90 });
@@ -3019,7 +3020,7 @@ run('卡死看门狗：关着时不查清单；归档、删除过的会话跳过
   h = mk({ res: cappedRes, state: cappedState });
   await h.f.stuckTick();
   const capCards = () => h.env.logs.filter((l) => /到上限/.test(l.result)).length;
-  assert(h.env.queue.length === 1 && h.env.queue[0].capped === true && h.env.queue[0].title === '后台任务' && capCards() === 1, '连续失败到上限：排一张到上限的卡片');
+  assert(h.env.queue.length === 1 && h.env.queue[0].capped === true && h.env.queue[0].cappedCount === 5 && h.env.queue[0].title === '后台任务' && capCards() === 1, '连续失败到上限：排一张到上限的卡片（带上失败次数）');
   h.failedShownAt.clear(); // 模拟重发窗口已经过去
   await h.f.stuckTick();
   assert(h.env.queue.length === 1 && capCards() === 1 && h.f.cappedShown.has('capped:sess_bg:FB'), '同一次失败只排一张到上限的卡片（实际队列 ' + h.env.queue.length + ' 条）');

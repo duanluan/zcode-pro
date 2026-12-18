@@ -708,7 +708,7 @@ const id = {
   "acCardJump": "Buka tugas",
   "acSimFail": "Simulasikan kegagalan",
   "acCardContinue": "Lanjut",
-  "acCardCapped": "Lanjut otomatis dijeda setelah beberapa kali gagal. Klik “Lanjutkan” untuk mengatur ulang hitungan dan melanjutkan.",
+  "acCardCapped": "Lanjut otomatis dijeda setelah {n} kegagalan berturut-turut. Klik “Lanjutkan” untuk melanjutkan.",
   "acCardDismiss": "Abaikan",
   "acInPageSendFailed": "Pesan lanjut tidak terkirim dari kolom input sesi (teks tidak bisa dimasukkan, atau tombol kirim tidak pernah bisa diklik). Gunakan “Buka tugas” lalu lanjutkan sendiri dari sesi.",
   "acInPageSwitchFailed": "Tidak bisa berpindah ke sesi ini (di daftar samping yang panjang barisnya mungkin belum dirender). Buka sesi ini dari daftar samping dulu, lalu klik “Lanjut”.",

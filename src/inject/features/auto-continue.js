@@ -2723,11 +2723,16 @@ function showNextStuckCard() {
     }, ['title', 'msg'])
     : null;
   // 到上限的卡片补一句说明（“继续”会顺带清零恢复自动继续）：不写的话用户不知道自动
-  // 继续已经停了、“继续”和平时有什么不一样（2026-12-13 用户指出“重新开始”看不懂）
-  if (task.capped && rich) rich.push({ text: L.acCardCapped });
+  // 继续已经停了、“继续”和平时有什么不一样（2026-12-13 用户指出“重新开始”看不懂）。
+  // 次数由看门狗入队时记下（cappedCount），说明单独占一行：和上面模型报的英文原文
+  // 挤在一起时分不清哪句是失败原因、哪句是自动继续的说明
+  const cappedText = task.capped
+    ? L.acCardCapped.replaceAll('{n}', String(task.cappedCount ?? ''))
+    : '';
+  if (cappedText && rich) rich.push({ text: '\n' + cappedText });
   const desc = task.failedMsg
     ? rich.map((p) => p.text).join('')
-    : stuckDesc(task, mins) + (task.capped ? L.acCardCapped : '');
+    : stuckDesc(task, mins) + (cappedText ? '\n' + cappedText : '');
   // 右下角被别的卡片占着时由 showCornerCard 排队，前面的关掉后自动弹出。
   // 说明文字按调用时的任务状态生成，和显示中的卡片一样不随后续扫描更新
   stuckCard = showCornerCard({
@@ -3000,14 +3005,16 @@ async function stuckTick() {
     // 安静现有多少秒由宿主给（quietSec）：失败后晚到的事件只把时间往后推，不作废
     const waitSec = Math.max(startSec, Math.round((busyError ? startSec * 1000 : delayFor(failures + 1, cfg)) / 1000));
     if ((f.quietSec ?? 0) < waitSec) continue; // 还没安静够，下轮再看（不记时刻）
-    if (!noCaps && failures >= (cfg.maxConsecutive || DEFAULTS.maxConsecutive)) {
+    const maxConsecutive = cfg.maxConsecutive || DEFAULTS.maxConsecutive;
+    if (!noCaps && failures >= maxConsecutive) {
       failedShownAt.set(key, Date.now());
       // 同一次失败只弹一张卡；用户点过“知道了”的不再弹（见 isCappedHandled）。这条失败在会话
       // 跑完新回合之前一直留在清单里，每过一个重发窗口再排一张的话能堆出十几张一样的
       if (isCappedHandled(f.sessionId, f.failedAt)) continue;
       cappedShown.add(`capped:${baseKey}`);
-      // capped 标记：卡片据此多一句说明，“继续”点了之后顺带把次数清零、恢复自动继续
-      stuckQueue.push({ ...f, taskId: key, failedMsg: f.message || '', capped: true });
+      // capped 标记：卡片据此多一句说明，“继续”点了之后顺带把次数清零、恢复自动继续；
+      // 连续失败次数带过去，卡片上写明具体次数（不再只说“到上限”）
+      stuckQueue.push({ ...f, taskId: key, failedMsg: f.message || '', capped: true, cappedCount: failures });
       logEntry({ sessionId: f.sessionId, kind: 'failure', path: 'in-page', result: `card: 连续失败 ${failures} 次到上限` });
       continue;
     }
