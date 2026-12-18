@@ -307,8 +307,8 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
         class: 'ml-2 flex min-w-0 items-center gap-1.5 text-ui-xs text-foreground-subtle',
         'data-zcodepro-status': '1',
       },
-        h('span', { class: 'inline-block size-2 rounded-full bg-emerald-500' }),
-        h('span', { class: 'truncate text-foreground-subtle/70' }, `${health.version} · ${HELPER_URL}`)
+        h('span', { class: 'inline-block size-2 rounded-full ' + (health && health.ok ? 'bg-emerald-500' : 'bg-amber-400') }),
+        h('span', { class: 'truncate text-foreground-subtle/70' }, health && health.ok && health.version ? `${health.version} · ${HELPER_URL}` : HELPER_URL)
       );
       if (titleLeft) titleLeft.append(statusLine);
 
@@ -740,11 +740,6 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
           settingRow(L.featureTableCopy, L.featureTableCopyDesc, f.tableCopy !== false, async () => {
             const next = !(f.tableCopy !== false);
             if (await setFeature('tableCopy', next)) f.tableCopy = next;
-            refreshRows();
-          }),
-          settingRow(L.featureTranslate, L.featureTranslateDesc, f.translate !== false, async () => {
-            const next = !(f.translate !== false);
-            if (await setFeature('translate', next)) f.translate = next;
             refreshRows();
           }),
           settingRow(L.featureSessionLink, L.featureSessionLinkDesc, f.sessionLink !== false, async () => {
@@ -2225,7 +2220,7 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
       const piCount = h('span', { class: 'text-ui-xs text-foreground-subtle' });
       const piLongHint = h('span', { class: 'text-ui-xs text-foreground-subtle' }, L.injectLongHint);
       const piArea = h('textarea', {
-        class: 'zcodepro-textarea zcodepro-textarea-lg',
+        class: 'zcodepro-textarea zcodepro-textarea-inject',
         placeholder: L.injectPlaceholder,
         spellcheck: 'false',
       });
@@ -3986,9 +3981,15 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
               }));
           })();
         paneTranslate.replaceChildren(
-          h('div', { class: 'flex flex-wrap items-center justify-between gap-2' },
-            h('p', { class: 'min-w-0 flex-1 text-ui-sm/relaxed text-foreground-subtle' }, L.translateDesc),
-            testBtn),
+          settingRow(L.featureTranslate, L.featureTranslateDesc, (config.features || {}).translate !== false, async () => {
+            const next = !((config.features || {}).translate !== false);
+            if (await setFeature('translate', next)) {
+              // 原地改 config.features：refreshRows 里各行闭包持有同一个对象的引用
+              config.features = config.features || {};
+              config.features.translate = next;
+              renderTranslate();
+            }
+          }),
           h('div', { class: 'mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3' },
             field(L.translateTrigger, selIn((tr.trigger && tr.trigger.mode) || 'ctrl-drag', [
               ['ctrl-drag', L.translateTriggerCtrlDrag],
@@ -4016,7 +4017,8 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
               class: 'cursor-pointer text-ui-xs underline-offset-4 hover:underline',
               title: TR_MT_URLS[mtSvc],
               onClick: () => openExternal(TR_MT_URLS[mtSvc]),
-            }, '↗ ' + L.translateGetKey)),
+            }, '↗ ' + L.translateGetKey),
+            h('div', { class: 'ml-auto shrink-0' }, testBtn)),
           engineArea,
         );
       };
@@ -4476,7 +4478,7 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
         const renderHrUsageSwitch = () => {
           const usageOn = !!(headroomRes.usage && headroomRes.usage.enabled);
           hrSwitchRow.replaceChildren(
-            settingRow(L.pluginEnable, L.hrUsageDesc, usageOn, async () => {
+            settingRow(L.pluginEnable, '', usageOn, async () => {
               const next = !usageOn;
               const res = await rpc('/headroom', { method: 'POST', body: { usage: next } });
               if (!res.ok) {
@@ -4659,6 +4661,8 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
 
         paneHeadroom.append(
           h('p', { class: 'text-ui-sm/relaxed text-foreground-subtle' }, L.headroomDesc),
+          // 开关说明放到页面顶部，版本卡里的开关行与 rtk 保持一致（只有“启用”+ 开关）
+          h('p', { class: 'mt-1 text-ui-sm/relaxed text-foreground-subtle' }, L.hrUsageDesc),
           ...(headroomRes.installed === false
             ? [h('div', { class: 'mt-2 flex items-center gap-2' },
                 h('p', { class: 'min-w-0 flex-1 text-ui-sm text-amber-500' }, L.headroomBinMissing),
@@ -4666,7 +4670,7 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
             : []),
           h('div', { class: 'mt-3 flex flex-wrap items-center gap-2 rounded-xl border border-border p-2' },
             hrVersionLine, hrUp.state, hrUp.btn,
-            h('div', { class: 'ml-auto min-w-0' }, hrSwitchRow)),
+            h('div', { class: 'ml-auto shrink-0' }, hrSwitchRow)),
           h('div', { class: 'mt-2 rounded-xl border border-border p-2' },
             h('div', { class: 'flex flex-wrap items-center justify-between gap-2' },
               h('span', { class: 'text-ui-sm font-medium text-foreground' }, L.headroomStatusTitle),
@@ -4774,7 +4778,7 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
           field(L.titleGenFormat, formatSel));
         // 提示词：留空 = 内置默认；“查看默认提示词”把默认值载入编辑框供修改
         const promptArea = h('textarea', {
-          class: 'zcodepro-textarea zcodepro-textarea-sm', rows: '8',
+          class: 'zcodepro-textarea zcodepro-textarea-sm', rows: '10',
           placeholder: L.titleGenPromptPlaceholder,
         });
         promptArea.value = titleGenCfg.prompt || '';
@@ -4815,14 +4819,12 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
           }
         }, 'shrink-0');
         paneTitleGen.replaceChildren(
-          // 信息卡：一句话简介在左，启用开关右对齐
-          h('div', { class: 'mt-3 flex items-center justify-between gap-2 rounded-xl border border-border p-2' },
-            h('span', { class: 'min-w-0 text-ui-sm/relaxed text-foreground-subtle' }, L.titleGenShortDesc),
-            h('div', { class: 'shrink-0' }, settingRow(L.titleGenEnabled, '', titleGenCfg.enabled === true, async () => {
-              titleGenCfg.enabled = !(titleGenCfg.enabled === true);
-              await persistTitleGen();
-              renderTitleGenPane();
-            }))),
+          // 启用开关：小标题 + 描述在左，开关在右（与外观样式/状态栏同款）
+          settingRow(L.titleGenEnabled, L.titleGenShortDesc, titleGenCfg.enabled === true, async () => {
+            titleGenCfg.enabled = !(titleGenCfg.enabled === true);
+            await persistTitleGen();
+            renderTitleGenPane();
+          }),
           // 供应商 + 模型 + 思考级别
           h('div', { class: 'mt-2 grid grid-cols-1 gap-2 rounded-xl border border-border p-2 sm:grid-cols-3' },
             ...titleGenPmt.fields),
@@ -4925,7 +4927,7 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
         const peDefaultPrompt = promptEnhanceRes.ok && typeof promptEnhanceRes.defaultPrompt === 'string'
           ? promptEnhanceRes.defaultPrompt : '';
         const pePromptArea = h('textarea', {
-          class: 'zcodepro-textarea zcodepro-textarea-sm', rows: '8',
+          class: 'zcodepro-textarea zcodepro-textarea-xl', rows: '24',
           placeholder: L.pePromptPlaceholder,
         });
         const peUsingDefault = !String(peCfg.prompt || '').trim();
@@ -4939,14 +4941,12 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
           savePeSoon();
         });
         panePromptEnhance.replaceChildren(
-          // 信息卡：一句话简介在左，显示开关右对齐
-          h('div', { class: 'mt-3 flex items-center justify-between gap-2 rounded-xl border border-border p-2' },
-            h('span', { class: 'min-w-0 text-ui-sm/relaxed text-foreground-subtle' }, L.peShortDesc),
-            h('div', { class: 'shrink-0' }, settingRow(L.peShowButton, '', peCfg.button !== false, async () => {
-              peCfg.button = !(peCfg.button !== false);
-              await persistPe();
-              renderPromptEnhancePane();
-            }))),
+          // 显示开关：小标题 + 描述在左，开关在右（与外观样式/状态栏同款）
+          settingRow(L.peShowButton, L.peShortDesc, peCfg.button !== false, async () => {
+            peCfg.button = !(peCfg.button !== false);
+            await persistPe();
+            renderPromptEnhancePane();
+          }),
           h('div', { class: 'mt-2 grid grid-cols-1 gap-2 rounded-xl border border-border p-2 sm:grid-cols-3' },
             ...pePmt.fields),
           h('div', { class: 'mt-2 rounded-xl border border-border p-2' },
@@ -5031,14 +5031,12 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
         const section = (title) => h('div', { class: 'mt-3 mb-1.5 text-ui-xs font-medium text-foreground-subtle' }, title);
 
         const parts = [
-          // 信息卡：一句话简介在左，启用开关右对齐（与自动重命名页同款）
-          h('div', { class: 'mt-3 flex items-center justify-between gap-2 rounded-xl border border-border p-2' },
-            h('span', { class: 'min-w-0 text-ui-sm/relaxed text-foreground-subtle' }, L.acDesc),
-            h('div', { class: 'shrink-0' }, settingRow(L.acEnabled, '', acCfg.enabled !== false, () => {
-              acCfg.enabled = !(acCfg.enabled !== false);
-              saveAcSoon();
-              renderAutoContinue();
-            }))),
+          // 启用开关：小标题 + 描述在左，开关在右（与外观样式/状态栏同款）
+          settingRow(L.acEnabled, L.acDesc, acCfg.enabled !== false, () => {
+            acCfg.enabled = !(acCfg.enabled !== false);
+            saveAcSoon();
+            renderAutoContinue();
+          }),
         ];
         // ZCode 的钩子总开关关着时，空回复续写不会生效（zcode-pro 只登记那一条命令，不动总开关）。
         // 自动继续开着才提示：关着的时候本来就不需要它

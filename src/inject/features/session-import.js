@@ -34,7 +34,7 @@ export function createSessionImportPane() {
   let searchTimer = null;
 
   const statusEl = h('div', { class: 'mt-2 min-h-4 text-ui-xs/relaxed text-foreground-subtle' });
-  const listEl = h('div', { class: 'max-h-80 overflow-auto divide-y divide-border' });
+  const listEl = h('div', { class: 'overflow-auto divide-y divide-border', style: 'max-height: 28rem' });
   const sourceTabs = h('div', { role: 'tablist', 'aria-orientation': 'horizontal', class: 'zcodepro-tablist' });
   const searchInput = h('input', {
     type: 'text', class: INPUT_CLS + ' min-w-0 flex-1', placeholder: L.importSearch,
