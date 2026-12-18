@@ -15,7 +15,7 @@
     "src/inject/locales/zh.js"() {
       zh = {
         settingsTitle: "ZCode Pro",
-        tabFeatures: "\u529F\u80FD",
+        tabFeatures: "\u4E3B\u9875",
         tabStyles: "\u5916\u89C2",
         tabProxy: "\u4EE3\u7406",
         tabBehavior: "\u884C\u4E3A",
@@ -74,11 +74,12 @@
         proxyPlaceholder: "http://127.0.0.1:7890",
         proxySave: "\u4FDD\u5B58",
         proxySaved: "\u4EE3\u7406\u8BBE\u7F6E\u5DF2\u4FDD\u5B58",
-        proxyHint: "\u7559\u7A7A\u4FDD\u5B58\u5373\u6E05\u9664\u624B\u586B\u4EE3\u7406\uFF1AWindows \u8DDF\u968F\u7CFB\u7EDF\u4EE3\u7406\uFF0C\u5176\u4ED6\u5E73\u53F0\u76F4\u8FDE\u3002",
+        proxyHint: "\u4E3B\u673A\u548C\u7AEF\u53E3\u90FD\u7559\u7A7A\u4FDD\u5B58\u5373\u6E05\u9664\u624B\u586B\u4EE3\u7406\uFF1AWindows \u8DDF\u968F\u7CFB\u7EDF\u4EE3\u7406\uFF0C\u5176\u4ED6\u5E73\u53F0\u76F4\u8FDE\u3002",
         proxyTest: "\u68C0\u6D4B",
         proxyTesting: "\u68C0\u6D4B\u4E2D\u2026",
         proxyTestEmpty: "\u8BF7\u5148\u8F93\u5165\u4EE3\u7406\u5730\u5740",
         proxyTestFailed: "\u68C0\u6D4B\u5931\u8D25",
+        proxyLegacySaved: "\u5F53\u524D\u5DF2\u4FDD\u5B58\uFF1A{proxy}\uFF08\u4E0D\u662F\u201C\u534F\u8BAE://\u4E3B\u673A:\u7AEF\u53E3\u201D\u683C\u5F0F\uFF0C\u4FEE\u6539\u4EFB\u4E00\u6BB5\u5E76\u4FDD\u5B58\u540E\u4F1A\u8986\u76D6\u5B83\uFF09",
         proxyScopePlugins: "\u63D2\u4EF6\u5E02\u573A\u66F4\u65B0",
         proxyScopePluginsDesc: "\u63D2\u4EF6\u5E02\u573A\u7684\u68C0\u67E5\u66F4\u65B0\u3001\u5B89\u88C5\u4E0E\u5378\u8F7D\uFF08zcode CLI \u7684 git \u64CD\u4F5C\uFF09\u8D70\u4EE3\u7406\u3002",
         proxyScopeDeps: "\u63D2\u4EF6\u4F9D\u8D56\u8F6F\u4EF6",
@@ -86,7 +87,7 @@
         proxyScopeSync: "\u540C\u6B65",
         proxyScopeSyncDesc: "WebDAV \u4E0A\u4F20\u4E0E\u4E0B\u8F7D\u8D70\u4EE3\u7406\u3002",
         proxySubSoftware: "\u8F6F\u4EF6\u4EE3\u7406",
-        proxySubVendor: "\u4EE3\u7406\u94FE",
+        proxySubVendor: "\u4F9B\u5E94\u5546\u4EE3\u7406\u94FE",
         proxyVendorDesc: "\u6309\u4F9B\u5E94\u5546\u5355\u72EC\u8BBE\u7F6E\uFF1A\u6253\u5F00\u540E\u8BE5\u4F9B\u5E94\u5546\u7684\u6A21\u578B\u8BF7\u6C42\u5148\u5230\u672C\u673A\u8F6C\u53D1\u7AEF\u53E3\uFF0C\u518D\u6309\u5361\u7247\u91CC\u7684\u4EE3\u7406\u94FE\u9010\u7EA7\u53D1\u51FA\uFF1B\u5173\u95ED\u65F6\u4FDD\u6301\u539F\u5730\u5740\u76F4\u8FDE\u3002\u4E0D\u6539 ZCode \u5168\u5C40\u4EE3\u7406\uFF0C\u4E5F\u4E0D\u5F71\u54CD\u5176\u4ED6\u4F9B\u5E94\u5546\u3002",
         proxyVendorEmpty: "\u8FD8\u6CA1\u6709\u6DFB\u52A0\u4F9B\u5E94\u5546\u4EE3\u7406\u3002\u70B9\u4E0B\u65B9\u201C\u6DFB\u52A0\u4F9B\u5E94\u5546\u201D\u9009\u62E9\u8981\u8D70\u4EE3\u7406\u7684\u4F9B\u5E94\u5546\uFF0C\u6DFB\u52A0\u540E\u624D\u4F1A\u751F\u6548\u3002",
         proxySharedTitle: "\u5171\u4EAB\u4EE3\u7406",
@@ -97,7 +98,7 @@
         proxySharedName: "\u540D\u79F0",
         proxySharedInvalid: "\u4EE3\u7406\u5730\u5740\u9700\u5F62\u5982 http://127.0.0.1:7890",
         chainDesc: "\u4EE3\u7406\u94FE\u6309\u8282\u70B9\u987A\u5E8F\u5904\u7406\u8BF7\u6C42\uFF1Aheadroom \u538B\u7F29 \u2192 \u63D0\u793A\u8BCD\u6CE8\u5165 \u2192 \u81EA\u5B9A\u4E49\u4EE3\u7406\u51FA\u7F51\u3002\u4E00\u6761\u94FE\u53EF\u5173\u8054\u591A\u4E2A\u4F9B\u5E94\u5546\uFF0C\u5171\u7528\u4E00\u4EFD\u914D\u7F6E\u548C\u4E00\u4E2A\u8F6C\u53D1\u5668\u3002\u51FA\u7F51\u4EE3\u7406\uFF08\u5982 clash\uFF09\u5EFA\u8BAE\u653E\u94FE\u7684\u6700\u540E\uFF1A\u666E\u901A\u4EE3\u7406\u901A\u5E38\u4E0D\u8F6C\u53D1\u672C\u673A\u7AEF\u53E3\uFF0C\u653E\u5728 headroom \u4E4B\u524D\u4F1A\u5931\u8D25\u3002",
-        chainMasterSwitch: "\u4EE3\u7406\u94FE\u603B\u5F00\u5173",
+        chainMasterSwitch: "\u4F9B\u5E94\u5546\u4EE3\u7406\u94FE",
         chainMasterSwitchDesc: "\u5173\uFF1A\u4E00\u952E\u8FD8\u539F\u3002\u94FE\u914D\u7F6E\u4FDD\u7559\uFF0C\u6240\u6709\u52FE\u9009\u4F9B\u5E94\u5546\u7684\u5730\u5740\u8FD8\u539F\u4E3A\u771F\u5B9E\u4E0A\u6E38\u3001\u505C\u6B62\u8F6C\u53D1\u3002\u5F00\uFF1A\u52FE\u9009\u7684\u4F9B\u5E94\u5546\u7531\u94FE\u63A5\u7BA1\u5730\u5740\u3002",
         chainMasterOffHint: "\u603B\u5F00\u5173\u5DF2\u5173\u95ED\uFF1A\u94FE\u914D\u7F6E\u4FDD\u7559\uFF0C\u52FE\u9009\u7684\u4F9B\u5E94\u5546\u90FD\u5DF2\u8FD8\u539F\u4E3A\u76F4\u8FDE\u3002",
         chainGoCompat: "OpenCode Go \u517C\u5BB9",
@@ -107,13 +108,13 @@
         chainDeleteConfirmDescEmpty: "\u8FD9\u6761\u94FE\u4E0A\u6CA1\u6709\u52FE\u9009\u7684\u4F9B\u5E94\u5546\u3002",
         chainDeleteConfirmGo: "\u5220\u9664",
         injectGoChain: "\u53BB\u4EE3\u7406\u94FE\u52FE\u9009",
-        injectChainHint: "\u53EA\u5BF9\u5728\u201C\u4EE3\u7406 \u2192 \u4EE3\u7406\u94FE\u201D\u91CC\u52FE\u9009\u7684\u4F9B\u5E94\u5546\u751F\u6548",
+        injectChainHint: "\u53EA\u5BF9\u5728\u201C\u4EE3\u7406 \u2192 \u4F9B\u5E94\u5546\u4EE3\u7406\u94FE\u201D\u91CC\u52FE\u9009\u7684\u4F9B\u5E94\u5546\u751F\u6548",
         chainProvidersHint: "\u52FE\u9009\uFF1D\u7ECF\u8FC7 zcode-pro\uFF08\u538B\u7F29\u3001\u6CE8\u5165\u3001\u4EE3\u7406\uFF09\uFF0C\u5730\u5740\u7531\u94FE\u7BA1\u7406\uFF1B\u53D6\u6D88\u52FE\u9009\uFF1D\u8FD8\u539F\u4E3A\u76F4\u8FDE\u5E76\u4FDD\u6301\u3002",
         chainManualEditHint: "\u5730\u5740\u88AB\u6539\u6210\u522B\u7684\u503C\uFF08\u5728 ZCode \u91CC\u624B\u52A8\u6539\u7684\uFF0C\u6216\u4ECE\u522B\u7684\u8BBE\u5907\u540C\u6B65\u6765\u7684\uFF09\u4F1A\u81EA\u52A8\u9000\u51FA\u94FE\u3001\u4FDD\u6301\u6539\u540E\u7684\u5730\u5740\uFF0C\u53F3\u4E0B\u89D2\u6709\u63D0\u793A\u3002",
         noticeAutoUncheckedTitle: "\u6709\u4F9B\u5E94\u5546\u81EA\u52A8\u9000\u51FA\u4E86\u4EE3\u7406\u94FE",
         noticeAutoUncheckedDesc: "\u8FD9\u4E9B\u4F9B\u5E94\u5546\u52FE\u9009\u5728\u94FE\u4E0A\uFF0C\u4F46\u5730\u5740\u53D8\u4E86\uFF08\u5728 ZCode \u91CC\u624B\u52A8\u6539\u7684\uFF0C\u6216\u4ECE\u522B\u7684\u8BBE\u5907\u540C\u6B65\u6765\u7684\uFF09\u3002\u5DF2\u81EA\u52A8\u9000\u51FA\u94FE\uFF0C\u4E0D\u518D\u7ECF\u8FC7\u538B\u7F29\u548C\u63D0\u793A\u8BCD\u6CE8\u5165\uFF1A",
         noticeAutoUncheckedItem: "{name} \u2192 {url}\uFF08\u539F\u5728\u201C{chain}\u201D\u94FE\uFF09",
-        noticeAutoUncheckedHow: "\u60F3\u8BA9\u5B83\u4EEC\u91CD\u65B0\u7ECF\u8FC7\u538B\u7F29\u548C\u63D0\u793A\u8BCD\u6CE8\u5165\uFF0C\u5230\u201C\u8BBE\u7F6E \u2192 \u4EE3\u7406 \u2192 \u4EE3\u7406\u94FE\u201D\u91CD\u65B0\u52FE\u9009\u3002",
+        noticeAutoUncheckedHow: "\u60F3\u8BA9\u5B83\u4EEC\u91CD\u65B0\u7ECF\u8FC7\u538B\u7F29\u548C\u63D0\u793A\u8BCD\u6CE8\u5165\uFF0C\u5230\u201C\u8BBE\u7F6E \u2192 \u4EE3\u7406 \u2192 \u4F9B\u5E94\u5546\u4EE3\u7406\u94FE\u201D\u91CD\u65B0\u52FE\u9009\u3002",
         noticeGoChain: "\u53BB\u4EE3\u7406\u94FE",
         // 巡检发现问题时的右下角卡片（转发器不在监听 / 走链的 headroom 实例不在监听）
         noticeHealthTitle: "\u4EE3\u7406\u94FE\u5DE1\u68C0\u53D1\u73B0\u5F02\u5E38",
@@ -130,7 +131,7 @@
         noticeTitleGenDesc: "\u65B0\u4F1A\u8BDD\u5F00\u59CB\u65F6\u8BA9\u6A21\u578B\u8D77\u540D\u5B57\uFF0C\u8FD9\u6B21\u6CA1\u6709\u6210\u529F\uFF0C\u4F1A\u8BDD\u540D\u8FD8\u662F ZCode \u9ED8\u8BA4\u7684\u540D\u5B57\u3002",
         noticeTitleGenItem: "{provider} \u7684 {model}\uFF1A{error}",
         noticeTitleGenSession: "\u4F1A\u8BDD\u7528\u7684\u4F9B\u5E94\u5546",
-        noticeTitleGenHow: "\u5230\u201C\u8BBE\u7F6E \u2192 \u5168\u5C40\u63D0\u793A\u8BCD \u2192 \u81EA\u52A8\u91CD\u547D\u540D\u201D\u6362\u4E00\u4E2A\u63A5\u53E3\u652F\u6301\u7684\u4F9B\u5E94\u5546\u6216\u6A21\u578B\u3002",
+        noticeTitleGenHow: "\u5230\u201C\u8BBE\u7F6E \u2192 \u884C\u4E3A \u2192 \u81EA\u52A8\u91CD\u547D\u540D\u4F1A\u8BDD\u201D\u6362\u4E00\u4E2A\u63A5\u53E3\u652F\u6301\u7684\u4F9B\u5E94\u5546\u6216\u6A21\u578B\u3002",
         noticeTitleGenGo: "\u53BB\u81EA\u52A8\u91CD\u547D\u540D\u8BBE\u7F6E",
         // 工具名检查有文件改不了的右下角卡片（tool-name-notice.json）
         noticeToolNameTitle: "\u5DE5\u5177\u540D\u5408\u89C4\u68C0\u67E5\uFF1A\u6709\u6587\u4EF6\u6539\u4E0D\u4E86",
@@ -313,11 +314,11 @@
         featureTaskOrderDesc: "\u62D6\u52A8\u8C03\u6574\u7F6E\u9876\u3001\u9879\u76EE\u4E0E\u5206\u7EC4\u4E2D\u7684\u4F1A\u8BDD\u987A\u5E8F\uFF0C\u91CD\u542F\u540E\u4E0D\u53D8\u3002",
         featureSessionSwitch: "\u4F1A\u8BDD\u5FEB\u6377\u5207\u6362",
         featureSessionSwitchDesc: "{last} \u6765\u56DE\u4E0A\u6B21\u4F1A\u8BDD\uFF1B\u6309 alt+\u5B57\u6BCD\u6253\u5F00\u5207\u6362\u5F39\u7A97\uFF0C\u5F39\u7A97\u91CC\u7528\u65B9\u5411\u952E\u6216\u5FEB\u6377\u952E\u9009\u62E9\uFF1B\u952E\u4F4D\u53EF\u6539",
-        featureTitleLock: "\u91CD\u547D\u540D\u4F1A\u8BDD\u540D\u9501\u5B9A",
+        featureTitleLock: "\u624B\u52A8\u91CD\u547D\u540D\u4FDD\u62A4",
         featureTitleLockDesc: "\u624B\u52A8\u91CD\u547D\u540D\u8FC7\u7684\u4F1A\u8BDD\u4E0D\u88AB\u81EA\u52A8\u6807\u9898\u8986\u76D6\uFF0C\u4FA7\u680F\u59CB\u7EC8\u663E\u793A\u91CD\u547D\u540D\u540E\u7684\u540D\u5B57\u3002",
-        tabTitleGen: "\u81EA\u52A8\u91CD\u547D\u540D",
+        tabTitleGen: "\u81EA\u52A8\u91CD\u547D\u540D\u4F1A\u8BDD",
         titleGenShortDesc: "\u65B0\u4F1A\u8BDD\u5F00\u59CB\u4F5C\u7B54\u65F6\uFF0C\u6309\u6240\u9009\u4F9B\u5E94\u5546\u4E0E\u63D0\u793A\u8BCD\u751F\u6210\u4EFB\u52A1\u540D\u5E76\u6309\u624B\u52A8\u91CD\u547D\u540D\u4FDD\u5B58\uFF0C\u5B98\u65B9\u81EA\u52A8\u6807\u9898\u4E0D\u518D\u8986\u76D6\u3002",
-        titleGenEnabled: "\u542F\u7528",
+        titleGenEnabled: "\u81EA\u52A8\u91CD\u547D\u540D\u4F1A\u8BDD",
         titleGenProvider: "\u4F9B\u5E94\u5546",
         titleGenProviderNone: "\u4E0D\u8DDF\u968F\uFF08\u81EA\u586B\u5730\u5740\uFF09",
         titleGenProviderSession: "\u8DDF\u968F\u5F53\u524D\u4F1A\u8BDD",
@@ -558,7 +559,7 @@
         featureTableCopyDesc: "\u8868\u683C\u5DE5\u5177\u6761\u65B0\u589E\u590D\u5236\u8868\u683C\uFF0C\u7C98\u8D34\u8FDB Excel / \u5BCC\u6587\u672C\u7F16\u8F91\u5668\u5373\u4E3A\u5E72\u51C0\u8868\u683C\u3002",
         featureTranslate: "\u5212\u8BCD\u7FFB\u8BD1",
         featureTranslateDesc: "\u6309\u4F4F Ctrl \u62D6\u9009\u6587\u5B57\uFF0C\u5728\u9009\u533A\u65C1\u5F39\u51FA\u7FFB\u8BD1\u6D6E\u7A97\uFF1B\u901A\u9053\u3001\u601D\u8003\u7B49\u7EA7\u4E0E\u63D0\u793A\u8BCD\u5728\u9762\u677F\u4E0A\u5207\u6362",
-        tabTranslate: "\u7FFB\u8BD1",
+        tabTranslate: "\u5212\u8BCD\u7FFB\u8BD1",
         translateEngine: "\u7FFB\u8BD1\u670D\u52A1",
         translateEngineLlm: "AI \u7FFB\u8BD1",
         translateMtService: "\u673A\u7FFB\u670D\u52A1",
@@ -685,11 +686,23 @@
         pluginsUpdatesFound: "{n} \u4E2A\u63D2\u4EF6\u53EF\u66F4\u65B0",
         pluginsUpdatedDone: "\u5DF2\u66F4\u65B0 {n} \u4E2A\u63D2\u4EF6",
         pluginsUpdateFailed: "\u63D2\u4EF6\u66F4\u65B0\u5931\u8D25",
-        pluginsUpdatesAvailable: "zcode-plugins \u6709 {n} \u4E2A\u63D2\u4EF6\u53EF\u66F4\u65B0\uFF08ZCode Pro \u8BBE\u7F6E \u2192 \u529F\u80FD\uFF09",
+        pluginsUpdatesAvailable: "zcode-plugins \u6709 {n} \u4E2A\u63D2\u4EF6\u53EF\u66F4\u65B0\uFF08ZCode Pro \u8BBE\u7F6E \u2192 \u4E3B\u9875\uFF09",
         pluginsAutoUpdated: "zcode-plugins \u63D2\u4EF6\u5DF2\u66F4\u65B0",
-        tabAutoContinue: "\u81EA\u52A8\u7EE7\u7EED",
+        featureAutoUpdateSelf: "\u81EA\u52A8\u66F4\u65B0 ZCode Pro",
+        selfMethodNpm: "npm \u5B89\u88C5",
+        selfMethodPypi: "PyPI \u5B89\u88C5",
+        selfMethodAur: "AUR \u5B89\u88C5",
+        selfMethodScript: "\u811A\u672C\u5B89\u88C5",
+        selfUpdateIdle: "\u5F53\u524D\u7248\u672C {v} \xB7 {method}",
+        selfUpdateIdleUnknown: "\u5F53\u524D\u7248\u672C {v} \xB7 \u65E0\u6CD5\u8BC6\u522B\u5B89\u88C5\u65B9\u5F0F\uFF0C\u8BF7\u81EA\u884C\u66F4\u65B0",
+        selfUpdateFoundManual: "\u53D1\u73B0\u65B0\u7248\u672C {v}\uFF0C\u8BF7\u81EA\u884C\u66F4\u65B0",
+        selfUpdateDoneRestart: "\u5DF2\u66F4\u65B0\u5230 {v}\uFF0C\u91CD\u542F ZCode Pro \u540E\u751F\u6548",
+        selfUpdateFailed: "ZCode Pro \u66F4\u65B0\u5931\u8D25",
+        selfUpdatesAvailable: "ZCode Pro \u6709\u65B0\u7248\u672C {v}\uFF08ZCode Pro \u8BBE\u7F6E \u2192 \u4E3B\u9875\uFF09",
+        selfUpdatesAvailableManual: "ZCode Pro \u6709\u65B0\u7248\u672C {v}\uFF0C\u65E0\u6CD5\u81EA\u52A8\u66F4\u65B0\uFF0C\u8BF7\u81EA\u884C\u66F4\u65B0\uFF08ZCode Pro \u8BBE\u7F6E \u2192 \u4E3B\u9875\uFF09",
+        tabAutoContinue: "\u81EA\u52A8\u7EE7\u7EED\u4F1A\u8BDD",
         acDesc: "\u56DE\u5408\u56E0\u8BF7\u6C42\u5931\u8D25\uFF08\u7EA2\u8272\u62A5\u9519\u6A2A\u5E45\uFF09\u6216\u56DE\u590D\u4E2D\u9014\u622A\u65AD\u65F6\uFF0C\u81EA\u52A8\u628A\u4EFB\u52A1\u63A5\u4E0A\uFF1A\u4F60\u6B63\u5F00\u7740\u7684\u4F1A\u8BDD\u76F4\u63A5\u5728\u8F93\u5165\u6846\u91CC\u53D1\u201C\u7EE7\u7EED\u201D\uFF1B\u5176\u4ED6\u4F1A\u8BDD\u4F1A\u81EA\u52A8\u5207\u8FC7\u53BB\u7EE7\u7EED\uFF0C\u7EE7\u7EED\u540E\u5207\u56DE\u4F60\u539F\u6765\u7684\u4F1A\u8BDD\u3002\u4F59\u989D\u4E0D\u8DB3\u3001\u8BA4\u8BC1\u5931\u8D25\u8FD9\u7C7B\u91CD\u8BD5\u4E5F\u4E0D\u4F1A\u597D\u7684\u9519\u8BEF\u4E0D\u81EA\u52A8\u7EE7\u7EED\uFF0C\u8FD9\u4E2A\u4F1A\u8BDD\u6CA1\u5F00\u7740\u65F6\u5F39\u4E00\u5F20\u5361\u7247\u8BF4\u660E\u539F\u56E0\u3002\u624B\u52A8\u505C\u6B62\u7684\u4E0D\u7EE7\u7EED\u3002\u56DE\u5408\u6B63\u5E38\u7ED3\u675F\u4F46\u56DE\u590D\u662F\u7A7A\u7684\uFF0C\u4E5F\u4F1A\u8BA9\u5B83\u63A5\u7740\u5199\u3002\u914D\u7F6E\u5728 ~/.zcode/auto-continue.json\u3002",
-        acEnabled: "\u542F\u7528",
+        acEnabled: "\u81EA\u52A8\u7EE7\u7EED\u4F1A\u8BDD",
         acPrompt: "\u7EE7\u7EED\u63D0\u793A\u8BCD",
         acStuckAfterMin: "\u591A\u4E45\u7B97\u65E0\u54CD\u5E94\uFF08\u5206\u949F\uFF09",
         acStuckAfterMinHint: "\u540E\u53F0\u4EFB\u52A1\u3001\u5B50\u4EE3\u7406\u6216\u4E3B\u56DE\u5408\u8FD9\u4E48\u4E45\u6CA1\u6709\u52A8\u9759\uFF0C\u5C31\u5F39\u5361\u7247\u63D0\u9192\u4F60\u3002\u53EA\u63D0\u9192\uFF0C\u4E0D\u4F1A\u81EA\u52A8\u5904\u7406",
@@ -730,7 +743,7 @@
         acSimFail: "\u6A21\u62DF\u5931\u8D25",
         acCardJump: "\u8DF3\u8F6C\u4EFB\u52A1",
         acCardContinue: "\u7EE7\u7EED",
-        acCardCapped: "\u5DF2\u8FDE\u7EED\u5931\u8D25\u5230\u4E0A\u9650\uFF0C\u81EA\u52A8\u7EE7\u7EED\u5DF2\u6682\u505C\uFF1B\u70B9\u201C\u7EE7\u7EED\u201D\u628A\u6B21\u6570\u6E05\u96F6\u5E76\u6062\u590D\u81EA\u52A8\u7EE7\u7EED\u3002",
+        acCardCapped: "\u5DF2\u8FDE\u7EED\u5931\u8D25 {n} \u6B21\uFF0C\u81EA\u52A8\u7EE7\u7EED\u5DF2\u6682\u505C\uFF1B\u70B9\u201C\u7EE7\u7EED\u201D\u6062\u590D\u81EA\u52A8\u7EE7\u7EED\u3002",
         acCardDismiss: "\u77E5\u9053\u4E86",
         acInPageSendFailed: "\u6CA1\u80FD\u5728\u4F1A\u8BDD\u7684\u8F93\u5165\u6846\u91CC\u53D1\u51FA\u201C\u7EE7\u7EED\u201D\uFF08\u8F93\u5165\u6846\u5199\u4E0D\u8FDB\u53BB\uFF0C\u6216\u53D1\u9001\u6309\u94AE\u4E00\u76F4\u4E0D\u53EF\u70B9\uFF09\u3002\u53EF\u4EE5\u70B9\u201C\u8DF3\u8F6C\u4EFB\u52A1\u201D\u5230\u4F1A\u8BDD\u91CC\u624B\u52A8\u7EE7\u7EED\u3002",
         acInPageSwitchFailed: "\u6CA1\u80FD\u5207\u5230\u8FD9\u4E2A\u4F1A\u8BDD\uFF08\u4FA7\u680F\u5217\u8868\u592A\u957F\u65F6\u5B83\u53EF\u80FD\u6CA1\u6E32\u67D3\u51FA\u6765\uFF09\u3002\u8BF7\u5148\u5728\u4FA7\u680F\u70B9\u5F00\u8FD9\u4E2A\u4F1A\u8BDD\uFF0C\u518D\u70B9\u201C\u7EE7\u7EED\u201D\u3002",
@@ -899,7 +912,7 @@
         serenaDisabled: "\u5DF2\u5173\u95ED Serena\uFF0C\u91CD\u542F\u4F1A\u8BDD\u540E\u79FB\u9664",
         upgradeCheck: "\u68C0\u67E5\u66F4\u65B0",
         upgradeChecking: "\u68C0\u67E5\u4E2D\u2026",
-        upgradeUpToDate: "\u5DF2\u662F\u6700\u65B0\uFF08{v}\uFF09",
+        upgradeUpToDate: "v{v} \u5DF2\u662F\u6700\u65B0",
         upgradeFound: "\u53EF\u5347\u7EA7\u5230 {v}",
         upgradeNow: "\u5347\u7EA7",
         upgradeRunning: "\u5347\u7EA7\u4E2D\u2026",
@@ -968,6 +981,23 @@
         relocateConfirmTitle: "\u786E\u8BA4\u5207\u6362\u6587\u4EF6\u5939",
         relocateConfirmDesc: "\u5207\u6362\u540E\u5C06\u81EA\u52A8\u5237\u65B0\u9875\u9762\uFF0C\u804A\u5929\u8F93\u5165\u6846\u4E2D\u672A\u53D1\u9001\u7684\u5185\u5BB9\u4F1A\u4E22\u5931\uFF1B\u4F1A\u8BDD\u8BB0\u5F55\u4E0E\u9879\u76EE\u6587\u4EF6\u4E0D\u53D7\u5F71\u54CD\u3002",
         relocateConfirmGo: "\u786E\u8BA4\u5207\u6362",
+        tabPromptEnhance: "\u63D0\u793A\u8BCD\u589E\u5F3A",
+        peShortDesc: "\u8F93\u5165\u6846\u8BED\u97F3\u8F93\u5165\u5DE6\u4FA7\u7684\u201C\u589E\u5F3A\u63D0\u793A\u8BCD\u201D\u6309\u94AE\uFF1A\u628A\u5199\u597D\u7684\u63D0\u95EE\u4EA4\u7ED9\u6A21\u578B\u6539\u5199\u5F97\u66F4\u5230\u4F4D\uFF0C\u7ED3\u679C\u653E\u56DE\u8F93\u5165\u6846\uFF0C\u53EF\u4EE5\u64A4\u9500\u3002",
+        peShowButton: "\u663E\u793A\u201C\u589E\u5F3A\u63D0\u793A\u8BCD\u201D\u6309\u94AE",
+        peBtnTitle: "\u589E\u5F3A\u63D0\u793A\u8BCD",
+        peDone: "\u5DF2\u589E\u5F3A",
+        peUndo: "\u64A4\u9500",
+        peUndoBtnTitle: "\u64A4\u9500\u589E\u5F3A\u63D0\u793A\u8BCD",
+        peNotNeeded: "\u6A21\u578B\u5224\u65AD\u4E0D\u9700\u8981\u589E\u5F3A\uFF0C\u8F93\u5165\u6846\u6CA1\u6709\u6539\u52A8",
+        peChanged: "\u8F93\u5165\u5185\u5BB9\u5DF2\u53D8\uFF0C\u6CA1\u6709\u66FF\u6362",
+        peMentionLost: "\u5F15\u7528\u5185\u5BB9\u6CA1\u4FDD\u4F4F\uFF0C\u6CA1\u6709\u66FF\u6362",
+        peUnsupported: "\u8F93\u5165\u6846\u91CC\u6709\u6682\u4E0D\u652F\u6301\u7684\u5185\u5BB9\uFF0C\u6CA1\u6709\u66FF\u6362",
+        peNoEditor: "\u6CA1\u6709\u627E\u5230\u8F93\u5165\u6846\u7684\u7F16\u8F91\u63A5\u53E3\uFF0C\u65E0\u6CD5\u589E\u5F3A",
+        peTooLong: "\u8F93\u5165\u5185\u5BB9\u8FC7\u957F\uFF08\u4E0A\u9650 6 \u4E07\u5B57\uFF09",
+        pePromptPlaceholder: "\u7559\u7A7A\u4F7F\u7528\u5185\u7F6E\u9ED8\u8BA4\u63D0\u793A\u8BCD",
+        peUsingDefault: "\u73B0\u5728\u7528\u7684\u662F\u5185\u7F6E\u9ED8\u8BA4\u63D0\u793A\u8BCD",
+        peUsingCustom: "\u73B0\u5728\u7528\u7684\u662F\u4F60\u81EA\u5DF1\u4FDD\u5B58\u7684\u63D0\u793A\u8BCD",
+        peLoadFailed: "\u63D0\u793A\u8BCD\u589E\u5F3A\u8BBE\u7F6E\u8BFB\u53D6\u5931\u8D25",
         failed: "\u64CD\u4F5C\u5931\u8D25",
         retryHint: "\u8BF7\u91CD\u8BD5"
       };
@@ -981,7 +1011,7 @@
     "src/inject/locales/en.js"() {
       en = {
         settingsTitle: "ZCode Pro",
-        tabFeatures: "Features",
+        tabFeatures: "Home",
         tabStyles: "Appearance",
         tabProxy: "Proxy",
         tabBehavior: "Behavior",
@@ -1039,11 +1069,12 @@
         proxyPlaceholder: "http://127.0.0.1:7890",
         proxySave: "Save",
         proxySaved: "Proxy settings saved.",
-        proxyHint: "Save empty to clear the manual proxy; Windows then follows the system proxy, other platforms connect directly.",
+        proxyHint: "Save with host and port both empty to clear the manual proxy; Windows then follows the system proxy, other platforms connect directly.",
         proxyTest: "Test",
         proxyTesting: "Testing\u2026",
         proxyTestEmpty: "Enter a proxy address first",
         proxyTestFailed: "Test failed",
+        proxyLegacySaved: "Currently saved: {proxy} (not in protocol://host:port form; edit any field and save to replace it)",
         proxyScopePlugins: "Plugin marketplace",
         proxyScopePluginsDesc: "Marketplace checks, installs and uninstalls (zcode CLI git operations) go through the proxy.",
         proxyScopeDeps: "Plugin dependencies",
@@ -1051,7 +1082,7 @@
         proxyScopeSync: "Sync",
         proxyScopeSyncDesc: "WebDAV upload and download go through the proxy.",
         proxySubSoftware: "Software proxy",
-        proxySubVendor: "Proxy chains",
+        proxySubVendor: "Provider proxy chains",
         proxyVendorDesc: "Per provider: when on, that provider's model requests hit a local forward port and then leave through the proxy chain shown on its card; when off, its address stays as-is. Does not change ZCode's global proxy or affect other providers.",
         proxyVendorEmpty: "No provider proxies added yet. Use \u201CAdd provider\u201D below to pick a provider; it takes effect once added.",
         proxySharedTitle: "Shared proxies",
@@ -1062,7 +1093,7 @@
         proxySharedName: "Name",
         proxySharedInvalid: "The proxy address must look like http://127.0.0.1:7890",
         chainDesc: "A proxy chain processes each request through its nodes in order: headroom compression, prompt injection, custom proxy for egress. One chain can be linked to several providers, which share its settings and a single forwarder. Egress proxies (e.g. clash) belong at the end of the chain: ordinary proxies usually refuse to forward to local ports, so placing one before headroom will fail.",
-        chainMasterSwitch: "Proxy chain master switch",
+        chainMasterSwitch: "Provider proxy chains",
         chainMasterSwitchDesc: "Off: one-click restore. Chain settings are kept; all checked providers go back to their real upstream addresses and forwarding stops. On: checked providers are managed by their chain.",
         chainMasterOffHint: "Master switch is off: chain settings are kept and checked providers are back on direct connections.",
         chainGoCompat: "OpenCode Go compatibility",
@@ -1072,13 +1103,13 @@
         chainDeleteConfirmDescEmpty: "No providers are checked in this chain.",
         chainDeleteConfirmGo: "Delete",
         injectGoChain: "Open proxy chains",
-        injectChainHint: "Only takes effect on providers checked under \u201CProxy \u2192 Proxy chains\u201D",
+        injectChainHint: "Only takes effect on providers checked under \u201CProxy \u2192 Provider proxy chains\u201D",
         chainProvidersHint: "Checked = requests go through zcode-pro (compression, injection, proxies) and the address is managed by the chain; unchecked = restored to a direct connection and kept.",
         chainManualEditHint: "If the address changes to another value (edited in ZCode or synced from another device), the provider automatically leaves the chain and keeps the new address; a card appears in the corner.",
         noticeAutoUncheckedTitle: "Providers left the proxy chain automatically",
         noticeAutoUncheckedDesc: "These providers were checked in a chain, but their address changed (edited in ZCode or synced from another device). They left the chain and no longer go through compression or prompt injection:",
         noticeAutoUncheckedItem: "{name} \u2192 {url} (was in the \u201C{chain}\u201D chain)",
-        noticeAutoUncheckedHow: "To send them through compression and prompt injection again, check them again under \u201CSettings \u2192 Proxy \u2192 Proxy chains\u201D.",
+        noticeAutoUncheckedHow: "To send them through compression and prompt injection again, check them again under \u201CSettings \u2192 Proxy \u2192 Provider proxy chains\u201D.",
         noticeGoChain: "Open proxy chains",
         noticeHealthTitle: "Proxy chain health check found a problem",
         noticeHealthDesc: "The 30-second health check found a problem and handled it automatically:",
@@ -1093,7 +1124,7 @@
         noticeTitleGenDesc: "The model call that names a new session did not succeed, so the session keeps the default ZCode name.",
         noticeTitleGenItem: "{provider} with {model}: {error}",
         noticeTitleGenSession: "the session provider",
-        noticeTitleGenHow: "Switch to a provider or model the endpoint supports under \u201CSettings \u2192 Global Prompt \u2192 Auto rename\u201D.",
+        noticeTitleGenHow: "Switch to a provider or model the endpoint supports under \u201CSettings \u2192 Behavior \u2192 Auto rename sessions\u201D.",
         noticeTitleGenGo: "Open auto rename settings",
         noticeToolNameTitle: "Tool name check: some files could not be changed",
         noticeToolNameDesc: "The server names in these files were not shortened; other files were handled as usual:",
@@ -1277,9 +1308,9 @@
         featureSessionSwitchDesc: "{last} toggles between the current and the last session; alt + letter opens the switcher popup, pick with arrows or hotkeys inside; keys remappable",
         featureTitleLock: "Keep renamed session titles",
         featureTitleLockDesc: "Sessions you renamed keep their custom title in the sidebar.",
-        tabTitleGen: "Auto rename",
+        tabTitleGen: "Auto rename sessions",
         titleGenShortDesc: "When a new session starts answering, generates the task name with the chosen provider and prompt and saves it as a manual rename that the built-in title never overrides.",
-        titleGenEnabled: "Enable",
+        titleGenEnabled: "Auto rename sessions",
         titleGenProvider: "Provider",
         titleGenProviderNone: "Custom endpoint (no provider)",
         titleGenProviderSession: "Follow current session",
@@ -1519,7 +1550,7 @@
         featureTableCopyDesc: "Copy-table button on the table toolbar; pastes into Excel / editors as a clean table.",
         featureTranslate: "Selection translate",
         featureTranslateDesc: "Hold Ctrl and drag-select text to translate it in a popup next to the selection; channel, thinking level and prompt switch on the panel",
-        tabTranslate: "Translate",
+        tabTranslate: "Selection translate",
         translateEngine: "Translation service",
         translateEngineLlm: "AI translation",
         translateMtService: "MT service",
@@ -1646,11 +1677,23 @@
         pluginsUpdatesFound: "{n} plugin(s) can be updated",
         pluginsUpdatedDone: "Updated {n} plugin(s)",
         pluginsUpdateFailed: "Plugin update failed",
-        pluginsUpdatesAvailable: "{n} zcode-plugins update(s) available (ZCode Pro settings \u2192 Features)",
+        pluginsUpdatesAvailable: "{n} zcode-plugins update(s) available (ZCode Pro settings \u2192 Home)",
         pluginsAutoUpdated: "zcode-plugins updated",
-        tabAutoContinue: "Auto-continue",
+        featureAutoUpdateSelf: "Auto-update ZCode Pro",
+        selfMethodNpm: "npm install",
+        selfMethodPypi: "PyPI install",
+        selfMethodAur: "AUR install",
+        selfMethodScript: "Script install",
+        selfUpdateIdle: "Version {v} \xB7 {method}",
+        selfUpdateIdleUnknown: "Version {v} \xB7 Cannot detect the installation method; update manually",
+        selfUpdateFoundManual: "Version {v} available; update manually",
+        selfUpdateDoneRestart: "Updated to {v}; restart ZCode Pro to take effect",
+        selfUpdateFailed: "ZCode Pro update failed",
+        selfUpdatesAvailable: "ZCode Pro {v} is available (ZCode Pro settings \u2192 Home)",
+        selfUpdatesAvailableManual: "ZCode Pro {v} is available; auto-update is unavailable, update manually (ZCode Pro settings \u2192 Home)",
+        tabAutoContinue: "Auto-continue sessions",
         acDesc: "When a turn fails from a request error (red banner) or a reply is cut off mid-output, the task is picked back up automatically: in the session you have open, \u201Ccontinue\u201D is typed into the input box for you; other sessions are switched to, continued, and switched back afterwards. Errors that retrying cannot fix \u2014 insufficient balance, sign-in failures and the like \u2014 are not auto-continued; if that session is not open, a card explains why. Manually stopped turns are left alone. A turn that ends with an empty reply is continued as well. Config lives in ~/.zcode/auto-continue.json.",
-        acEnabled: "Enable",
+        acEnabled: "Auto-continue sessions",
         acPrompt: "Continue prompt",
         acStuckAfterMin: "Silence threshold (minutes)",
         acStuckAfterMinHint: "A background task, subagent or main turn with no activity for this long pops a reminder card. Notify only \u2014 nothing is handled automatically",
@@ -1688,7 +1731,7 @@
         acSimFail: "Simulate failure",
         acCardJump: "Go to task",
         acCardContinue: "Continue",
-        "acCardCapped": "Auto-continue is paused after repeated failures. Click \u201CContinue\u201D to reset the count and resume.",
+        "acCardCapped": "Auto-continue is paused after {n} consecutive failures. Click \u201CContinue\u201D to resume.",
         acCardDismiss: "Dismiss",
         acInPageSendFailed: "Could not send \u201Ccontinue\u201D in the session\u2019s composer (the text could not be typed, or the send button never became clickable). Use \u201CGo to task\u201D and continue from the session yourself.",
         acInPageSwitchFailed: "Could not switch to this session (with a long sidebar its row may not be rendered). Open the session from the sidebar first, then click \u201CContinue\u201D.",
@@ -1855,7 +1898,7 @@
         serenaDisabled: "Serena disabled; removed after restarting the session",
         upgradeCheck: "Check for updates",
         upgradeChecking: "Checking\u2026",
-        upgradeUpToDate: "Up to date ({v})",
+        upgradeUpToDate: "v{v} is up to date",
         upgradeFound: "{v} available",
         upgradeNow: "Update",
         upgradeRunning: "Updating\u2026",
@@ -1924,6 +1967,23 @@
         relocateConfirmTitle: "Confirm folder switch",
         relocateConfirmDesc: "The page will refresh after switching, and unsent text in the chat input will be lost. Sessions and project files are not affected.",
         relocateConfirmGo: "Confirm switch",
+        tabPromptEnhance: "Prompt enhancement",
+        peShortDesc: "The \u201CEnhance prompt\u201D button to the left of voice input: hands your draft to the model, which rewrites it into a stronger question and puts it back in the input box. You can undo.",
+        peShowButton: "Show the \u201CEnhance prompt\u201D button",
+        peBtnTitle: "Enhance prompt",
+        peDone: "Enhanced",
+        peUndo: "Undo",
+        peUndoBtnTitle: "Undo prompt enhancement",
+        peNotNeeded: "The model decided no enhancement is needed; the input box is unchanged",
+        peChanged: "The input changed while waiting; nothing was replaced",
+        peMentionLost: "A referenced item was not kept; nothing was replaced",
+        peUnsupported: "The input box contains content that is not supported yet; nothing was replaced",
+        peNoEditor: "The input box editor interface was not found; cannot enhance",
+        peTooLong: "The input is too long (limit 60,000 characters)",
+        pePromptPlaceholder: "Leave empty for the built-in default prompt",
+        peUsingDefault: "Currently using the built-in default prompt",
+        peUsingCustom: "Currently using your own saved prompt",
+        peLoadFailed: "Failed to load the prompt enhancement settings",
         failed: "Operation failed",
         retryHint: "Please retry"
       };
@@ -1990,6 +2050,9 @@
         "ZCODE_NOT_FOUND": "ZCode executable not found",
         "plugins-status": "Failed to read the plugin list",
         "plugins-update": "Failed to update plugins",
+        "self-update-check": "Failed to check for ZCode Pro updates",
+        "self-update": "ZCode Pro update failed",
+        "self-update-manual": "Cannot detect how ZCode Pro was installed; update it manually",
         "plugins-market-git": "Git is missing and GitHub is unreachable. Install Git or set a proxy in ZCode Pro \u2192 Proxy, then retry.",
         "plugins-market-network": "Cannot reach GitHub. If your network needs a proxy, set it in ZCode Pro \u2192 Proxy, then retry.",
         "sync-invalid": "Invalid sync settings",
@@ -2044,6 +2107,11 @@
         "title-gen-empty": "The title model returned no text",
         "title-gen-thinking": "The title model used the whole output budget on thinking and returned no title",
         "title-gen-timeout": "The title model request timed out",
+        "prompt-enhance-invalid": "There is no text to enhance",
+        "prompt-enhance-too-long": "The input is too long (limit 60,000 characters)",
+        "prompt-enhance-timeout": "The prompt enhancement request timed out",
+        "prompt-enhance-thinking": "The model used the whole output budget on thinking and returned no rewritten question",
+        "prompt-enhance-empty": "The model returned no text",
         "title-gen-no-title": "The title model returned no usable title",
         "headroom-provider-config": "ZCode provider config not found (v2/config.json)",
         "pm-invalid-request": "Invalid API URL, API Key or API format",
@@ -2062,7 +2130,7 @@
     "src/inject/locales/ja.js"() {
       ja = {
         "settingsTitle": "ZCode Pro",
-        "tabFeatures": "\u6A5F\u80FD",
+        "tabFeatures": "\u30DB\u30FC\u30E0",
         "tabStyles": "\u5916\u89B3",
         "tabProxy": "\u30D7\u30ED\u30AD\u30B7",
         "tabBehavior": "\u52D5\u4F5C",
@@ -2120,11 +2188,12 @@
         "proxyPlaceholder": "http://127.0.0.1:7890",
         "proxySave": "\u4FDD\u5B58",
         "proxySaved": "\u30D7\u30ED\u30AD\u30B7\u8A2D\u5B9A\u3092\u4FDD\u5B58\u3057\u307E\u3057\u305F",
-        "proxyHint": "\u7A7A\u6B04\u306E\u307E\u307E\u4FDD\u5B58\u3059\u308B\u3068\u624B\u52D5\u30D7\u30ED\u30AD\u30B7\u3092\u89E3\u9664\u3057\u307E\u3059\u3002Windows \u306F\u30B7\u30B9\u30C6\u30E0\u30D7\u30ED\u30AD\u30B7\u306B\u5F93\u3044\u3001\u305D\u306E\u4ED6\u306E\u30D7\u30E9\u30C3\u30C8\u30D5\u30A9\u30FC\u30E0\u306F\u76F4\u63A5\u63A5\u7D9A\u3057\u307E\u3059\u3002",
+        "proxyHint": "\u30DB\u30B9\u30C8\u3068\u30DD\u30FC\u30C8\u306E\u4E21\u65B9\u3092\u7A7A\u6B04\u306E\u307E\u307E\u4FDD\u5B58\u3059\u308B\u3068\u624B\u52D5\u30D7\u30ED\u30AD\u30B7\u3092\u89E3\u9664\u3057\u307E\u3059\u3002Windows \u306F\u30B7\u30B9\u30C6\u30E0\u30D7\u30ED\u30AD\u30B7\u306B\u5F93\u3044\u3001\u305D\u306E\u4ED6\u306E\u30D7\u30E9\u30C3\u30C8\u30D5\u30A9\u30FC\u30E0\u306F\u76F4\u63A5\u63A5\u7D9A\u3057\u307E\u3059\u3002",
         "proxyTest": "\u30C6\u30B9\u30C8",
         "proxyTesting": "\u30C6\u30B9\u30C8\u4E2D\u2026",
         "proxyTestEmpty": "\u5148\u306B\u30D7\u30ED\u30AD\u30B7\u30A2\u30C9\u30EC\u30B9\u3092\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044",
         "proxyTestFailed": "\u30C6\u30B9\u30C8\u306B\u5931\u6557\u3057\u307E\u3057\u305F",
+        "proxyLegacySaved": "\u73FE\u5728\u4FDD\u5B58\u3055\u308C\u3066\u3044\u308B\u5024\uFF1A{proxy}\uFF08\u30D7\u30ED\u30C8\u30B3\u30EB://\u30DB\u30B9\u30C8:\u30DD\u30FC\u30C8 \u306E\u5F62\u5F0F\u3067\u306F\u306A\u3044\u305F\u3081\u3001\u3044\u305A\u308C\u304B\u3092\u7DE8\u96C6\u3057\u3066\u4FDD\u5B58\u3059\u308B\u3068\u7F6E\u304D\u63DB\u308F\u308A\u307E\u3059\uFF09",
         "proxyScopePlugins": "\u30D7\u30E9\u30B0\u30A4\u30F3\u30DE\u30FC\u30B1\u30C3\u30C8\u306E\u66F4\u65B0",
         "proxyScopePluginsDesc": "\u30D7\u30E9\u30B0\u30A4\u30F3\u30DE\u30FC\u30B1\u30C3\u30C8\u306E\u30A2\u30C3\u30D7\u30C7\u30FC\u30C8\u78BA\u8A8D\u3001\u30A4\u30F3\u30B9\u30C8\u30FC\u30EB\u3001\u30A2\u30F3\u30A4\u30F3\u30B9\u30C8\u30FC\u30EB\uFF08zcode CLI \u306E git \u64CD\u4F5C\uFF09\u304C\u30D7\u30ED\u30AD\u30B7\u7D4C\u7531\u306B\u306A\u308A\u307E\u3059\u3002",
         "proxyScopeDeps": "\u30D7\u30E9\u30B0\u30A4\u30F3\u306E\u4F9D\u5B58\u30BD\u30D5\u30C8",
@@ -2132,7 +2201,7 @@
         "proxyScopeSync": "\u540C\u671F",
         "proxyScopeSyncDesc": "WebDAV \u306E\u30A2\u30C3\u30D7\u30ED\u30FC\u30C9\u3068\u30C0\u30A6\u30F3\u30ED\u30FC\u30C9\u304C\u30D7\u30ED\u30AD\u30B7\u7D4C\u7531\u306B\u306A\u308A\u307E\u3059\u3002",
         "proxySubSoftware": "\u30BD\u30D5\u30C8\u30A6\u30A7\u30A2\u30D7\u30ED\u30AD\u30B7",
-        "proxySubVendor": "\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u30D7\u30ED\u30AD\u30B7",
+        "proxySubVendor": "\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u306E\u30D7\u30ED\u30AD\u30B7\u30C1\u30A7\u30FC\u30F3",
         "proxyVendorDesc": "\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u3054\u3068\u306B\u8A2D\u5B9A\u3057\u307E\u3059\u3002\u30AA\u30F3\u306B\u3059\u308B\u3068\u3001\u305D\u306E\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u3078\u306E\u30E2\u30C7\u30EB\u30EA\u30AF\u30A8\u30B9\u30C8\u306F\u307E\u305A\u30ED\u30FC\u30AB\u30EB\u306E\u8EE2\u9001\u30DD\u30FC\u30C8\u306B\u5C4A\u304D\u3001\u6307\u5B9A\u3057\u305F\u30D7\u30ED\u30AD\u30B7\u7D4C\u7531\u3067\u9001\u4FE1\u3055\u308C\u307E\u3059\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F\u5143\u306E\u30A2\u30C9\u30EC\u30B9\u306E\u307E\u307E\u76F4\u63A5\u63A5\u7D9A\u3057\u307E\u3059\u3002ZCode \u306E\u30B0\u30ED\u30FC\u30D0\u30EB\u30D7\u30ED\u30AD\u30B7\u306F\u5909\u66F4\u305B\u305A\u3001\u4ED6\u306E\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u306B\u3082\u5F71\u97FF\u3057\u307E\u305B\u3093\u3002\u30D7\u30ED\u30AD\u30B7\u30A2\u30C9\u30EC\u30B9\u3092\u7A7A\u6B04\u306B\u3059\u308B\u3068\u30B0\u30ED\u30FC\u30D0\u30EB\u30D7\u30ED\u30AD\u30B7\u306B\u5F93\u3044\u307E\u3059\u3002",
         "proxyVendorEmpty": "\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u30D7\u30ED\u30AD\u30B7\u306F\u307E\u3060\u8FFD\u52A0\u3055\u308C\u3066\u3044\u307E\u305B\u3093\u3002\u4E0B\u306E\u300C\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u3092\u8FFD\u52A0\u300D\u304B\u3089\u9078\u3076\u3068\u6709\u52B9\u306B\u306A\u308A\u307E\u3059\u3002",
         "proxySharedTitle": "\u5171\u6709\u30D7\u30ED\u30AD\u30B7",
@@ -2143,7 +2212,7 @@
         "proxySharedName": "\u540D\u524D",
         "proxySharedInvalid": "\u30D7\u30ED\u30AD\u30B7\u4F4F\u6240\u306F http://127.0.0.1:7890 \u306E\u5F62\u5F0F\u3067\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044",
         "chainDesc": "\u4EE3\u7406\u30C1\u30A7\u30FC\u30F3\u306F\u30EA\u30AF\u30A8\u30B9\u30C8\u3092\u30CE\u30FC\u30C9\u306E\u9806\u756A\u3067\u51E6\u7406\u3057\u307E\u3059\uFF1Aheadroom \u5727\u7E2E\u3001\u30D7\u30ED\u30F3\u30D7\u30C8\u6CE8\u5165\u3001\u30AB\u30B9\u30BF\u30E0\u30D7\u30ED\u30AD\u30B7\u3067\u51FA\u7DB2\u3002\u4E00\u3064\u306E\u30C1\u30A7\u30FC\u30F3\u306B\u8907\u6570\u306E\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u3092\u95A2\u9023\u4ED8\u3051\u3089\u308C\u3001\u8A2D\u5B9A\u3068\u8EE2\u9001\u30DD\u30FC\u30C8\u3092\u5171\u6709\u3057\u307E\u3059\u3002\u51FA\u7DB2\u30D7\u30ED\u30AD\u30B7\uFF08clash \u306A\u3069\uFF09\u306F\u30C1\u30A7\u30FC\u30F3\u306E\u6700\u5F8C\u306B\u7F6E\u3044\u3066\u304F\u3060\u3055\u3044\u3002\u901A\u5E38\u306E\u30D7\u30ED\u30AD\u30B7\u306F\u30ED\u30FC\u30AB\u30EB\u30DD\u30FC\u30C8\u3078\u306E\u8EE2\u9001\u3092\u62D2\u5426\u3059\u308B\u305F\u3081\u3001headroom \u306E\u524D\u306B\u7F6E\u304F\u3068\u5931\u6557\u3057\u307E\u3059\u3002",
-        "chainMasterSwitch": "\u4EE3\u7406\u30C1\u30A7\u30FC\u30F3\u306E\u30DE\u30B9\u30BF\u30FC\u30B9\u30A4\u30C3\u30C1",
+        "chainMasterSwitch": "\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u306E\u30D7\u30ED\u30AD\u30B7\u30C1\u30A7\u30FC\u30F3",
         "chainMasterSwitchDesc": "\u30AA\u30D5\uFF1A\u30EF\u30F3\u30AF\u30EA\u30C3\u30AF\u3067\u5FA9\u5143\u3002\u30C1\u30A7\u30FC\u30F3\u8A2D\u5B9A\u306F\u4FDD\u6301\u3055\u308C\u3001\u30C1\u30A7\u30C3\u30AF\u6E08\u307F\u306E\u5168\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u306E\u4F4F\u6240\u306F\u5B9F\u969B\u306E\u4E0A\u6D41\u306B\u623B\u308A\u3001\u8EE2\u9001\u306F\u505C\u6B62\u3057\u307E\u3059\u3002\u30AA\u30F3\uFF1A\u30C1\u30A7\u30C3\u30AF\u6E08\u307F\u306E\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u306E\u4F4F\u6240\u306F\u30C1\u30A7\u30FC\u30F3\u304C\u7BA1\u7406\u3057\u307E\u3059\u3002",
         "chainMasterOffHint": "\u30DE\u30B9\u30BF\u30FC\u30B9\u30A4\u30C3\u30C1\u304C\u30AA\u30D5\u3067\u3059\uFF1A\u30C1\u30A7\u30FC\u30F3\u8A2D\u5B9A\u306F\u4FDD\u6301\u3055\u308C\u3001\u30C1\u30A7\u30C3\u30AF\u6E08\u307F\u306E\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u306F\u76F4\u63A5\u63A5\u7D9A\u306B\u623B\u3063\u3066\u3044\u307E\u3059\u3002",
         "chainGoCompat": "OpenCode Go \u4E92\u63DB",
@@ -2153,13 +2222,13 @@
         "chainDeleteConfirmDescEmpty": "\u3053\u306E\u30C1\u30A7\u30FC\u30F3\u306B\u306F\u30C1\u30A7\u30C3\u30AF\u6E08\u307F\u306E\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u304C\u3042\u308A\u307E\u305B\u3093\u3002",
         "chainDeleteConfirmGo": "\u524A\u9664",
         "injectGoChain": "\u30D7\u30ED\u30AD\u30B7\u30C1\u30A7\u30FC\u30F3\u3092\u958B\u304F",
-        "injectChainHint": "\u201C\u30D7\u30ED\u30AD\u30B7 \u2192 \u30D7\u30ED\u30AD\u30B7\u30C1\u30A7\u30FC\u30F3\u201D\u3067\u30C1\u30A7\u30C3\u30AF\u3057\u305F\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u306B\u306E\u307F\u6709\u52B9\u3067\u3059",
+        "injectChainHint": "\u201C\u30D7\u30ED\u30AD\u30B7 \u2192 \u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u306E\u30D7\u30ED\u30AD\u30B7\u30C1\u30A7\u30FC\u30F3\u201D\u3067\u30C1\u30A7\u30C3\u30AF\u3057\u305F\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u306B\u306E\u307F\u6709\u52B9\u3067\u3059",
         "chainProvidersHint": "\u30C1\u30A7\u30C3\u30AF\uFF1Dzcode-pro \u3092\u7D4C\u7531\uFF08\u5727\u7E2E\u30FB\u6CE8\u5165\u30FB\u30D7\u30ED\u30AD\u30B7\uFF09\u3001\u4F4F\u6240\u306F\u30C1\u30A7\u30FC\u30F3\u304C\u7BA1\u7406\uFF1B\u30C1\u30A7\u30C3\u30AF\u3092\u5916\u3059\uFF1D\u76F4\u63A5\u63A5\u7D9A\u306B\u623B\u3057\u3001\u305D\u306E\u307E\u307E\u7DAD\u6301\u3002",
         "chainManualEditHint": "\u4F4F\u6240\u304C\u5225\u306E\u5024\u306B\u5909\u308F\u308B\u3068\uFF08ZCode \u3067\u624B\u52D5\u5909\u66F4\u3001\u307E\u305F\u306F\u5225\u306E\u30C7\u30D0\u30A4\u30B9\u304B\u3089\u540C\u671F\uFF09\u3001\u81EA\u52D5\u7684\u306B\u30C1\u30A7\u30FC\u30F3\u304B\u3089\u5916\u308C\u3001\u5909\u66F4\u5F8C\u306E\u4F4F\u6240\u304C\u4FDD\u6301\u3055\u308C\u307E\u3059\u3002\u53F3\u4E0B\u306B\u30AB\u30FC\u30C9\u304C\u8868\u793A\u3055\u308C\u307E\u3059\u3002",
         "noticeAutoUncheckedTitle": "\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u304C\u81EA\u52D5\u7684\u306B\u30C1\u30A7\u30FC\u30F3\u304B\u3089\u5916\u308C\u307E\u3057\u305F",
         "noticeAutoUncheckedDesc": "\u6B21\u306E\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u306F\u30C1\u30A7\u30FC\u30F3\u3067\u30C1\u30A7\u30C3\u30AF\u3055\u308C\u3066\u3044\u307E\u3057\u305F\u304C\u3001\u4F4F\u6240\u304C\u5909\u308F\u308A\u307E\u3057\u305F\uFF08ZCode \u3067\u624B\u52D5\u5909\u66F4\u3001\u307E\u305F\u306F\u5225\u306E\u30C7\u30D0\u30A4\u30B9\u304B\u3089\u540C\u671F\uFF09\u3002\u81EA\u52D5\u7684\u306B\u30C1\u30A7\u30FC\u30F3\u304B\u3089\u5916\u308C\u3001\u5727\u7E2E\u3068\u30D7\u30ED\u30F3\u30D7\u30C8\u6CE8\u5165\u3092\u7D4C\u7531\u3057\u306A\u304F\u306A\u308A\u307E\u3057\u305F\uFF1A",
         "noticeAutoUncheckedItem": "{name} \u2192 {url}\uFF08\u3082\u3068\u306E\u30C1\u30A7\u30FC\u30F3\uFF1A\u201C{chain}\u201D\uFF09",
-        "noticeAutoUncheckedHow": "\u518D\u5EA6\u5727\u7E2E\u3068\u30D7\u30ED\u30F3\u30D7\u30C8\u6CE8\u5165\u3092\u901A\u3059\u306B\u306F\u3001\u201C\u8A2D\u5B9A \u2192 \u30D7\u30ED\u30AD\u30B7 \u2192 \u30D7\u30ED\u30AD\u30B7\u30C1\u30A7\u30FC\u30F3\u201D\u3067\u518D\u3073\u30C1\u30A7\u30C3\u30AF\u3057\u3066\u304F\u3060\u3055\u3044\u3002",
+        "noticeAutoUncheckedHow": "\u518D\u5EA6\u5727\u7E2E\u3068\u30D7\u30ED\u30F3\u30D7\u30C8\u6CE8\u5165\u3092\u901A\u3059\u306B\u306F\u3001\u201C\u8A2D\u5B9A \u2192 \u30D7\u30ED\u30AD\u30B7 \u2192 \u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u306E\u30D7\u30ED\u30AD\u30B7\u30C1\u30A7\u30FC\u30F3\u201D\u3067\u518D\u3073\u30C1\u30A7\u30C3\u30AF\u3057\u3066\u304F\u3060\u3055\u3044\u3002",
         "noticeGoChain": "\u30D7\u30ED\u30AD\u30B7\u30C1\u30A7\u30FC\u30F3\u3092\u958B\u304F",
         "noticeHealthTitle": "\u30D7\u30ED\u30AD\u30B7\u30C1\u30A7\u30FC\u30F3\u306E\u5DE1\u56DE\u30C1\u30A7\u30C3\u30AF\u3067\u7570\u5E38\u3092\u691C\u51FA",
         "noticeHealthDesc": "30 \u79D2\u3054\u3068\u306E\u5DE1\u56DE\u30C1\u30A7\u30C3\u30AF\u3067\u554F\u984C\u3092\u898B\u3064\u3051\u3001\u81EA\u52D5\u3067\u51E6\u7406\u3057\u307E\u3057\u305F\uFF1A",
@@ -2174,7 +2243,7 @@
         "noticeTitleGenDesc": "\u65B0\u3057\u3044\u30BB\u30C3\u30B7\u30E7\u30F3\u306E\u540D\u524D\u3092\u30E2\u30C7\u30EB\u306B\u4ED8\u3051\u3066\u3082\u3089\u3046\u51E6\u7406\u304C\u6210\u529F\u3057\u307E\u305B\u3093\u3067\u3057\u305F\u3002\u30BB\u30C3\u30B7\u30E7\u30F3\u540D\u306F ZCode \u306E\u65E2\u5B9A\u306E\u307E\u307E\u3067\u3059\u3002",
         "noticeTitleGenItem": "{provider} \u306E {model}\uFF1A{error}",
         "noticeTitleGenSession": "\u30BB\u30C3\u30B7\u30E7\u30F3\u306E\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC",
-        "noticeTitleGenHow": "\u300C\u8A2D\u5B9A \u2192 \u30B0\u30ED\u30FC\u30D0\u30EB\u30D7\u30ED\u30F3\u30D7\u30C8 \u2192 \u81EA\u52D5\u30EA\u30CD\u30FC\u30E0\u300D\u3067\u3001\u305D\u306E\u30A8\u30F3\u30C9\u30DD\u30A4\u30F3\u30C8\u304C\u5BFE\u5FDC\u3057\u3066\u3044\u308B\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u3084\u30E2\u30C7\u30EB\u306B\u5909\u3048\u3066\u304F\u3060\u3055\u3044\u3002",
+        "noticeTitleGenHow": "\u300C\u8A2D\u5B9A \u2192 \u52D5\u4F5C \u2192 \u30BB\u30C3\u30B7\u30E7\u30F3\u306E\u81EA\u52D5\u30EA\u30CD\u30FC\u30E0\u300D\u3067\u3001\u305D\u306E\u30A8\u30F3\u30C9\u30DD\u30A4\u30F3\u30C8\u304C\u5BFE\u5FDC\u3057\u3066\u3044\u308B\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u3084\u30E2\u30C7\u30EB\u306B\u5909\u3048\u3066\u304F\u3060\u3055\u3044\u3002",
         "noticeTitleGenGo": "\u81EA\u52D5\u30EA\u30CD\u30FC\u30E0\u306E\u8A2D\u5B9A\u3092\u958B\u304F",
         "noticeToolNameTitle": "\u30C4\u30FC\u30EB\u540D\u30C1\u30A7\u30C3\u30AF\uFF1A\u5909\u66F4\u3067\u304D\u306A\u3044\u30D5\u30A1\u30A4\u30EB\u304C\u3042\u308A\u307E\u3059",
         "noticeToolNameDesc": "\u6B21\u306E\u30D5\u30A1\u30A4\u30EB\u306E\u30B5\u30FC\u30D0\u30FC\u540D\u3092\u77ED\u7E2E\u3067\u304D\u307E\u305B\u3093\u3067\u3057\u305F\u3002\u307B\u304B\u306E\u30D5\u30A1\u30A4\u30EB\u306F\u901A\u5E38\u3069\u304A\u308A\u51E6\u7406\u3057\u3066\u3044\u307E\u3059\uFF1A",
@@ -2358,9 +2427,9 @@
         "featureSessionSwitchDesc": "{last} \u3067\u73FE\u5728\u306E\u30BB\u30C3\u30B7\u30E7\u30F3\u3068\u524D\u56DE\u306E\u30BB\u30C3\u30B7\u30E7\u30F3\u3092\u5207\u308A\u66FF\u3048\u307E\u3059\u3002alt+\u6587\u5B57\u30AD\u30FC\u3067\u5207\u308A\u66FF\u3048\u30DD\u30C3\u30D7\u30A2\u30C3\u30D7\u3092\u958B\u304D\u3001\u30DD\u30C3\u30D7\u30A2\u30C3\u30D7\u5185\u3067\u306F\u65B9\u5411\u30AD\u30FC\u307E\u305F\u306F\u30B7\u30E7\u30FC\u30C8\u30AB\u30C3\u30C8\u3067\u9078\u629E\u3057\u307E\u3059\u3002\u30AD\u30FC\u306F\u5909\u66F4\u3067\u304D\u307E\u3059\u3002",
         "featureTitleLock": "\u30EA\u30CD\u30FC\u30E0\u3057\u305F\u30BB\u30C3\u30B7\u30E7\u30F3\u540D\u3092\u4FDD\u6301",
         "featureTitleLockDesc": "\u624B\u52D5\u3067\u30EA\u30CD\u30FC\u30E0\u3057\u305F\u30BB\u30C3\u30B7\u30E7\u30F3\u306F\u81EA\u52D5\u30BF\u30A4\u30C8\u30EB\u3067\u4E0A\u66F8\u304D\u3055\u308C\u305A\u3001\u30B5\u30A4\u30C9\u30D0\u30FC\u306B\u306F\u30EA\u30CD\u30FC\u30E0\u5F8C\u306E\u540D\u524D\u304C\u5E38\u306B\u8868\u793A\u3055\u308C\u307E\u3059\u3002",
-        "tabTitleGen": "\u81EA\u52D5\u30EA\u30CD\u30FC\u30E0",
+        "tabTitleGen": "\u30BB\u30C3\u30B7\u30E7\u30F3\u306E\u81EA\u52D5\u30EA\u30CD\u30FC\u30E0",
         "titleGenShortDesc": "\u65B0\u3057\u3044\u30BB\u30C3\u30B7\u30E7\u30F3\u304C\u5FDC\u7B54\u3092\u958B\u59CB\u3059\u308B\u3068\u304D\u306B\u3001\u9078\u629E\u3057\u305F\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u3068\u30D7\u30ED\u30F3\u30D7\u30C8\u3067\u30BF\u30B9\u30AF\u540D\u3092\u751F\u6210\u3057\u3001\u624B\u52D5\u30EA\u30CD\u30FC\u30E0\u3068\u3057\u3066\u4FDD\u5B58\u3057\u307E\u3059\u3002\u6A19\u6E96\u306E\u81EA\u52D5\u30BF\u30A4\u30C8\u30EB\u306B\u4E0A\u66F8\u304D\u3055\u308C\u307E\u305B\u3093\u3002",
-        "titleGenEnabled": "\u6709\u52B9",
+        "titleGenEnabled": "\u30BB\u30C3\u30B7\u30E7\u30F3\u306E\u81EA\u52D5\u30EA\u30CD\u30FC\u30E0",
         "titleGenProvider": "\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC",
         "titleGenProviderNone": "\u8FFD\u5F93\u3057\u306A\u3044\uFF08\u30A2\u30C9\u30EC\u30B9\u3092\u624B\u5165\u529B\uFF09",
         "titleGenProviderSession": "\u73FE\u5728\u306E\u30BB\u30C3\u30B7\u30E7\u30F3\u306B\u8FFD\u5F93",
@@ -2600,7 +2669,7 @@
         "featureTableCopyDesc": "\u8868\u306E\u30C4\u30FC\u30EB\u30D0\u30FC\u306B\u300C\u8868\u3092\u30B3\u30D4\u30FC\u300D\u3092\u8FFD\u52A0\u3057\u307E\u3057\u305F\u3002Excel \u3084\u30EA\u30C3\u30C1\u30C6\u30AD\u30B9\u30C8\u30A8\u30C7\u30A3\u30BF\u30FC\u306B\u8CBC\u308A\u4ED8\u3051\u308B\u3068\u3001\u304D\u308C\u3044\u306A\u8868\u306B\u306A\u308A\u307E\u3059\u3002",
         "featureTranslate": "\u30C6\u30AD\u30B9\u30C8\u9078\u629E\u7FFB\u8A33",
         "featureTranslateDesc": "Ctrl \u3092\u62BC\u3057\u306A\u304C\u3089\u30C9\u30E9\u30C3\u30B0\u3057\u3066\u9078\u629E\u3057\u305F\u30C6\u30AD\u30B9\u30C8\u3092\u9078\u629E\u7BC4\u56F2\u306E\u6A2A\u306E\u30D5\u30ED\u30FC\u30C6\u30A3\u30F3\u30B0\u30D1\u30CD\u30EB\u3067\u7FFB\u8A33\u3057\u307E\u3059\u3002\u30C1\u30E3\u30F3\u30CD\u30EB\u30FB\u601D\u8003\u30EC\u30D9\u30EB\u30FB\u30D7\u30ED\u30F3\u30D7\u30C8\u306F\u30D1\u30CD\u30EB\u3067\u5207\u308A\u66FF\u3048",
-        "tabTranslate": "\u7FFB\u8A33",
+        "tabTranslate": "\u30C6\u30AD\u30B9\u30C8\u9078\u629E\u7FFB\u8A33",
         "translateEngine": "\u7FFB\u8A33\u30B5\u30FC\u30D3\u30B9",
         "translateEngineLlm": "AI \u7FFB\u8A33",
         "translateMtService": "\u6A5F\u68B0\u7FFB\u8A33\u30B5\u30FC\u30D3\u30B9",
@@ -2727,11 +2796,23 @@
         "pluginsUpdatesFound": "{n} \u500B\u306E\u30D7\u30E9\u30B0\u30A4\u30F3\u3092\u66F4\u65B0\u3067\u304D\u307E\u3059",
         "pluginsUpdatedDone": "{n} \u500B\u306E\u30D7\u30E9\u30B0\u30A4\u30F3\u3092\u66F4\u65B0\u3057\u307E\u3057\u305F",
         "pluginsUpdateFailed": "\u30D7\u30E9\u30B0\u30A4\u30F3\u306E\u66F4\u65B0\u306B\u5931\u6557\u3057\u307E\u3057\u305F",
-        "pluginsUpdatesAvailable": "zcode-plugins \u306B {n} \u500B\u306E\u66F4\u65B0\u53EF\u80FD\u306A\u30D7\u30E9\u30B0\u30A4\u30F3\u304C\u3042\u308A\u307E\u3059\uFF08ZCode Pro \u8A2D\u5B9A \u2192 \u6A5F\u80FD\uFF09",
+        "pluginsUpdatesAvailable": "zcode-plugins \u306B {n} \u500B\u306E\u66F4\u65B0\u53EF\u80FD\u306A\u30D7\u30E9\u30B0\u30A4\u30F3\u304C\u3042\u308A\u307E\u3059\uFF08ZCode Pro \u8A2D\u5B9A \u2192 \u30DB\u30FC\u30E0\uFF09",
         "pluginsAutoUpdated": "zcode-plugins \u306E\u30D7\u30E9\u30B0\u30A4\u30F3\u3092\u66F4\u65B0\u3057\u307E\u3057\u305F",
-        "tabAutoContinue": "\u81EA\u52D5\u7D99\u7D9A",
+        "featureAutoUpdateSelf": "ZCode Pro \u306E\u81EA\u52D5\u66F4\u65B0",
+        "selfMethodNpm": "npm \u30A4\u30F3\u30B9\u30C8\u30FC\u30EB",
+        "selfMethodPypi": "PyPI \u30A4\u30F3\u30B9\u30C8\u30FC\u30EB",
+        "selfMethodAur": "AUR \u30A4\u30F3\u30B9\u30C8\u30FC\u30EB",
+        "selfMethodScript": "\u30B9\u30AF\u30EA\u30D7\u30C8\u30A4\u30F3\u30B9\u30C8\u30FC\u30EB",
+        "selfUpdateIdle": "\u73FE\u5728\u306E\u30D0\u30FC\u30B8\u30E7\u30F3 {v} \xB7 {method}",
+        "selfUpdateIdleUnknown": "\u73FE\u5728\u306E\u30D0\u30FC\u30B8\u30E7\u30F3 {v} \xB7 \u30A4\u30F3\u30B9\u30C8\u30FC\u30EB\u65B9\u6CD5\u3092\u5224\u5225\u3067\u304D\u306A\u3044\u305F\u3081\u3001\u624B\u52D5\u3067\u66F4\u65B0\u3057\u3066\u304F\u3060\u3055\u3044",
+        "selfUpdateFoundManual": "\u65B0\u3057\u3044\u30D0\u30FC\u30B8\u30E7\u30F3 {v} \u304C\u3042\u308A\u307E\u3059\u3002\u624B\u52D5\u3067\u66F4\u65B0\u3057\u3066\u304F\u3060\u3055\u3044",
+        "selfUpdateDoneRestart": "{v} \u306B\u66F4\u65B0\u3057\u307E\u3057\u305F\u3002ZCode Pro \u3092\u518D\u8D77\u52D5\u3059\u308B\u3068\u53CD\u6620\u3055\u308C\u307E\u3059",
+        "selfUpdateFailed": "ZCode Pro \u306E\u66F4\u65B0\u306B\u5931\u6557\u3057\u307E\u3057\u305F",
+        "selfUpdatesAvailable": "ZCode Pro \u306E\u65B0\u3057\u3044\u30D0\u30FC\u30B8\u30E7\u30F3 {v} \u304C\u3042\u308A\u307E\u3059\uFF08ZCode Pro \u8A2D\u5B9A \u2192 \u30DB\u30FC\u30E0\uFF09",
+        "selfUpdatesAvailableManual": "ZCode Pro \u306E\u65B0\u3057\u3044\u30D0\u30FC\u30B8\u30E7\u30F3 {v} \u304C\u3042\u308A\u307E\u3059\u3002\u81EA\u52D5\u66F4\u65B0\u3067\u304D\u306A\u3044\u305F\u3081\u624B\u52D5\u3067\u66F4\u65B0\u3057\u3066\u304F\u3060\u3055\u3044\uFF08ZCode Pro \u8A2D\u5B9A \u2192 \u30DB\u30FC\u30E0\uFF09",
+        "tabAutoContinue": "\u30BB\u30C3\u30B7\u30E7\u30F3\u306E\u81EA\u52D5\u7D99\u7D9A",
         "acDesc": "\u30EA\u30AF\u30A8\u30B9\u30C8\u30A8\u30E9\u30FC\uFF08\u8D64\u3044\u30A8\u30E9\u30FC\u30D0\u30CA\u30FC\uFF09\u3067\u30BF\u30FC\u30F3\u304C\u5931\u6557\u3057\u305F\u3068\u304D\u3084\u3001\u8FD4\u4FE1\u304C\u9014\u4E2D\u3067\u5207\u308C\u305F\u3068\u304D\u306B\u3001\u81EA\u52D5\u3067\u30BF\u30B9\u30AF\u3092\u7D9A\u3051\u307E\u3059\u3002\u958B\u3044\u3066\u3044\u308B\u30BB\u30C3\u30B7\u30E7\u30F3\u3067\u306F\u5165\u529B\u6B04\u304B\u3089\u7D99\u7D9A\u306E\u30E1\u30C3\u30BB\u30FC\u30B8\u3092\u9001\u308A\u307E\u3059\u3002\u307B\u304B\u306E\u30BB\u30C3\u30B7\u30E7\u30F3\u306F\u81EA\u52D5\u3067\u5207\u308A\u66FF\u3048\u3066\u7D9A\u3051\u3001\u7D42\u308F\u3063\u305F\u3089\u5143\u306E\u30BB\u30C3\u30B7\u30E7\u30F3\u306B\u623B\u308A\u307E\u3059\u3002\u6B8B\u9AD8\u4E0D\u8DB3\u3084\u8A8D\u8A3C\u30A8\u30E9\u30FC\u306A\u3069\u3001\u518D\u8A66\u884C\u3057\u3066\u3082\u76F4\u3089\u306A\u3044\u30A8\u30E9\u30FC\u306F\u81EA\u52D5\u3067\u306F\u7D9A\u3051\u305A\u3001\u305D\u306E\u30BB\u30C3\u30B7\u30E7\u30F3\u3092\u958B\u3044\u3066\u3044\u306A\u3044\u3068\u304D\u306F\u30AB\u30FC\u30C9\u3067\u7406\u7531\u3092\u8AAC\u660E\u3057\u307E\u3059\u3002\u624B\u52D5\u3067\u6B62\u3081\u305F\u30BF\u30FC\u30F3\u306F\u7D9A\u3051\u307E\u305B\u3093\u3002\u8FD4\u4FE1\u304C\u7A7A\u306E\u307E\u307E\u7D42\u308F\u3063\u305F\u30BF\u30FC\u30F3\u3082\u7D9A\u3051\u307E\u3059\u3002\u8A2D\u5B9A\u306F ~/.zcode/auto-continue.json \u3067\u3059\u3002",
-        "acEnabled": "\u6709\u52B9",
+        "acEnabled": "\u30BB\u30C3\u30B7\u30E7\u30F3\u306E\u81EA\u52D5\u7D99\u7D9A",
         "acPrompt": "\u7D99\u7D9A\u30D7\u30ED\u30F3\u30D7\u30C8",
         "acStuckAfterMin": "\u5FDC\u7B54\u306A\u3057\u3068\u5224\u5B9A\u3059\u308B\u307E\u3067\u306E\u6642\u9593\uFF08\u5206\uFF09",
         "acStuckAfterMinHint": "\u30D0\u30C3\u30AF\u30B0\u30E9\u30A6\u30F3\u30C9\u30BF\u30B9\u30AF\u3001\u30B5\u30D6\u30A8\u30FC\u30B8\u30A7\u30F3\u30C8\u3001\u30E1\u30A4\u30F3\u30C6\u30A3\u30F3\u304C\u3053\u308C\u3060\u3051\u306E\u9593\u307E\u3063\u305F\u304F\u52D5\u304B\u306A\u3044\u3068\u304D\u306B\u30AB\u30FC\u30C9\u3067\u901A\u77E5\u3057\u307E\u3059\u3002\u901A\u77E5\u306E\u307F\u3067\u3001\u81EA\u52D5\u51E6\u7406\u306F\u884C\u3044\u307E\u305B\u3093",
@@ -2769,7 +2850,7 @@
         "acCardJump": "\u30BF\u30B9\u30AF\u3078\u79FB\u52D5",
         "acSimFail": "\u5931\u6557\u3092\u30B7\u30DF\u30E5\u30EC\u30FC\u30C8",
         "acCardContinue": "\u7D9A\u884C",
-        "acCardCapped": "\u9023\u7D9A\u5931\u6557\u304C\u4E0A\u9650\u306B\u9054\u3057\u305F\u305F\u3081\u3001\u81EA\u52D5\u7D9A\u884C\u306F\u4E00\u6642\u505C\u6B62\u3057\u3066\u3044\u307E\u3059\u3002\u300C\u7D9A\u884C\u300D\u3092\u62BC\u3059\u3068\u56DE\u6570\u304C\u30EA\u30BB\u30C3\u30C8\u3055\u308C\u3001\u81EA\u52D5\u7D9A\u884C\u304C\u518D\u958B\u3057\u307E\u3059\u3002",
+        "acCardCapped": "\u9023\u7D9A\u5931\u6557\u304C {n} \u56DE\u306B\u9054\u3057\u305F\u305F\u3081\u3001\u81EA\u52D5\u7D9A\u884C\u306F\u4E00\u6642\u505C\u6B62\u3057\u3066\u3044\u307E\u3059\u3002\u300C\u7D9A\u884C\u300D\u3092\u62BC\u3059\u3068\u81EA\u52D5\u7D9A\u884C\u304C\u518D\u958B\u3057\u307E\u3059\u3002",
         "acCardDismiss": "\u9589\u3058\u308B",
         "acInPageSendFailed": "\u30BB\u30C3\u30B7\u30E7\u30F3\u306E\u5165\u529B\u6B04\u304B\u3089\u7D99\u7D9A\u306E\u30E1\u30C3\u30BB\u30FC\u30B8\u3092\u9001\u308C\u307E\u305B\u3093\u3067\u3057\u305F\uFF08\u30C6\u30AD\u30B9\u30C8\u3092\u5165\u529B\u3067\u304D\u306A\u304B\u3063\u305F\u304B\u3001\u9001\u4FE1\u30DC\u30BF\u30F3\u304C\u62BC\u305B\u308B\u72B6\u614B\u306B\u306A\u308A\u307E\u305B\u3093\u3067\u3057\u305F\uFF09\u3002\u201C\u30BF\u30B9\u30AF\u3078\u79FB\u52D5\u201D\u304B\u3089\u30BB\u30C3\u30B7\u30E7\u30F3\u5185\u3067\u624B\u52D5\u3067\u7D99\u7D9A\u3057\u3066\u304F\u3060\u3055\u3044\u3002",
         "acInPageSwitchFailed": "\u3053\u306E\u30BB\u30C3\u30B7\u30E7\u30F3\u306B\u5207\u308A\u66FF\u3048\u3089\u308C\u307E\u305B\u3093\u3067\u3057\u305F\uFF08\u30B5\u30A4\u30C9\u30D0\u30FC\u304C\u9577\u3044\u3068\u884C\u304C\u8868\u793A\u3055\u308C\u3066\u3044\u306A\u3044\u3053\u3068\u304C\u3042\u308A\u307E\u3059\uFF09\u3002\u5148\u306B\u30B5\u30A4\u30C9\u30D0\u30FC\u3067\u3053\u306E\u30BB\u30C3\u30B7\u30E7\u30F3\u3092\u958B\u3044\u3066\u304B\u3089\u201C\u7D9A\u884C\u201D\u3092\u62BC\u3057\u3066\u304F\u3060\u3055\u3044\u3002",
@@ -2936,7 +3017,7 @@
         "serenaDisabled": "Serena \u3092\u7121\u52B9\u306B\u3057\u307E\u3057\u305F\u3002\u30BB\u30C3\u30B7\u30E7\u30F3\u3092\u518D\u8D77\u52D5\u3059\u308B\u3068\u524A\u9664\u3055\u308C\u307E\u3059",
         "upgradeCheck": "\u30A2\u30C3\u30D7\u30C7\u30FC\u30C8\u78BA\u8A8D",
         "upgradeChecking": "\u78BA\u8A8D\u4E2D\u2026",
-        "upgradeUpToDate": "\u6700\u65B0\u3067\u3059\uFF08{v}\uFF09",
+        "upgradeUpToDate": "v{v} \u306F\u6700\u65B0\u3067\u3059",
         "upgradeFound": "{v} \u306B\u30A2\u30C3\u30D7\u30B0\u30EC\u30FC\u30C9\u3067\u304D\u307E\u3059",
         "upgradeNow": "\u30A2\u30C3\u30D7\u30B0\u30EC\u30FC\u30C9",
         "upgradeRunning": "\u30A2\u30C3\u30D7\u30B0\u30EC\u30FC\u30C9\u4E2D\u2026",
@@ -3005,6 +3086,23 @@
         "relocateConfirmTitle": "\u30D5\u30A9\u30EB\u30C0\u30FC\u306E\u5207\u308A\u66FF\u3048\u3092\u78BA\u8A8D",
         "relocateConfirmDesc": "\u5207\u308A\u66FF\u3048\u5F8C\u306B\u30DA\u30FC\u30B8\u304C\u81EA\u52D5\u3067\u66F4\u65B0\u3055\u308C\u3001\u30C1\u30E3\u30C3\u30C8\u5165\u529B\u6B04\u306E\u672A\u9001\u4FE1\u306E\u5185\u5BB9\u306F\u5931\u308F\u308C\u307E\u3059\u3002\u30BB\u30C3\u30B7\u30E7\u30F3\u8A18\u9332\u3068\u30D7\u30ED\u30B8\u30A7\u30AF\u30C8\u30D5\u30A1\u30A4\u30EB\u306B\u306F\u5F71\u97FF\u3057\u307E\u305B\u3093\u3002",
         "relocateConfirmGo": "\u5207\u308A\u66FF\u3048\u308B",
+        "tabPromptEnhance": "\u30D7\u30ED\u30F3\u30D7\u30C8\u5F37\u5316",
+        "peShortDesc": "\u97F3\u58F0\u5165\u529B\u306E\u5DE6\u306B\u3042\u308B\u300C\u30D7\u30ED\u30F3\u30D7\u30C8\u5F37\u5316\u300D\u30DC\u30BF\u30F3\u3002\u66F8\u3044\u305F\u8CEA\u554F\u3092\u30E2\u30C7\u30EB\u304C\u3088\u308A\u7684\u78BA\u306A\u8CEA\u554F\u306B\u66F8\u304D\u63DB\u3048\u3001\u5165\u529B\u6B04\u306B\u623B\u3057\u307E\u3059\u3002\u5143\u306B\u623B\u305B\u307E\u3059\u3002",
+        "peShowButton": "\u300C\u30D7\u30ED\u30F3\u30D7\u30C8\u5F37\u5316\u300D\u30DC\u30BF\u30F3\u3092\u8868\u793A",
+        "peBtnTitle": "\u30D7\u30ED\u30F3\u30D7\u30C8\u3092\u5F37\u5316",
+        "peDone": "\u5F37\u5316\u3057\u307E\u3057\u305F",
+        "peUndo": "\u5143\u306B\u623B\u3059",
+        "peUndoBtnTitle": "\u30D7\u30ED\u30F3\u30D7\u30C8\u5F37\u5316\u3092\u5143\u306B\u623B\u3059",
+        "peNotNeeded": "\u30E2\u30C7\u30EB\u304C\u5F37\u5316\u4E0D\u8981\u3068\u5224\u65AD\u3057\u307E\u3057\u305F\u3002\u5165\u529B\u6B04\u306F\u5909\u66F4\u3055\u308C\u3066\u3044\u307E\u305B\u3093",
+        "peChanged": "\u5F85\u3063\u3066\u3044\u308B\u9593\u306B\u5165\u529B\u304C\u5909\u308F\u3063\u305F\u305F\u3081\u3001\u7F6E\u304D\u63DB\u3048\u307E\u305B\u3093\u3067\u3057\u305F",
+        "peMentionLost": "\u53C2\u7167\u9805\u76EE\u3092\u4FDD\u6301\u3067\u304D\u306A\u304B\u3063\u305F\u305F\u3081\u3001\u7F6E\u304D\u63DB\u3048\u307E\u305B\u3093\u3067\u3057\u305F",
+        "peUnsupported": "\u5165\u529B\u6B04\u306B\u672A\u5BFE\u5FDC\u306E\u5185\u5BB9\u304C\u3042\u308B\u305F\u3081\u3001\u7F6E\u304D\u63DB\u3048\u307E\u305B\u3093\u3067\u3057\u305F",
+        "peNoEditor": "\u5165\u529B\u6B04\u306E\u7DE8\u96C6\u30A4\u30F3\u30BF\u30FC\u30D5\u30A7\u30FC\u30B9\u304C\u898B\u3064\u304B\u3089\u305A\u3001\u5F37\u5316\u3067\u304D\u307E\u305B\u3093",
+        "peTooLong": "\u5165\u529B\u304C\u9577\u3059\u304E\u307E\u3059\uFF08\u4E0A\u9650 60,000 \u6587\u5B57\uFF09",
+        "pePromptPlaceholder": "\u7A7A\u6B04\u306B\u3059\u308B\u3068\u7D44\u307F\u8FBC\u307F\u306E\u65E2\u5B9A\u30D7\u30ED\u30F3\u30D7\u30C8\u3092\u4F7F\u7528\u3057\u307E\u3059",
+        "peUsingDefault": "\u73FE\u5728\u306F\u7D44\u307F\u8FBC\u307F\u306E\u65E2\u5B9A\u30D7\u30ED\u30F3\u30D7\u30C8\u3092\u4F7F\u7528\u3057\u3066\u3044\u307E\u3059",
+        "peUsingCustom": "\u73FE\u5728\u306F\u81EA\u5206\u3067\u4FDD\u5B58\u3057\u305F\u30D7\u30ED\u30F3\u30D7\u30C8\u3092\u4F7F\u7528\u3057\u3066\u3044\u307E\u3059",
+        "peLoadFailed": "\u30D7\u30ED\u30F3\u30D7\u30C8\u5F37\u5316\u306E\u8A2D\u5B9A\u3092\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093\u3067\u3057\u305F",
         "failed": "\u64CD\u4F5C\u306B\u5931\u6557\u3057\u307E\u3057\u305F",
         "retryHint": "\u3082\u3046\u4E00\u5EA6\u304A\u8A66\u3057\u304F\u3060\u3055\u3044"
       };
@@ -3070,6 +3168,9 @@
         "ZCODE_NOT_FOUND": "ZCode \u306E\u5B9F\u884C\u30D5\u30A1\u30A4\u30EB\u304C\u898B\u3064\u304B\u308A\u307E\u305B\u3093",
         "plugins-status": "\u30D7\u30E9\u30B0\u30A4\u30F3\u4E00\u89A7\u306E\u8AAD\u307F\u8FBC\u307F\u306B\u5931\u6557\u3057\u307E\u3057\u305F",
         "plugins-update": "\u30D7\u30E9\u30B0\u30A4\u30F3\u306E\u66F4\u65B0\u306B\u5931\u6557\u3057\u307E\u3057\u305F",
+        "self-update-check": "ZCode Pro \u306E\u30A2\u30C3\u30D7\u30C7\u30FC\u30C8\u78BA\u8A8D\u306B\u5931\u6557\u3057\u307E\u3057\u305F",
+        "self-update": "ZCode Pro \u306E\u30A2\u30C3\u30D7\u30C7\u30FC\u30C8\u306B\u5931\u6557\u3057\u307E\u3057\u305F",
+        "self-update-manual": "ZCode Pro \u306E\u30A4\u30F3\u30B9\u30C8\u30FC\u30EB\u65B9\u6CD5\u3092\u5224\u5225\u3067\u304D\u306A\u3044\u305F\u3081\u3001\u624B\u52D5\u3067\u30A2\u30C3\u30D7\u30C7\u30FC\u30C8\u3057\u3066\u304F\u3060\u3055\u3044",
         "plugins-market-git": "Git \u304C\u898B\u3064\u304B\u3089\u305A\u3001GitHub \u306B\u63A5\u7D9A\u3067\u304D\u307E\u305B\u3093\u3002Git \u3092\u30A4\u30F3\u30B9\u30C8\u30FC\u30EB\u3059\u308B\u304B\u3001ZCode Pro \u2192 Proxy \u3067\u30D7\u30ED\u30AD\u30B7\u3092\u8A2D\u5B9A\u3057\u3066\u304B\u3089\u518D\u8A66\u884C\u3057\u3066\u304F\u3060\u3055\u3044\u3002",
         "plugins-market-network": "GitHub \u306B\u63A5\u7D9A\u3067\u304D\u307E\u305B\u3093\u3002\u30CD\u30C3\u30C8\u30EF\u30FC\u30AF\u306B\u30D7\u30ED\u30AD\u30B7\u304C\u5FC5\u8981\u306A\u5834\u5408\u306F\u3001ZCode Pro \u2192 Proxy \u3067\u8A2D\u5B9A\u3057\u3066\u304B\u3089\u518D\u8A66\u884C\u3057\u3066\u304F\u3060\u3055\u3044\u3002",
         "sync-invalid": "\u540C\u671F\u8A2D\u5B9A\u304C\u7121\u52B9\u3067\u3059",
@@ -3118,6 +3219,11 @@
         "title-gen-empty": "\u30BF\u30A4\u30C8\u30EB\u751F\u6210\u30E2\u30C7\u30EB\u306E\u5FDC\u7B54\u306B\u30C6\u30AD\u30B9\u30C8\u304C\u542B\u307E\u308C\u3066\u3044\u307E\u305B\u3093\u3067\u3057\u305F",
         "title-gen-thinking": "\u30BF\u30A4\u30C8\u30EB\u751F\u6210\u30E2\u30C7\u30EB\u304C\u601D\u8003\u3067\u51FA\u529B\u4E0A\u9650\u3092\u4F7F\u3044\u5207\u308A\u3001\u30BF\u30A4\u30C8\u30EB\u3092\u8FD4\u3057\u307E\u305B\u3093\u3067\u3057\u305F",
         "title-gen-timeout": "\u30BF\u30A4\u30C8\u30EB\u751F\u6210\u30E2\u30C7\u30EB\u306E\u30EA\u30AF\u30A8\u30B9\u30C8\u304C\u30BF\u30A4\u30E0\u30A2\u30A6\u30C8\u3057\u307E\u3057\u305F",
+        "prompt-enhance-invalid": "\u5F37\u5316\u3067\u304D\u308B\u30C6\u30AD\u30B9\u30C8\u304C\u3042\u308A\u307E\u305B\u3093",
+        "prompt-enhance-too-long": "\u5165\u529B\u304C\u9577\u3059\u304E\u307E\u3059\uFF08\u4E0A\u9650 60,000 \u6587\u5B57\uFF09",
+        "prompt-enhance-timeout": "\u30D7\u30ED\u30F3\u30D7\u30C8\u5F37\u5316\u306E\u30EA\u30AF\u30A8\u30B9\u30C8\u304C\u30BF\u30A4\u30E0\u30A2\u30A6\u30C8\u3057\u307E\u3057\u305F",
+        "prompt-enhance-thinking": "\u30E2\u30C7\u30EB\u304C\u601D\u8003\u306B\u51FA\u529B\u4E0A\u9650\u3092\u4F7F\u3044\u5207\u308A\u3001\u66F8\u304D\u63DB\u3048\u305F\u8CEA\u554F\u304C\u5F97\u3089\u308C\u307E\u305B\u3093\u3067\u3057\u305F",
+        "prompt-enhance-empty": "\u30E2\u30C7\u30EB\u304B\u3089\u30C6\u30AD\u30B9\u30C8\u304C\u8FD4\u3055\u308C\u307E\u305B\u3093\u3067\u3057\u305F",
         "title-gen-no-title": "\u30BF\u30A4\u30C8\u30EB\u751F\u6210\u30E2\u30C7\u30EB\u304C\u4F7F\u7528\u53EF\u80FD\u306A\u30BF\u30A4\u30C8\u30EB\u3092\u8FD4\u3057\u307E\u305B\u3093\u3067\u3057\u305F",
         "headroom-restore": "\u30D7\u30ED\u30AD\u30B7\u30C1\u30A7\u30FC\u30F3\u304B\u3089\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u3092\u5FA9\u5143\u3067\u304D\u307E\u305B\u3093\u3067\u3057\u305F\uFF08headroom.json \u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044\uFF09",
         "headroom-provider-config": "ZCode \u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u8A2D\u5B9A\u304C\u898B\u3064\u304B\u308A\u307E\u305B\u3093\uFF08v2/config.json\uFF09",
@@ -3137,7 +3243,7 @@
     "src/inject/locales/ko.js"() {
       ko = {
         "settingsTitle": "ZCode Pro",
-        "tabFeatures": "\uAE30\uB2A5",
+        "tabFeatures": "\uD648",
         "tabStyles": "\uBAA8\uC591",
         "tabProxy": "\uD504\uB85D\uC2DC",
         "tabBehavior": "\uB3D9\uC791",
@@ -3195,11 +3301,12 @@
         "proxyPlaceholder": "http://127.0.0.1:7890",
         "proxySave": "\uC800\uC7A5",
         "proxySaved": "\uD504\uB85D\uC2DC \uC124\uC815\uC744 \uC800\uC7A5\uD588\uC2B5\uB2C8\uB2E4",
-        "proxyHint": "\uBE48 \uAC12\uC73C\uB85C \uC800\uC7A5\uD558\uBA74 \uC218\uB3D9 \uD504\uB85D\uC2DC\uAC00 \uD574\uC81C\uB429\uB2C8\uB2E4. Windows\uB294 \uC2DC\uC2A4\uD15C \uD504\uB85D\uC2DC\uB97C \uB530\uB974\uACE0, \uB2E4\uB978 \uD50C\uB7AB\uD3FC\uC740 \uC9C1\uC811 \uC5F0\uACB0\uD569\uB2C8\uB2E4.",
+        "proxyHint": "\uD638\uC2A4\uD2B8\uC640 \uD3EC\uD2B8\uB97C \uBAA8\uB450 \uBE44\uC6B4 \uCC44 \uC800\uC7A5\uD558\uBA74 \uC218\uB3D9 \uD504\uB85D\uC2DC\uAC00 \uD574\uC81C\uB429\uB2C8\uB2E4. Windows\uB294 \uC2DC\uC2A4\uD15C \uD504\uB85D\uC2DC\uB97C \uB530\uB974\uACE0, \uB2E4\uB978 \uD50C\uB7AB\uD3FC\uC740 \uC9C1\uC811 \uC5F0\uACB0\uD569\uB2C8\uB2E4.",
         "proxyTest": "\uD14C\uC2A4\uD2B8",
         "proxyTesting": "\uD14C\uC2A4\uD2B8 \uC911\u2026",
         "proxyTestEmpty": "\uD504\uB85D\uC2DC \uC8FC\uC18C\uB97C \uBA3C\uC800 \uC785\uB825\uD558\uC138\uC694",
         "proxyTestFailed": "\uD14C\uC2A4\uD2B8 \uC2E4\uD328",
+        "proxyLegacySaved": "\uD604\uC7AC \uC800\uC7A5\uB41C \uAC12: {proxy} (\uD504\uB85C\uD1A0\uCF5C://\uD638\uC2A4\uD2B8:\uD3EC\uD2B8 \uD615\uC2DD\uC774 \uC544\uB2C8\uBA70, \uC544\uBB34 \uD544\uB4DC\uB098 \uC218\uC815\uD574 \uC800\uC7A5\uD558\uBA74 \uB300\uCCB4\uB429\uB2C8\uB2E4)",
         "proxyScopePlugins": "\uD50C\uB7EC\uADF8\uC778 \uB9C8\uCF13 \uC5C5\uB370\uC774\uD2B8",
         "proxyScopePluginsDesc": "\uD50C\uB7EC\uADF8\uC778 \uB9C8\uCF13\uC758 \uC5C5\uB370\uC774\uD2B8 \uD655\uC778, \uC124\uCE58 \uBC0F \uC81C\uAC70(zcode CLI\uC758 git \uC791\uC5C5)\uAC00 \uD504\uB85D\uC2DC\uB97C \uAC70\uCE69\uB2C8\uB2E4.",
         "proxyScopeDeps": "\uD50C\uB7EC\uADF8\uC778 \uC885\uC18D \uC18C\uD504\uD2B8\uC6E8\uC5B4",
@@ -3207,7 +3314,7 @@
         "proxyScopeSync": "\uB3D9\uAE30\uD654",
         "proxyScopeSyncDesc": "WebDAV \uC5C5\uB85C\uB4DC\uC640 \uB2E4\uC6B4\uB85C\uB4DC\uAC00 \uD504\uB85D\uC2DC\uB97C \uAC70\uCE69\uB2C8\uB2E4.",
         "proxySubSoftware": "\uC18C\uD504\uD2B8\uC6E8\uC5B4 \uD504\uB85D\uC2DC",
-        "proxySubVendor": "\uACF5\uAE09\uC790 \uD504\uB85D\uC2DC",
+        "proxySubVendor": "\uACF5\uAE09\uC790 \uD504\uB85D\uC2DC \uCCB4\uC778",
         "proxyVendorDesc": "\uACF5\uAE09\uC790\uBCC4\uB85C \uC124\uC815\uD569\uB2C8\uB2E4. \uCF1C\uBA74 \uD574\uB2F9 \uACF5\uAE09\uC790\uC758 \uBAA8\uB378 \uC694\uCCAD\uC774 \uBA3C\uC800 \uB85C\uCEEC \uC804\uB2EC \uD3EC\uD2B8\uC5D0 \uB3C4\uCC29\uD55C \uB4A4 \uC9C0\uC815\uD55C \uD504\uB85D\uC2DC\uB97C \uAC70\uCCD0 \uB098\uAC11\uB2C8\uB2E4. \uB044\uBA74 \uC6D0\uB798 \uC8FC\uC18C \uADF8\uB300\uB85C \uC9C1\uC811 \uC5F0\uACB0\uD569\uB2C8\uB2E4. ZCode \uC804\uC5ED \uD504\uB85D\uC2DC\uB294 \uBC14\uAFB8\uC9C0 \uC54A\uC73C\uBA70 \uB2E4\uB978 \uACF5\uAE09\uC790\uC5D0\uB3C4 \uC601\uD5A5\uC744 \uC8FC\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4. \uD504\uB85D\uC2DC \uC8FC\uC18C\uB97C \uBE44\uC6B0\uBA74 \uC804\uC5ED \uD504\uB85D\uC2DC\uB97C \uB530\uB985\uB2C8\uB2E4.",
         "proxyVendorEmpty": "\uC544\uC9C1 \uACF5\uAE09\uC790 \uD504\uB85D\uC2DC\uAC00 \uC5C6\uC2B5\uB2C8\uB2E4. \uC544\uB798 '\uACF5\uAE09\uC790 \uCD94\uAC00'\uC5D0\uC11C \uC120\uD0DD\uD558\uBA74 \uC801\uC6A9\uB429\uB2C8\uB2E4.",
         "proxySharedTitle": "\uACF5\uC720 \uD504\uB85D\uC2DC",
@@ -3218,7 +3325,7 @@
         "proxySharedName": "\uC774\uB984",
         "proxySharedInvalid": "\uD504\uB85D\uC2DC \uC8FC\uC18C\uB294 http://127.0.0.1:7890 \uD615\uC2DD\uC774\uC5B4\uC57C \uD569\uB2C8\uB2E4",
         "chainDesc": "\uD504\uB85D\uC2DC \uCCB4\uC778\uC740 \uC694\uCCAD\uC744 \uB178\uB4DC \uC21C\uC11C\uB300\uB85C \uCC98\uB9AC\uD569\uB2C8\uB2E4: headroom \uC555\uCD95, \uD504\uB86C\uD504\uD2B8 \uC8FC\uC785, \uC0AC\uC6A9\uC790 \uC9C0\uC815 \uD504\uB85D\uC2DC\uB85C \uCD9C\uB124\uD2B8. \uD558\uB098\uC758 \uCCB4\uC778\uC5D0 \uC5EC\uB7EC \uACF5\uAE09\uC790\uB97C \uC5F0\uACB0\uD560 \uC218 \uC788\uC73C\uBA70 \uC124\uC815\uACFC \uC804\uC1A1 \uD3EC\uD2B8\uB97C \uACF5\uC720\uD569\uB2C8\uB2E4. \uCD9C\uB124\uD2B8 \uD504\uB85D\uC2DC(\uC608: clash)\uB294 \uCCB4\uC778 \uB9E8 \uB05D\uC5D0 \uB450\uC138\uC694. \uC77C\uBC18 \uD504\uB85D\uC2DC\uB294 \uB85C\uCEEC \uD3EC\uD2B8\uB85C\uC758 \uC804\uC1A1\uC744 \uAC70\uBD80\uD558\uBBC0\uB85C headroom \uC55E\uC5D0 \uB450\uBA74 \uC2E4\uD328\uD569\uB2C8\uB2E4.",
-        "chainMasterSwitch": "\uD504\uB85D\uC2DC \uCCB4\uC778 \uB9C8\uC2A4\uD130 \uC2A4\uC704\uCE58",
+        "chainMasterSwitch": "\uACF5\uAE09\uC790 \uD504\uB85D\uC2DC \uCCB4\uC778",
         "chainMasterSwitchDesc": "\uB054: \uC6D0\uD074\uB9AD \uBCF5\uC6D0. \uCCB4\uC778 \uC124\uC815\uC740 \uC720\uC9C0\uB418\uACE0, \uCCB4\uD06C\uB41C \uBAA8\uB4E0 \uACF5\uAE09\uC790\uC758 \uC8FC\uC18C\uAC00 \uC2E4\uC81C \uC5C5\uC2A4\uD2B8\uB9BC \uC8FC\uC18C\uB85C \uB3CC\uC544\uAC00\uBA70 \uC804\uC1A1\uC774 \uC911\uB2E8\uB429\uB2C8\uB2E4. \uCF2C: \uCCB4\uD06C\uB41C \uACF5\uAE09\uC790\uC758 \uC8FC\uC18C\uB294 \uCCB4\uC778\uC774 \uAD00\uB9AC\uD569\uB2C8\uB2E4.",
         "chainMasterOffHint": "\uB9C8\uC2A4\uD130 \uC2A4\uC704\uCE58\uAC00 \uAEBC\uC838 \uC788\uC2B5\uB2C8\uB2E4: \uCCB4\uC778 \uC124\uC815\uC740 \uC720\uC9C0\uB418\uACE0 \uCCB4\uD06C\uB41C \uACF5\uAE09\uC790\uB294 \uC9C1\uC811 \uC5F0\uACB0\uB85C \uB3CC\uC544\uAC14\uC2B5\uB2C8\uB2E4.",
         "chainGoCompat": "OpenCode Go \uD638\uD658",
@@ -3228,13 +3335,13 @@
         "chainDeleteConfirmDescEmpty": "\uC774 \uCCB4\uC778\uC5D0\uB294 \uCCB4\uD06C\uB41C \uACF5\uAE09\uC790\uAC00 \uC5C6\uC2B5\uB2C8\uB2E4.",
         "chainDeleteConfirmGo": "\uC0AD\uC81C",
         "injectGoChain": "\uD504\uB85D\uC2DC \uCCB4\uC778 \uC5F4\uAE30",
-        "injectChainHint": "\u201C\uD504\uB85D\uC2DC \u2192 \uD504\uB85D\uC2DC \uCCB4\uC778\u201D\uC5D0\uC11C \uCCB4\uD06C\uD55C \uACF5\uAE09\uC790\uC5D0\uB9CC \uC801\uC6A9\uB429\uB2C8\uB2E4",
+        "injectChainHint": "\u201C\uD504\uB85D\uC2DC \u2192 \uACF5\uAE09\uC790 \uD504\uB85D\uC2DC \uCCB4\uC778\u201D\uC5D0\uC11C \uCCB4\uD06C\uD55C \uACF5\uAE09\uC790\uC5D0\uB9CC \uC801\uC6A9\uB429\uB2C8\uB2E4",
         "chainProvidersHint": "\uCCB4\uD06C = zcode-pro \uACBD\uC720(\uC555\uCD95\xB7\uC8FC\uC785\xB7\uD504\uB85D\uC2DC), \uC8FC\uC18C\uB294 \uCCB4\uC778\uC774 \uAD00\uB9AC; \uCCB4\uD06C \uD574\uC81C = \uC9C1\uC811 \uC5F0\uACB0\uB85C \uBCF5\uC6D0\uB41C \uB4A4 \uADF8\uB300\uB85C \uC720\uC9C0.",
         "chainManualEditHint": "\uC8FC\uC18C\uAC00 \uB2E4\uB978 \uAC12\uC73C\uB85C \uBC14\uB00C\uBA74(ZCode\uC5D0\uC11C \uC218\uB3D9 \uBCC0\uACBD \uB610\uB294 \uB2E4\uB978 \uAE30\uAE30\uC5D0\uC11C \uB3D9\uAE30\uD654) \uC790\uB3D9\uC73C\uB85C \uCCB4\uC778\uC5D0\uC11C \uBE60\uC9C0\uACE0 \uBC14\uB010 \uC8FC\uC18C\uAC00 \uC720\uC9C0\uB418\uBA70, \uC624\uB978\uCABD \uC544\uB798\uC5D0 \uCE74\uB4DC\uAC00 \uD45C\uC2DC\uB429\uB2C8\uB2E4.",
         "noticeAutoUncheckedTitle": "\uACF5\uAE09\uC790\uAC00 \uC790\uB3D9\uC73C\uB85C \uCCB4\uC778\uC5D0\uC11C \uBE60\uC84C\uC2B5\uB2C8\uB2E4",
         "noticeAutoUncheckedDesc": "\uC544\uB798 \uACF5\uAE09\uC790\uB294 \uCCB4\uC778\uC5D0 \uCCB4\uD06C\uB418\uC5B4 \uC788\uC5C8\uC9C0\uB9CC \uC8FC\uC18C\uAC00 \uBC14\uB00C\uC5C8\uC2B5\uB2C8\uB2E4(ZCode\uC5D0\uC11C \uC218\uB3D9 \uBCC0\uACBD \uB610\uB294 \uB2E4\uB978 \uAE30\uAE30\uC5D0\uC11C \uB3D9\uAE30\uD654). \uC790\uB3D9\uC73C\uB85C \uCCB4\uC778\uC5D0\uC11C \uBE60\uC84C\uACE0 \uB354 \uC774\uC0C1 \uC555\uCD95\uACFC \uD504\uB86C\uD504\uD2B8 \uC8FC\uC785\uC744 \uAC70\uCE58\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4:",
         "noticeAutoUncheckedItem": "{name} \u2192 {url} (\uC6D0\uB798 \uCCB4\uC778: \u201C{chain}\u201D)",
-        "noticeAutoUncheckedHow": "\uB2E4\uC2DC \uC555\uCD95\uACFC \uD504\uB86C\uD504\uD2B8 \uC8FC\uC785\uC744 \uAC70\uCE58\uAC8C \uD558\uB824\uBA74 \u201C\uC124\uC815 \u2192 \uD504\uB85D\uC2DC \u2192 \uD504\uB85D\uC2DC \uCCB4\uC778\u201D\uC5D0\uC11C \uB2E4\uC2DC \uCCB4\uD06C\uD558\uC138\uC694.",
+        "noticeAutoUncheckedHow": "\uB2E4\uC2DC \uC555\uCD95\uACFC \uD504\uB86C\uD504\uD2B8 \uC8FC\uC785\uC744 \uAC70\uCE58\uAC8C \uD558\uB824\uBA74 \u201C\uC124\uC815 \u2192 \uD504\uB85D\uC2DC \u2192 \uACF5\uAE09\uC790 \uD504\uB85D\uC2DC \uCCB4\uC778\u201D\uC5D0\uC11C \uB2E4\uC2DC \uCCB4\uD06C\uD558\uC138\uC694.",
         "noticeGoChain": "\uD504\uB85D\uC2DC \uCCB4\uC778 \uC5F4\uAE30",
         "noticeHealthTitle": "\uD504\uB85D\uC2DC \uCCB4\uC778 \uC810\uAC80\uC5D0\uC11C \uBB38\uC81C\uB97C \uCC3E\uC558\uC2B5\uB2C8\uB2E4",
         "noticeHealthDesc": "30\uCD08\uB9C8\uB2E4 \uD558\uB294 \uC810\uAC80\uC5D0\uC11C \uBB38\uC81C\uB97C \uCC3E\uC544 \uC790\uB3D9\uC73C\uB85C \uCC98\uB9AC\uD588\uC2B5\uB2C8\uB2E4:",
@@ -3249,7 +3356,7 @@
         "noticeTitleGenDesc": "\uC0C8 \uC138\uC158\uC758 \uC774\uB984\uC744 \uBAA8\uB378\uC5D0\uAC8C \uC9C0\uC5B4 \uB2EC\uB77C\uB294 \uC694\uCCAD\uC774 \uC2E4\uD328\uD574 \uC138\uC158 \uC774\uB984\uC774 ZCode \uAE30\uBCF8\uAC12\uC73C\uB85C \uB0A8\uC558\uC2B5\uB2C8\uB2E4.",
         "noticeTitleGenItem": "{provider}\uC758 {model}: {error}",
         "noticeTitleGenSession": "\uC138\uC158\uC758 \uACF5\uAE09\uC790",
-        "noticeTitleGenHow": "\u201C\uC124\uC815 \u2192 \uC804\uC5ED \uD504\uB86C\uD504\uD2B8 \u2192 \uC790\uB3D9 \uC774\uB984 \uBCC0\uACBD\u201D\uC5D0\uC11C \uC5D4\uB4DC\uD3EC\uC778\uD2B8\uAC00 \uC9C0\uC6D0\uD558\uB294 \uACF5\uAE09\uC790\uB098 \uBAA8\uB378\uB85C \uBC14\uAFB8\uC138\uC694.",
+        "noticeTitleGenHow": "\u201C\uC124\uC815 \u2192 \uB3D9\uC791 \u2192 \uC138\uC158 \uC790\uB3D9 \uC774\uB984 \uBCC0\uACBD\u201D\uC5D0\uC11C \uC5D4\uB4DC\uD3EC\uC778\uD2B8\uAC00 \uC9C0\uC6D0\uD558\uB294 \uACF5\uAE09\uC790\uB098 \uBAA8\uB378\uB85C \uBC14\uAFB8\uC138\uC694.",
         "noticeTitleGenGo": "\uC790\uB3D9 \uC774\uB984 \uBCC0\uACBD \uC124\uC815 \uC5F4\uAE30",
         "noticeToolNameTitle": "\uB3C4\uAD6C \uC774\uB984 \uAC80\uC0AC: \uBC14\uAFC0 \uC218 \uC5C6\uB294 \uD30C\uC77C\uC774 \uC788\uC2B5\uB2C8\uB2E4",
         "noticeToolNameDesc": "\uB2E4\uC74C \uD30C\uC77C\uC758 \uC11C\uBC84 \uC774\uB984\uC744 \uC904\uC774\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4. \uB2E4\uB978 \uD30C\uC77C\uC740 \uD3C9\uC18C\uB300\uB85C \uCC98\uB9AC\uD588\uC2B5\uB2C8\uB2E4:",
@@ -3433,9 +3540,9 @@
         "featureSessionSwitchDesc": "{last}\uB85C \uD604\uC7AC \uC138\uC158\uACFC \uC774\uC804 \uC138\uC158\uC744 \uC624\uAC00\uBA70, alt+\uBB38\uC790 \uD0A4\uB85C \uC804\uD658 \uD31D\uC5C5\uC744 \uC5FD\uB2C8\uB2E4. \uD31D\uC5C5\uC5D0\uC11C\uB294 \uBC29\uD5A5\uD0A4\uB098 \uB2E8\uCD95\uD0A4\uB85C \uC120\uD0DD\uD558\uBA70 \uD0A4\uB294 \uBCC0\uACBD\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4.",
         "featureTitleLock": "\uC774\uB984 \uBCC0\uACBD\uD55C \uC138\uC158 \uC81C\uBAA9 \uC720\uC9C0",
         "featureTitleLockDesc": "\uC9C1\uC811 \uC774\uB984\uC744 \uBCC0\uACBD\uD55C \uC138\uC158\uC740 \uC790\uB3D9 \uC81C\uBAA9\uC73C\uB85C \uB36E\uC5B4\uC4F0\uC774\uC9C0 \uC54A\uC73C\uBA70, \uC0AC\uC774\uB4DC\uBC14\uC5D0\uB294 \uBCC0\uACBD\uD55C \uC774\uB984\uC774 \uD56D\uC0C1 \uD45C\uC2DC\uB429\uB2C8\uB2E4.",
-        "tabTitleGen": "\uC790\uB3D9 \uC774\uB984 \uBCC0\uACBD",
+        "tabTitleGen": "\uC138\uC158 \uC790\uB3D9 \uC774\uB984 \uBCC0\uACBD",
         "titleGenShortDesc": "\uC0C8 \uC138\uC158\uC774 \uC751\uB2F5\uC744 \uC2DC\uC791\uD560 \uB54C \uC120\uD0DD\uD55C \uACF5\uAE09\uC790\uC640 \uD504\uB86C\uD504\uD2B8\uB85C \uC791\uC5C5 \uC774\uB984\uC744 \uC0DD\uC131\uD574 \uC218\uB3D9 \uC774\uB984 \uBCC0\uACBD\uC73C\uB85C \uC800\uC7A5\uD558\uBA70, \uAE30\uBCF8 \uC790\uB3D9 \uC81C\uBAA9\uC73C\uB85C \uB36E\uC5B4\uC4F0\uC774\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.",
-        "titleGenEnabled": "\uC0AC\uC6A9",
+        "titleGenEnabled": "\uC138\uC158 \uC790\uB3D9 \uC774\uB984 \uBCC0\uACBD",
         "titleGenProvider": "\uACF5\uAE09\uC790",
         "titleGenProviderNone": "\uB530\uB974\uC9C0 \uC54A\uC74C(\uC8FC\uC18C \uC9C1\uC811 \uC785\uB825)",
         "titleGenProviderSession": "\uD604\uC7AC \uC138\uC158 \uB530\uB974\uAE30",
@@ -3675,7 +3782,7 @@
         "featureTableCopyDesc": "\uD45C \uB3C4\uAD6C \uBAA8\uC74C\uC5D0 \uD45C \uBCF5\uC0AC\uB97C \uCD94\uAC00\uD588\uC2B5\uB2C8\uB2E4. Excel\uC774\uB098 \uC11C\uC2DD \uC788\uB294 \uD14D\uC2A4\uD2B8 \uD3B8\uC9D1\uAE30\uC5D0 \uBD99\uC5EC\uB123\uC73C\uBA74 \uAE54\uB054\uD55C \uD45C\uAC00 \uB429\uB2C8\uB2E4.",
         "featureTranslate": "\uB4DC\uB798\uADF8 \uBC88\uC5ED",
         "featureTranslateDesc": "Ctrl \uC744 \uB204\uB978 \uCC44 \uB4DC\uB798\uADF8\uD574 \uC120\uD0DD\uD55C \uD14D\uC2A4\uD2B8\uB97C \uC120\uD0DD \uC601\uC5ED \uC606 \uD50C\uB85C\uD305 \uD328\uB110\uC5D0\uC11C \uBC88\uC5ED\uD569\uB2C8\uB2E4. \uCC44\uB110\xB7\uCD94\uB860 \uB808\uBCA8\xB7\uD504\uB86C\uD504\uD2B8\uB294 \uD328\uB110\uC5D0\uC11C \uC804\uD658",
-        "tabTranslate": "\uBC88\uC5ED",
+        "tabTranslate": "\uB4DC\uB798\uADF8 \uBC88\uC5ED",
         "translateEngine": "\uBC88\uC5ED \uC11C\uBE44\uC2A4",
         "translateEngineLlm": "AI \uBC88\uC5ED",
         "translateMtService": "\uAE30\uACC4\uBC88\uC5ED \uC11C\uBE44\uC2A4",
@@ -3802,11 +3909,23 @@
         "pluginsUpdatesFound": "\uD50C\uB7EC\uADF8\uC778 {n}\uAC1C\uB97C \uC5C5\uB370\uC774\uD2B8\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4",
         "pluginsUpdatedDone": "\uD50C\uB7EC\uADF8\uC778 {n}\uAC1C\uB97C \uC5C5\uB370\uC774\uD2B8\uD588\uC2B5\uB2C8\uB2E4",
         "pluginsUpdateFailed": "\uD50C\uB7EC\uADF8\uC778 \uC5C5\uB370\uC774\uD2B8\uC5D0 \uC2E4\uD328\uD588\uC2B5\uB2C8\uB2E4",
-        "pluginsUpdatesAvailable": "zcode-plugins\uC5D0 \uC5C5\uB370\uC774\uD2B8 \uAC00\uB2A5\uD55C \uD50C\uB7EC\uADF8\uC778\uC774 {n}\uAC1C \uC788\uC2B5\uB2C8\uB2E4(ZCode Pro \uC124\uC815 \u2192 \uAE30\uB2A5)",
+        "pluginsUpdatesAvailable": "zcode-plugins\uC5D0 \uC5C5\uB370\uC774\uD2B8 \uAC00\uB2A5\uD55C \uD50C\uB7EC\uADF8\uC778\uC774 {n}\uAC1C \uC788\uC2B5\uB2C8\uB2E4(ZCode Pro \uC124\uC815 \u2192 \uD648)",
         "pluginsAutoUpdated": "zcode-plugins \uD50C\uB7EC\uADF8\uC778\uC774 \uC5C5\uB370\uC774\uD2B8\uB418\uC5C8\uC2B5\uB2C8\uB2E4",
-        "tabAutoContinue": "\uC790\uB3D9 \uACC4\uC18D",
+        "featureAutoUpdateSelf": "ZCode Pro \uC790\uB3D9 \uC5C5\uB370\uC774\uD2B8",
+        "selfMethodNpm": "npm \uC124\uCE58",
+        "selfMethodPypi": "PyPI \uC124\uCE58",
+        "selfMethodAur": "AUR \uC124\uCE58",
+        "selfMethodScript": "\uC2A4\uD06C\uB9BD\uD2B8 \uC124\uCE58",
+        "selfUpdateIdle": "\uD604\uC7AC \uBC84\uC804 {v} \xB7 {method}",
+        "selfUpdateIdleUnknown": "\uD604\uC7AC \uBC84\uC804 {v} \xB7 \uC124\uCE58 \uBC29\uC2DD\uC744 \uC778\uC2DD\uD560 \uC218 \uC5C6\uC5B4 \uC9C1\uC811 \uC5C5\uB370\uC774\uD2B8\uD574\uC57C \uD569\uB2C8\uB2E4",
+        "selfUpdateFoundManual": "\uC0C8 \uBC84\uC804 {v}\uC774(\uAC00) \uC788\uC2B5\uB2C8\uB2E4. \uC9C1\uC811 \uC5C5\uB370\uC774\uD2B8\uD558\uC138\uC694",
+        "selfUpdateDoneRestart": "{v}(\uC73C)\uB85C \uC5C5\uB370\uC774\uD2B8\uD588\uC2B5\uB2C8\uB2E4. ZCode Pro\uB97C \uB2E4\uC2DC \uC2DC\uC791\uD558\uBA74 \uC801\uC6A9\uB429\uB2C8\uB2E4",
+        "selfUpdateFailed": "ZCode Pro \uC5C5\uB370\uC774\uD2B8\uC5D0 \uC2E4\uD328\uD588\uC2B5\uB2C8\uB2E4",
+        "selfUpdatesAvailable": "ZCode Pro \uC0C8 \uBC84\uC804 {v}\uC774(\uAC00) \uC788\uC2B5\uB2C8\uB2E4(ZCode Pro \uC124\uC815 \u2192 \uD648)",
+        "selfUpdatesAvailableManual": "ZCode Pro \uC0C8 \uBC84\uC804 {v}\uC774(\uAC00) \uC788\uC2B5\uB2C8\uB2E4. \uC790\uB3D9 \uC5C5\uB370\uC774\uD2B8\uD560 \uC218 \uC5C6\uC5B4 \uC9C1\uC811 \uC5C5\uB370\uC774\uD2B8\uD558\uC138\uC694(ZCode Pro \uC124\uC815 \u2192 \uD648)",
+        "tabAutoContinue": "\uC138\uC158 \uC790\uB3D9 \uACC4\uC18D",
         "acDesc": "\uC694\uCCAD \uC624\uB958(\uBE68\uAC04 \uC624\uB958 \uBC30\uB108)\uB85C \uD134\uC774 \uC2E4\uD328\uD588\uAC70\uB098 \uB2F5\uBCC0\uC774 \uC911\uAC04\uC5D0 \uB04A\uACBC\uC744 \uB54C \uC790\uB3D9\uC73C\uB85C \uC791\uC5C5\uC744 \uC774\uC5B4\uAC11\uB2C8\uB2E4. \uC5F4\uC5B4 \uB454 \uC138\uC158\uC5D0\uC11C\uB294 \uC785\uB825\uCC3D\uC5D0 \uACC4\uC18D \uBA54\uC2DC\uC9C0\uB97C \uBCF4\uB0C5\uB2C8\uB2E4. \uB2E4\uB978 \uC138\uC158\uC740 \uC790\uB3D9\uC73C\uB85C \uC804\uD658\uD574 \uC774\uC5B4\uAC00\uACE0, \uB05D\uB098\uBA74 \uC6D0\uB798 \uC138\uC158\uC73C\uB85C \uB3CC\uC544\uC635\uB2C8\uB2E4. \uC794\uC561 \uBD80\uC871, \uC778\uC99D \uC2E4\uD328\uCC98\uB7FC \uB2E4\uC2DC \uC2DC\uB3C4\uD574\uB3C4 \uC88B\uC544\uC9C0\uC9C0 \uC54A\uB294 \uC624\uB958\uB294 \uC790\uB3D9\uC73C\uB85C \uC774\uC5B4\uAC00\uC9C0 \uC54A\uC73C\uBA70, \uADF8 \uC138\uC158\uC744 \uC5F4\uC5B4 \uB450\uC9C0 \uC54A\uC558\uC744 \uB54C\uB294 \uCE74\uB4DC\uB85C \uC774\uC720\uB97C \uC54C\uB824 \uC90D\uB2C8\uB2E4. \uC9C1\uC811 \uBA48\uCD98 \uD134\uC740 \uC774\uC5B4\uAC00\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4. \uB2F5\uBCC0\uC774 \uBE44\uC5B4 \uB05D\uB09C \uD134\uB3C4 \uC774\uC5B4\uAC11\uB2C8\uB2E4. \uC124\uC815\uC740 ~/.zcode/auto-continue.json \uC785\uB2C8\uB2E4.",
-        "acEnabled": "\uC0AC\uC6A9",
+        "acEnabled": "\uC138\uC158 \uC790\uB3D9 \uACC4\uC18D",
         "acPrompt": "\uACC4\uC18D \uD504\uB86C\uD504\uD2B8",
         "acStuckAfterMin": "\uC751\uB2F5 \uC5C6\uC74C \uD310\uC815 \uC2DC\uAC04(\uBD84)",
         "acStuckAfterMinHint": "\uBC31\uADF8\uB77C\uC6B4\uB4DC \uC791\uC5C5, \uC11C\uBE0C\uC5D0\uC774\uC804\uD2B8, \uBA54\uC778 \uD134\uC774 \uC774\uB9CC\uD07C \uC6C0\uC9C1\uC774\uC9C0 \uC54A\uC73C\uBA74 \uCE74\uB4DC\uB85C \uC54C\uB824 \uC90D\uB2C8\uB2E4. \uC54C\uB9BC\uB9CC \uD558\uACE0 \uC790\uB3D9\uC73C\uB85C \uCC98\uB9AC\uD558\uC9C0\uB294 \uC54A\uC2B5\uB2C8\uB2E4",
@@ -3844,7 +3963,7 @@
         "acCardJump": "\uC791\uC5C5\uC73C\uB85C \uC774\uB3D9",
         "acSimFail": "\uC2E4\uD328 \uC2DC\uBBAC\uB808\uC774\uC158",
         "acCardContinue": "\uACC4\uC18D",
-        "acCardCapped": '\uC5F0\uC18D \uC2E4\uD328\uAC00 \uC0C1\uD55C\uC5D0 \uB3C4\uB2EC\uD574 \uC790\uB3D9 \uACC4\uC18D\uC774 \uC77C\uC2DC \uC911\uC9C0\uB418\uC5C8\uC2B5\uB2C8\uB2E4. "\uACC4\uC18D"\uC744 \uB204\uB974\uBA74 \uD69F\uC218\uAC00 \uCD08\uAE30\uD654\uB418\uACE0 \uC790\uB3D9 \uACC4\uC18D\uC774 \uC7AC\uAC1C\uB429\uB2C8\uB2E4.',
+        "acCardCapped": '\uC5F0\uC18D \uC2E4\uD328 {n}\uD68C\uC5D0 \uB3C4\uB2EC\uD574 \uC790\uB3D9 \uACC4\uC18D\uC774 \uC77C\uC2DC \uC911\uC9C0\uB418\uC5C8\uC2B5\uB2C8\uB2E4. "\uACC4\uC18D"\uC744 \uB204\uB974\uBA74 \uC790\uB3D9 \uACC4\uC18D\uC774 \uC7AC\uAC1C\uB429\uB2C8\uB2E4.',
         "acCardDismiss": "\uB2EB\uAE30",
         "acInPageSendFailed": "\uC138\uC158 \uC785\uB825\uCC3D\uC5D0\uC11C \uACC4\uC18D \uBA54\uC2DC\uC9C0\uB97C \uBCF4\uB0B4\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4(\uD14D\uC2A4\uD2B8\uB97C \uC785\uB825\uD558\uC9C0 \uBABB\uD588\uAC70\uB098 \uC804\uC1A1 \uBC84\uD2BC\uC774 \uB20C\uB9B4 \uC218 \uC788\uB294 \uC0C1\uD0DC\uAC00 \uB418\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4). \u201C\uC791\uC5C5\uC73C\uB85C \uC774\uB3D9\u201D\uC744 \uB20C\uB7EC \uC138\uC158\uC5D0\uC11C \uC9C1\uC811 \uACC4\uC18D\uD558\uC138\uC694.",
         "acInPageSwitchFailed": "\uC774 \uC138\uC158\uC73C\uB85C \uC804\uD658\uD558\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4(\uC0AC\uC774\uB4DC\uBC14\uAC00 \uAE38\uBA74 \uD589\uC774 \uB80C\uB354\uB9C1\uB418\uC5B4 \uC788\uC9C0 \uC54A\uC744 \uC218 \uC788\uC2B5\uB2C8\uB2E4). \uBA3C\uC800 \uC0AC\uC774\uB4DC\uBC14\uC5D0\uC11C \uC774 \uC138\uC158\uC744 \uC5F0 \uB4A4 \u201C\uACC4\uC18D\u201D\uC744 \uB204\uB974\uC138\uC694.",
@@ -4011,7 +4130,7 @@
         "serenaDisabled": "Serena\uB97C \uAED0\uC2B5\uB2C8\uB2E4. \uC138\uC158\uC744 \uB2E4\uC2DC \uC2DC\uC791\uD558\uBA74 \uC81C\uAC70\uB429\uB2C8\uB2E4",
         "upgradeCheck": "\uC5C5\uB370\uC774\uD2B8 \uD655\uC778",
         "upgradeChecking": "\uD655\uC778 \uC911\u2026",
-        "upgradeUpToDate": "\uCD5C\uC2E0 \uBC84\uC804\uC785\uB2C8\uB2E4({v})",
+        "upgradeUpToDate": "v{v} \uCD5C\uC2E0 \uBC84\uC804\uC785\uB2C8\uB2E4",
         "upgradeFound": "{v} \uBC84\uC804\uC73C\uB85C \uC5C5\uADF8\uB808\uC774\uB4DC\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4",
         "upgradeNow": "\uC5C5\uADF8\uB808\uC774\uB4DC",
         "upgradeRunning": "\uC5C5\uADF8\uB808\uC774\uB4DC \uC911\u2026",
@@ -4080,6 +4199,23 @@
         "relocateConfirmTitle": "\uD3F4\uB354 \uC804\uD658 \uD655\uC778",
         "relocateConfirmDesc": "\uC804\uD658 \uD6C4 \uD398\uC774\uC9C0\uAC00 \uC790\uB3D9\uC73C\uB85C \uC0C8\uB85C\uACE0\uCE68\uB418\uBA70 \uCC44\uD305 \uC785\uB825\uCC3D\uC5D0 \uBCF4\uB0B4\uC9C0 \uC54A\uC740 \uB0B4\uC6A9\uC740 \uC0AC\uB77C\uC9D1\uB2C8\uB2E4. \uC138\uC158 \uAE30\uB85D\uACFC \uD504\uB85C\uC81D\uD2B8 \uD30C\uC77C\uC740 \uC601\uD5A5\uC744 \uBC1B\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.",
         "relocateConfirmGo": "\uC804\uD658 \uD655\uC778",
+        "tabPromptEnhance": "\uD504\uB86C\uD504\uD2B8 \uAC15\uD654",
+        "peShortDesc": "\uC74C\uC131 \uC785\uB825 \uC67C\uCABD\uC758 \u201C\uD504\uB86C\uD504\uD2B8 \uAC15\uD654\u201D \uBC84\uD2BC. \uC791\uC131\uD55C \uC9C8\uBB38\uC744 \uBAA8\uB378\uC774 \uB354 \uBA85\uD655\uD55C \uC9C8\uBB38\uC73C\uB85C \uBC14\uAFD4 \uC785\uB825\uCC3D\uC5D0 \uB2E4\uC2DC \uB123\uC2B5\uB2C8\uB2E4. \uB418\uB3CC\uB9B4 \uC218 \uC788\uC2B5\uB2C8\uB2E4.",
+        "peShowButton": "\u201C\uD504\uB86C\uD504\uD2B8 \uAC15\uD654\u201D \uBC84\uD2BC \uD45C\uC2DC",
+        "peBtnTitle": "\uD504\uB86C\uD504\uD2B8 \uAC15\uD654",
+        "peDone": "\uAC15\uD654\uB428",
+        "peUndo": "\uB418\uB3CC\uB9AC\uAE30",
+        "peUndoBtnTitle": "\uD504\uB86C\uD504\uD2B8 \uAC15\uD654 \uC2E4\uD589 \uCDE8\uC18C",
+        "peNotNeeded": "\uBAA8\uB378\uC774 \uAC15\uD654\uAC00 \uD544\uC694 \uC5C6\uB2E4\uACE0 \uD310\uB2E8\uD588\uC2B5\uB2C8\uB2E4. \uC785\uB825\uCC3D\uC740 \uBCC0\uACBD\uB418\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4",
+        "peChanged": "\uAE30\uB2E4\uB9AC\uB294 \uB3D9\uC548 \uC785\uB825\uC774 \uBC14\uB00C\uC5B4 \uBC14\uAFB8\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4",
+        "peMentionLost": "\uCC38\uC870 \uD56D\uBAA9\uC744 \uC720\uC9C0\uD558\uC9C0 \uBABB\uD574 \uBC14\uAFB8\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4",
+        "peUnsupported": "\uC785\uB825\uCC3D\uC5D0 \uC544\uC9C1 \uC9C0\uC6D0\uB418\uC9C0 \uC54A\uB294 \uB0B4\uC6A9\uC774 \uC788\uC5B4 \uBC14\uAFB8\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4",
+        "peNoEditor": "\uC785\uB825\uCC3D \uD3B8\uC9D1 \uC778\uD130\uD398\uC774\uC2A4\uB97C \uCC3E\uC9C0 \uBABB\uD574 \uAC15\uD654\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4",
+        "peTooLong": "\uC785\uB825\uC774 \uB108\uBB34 \uAE41\uB2C8\uB2E4 (\uCD5C\uB300 60,000\uC790)",
+        "pePromptPlaceholder": "\uBE44\uC6CC \uB450\uBA74 \uB0B4\uC7A5 \uAE30\uBCF8 \uD504\uB86C\uD504\uD2B8\uB97C \uC0AC\uC6A9\uD569\uB2C8\uB2E4",
+        "peUsingDefault": "\uC9C0\uAE08\uC740 \uB0B4\uC7A5 \uAE30\uBCF8 \uD504\uB86C\uD504\uD2B8\uB97C \uC0AC\uC6A9\uD558\uACE0 \uC788\uC2B5\uB2C8\uB2E4",
+        "peUsingCustom": "\uC9C0\uAE08\uC740 \uC9C1\uC811 \uC800\uC7A5\uD55C \uD504\uB86C\uD504\uD2B8\uB97C \uC0AC\uC6A9\uD558\uACE0 \uC788\uC2B5\uB2C8\uB2E4",
+        "peLoadFailed": "\uD504\uB86C\uD504\uD2B8 \uAC15\uD654 \uC124\uC815\uC744 \uBD88\uB7EC\uC624\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4",
         "failed": "\uC791\uC5C5 \uC2E4\uD328",
         "retryHint": "\uB2E4\uC2DC \uC2DC\uB3C4\uD558\uC138\uC694"
       };
@@ -4145,6 +4281,9 @@
         "ZCODE_NOT_FOUND": "ZCode \uC2E4\uD589 \uD30C\uC77C\uC744 \uCC3E\uC744 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4",
         "plugins-status": "\uD50C\uB7EC\uADF8\uC778 \uBAA9\uB85D\uC744 \uC77D\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4",
         "plugins-update": "\uD50C\uB7EC\uADF8\uC778\uC744 \uC5C5\uB370\uC774\uD2B8\uD558\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4",
+        "self-update-check": "ZCode Pro \uC5C5\uB370\uC774\uD2B8 \uD655\uC778\uC5D0 \uC2E4\uD328\uD588\uC2B5\uB2C8\uB2E4",
+        "self-update": "ZCode Pro \uC5C5\uB370\uC774\uD2B8\uC5D0 \uC2E4\uD328\uD588\uC2B5\uB2C8\uB2E4",
+        "self-update-manual": "ZCode Pro \uC124\uCE58 \uBC29\uC2DD\uC744 \uC778\uC2DD\uD560 \uC218 \uC5C6\uC5B4 \uC9C1\uC811 \uC5C5\uB370\uC774\uD2B8\uD574\uC57C \uD569\uB2C8\uB2E4",
         "plugins-market-git": "Git\uC774 \uC5C6\uACE0 GitHub\uC5D0 \uC5F0\uACB0\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4. Git\uC744 \uC124\uCE58\uD558\uAC70\uB098 ZCode Pro \u2192 \uD504\uB85D\uC2DC\uC5D0\uC11C \uD504\uB85D\uC2DC\uB97C \uC124\uC815\uD55C \uD6C4 \uB2E4\uC2DC \uC2DC\uB3C4\uD558\uC138\uC694.",
         "plugins-market-network": "GitHub\uC5D0 \uC5F0\uACB0\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4. \uB124\uD2B8\uC6CC\uD06C\uC5D0 \uD504\uB85D\uC2DC\uAC00 \uD544\uC694\uD558\uBA74 ZCode Pro \u2192 \uD504\uB85D\uC2DC\uC5D0\uC11C \uC124\uC815\uD55C \uD6C4 \uB2E4\uC2DC \uC2DC\uB3C4\uD558\uC138\uC694.",
         "sync-invalid": "\uB3D9\uAE30\uD654 \uC124\uC815\uC774 \uC62C\uBC14\uB974\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4",
@@ -4193,6 +4332,11 @@
         "title-gen-empty": "\uC81C\uBAA9 \uC0DD\uC131 \uBAA8\uB378\uC758 \uC751\uB2F5\uC5D0 \uD14D\uC2A4\uD2B8\uAC00 \uC5C6\uC2B5\uB2C8\uB2E4",
         "title-gen-thinking": "\uC81C\uBAA9 \uC0DD\uC131 \uBAA8\uB378\uC774 \uC0AC\uACE0 \uACFC\uC815\uC5D0\uC11C \uCD9C\uB825 \uD55C\uB3C4\uB97C \uBAA8\uB450 \uC0AC\uC6A9\uD574 \uC81C\uBAA9\uC744 \uBC18\uD658\uD558\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4",
         "title-gen-timeout": "\uC81C\uBAA9 \uC0DD\uC131 \uBAA8\uB378 \uC694\uCCAD\uC774 \uC2DC\uAC04 \uCD08\uACFC\uB418\uC5C8\uC2B5\uB2C8\uB2E4",
+        "prompt-enhance-invalid": "\uAC15\uD654\uD560 \uD14D\uC2A4\uD2B8\uAC00 \uC5C6\uC2B5\uB2C8\uB2E4",
+        "prompt-enhance-too-long": "\uC785\uB825\uC774 \uB108\uBB34 \uAE41\uB2C8\uB2E4 (\uCD5C\uB300 60,000\uC790)",
+        "prompt-enhance-timeout": "\uD504\uB86C\uD504\uD2B8 \uAC15\uD654 \uC694\uCCAD\uC774 \uC2DC\uAC04 \uCD08\uACFC\uB418\uC5C8\uC2B5\uB2C8\uB2E4",
+        "prompt-enhance-thinking": "\uBAA8\uB378\uC774 \uC0AC\uACE0\uC5D0 \uCD9C\uB825 \uD55C\uB3C4\uB97C \uBAA8\uB450 \uC0AC\uC6A9\uD574 \uB2E4\uC2DC \uC4F4 \uC9C8\uBB38\uC744 \uBC1B\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4",
+        "prompt-enhance-empty": "\uBAA8\uB378\uC774 \uD14D\uC2A4\uD2B8\uB97C \uBC18\uD658\uD558\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4",
         "title-gen-no-title": "\uC81C\uBAA9 \uC0DD\uC131 \uBAA8\uB378\uC774 \uC0AC\uC6A9\uD560 \uC218 \uC788\uB294 \uC81C\uBAA9\uC744 \uBC18\uD658\uD558\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4",
         "headroom-restore": "\uD504\uB85D\uC2DC \uCCB4\uC778\uC5D0\uC11C \uACF5\uAE09\uC790\uB97C \uBCF5\uC6D0\uD558\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4(headroom.json \uD655\uC778)",
         "headroom-provider-config": "ZCode \uACF5\uAE09\uC790 \uAD6C\uC131\uC744 \uCC3E\uC744 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4(v2/config.json)",
@@ -4212,7 +4356,7 @@
     "src/inject/locales/ru.js"() {
       ru = {
         "settingsTitle": "ZCode Pro",
-        "tabFeatures": "\u0424\u0443\u043D\u043A\u0446\u0438\u0438",
+        "tabFeatures": "\u0413\u043B\u0430\u0432\u043D\u0430\u044F",
         "tabStyles": "\u0412\u043D\u0435\u0448\u043D\u0438\u0439 \u0432\u0438\u0434",
         "tabProxy": "\u041F\u0440\u043E\u043A\u0441\u0438",
         "tabBehavior": "\u041F\u043E\u0432\u0435\u0434\u0435\u043D\u0438\u0435",
@@ -4270,11 +4414,12 @@
         "proxyPlaceholder": "http://127.0.0.1:7890",
         "proxySave": "\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C",
         "proxySaved": "\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u043F\u0440\u043E\u043A\u0441\u0438 \u0441\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u044B",
-        "proxyHint": "\u0421\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u0438\u0435 \u043F\u0443\u0441\u0442\u043E\u0433\u043E \u043F\u043E\u043B\u044F \u0443\u0434\u0430\u043B\u044F\u0435\u0442 \u0440\u0443\u0447\u043D\u043E\u0439 \u043F\u0440\u043E\u043A\u0441\u0438: Windows \u0431\u0443\u0434\u0435\u0442 \u0441\u043B\u0435\u0434\u043E\u0432\u0430\u0442\u044C \u0441\u0438\u0441\u0442\u0435\u043C\u043D\u043E\u043C\u0443 \u043F\u0440\u043E\u043A\u0441\u0438, \u043E\u0441\u0442\u0430\u043B\u044C\u043D\u044B\u0435 \u043F\u043B\u0430\u0442\u0444\u043E\u0440\u043C\u044B \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0430\u044E\u0442\u0441\u044F \u043D\u0430\u043F\u0440\u044F\u043C\u0443\u044E.",
+        "proxyHint": "\u0421\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u0438\u0435 \u0441 \u043F\u0443\u0441\u0442\u044B\u043C\u0438 \u0445\u043E\u0441\u0442\u043E\u043C \u0438 \u043F\u043E\u0440\u0442\u043E\u043C \u0443\u0434\u0430\u043B\u044F\u0435\u0442 \u0440\u0443\u0447\u043D\u043E\u0439 \u043F\u0440\u043E\u043A\u0441\u0438: Windows \u0431\u0443\u0434\u0435\u0442 \u0441\u043B\u0435\u0434\u043E\u0432\u0430\u0442\u044C \u0441\u0438\u0441\u0442\u0435\u043C\u043D\u043E\u043C\u0443 \u043F\u0440\u043E\u043A\u0441\u0438, \u043E\u0441\u0442\u0430\u043B\u044C\u043D\u044B\u0435 \u043F\u043B\u0430\u0442\u0444\u043E\u0440\u043C\u044B \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0430\u044E\u0442\u0441\u044F \u043D\u0430\u043F\u0440\u044F\u043C\u0443\u044E.",
         "proxyTest": "\u041F\u0440\u043E\u0432\u0435\u0440\u0438\u0442\u044C",
         "proxyTesting": "\u041F\u0440\u043E\u0432\u0435\u0440\u043A\u0430\u2026",
         "proxyTestEmpty": "\u0421\u043D\u0430\u0447\u0430\u043B\u0430 \u0432\u0432\u0435\u0434\u0438\u0442\u0435 \u0430\u0434\u0440\u0435\u0441 \u043F\u0440\u043E\u043A\u0441\u0438",
         "proxyTestFailed": "\u041F\u0440\u043E\u0432\u0435\u0440\u043A\u0430 \u043D\u0435 \u0443\u0434\u0430\u043B\u0430\u0441\u044C",
+        "proxyLegacySaved": "\u0421\u0435\u0439\u0447\u0430\u0441 \u0441\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u043E: {proxy} (\u043D\u0435 \u0432 \u0444\u043E\u0440\u043C\u0430\u0442\u0435 \u043F\u0440\u043E\u0442\u043E\u043A\u043E\u043B://\u0445\u043E\u0441\u0442:\u043F\u043E\u0440\u0442; \u0438\u0437\u043C\u0435\u043D\u0438\u0442\u0435 \u043B\u044E\u0431\u043E\u0435 \u043F\u043E\u043B\u0435 \u0438 \u0441\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u0435, \u0447\u0442\u043E\u0431\u044B \u0437\u0430\u043C\u0435\u043D\u0438\u0442\u044C)",
         "proxyScopePlugins": "\u041E\u0431\u043D\u043E\u0432\u043B\u0435\u043D\u0438\u0435 \u043C\u0430\u0433\u0430\u0437\u0438\u043D\u0430 \u043F\u043B\u0430\u0433\u0438\u043D\u043E\u0432",
         "proxyScopePluginsDesc": "\u041F\u0440\u043E\u0432\u0435\u0440\u043A\u0430 \u043E\u0431\u043D\u043E\u0432\u043B\u0435\u043D\u0438\u0439, \u0443\u0441\u0442\u0430\u043D\u043E\u0432\u043A\u0430 \u0438 \u0443\u0434\u0430\u043B\u0435\u043D\u0438\u0435 \u0432 \u043C\u0430\u0433\u0430\u0437\u0438\u043D\u0435 \u043F\u043B\u0430\u0433\u0438\u043D\u043E\u0432 (git-\u043E\u043F\u0435\u0440\u0430\u0446\u0438\u0438 zcode CLI) \u0438\u0434\u0443\u0442 \u0447\u0435\u0440\u0435\u0437 \u043F\u0440\u043E\u043A\u0441\u0438.",
         "proxyScopeDeps": "\u0417\u0430\u0432\u0438\u0441\u0438\u043C\u043E\u0441\u0442\u0438 \u043F\u043B\u0430\u0433\u0438\u043D\u043E\u0432",
@@ -4282,7 +4427,7 @@
         "proxyScopeSync": "\u0421\u0438\u043D\u0445\u0440\u043E\u043D\u0438\u0437\u0430\u0446\u0438\u044F",
         "proxyScopeSyncDesc": "\u0417\u0430\u0433\u0440\u0443\u0437\u043A\u0430 \u0438 \u0441\u043A\u0430\u0447\u0438\u0432\u0430\u043D\u0438\u0435 WebDAV \u0438\u0434\u0443\u0442 \u0447\u0435\u0440\u0435\u0437 \u043F\u0440\u043E\u043A\u0441\u0438.",
         "proxySubSoftware": "\u041F\u0440\u043E\u043A\u0441\u0438 \u041F\u041E",
-        "proxySubVendor": "\u041F\u0440\u043E\u043A\u0441\u0438 \u043F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440\u043E\u0432",
+        "proxySubVendor": "\u0426\u0435\u043F\u043E\u0447\u043A\u0438 \u043F\u0440\u043E\u043A\u0441\u0438 \u043F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440\u043E\u0432",
         "proxyVendorDesc": "\u041D\u0430\u0441\u0442\u0440\u0430\u0438\u0432\u0430\u0435\u0442\u0441\u044F \u0434\u043B\u044F \u043A\u0430\u0436\u0434\u043E\u0433\u043E \u043F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440\u0430. \u041F\u0440\u0438 \u0432\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u0438 \u0437\u0430\u043F\u0440\u043E\u0441\u044B \u043A \u043C\u043E\u0434\u0435\u043B\u044F\u043C \u044D\u0442\u043E\u0433\u043E \u043F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440\u0430 \u0441\u043D\u0430\u0447\u0430\u043B\u0430 \u043F\u0440\u0438\u0445\u043E\u0434\u044F\u0442 \u043D\u0430 \u043B\u043E\u043A\u0430\u043B\u044C\u043D\u044B\u0439 \u043F\u043E\u0440\u0442 \u043F\u0435\u0440\u0435\u0441\u044B\u043B\u043A\u0438 \u0438 \u0443\u0445\u043E\u0434\u044F\u0442 \u0447\u0435\u0440\u0435\u0437 \u0443\u043A\u0430\u0437\u0430\u043D\u043D\u044B\u0439 \u043F\u0440\u043E\u043A\u0441\u0438; \u043F\u0440\u0438 \u0432\u044B\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u0438 \u0430\u0434\u0440\u0435\u0441 \u043E\u0441\u0442\u0430\u0451\u0442\u0441\u044F \u043F\u0440\u0435\u0436\u043D\u0438\u043C \u0438 \u0441\u043E\u0435\u0434\u0438\u043D\u0435\u043D\u0438\u0435 \u043F\u0440\u044F\u043C\u043E\u0435. \u0413\u043B\u043E\u0431\u0430\u043B\u044C\u043D\u044B\u0439 \u043F\u0440\u043E\u043A\u0441\u0438 ZCode \u043D\u0435 \u043C\u0435\u043D\u044F\u0435\u0442\u0441\u044F, \u0434\u0440\u0443\u0433\u0438\u0435 \u043F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440\u044B \u043D\u0435 \u0437\u0430\u0442\u0440\u0430\u0433\u0438\u0432\u0430\u044E\u0442\u0441\u044F. \u041F\u0443\u0441\u0442\u043E\u0439 \u0430\u0434\u0440\u0435\u0441 \u043F\u0440\u043E\u043A\u0441\u0438 = \u0441\u043B\u0435\u0434\u043E\u0432\u0430\u0442\u044C \u0433\u043B\u043E\u0431\u0430\u043B\u044C\u043D\u043E\u043C\u0443 \u043F\u0440\u043E\u043A\u0441\u0438.",
         "proxyVendorEmpty": "\u041F\u0440\u043E\u043A\u0441\u0438 \u043F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440\u043E\u0432 \u0435\u0449\u0451 \u043D\u0435 \u0434\u043E\u0431\u0430\u0432\u043B\u0435\u043D\u044B. \u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u043F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440\u0430 \u0447\u0435\u0440\u0435\u0437 \xAB\u0414\u043E\u0431\u0430\u0432\u0438\u0442\u044C \u043F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440\u0430\xBB \u043D\u0438\u0436\u0435 \u2014 \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0430 \u043D\u0430\u0447\u043D\u0451\u0442 \u0434\u0435\u0439\u0441\u0442\u0432\u043E\u0432\u0430\u0442\u044C \u043F\u043E\u0441\u043B\u0435 \u0434\u043E\u0431\u0430\u0432\u043B\u0435\u043D\u0438\u044F.",
         "proxySharedTitle": "\u041E\u0431\u0449\u0438\u0435 \u043F\u0440\u043E\u043A\u0441\u0438",
@@ -4293,7 +4438,7 @@
         "proxySharedName": "\u041D\u0430\u0437\u0432\u0430\u043D\u0438\u0435",
         "proxySharedInvalid": "\u0410\u0434\u0440\u0435\u0441 \u043F\u0440\u043E\u043A\u0441\u0438 \u0434\u043E\u043B\u0436\u0435\u043D \u0432\u044B\u0433\u043B\u044F\u0434\u0435\u0442\u044C \u043A\u0430\u043A http://127.0.0.1:7890",
         "chainDesc": "\u0426\u0435\u043F\u043E\u0447\u043A\u0430 \u043F\u0440\u043E\u043A\u0441\u0438 \u043E\u0431\u0440\u0430\u0431\u0430\u0442\u044B\u0432\u0430\u0435\u0442 \u0437\u0430\u043F\u0440\u043E\u0441 \u043F\u043E \u0443\u0437\u043B\u0430\u043C \u043F\u043E \u043F\u043E\u0440\u044F\u0434\u043A\u0443: \u0441\u0436\u0430\u0442\u0438\u0435 headroom, \u0432\u043D\u0435\u0434\u0440\u0435\u043D\u0438\u0435 \u043F\u0440\u043E\u043C\u043F\u0442\u0430, \u0432\u044B\u0445\u043E\u0434 \u0447\u0435\u0440\u0435\u0437 \u0441\u0432\u043E\u0439 \u043F\u0440\u043E\u043A\u0441\u0438. \u041E\u0434\u043D\u0430 \u0446\u0435\u043F\u043E\u0447\u043A\u0430 \u043C\u043E\u0436\u0435\u0442 \u0431\u044B\u0442\u044C \u0441\u0432\u044F\u0437\u0430\u043D\u0430 \u0441 \u043D\u0435\u0441\u043A\u043E\u043B\u044C\u043A\u0438\u043C\u0438 \u043F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440\u0430\u043C\u0438 \u0438 \u043E\u043D\u0438 \u0440\u0430\u0437\u0434\u0435\u043B\u044F\u044E\u0442 \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u0438 \u043F\u043E\u0440\u0442. \u041F\u0440\u043E\u043A\u0441\u0438 \u0432\u044B\u0445\u043E\u0434\u0430 (\u043D\u0430\u043F\u0440\u0438\u043C\u0435\u0440, clash) \u0440\u0430\u0437\u043C\u0435\u0449\u0430\u0439\u0442\u0435 \u0432 \u043A\u043E\u043D\u0446\u0435 \u0446\u0435\u043F\u043E\u0447\u043A\u0438: \u043E\u0431\u044B\u0447\u043D\u044B\u0435 \u043F\u0440\u043E\u043A\u0441\u0438 \u043E\u0431\u044B\u0447\u043D\u043E \u043E\u0442\u043A\u0430\u0437\u044B\u0432\u0430\u044E\u0442\u0441\u044F \u043F\u0440\u043E\u0431\u0440\u0430\u0441\u044B\u0432\u0430\u0442\u044C \u0441\u043E\u0435\u0434\u0438\u043D\u0435\u043D\u0438\u044F \u043D\u0430 \u043B\u043E\u043A\u0430\u043B\u044C\u043D\u044B\u0435 \u043F\u043E\u0440\u0442\u044B, \u043F\u043E\u044D\u0442\u043E\u043C\u0443 \u043F\u0435\u0440\u0435\u0434 headroom \u0442\u0430\u043A\u043E\u0439 \u0443\u0437\u0435\u043B \u043D\u0435 \u0441\u0440\u0430\u0431\u043E\u0442\u0430\u0435\u0442.",
-        "chainMasterSwitch": "\u0413\u043B\u0430\u0432\u043D\u044B\u0439 \u0432\u044B\u043A\u043B\u044E\u0447\u0430\u0442\u0435\u043B\u044C \u0446\u0435\u043F\u043E\u0447\u0435\u043A \u043F\u0440\u043E\u043A\u0441\u0438",
+        "chainMasterSwitch": "\u0426\u0435\u043F\u043E\u0447\u043A\u0438 \u043F\u0440\u043E\u043A\u0441\u0438 \u043F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440\u043E\u0432",
         "chainMasterSwitchDesc": "\u0412\u044B\u043A\u043B: \u0432\u043E\u0441\u0441\u0442\u0430\u043D\u043E\u0432\u043B\u0435\u043D\u0438\u0435 \u0432 \u043E\u0434\u0438\u043D \u043A\u043B\u0438\u043A. \u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u0446\u0435\u043F\u043E\u0447\u0435\u043A \u0441\u043E\u0445\u0440\u0430\u043D\u044F\u044E\u0442\u0441\u044F, \u0430\u0434\u0440\u0435\u0441\u0430 \u0432\u0441\u0435\u0445 \u043E\u0442\u043C\u0435\u0447\u0435\u043D\u043D\u044B\u0445 \u043F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440\u043E\u0432 \u0432\u043E\u0437\u0432\u0440\u0430\u0449\u0430\u044E\u0442\u0441\u044F \u043A \u0440\u0435\u0430\u043B\u044C\u043D\u044B\u043C \u0430\u0434\u0440\u0435\u0441\u0430\u043C, \u043F\u0435\u0440\u0435\u0441\u044B\u043B\u043A\u0430 \u043E\u0441\u0442\u0430\u043D\u0430\u0432\u043B\u0438\u0432\u0430\u0435\u0442\u0441\u044F. \u0412\u043A\u043B: \u0430\u0434\u0440\u0435\u0441\u0430 \u043E\u0442\u043C\u0435\u0447\u0435\u043D\u043D\u044B\u0445 \u043F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440\u043E\u0432 \u0432\u0435\u0434\u0451\u0442 \u0446\u0435\u043F\u043E\u0447\u043A\u0430.",
         "chainMasterOffHint": "\u0413\u043B\u0430\u0432\u043D\u044B\u0439 \u0432\u044B\u043A\u043B\u044E\u0447\u0430\u0442\u0435\u043B\u044C \u0432\u044B\u043A\u043B\u044E\u0447\u0435\u043D: \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u0446\u0435\u043F\u043E\u0447\u0435\u043A \u0441\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u044B, \u043E\u0442\u043C\u0435\u0447\u0435\u043D\u043D\u044B\u0435 \u043F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440\u044B \u0432\u043E\u0437\u0432\u0440\u0430\u0449\u0435\u043D\u044B \u043A \u043F\u0440\u044F\u043C\u043E\u043C\u0443 \u0441\u043E\u0435\u0434\u0438\u043D\u0435\u043D\u0438\u044E.",
         "chainGoCompat": "\u0421\u043E\u0432\u043C\u0435\u0441\u0442\u0438\u043C\u043E\u0441\u0442\u044C \u0441 OpenCode Go",
@@ -4303,13 +4448,13 @@
         "chainDeleteConfirmDescEmpty": "\u0412 \u044D\u0442\u043E\u0439 \u0446\u0435\u043F\u043E\u0447\u043A\u0435 \u043D\u0435\u0442 \u043E\u0442\u043C\u0435\u0447\u0435\u043D\u043D\u044B\u0445 \u043F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440\u043E\u0432.",
         "chainDeleteConfirmGo": "\u0423\u0434\u0430\u043B\u0438\u0442\u044C",
         "injectGoChain": "\u041E\u0442\u043A\u0440\u044B\u0442\u044C \u0446\u0435\u043F\u043E\u0447\u043A\u0438 \u043F\u0440\u043E\u043A\u0441\u0438",
-        "injectChainHint": "\u0414\u0435\u0439\u0441\u0442\u0432\u0443\u0435\u0442 \u0442\u043E\u043B\u044C\u043A\u043E \u043D\u0430 \u043F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440\u043E\u0432, \u043E\u0442\u043C\u0435\u0447\u0435\u043D\u043D\u044B\u0445 \u0432 \u201C\u041F\u0440\u043E\u043A\u0441\u0438 \u2192 \u0426\u0435\u043F\u043E\u0447\u043A\u0438 \u043F\u0440\u043E\u043A\u0441\u0438\u201D",
+        "injectChainHint": "\u0414\u0435\u0439\u0441\u0442\u0432\u0443\u0435\u0442 \u0442\u043E\u043B\u044C\u043A\u043E \u043D\u0430 \u043F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440\u043E\u0432, \u043E\u0442\u043C\u0435\u0447\u0435\u043D\u043D\u044B\u0445 \u0432 \u201C\u041F\u0440\u043E\u043A\u0441\u0438 \u2192 \u0426\u0435\u043F\u043E\u0447\u043A\u0438 \u043F\u0440\u043E\u043A\u0441\u0438 \u043F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440\u043E\u0432\u201D",
         "chainProvidersHint": "\u041E\u0442\u043C\u0435\u0447\u0435\u043D\u043E = \u0437\u0430\u043F\u0440\u043E\u0441\u044B \u0438\u0434\u0443\u0442 \u0447\u0435\u0440\u0435\u0437 zcode-pro (\u0441\u0436\u0430\u0442\u0438\u0435, \u0432\u0441\u0442\u0430\u0432\u043A\u0430, \u043F\u0440\u043E\u043A\u0441\u0438), \u0430\u0434\u0440\u0435\u0441\u043E\u043C \u0443\u043F\u0440\u0430\u0432\u043B\u044F\u0435\u0442 \u0446\u0435\u043F\u043E\u0447\u043A\u0430; \u0441\u043D\u044F\u0442\u043E = \u0432\u043E\u0437\u0432\u0440\u0430\u0449\u0435\u043D\u043E \u043A \u043F\u0440\u044F\u043C\u043E\u043C\u0443 \u0441\u043E\u0435\u0434\u0438\u043D\u0435\u043D\u0438\u044E \u0438 \u043E\u0441\u0442\u0430\u0451\u0442\u0441\u044F \u0442\u0430\u043A",
         "chainManualEditHint": "\u0415\u0441\u043B\u0438 \u0430\u0434\u0440\u0435\u0441 \u0438\u0437\u043C\u0435\u043D\u0438\u0442\u0441\u044F \u043D\u0430 \u0434\u0440\u0443\u0433\u043E\u0435 \u0437\u043D\u0430\u0447\u0435\u043D\u0438\u0435 (\u0432\u0440\u0443\u0447\u043D\u0443\u044E \u0432 ZCode \u0438\u043B\u0438 \u043F\u0440\u0438 \u0441\u0438\u043D\u0445\u0440\u043E\u043D\u0438\u0437\u0430\u0446\u0438\u0438 \u0441 \u0434\u0440\u0443\u0433\u043E\u0433\u043E \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0430), \u043F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440 \u0430\u0432\u0442\u043E\u043C\u0430\u0442\u0438\u0447\u0435\u0441\u043A\u0438 \u0432\u044B\u0439\u0434\u0435\u0442 \u0438\u0437 \u0446\u0435\u043F\u043E\u0447\u043A\u0438 \u0438 \u0441\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u0441\u044F \u043D\u043E\u0432\u044B\u0439 \u0430\u0434\u0440\u0435\u0441; \u0432 \u0443\u0433\u043B\u0443 \u043F\u043E\u044F\u0432\u0438\u0442\u0441\u044F \u043A\u0430\u0440\u0442\u043E\u0447\u043A\u0430.",
         "noticeAutoUncheckedTitle": "\u041F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440\u044B \u0430\u0432\u0442\u043E\u043C\u0430\u0442\u0438\u0447\u0435\u0441\u043A\u0438 \u0432\u044B\u0448\u043B\u0438 \u0438\u0437 \u0446\u0435\u043F\u043E\u0447\u043A\u0438 \u043F\u0440\u043E\u043A\u0441\u0438",
         "noticeAutoUncheckedDesc": "\u042D\u0442\u0438 \u043F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440\u044B \u0431\u044B\u043B\u0438 \u043E\u0442\u043C\u0435\u0447\u0435\u043D\u044B \u0432 \u0446\u0435\u043F\u043E\u0447\u043A\u0435, \u043D\u043E \u0438\u0445 \u0430\u0434\u0440\u0435\u0441 \u0438\u0437\u043C\u0435\u043D\u0438\u043B\u0441\u044F (\u0432\u0440\u0443\u0447\u043D\u0443\u044E \u0432 ZCode \u0438\u043B\u0438 \u043F\u0440\u0438 \u0441\u0438\u043D\u0445\u0440\u043E\u043D\u0438\u0437\u0430\u0446\u0438\u0438 \u0441 \u0434\u0440\u0443\u0433\u043E\u0433\u043E \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0430). \u041E\u043D\u0438 \u0430\u0432\u0442\u043E\u043C\u0430\u0442\u0438\u0447\u0435\u0441\u043A\u0438 \u0432\u044B\u0448\u043B\u0438 \u0438\u0437 \u0446\u0435\u043F\u043E\u0447\u043A\u0438 \u0438 \u0431\u043E\u043B\u044C\u0448\u0435 \u043D\u0435 \u043F\u0440\u043E\u0445\u043E\u0434\u044F\u0442 \u0441\u0436\u0430\u0442\u0438\u0435 \u0438 \u0432\u0441\u0442\u0430\u0432\u043A\u0443 \u043F\u0440\u043E\u043C\u043F\u0442\u0430:",
         "noticeAutoUncheckedItem": "{name} \u2192 {url} (\u0431\u044B\u043B \u0432 \u0446\u0435\u043F\u043E\u0447\u043A\u0435 \u201C{chain}\u201D)",
-        "noticeAutoUncheckedHow": "\u0427\u0442\u043E\u0431\u044B \u0441\u043D\u043E\u0432\u0430 \u043F\u0440\u043E\u043F\u0443\u0441\u043A\u0430\u0442\u044C \u0438\u0445 \u0447\u0435\u0440\u0435\u0437 \u0441\u0436\u0430\u0442\u0438\u0435 \u0438 \u0432\u0441\u0442\u0430\u0432\u043A\u0443 \u043F\u0440\u043E\u043C\u043F\u0442\u0430, \u043E\u0442\u043C\u0435\u0442\u044C\u0442\u0435 \u0438\u0445 \u0441\u043D\u043E\u0432\u0430 \u0432 \u201C\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u2192 \u041F\u0440\u043E\u043A\u0441\u0438 \u2192 \u0426\u0435\u043F\u043E\u0447\u043A\u0438 \u043F\u0440\u043E\u043A\u0441\u0438\u201D.",
+        "noticeAutoUncheckedHow": "\u0427\u0442\u043E\u0431\u044B \u0441\u043D\u043E\u0432\u0430 \u043F\u0440\u043E\u043F\u0443\u0441\u043A\u0430\u0442\u044C \u0438\u0445 \u0447\u0435\u0440\u0435\u0437 \u0441\u0436\u0430\u0442\u0438\u0435 \u0438 \u0432\u0441\u0442\u0430\u0432\u043A\u0443 \u043F\u0440\u043E\u043C\u043F\u0442\u0430, \u043E\u0442\u043C\u0435\u0442\u044C\u0442\u0435 \u0438\u0445 \u0441\u043D\u043E\u0432\u0430 \u0432 \u201C\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u2192 \u041F\u0440\u043E\u043A\u0441\u0438 \u2192 \u0426\u0435\u043F\u043E\u0447\u043A\u0438 \u043F\u0440\u043E\u043A\u0441\u0438 \u043F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440\u043E\u0432\u201D.",
         "noticeGoChain": "\u041E\u0442\u043A\u0440\u044B\u0442\u044C \u0446\u0435\u043F\u043E\u0447\u043A\u0438 \u043F\u0440\u043E\u043A\u0441\u0438",
         "noticeHealthTitle": "\u041F\u0440\u043E\u0432\u0435\u0440\u043A\u0430 \u0441\u043E\u0441\u0442\u043E\u044F\u043D\u0438\u044F \u0446\u0435\u043F\u043E\u0447\u043A\u0438 \u043F\u0440\u043E\u043A\u0441\u0438 \u043D\u0430\u0448\u043B\u0430 \u043F\u0440\u043E\u0431\u043B\u0435\u043C\u0443",
         "noticeHealthDesc": "\u041F\u0440\u043E\u0432\u0435\u0440\u043A\u0430 \u0440\u0430\u0437 \u0432 30 \u0441\u0435\u043A\u0443\u043D\u0434 \u043D\u0430\u0448\u043B\u0430 \u043F\u0440\u043E\u0431\u043B\u0435\u043C\u0443 \u0438 \u043E\u0431\u0440\u0430\u0431\u043E\u0442\u0430\u043B\u0430 \u0435\u0451 \u0430\u0432\u0442\u043E\u043C\u0430\u0442\u0438\u0447\u0435\u0441\u043A\u0438:",
@@ -4324,7 +4469,7 @@
         "noticeTitleGenDesc": "\u0417\u0430\u043F\u0440\u043E\u0441 \u043A \u043C\u043E\u0434\u0435\u043B\u0438 \u0434\u043B\u044F \u0438\u043C\u0435\u043D\u0438 \u043D\u043E\u0432\u043E\u0433\u043E \u0441\u0435\u0430\u043D\u0441\u0430 \u043D\u0435 \u0443\u0434\u0430\u043B\u0441\u044F, \u0441\u0435\u0430\u043D\u0441 \u043E\u0441\u0442\u0430\u043B\u0441\u044F \u0441 \u0438\u043C\u0435\u043D\u0435\u043C ZCode \u043F\u043E \u0443\u043C\u043E\u043B\u0447\u0430\u043D\u0438\u044E.",
         "noticeTitleGenItem": "{provider}, \u043C\u043E\u0434\u0435\u043B\u044C {model}: {error}",
         "noticeTitleGenSession": "\u043F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440 \u0441\u0435\u0430\u043D\u0441\u0430",
-        "noticeTitleGenHow": "\u0421\u043C\u0435\u043D\u0438\u0442\u0435 \u043F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440\u0430 \u0438\u043B\u0438 \u043C\u043E\u0434\u0435\u043B\u044C \u043D\u0430 \u043F\u043E\u0434\u0434\u0435\u0440\u0436\u0438\u0432\u0430\u0435\u043C\u044B\u0435 \u0432 \xAB\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u2192 \u0413\u043B\u043E\u0431\u0430\u043B\u044C\u043D\u044B\u0439 \u043F\u0440\u043E\u043C\u043F\u0442 \u2192 \u0410\u0432\u0442\u043E\u043F\u0435\u0440\u0435\u0438\u043C\u0435\u043D\u043E\u0432\u0430\u043D\u0438\u0435\xBB.",
+        "noticeTitleGenHow": "\u0421\u043C\u0435\u043D\u0438\u0442\u0435 \u043F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440\u0430 \u0438\u043B\u0438 \u043C\u043E\u0434\u0435\u043B\u044C \u043D\u0430 \u043F\u043E\u0434\u0434\u0435\u0440\u0436\u0438\u0432\u0430\u0435\u043C\u044B\u0435 \u0432 \xAB\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u2192 \u041F\u043E\u0432\u0435\u0434\u0435\u043D\u0438\u0435 \u2192 \u0410\u0432\u0442\u043E\u043F\u0435\u0440\u0435\u0438\u043C\u0435\u043D\u043E\u0432\u0430\u043D\u0438\u0435 \u0441\u0435\u0441\u0441\u0438\u0439\xBB.",
         "noticeTitleGenGo": "\u041E\u0442\u043A\u0440\u044B\u0442\u044C \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u0430\u0432\u0442\u043E\u043F\u0435\u0440\u0435\u0438\u043C\u0435\u043D\u043E\u0432\u0430\u043D\u0438\u044F",
         "noticeToolNameTitle": "\u041F\u0440\u043E\u0432\u0435\u0440\u043A\u0430 \u0438\u043C\u0451\u043D \u0438\u043D\u0441\u0442\u0440\u0443\u043C\u0435\u043D\u0442\u043E\u0432: \u0447\u0430\u0441\u0442\u044C \u0444\u0430\u0439\u043B\u043E\u0432 \u043D\u0435 \u0438\u0437\u043C\u0435\u043D\u0438\u0442\u044C",
         "noticeToolNameDesc": "\u0421\u043E\u043A\u0440\u0430\u0442\u0438\u0442\u044C \u0438\u043C\u0435\u043D\u0430 \u0441\u0435\u0440\u0432\u0435\u0440\u043E\u0432 \u0432 \u044D\u0442\u0438\u0445 \u0444\u0430\u0439\u043B\u0430\u0445 \u043D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C, \u043E\u0441\u0442\u0430\u043B\u044C\u043D\u044B\u0435 \u043E\u0431\u0440\u0430\u0431\u043E\u0442\u0430\u043D\u044B \u043A\u0430\u043A \u043E\u0431\u044B\u0447\u043D\u043E:",
@@ -4508,9 +4653,9 @@
         "featureSessionSwitchDesc": "{last} \u043F\u0435\u0440\u0435\u043A\u043B\u044E\u0447\u0430\u0435\u0442 \u043C\u0435\u0436\u0434\u0443 \u0442\u0435\u043A\u0443\u0449\u0435\u0439 \u0438 \u043F\u0440\u0435\u0434\u044B\u0434\u0443\u0449\u0435\u0439 \u0441\u0435\u0441\u0441\u0438\u0435\u0439; alt + \u0431\u0443\u043A\u0432\u0430 \u043E\u0442\u043A\u0440\u044B\u0432\u0430\u0435\u0442 \u043E\u043A\u043D\u043E \u043F\u0435\u0440\u0435\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u044F, \u0432\u044B\u0431\u043E\u0440 \u0441\u0442\u0440\u0435\u043B\u043A\u0430\u043C\u0438 \u0438\u043B\u0438 \u0433\u043E\u0440\u044F\u0447\u0438\u043C\u0438 \u043A\u043B\u0430\u0432\u0438\u0448\u0430\u043C\u0438; \u043A\u043B\u0430\u0432\u0438\u0448\u0438 \u043C\u043E\u0436\u043D\u043E \u0438\u0437\u043C\u0435\u043D\u0438\u0442\u044C.",
         "featureTitleLock": "\u0421\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u0438\u0435 \u043F\u0435\u0440\u0435\u0438\u043C\u0435\u043D\u043E\u0432\u0430\u043D\u043D\u044B\u0445 \u043D\u0430\u0437\u0432\u0430\u043D\u0438\u0439 \u0441\u0435\u0441\u0441\u0438\u0439",
         "featureTitleLockDesc": "\u0421\u0435\u0441\u0441\u0438\u0438, \u043F\u0435\u0440\u0435\u0438\u043C\u0435\u043D\u043E\u0432\u0430\u043D\u043D\u044B\u0435 \u0432\u0440\u0443\u0447\u043D\u0443\u044E, \u043D\u0435 \u043F\u0435\u0440\u0435\u0437\u0430\u043F\u0438\u0441\u044B\u0432\u0430\u044E\u0442\u0441\u044F \u0430\u0432\u0442\u043E\u043C\u0430\u0442\u0438\u0447\u0435\u0441\u043A\u0438\u043C \u0437\u0430\u0433\u043E\u043B\u043E\u0432\u043A\u043E\u043C; \u0432 \u0431\u043E\u043A\u043E\u0432\u043E\u0439 \u043F\u0430\u043D\u0435\u043B\u0438 \u0432\u0441\u0435\u0433\u0434\u0430 \u043E\u0442\u043E\u0431\u0440\u0430\u0436\u0430\u0435\u0442\u0441\u044F \u043D\u043E\u0432\u043E\u0435 \u0438\u043C\u044F.",
-        "tabTitleGen": "\u0410\u0432\u0442\u043E\u043F\u0435\u0440\u0435\u0438\u043C\u0435\u043D\u043E\u0432\u0430\u043D\u0438\u0435",
+        "tabTitleGen": "\u0410\u0432\u0442\u043E\u043F\u0435\u0440\u0435\u0438\u043C\u0435\u043D\u043E\u0432\u0430\u043D\u0438\u0435 \u0441\u0435\u0441\u0441\u0438\u0439",
         "titleGenShortDesc": "\u041A\u043E\u0433\u0434\u0430 \u043D\u043E\u0432\u0430\u044F \u0441\u0435\u0441\u0441\u0438\u044F \u043D\u0430\u0447\u0438\u043D\u0430\u0435\u0442 \u043E\u0442\u0432\u0435\u0447\u0430\u0442\u044C, \u0441\u043E\u0437\u0434\u0430\u0451\u0442 \u0438\u043C\u044F \u0437\u0430\u0434\u0430\u0447\u0438 \u0441 \u0432\u044B\u0431\u0440\u0430\u043D\u043D\u044B\u043C \u043F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440\u043E\u043C \u0438 \u043F\u0440\u043E\u043C\u043F\u0442\u043E\u043C \u0438 \u0441\u043E\u0445\u0440\u0430\u043D\u044F\u0435\u0442 \u0435\u0433\u043E \u043A\u0430\u043A \u0440\u0443\u0447\u043D\u043E\u0435 \u043F\u0435\u0440\u0435\u0438\u043C\u0435\u043D\u043E\u0432\u0430\u043D\u0438\u0435, \u043A\u043E\u0442\u043E\u0440\u043E\u0435 \u0432\u0441\u0442\u0440\u043E\u0435\u043D\u043D\u044B\u0439 \u0437\u0430\u0433\u043E\u043B\u043E\u0432\u043E\u043A \u043D\u0435 \u043F\u0435\u0440\u0435\u0437\u0430\u043F\u0438\u0441\u044B\u0432\u0430\u0435\u0442.",
-        "titleGenEnabled": "\u0412\u043A\u043B\u044E\u0447\u0438\u0442\u044C",
+        "titleGenEnabled": "\u0410\u0432\u0442\u043E\u043F\u0435\u0440\u0435\u0438\u043C\u0435\u043D\u043E\u0432\u0430\u043D\u0438\u0435 \u0441\u0435\u0441\u0441\u0438\u0439",
         "titleGenProvider": "\u041F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440",
         "titleGenProviderNone": "\u041D\u0435 \u0441\u043B\u0435\u0434\u043E\u0432\u0430\u0442\u044C (\u0441\u0432\u043E\u0439 \u0430\u0434\u0440\u0435\u0441)",
         "titleGenProviderSession": "\u041A\u0430\u043A \u0432 \u0442\u0435\u043A\u0443\u0449\u0435\u0439 \u0441\u0435\u0441\u0441\u0438\u0438",
@@ -4750,7 +4895,7 @@
         "featureTableCopyDesc": "\u041D\u0430 \u043F\u0430\u043D\u0435\u043B\u044C \u0438\u043D\u0441\u0442\u0440\u0443\u043C\u0435\u043D\u0442\u043E\u0432 \u0442\u0430\u0431\u043B\u0438\u0446\u044B \u0434\u043E\u0431\u0430\u0432\u043B\u0435\u043D\u0430 \u043A\u043D\u043E\u043F\u043A\u0430 \xAB\u041A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u0442\u0430\u0431\u043B\u0438\u0446\u0443\xBB; \u043F\u0440\u0438 \u0432\u0441\u0442\u0430\u0432\u043A\u0435 \u0432 Excel \u0438\u043B\u0438 \u0440\u0435\u0434\u0430\u043A\u0442\u043E\u0440 \u0441 \u0444\u043E\u0440\u043C\u0430\u0442\u0438\u0440\u043E\u0432\u0430\u043D\u0438\u0435\u043C \u043F\u043E\u043B\u0443\u0447\u0430\u0435\u0442\u0441\u044F \u0447\u0438\u0441\u0442\u0430\u044F \u0442\u0430\u0431\u043B\u0438\u0446\u0430.",
         "featureTranslate": "\u041F\u0435\u0440\u0435\u0432\u043E\u0434 \u0432\u044B\u0434\u0435\u043B\u0435\u043D\u043D\u043E\u0433\u043E",
         "featureTranslateDesc": "\u0412\u044B\u0434\u0435\u043B\u0438\u0442\u0435 \u0442\u0435\u043A\u0441\u0442 \u0441 \u0437\u0430\u0436\u0430\u0442\u044B\u043C Ctrl \u2014 \u043F\u0435\u0440\u0435\u0432\u043E\u0434 \u043F\u043E\u044F\u0432\u0438\u0442\u0441\u044F \u0432\u043E \u0432\u0441\u043F\u043B\u044B\u0432\u0430\u044E\u0449\u0435\u0439 \u043F\u0430\u043D\u0435\u043B\u0438 \u0440\u044F\u0434\u043E\u043C \u0441 \u0432\u044B\u0434\u0435\u043B\u0435\u043D\u0438\u0435\u043C; \u043A\u0430\u043D\u0430\u043B, \u0443\u0440\u043E\u0432\u0435\u043D\u044C \u0440\u0430\u0437\u043C\u044B\u0448\u043B\u0435\u043D\u0438\u0439 \u0438 \u043F\u0440\u043E\u043C\u043F\u0442 \u043F\u0435\u0440\u0435\u043A\u043B\u044E\u0447\u0430\u044E\u0442\u0441\u044F \u0432 \u043F\u0430\u043D\u0435\u043B\u0438",
-        "tabTranslate": "\u041F\u0435\u0440\u0435\u0432\u043E\u0434",
+        "tabTranslate": "\u041F\u0435\u0440\u0435\u0432\u043E\u0434 \u0432\u044B\u0434\u0435\u043B\u0435\u043D\u043D\u043E\u0433\u043E",
         "translateEngine": "\u0421\u0435\u0440\u0432\u0438\u0441 \u043F\u0435\u0440\u0435\u0432\u043E\u0434\u0430",
         "translateEngineLlm": "AI-\u043F\u0435\u0440\u0435\u0432\u043E\u0434",
         "translateMtService": "\u0421\u0435\u0440\u0432\u0438\u0441 \u043F\u0435\u0440\u0435\u0432\u043E\u0434\u0430",
@@ -4877,11 +5022,23 @@
         "pluginsUpdatesFound": "\u0414\u043E\u0441\u0442\u0443\u043F\u043D\u044B \u043E\u0431\u043D\u043E\u0432\u043B\u0435\u043D\u0438\u044F \u0434\u043B\u044F \u043F\u043B\u0430\u0433\u0438\u043D\u043E\u0432: {n}",
         "pluginsUpdatedDone": "\u041E\u0431\u043D\u043E\u0432\u043B\u0435\u043D\u043E \u043F\u043B\u0430\u0433\u0438\u043D\u043E\u0432: {n}",
         "pluginsUpdateFailed": "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043E\u0431\u043D\u043E\u0432\u0438\u0442\u044C \u043F\u043B\u0430\u0433\u0438\u043D\u044B",
-        "pluginsUpdatesAvailable": "\u0412 zcode-plugins \u0434\u043E\u0441\u0442\u0443\u043F\u043D\u044B \u043E\u0431\u043D\u043E\u0432\u043B\u0435\u043D\u0438\u044F \u0434\u043B\u044F \u043F\u043B\u0430\u0433\u0438\u043D\u043E\u0432: {n} (\u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 ZCode Pro \u2192 \u0424\u0443\u043D\u043A\u0446\u0438\u0438)",
+        "pluginsUpdatesAvailable": "\u0412 zcode-plugins \u0434\u043E\u0441\u0442\u0443\u043F\u043D\u044B \u043E\u0431\u043D\u043E\u0432\u043B\u0435\u043D\u0438\u044F \u0434\u043B\u044F \u043F\u043B\u0430\u0433\u0438\u043D\u043E\u0432: {n} (\u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 ZCode Pro \u2192 \u0413\u043B\u0430\u0432\u043D\u0430\u044F)",
         "pluginsAutoUpdated": "\u041F\u043B\u0430\u0433\u0438\u043D\u044B zcode-plugins \u043E\u0431\u043D\u043E\u0432\u043B\u0435\u043D\u044B",
-        "tabAutoContinue": "\u0410\u0432\u0442\u043E\u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0435\u043D\u0438\u0435",
+        "featureAutoUpdateSelf": "\u0410\u0432\u0442\u043E\u043E\u0431\u043D\u043E\u0432\u043B\u0435\u043D\u0438\u0435 ZCode Pro",
+        "selfMethodNpm": "\u0443\u0441\u0442\u0430\u043D\u043E\u0432\u043A\u0430 \u0447\u0435\u0440\u0435\u0437 npm",
+        "selfMethodPypi": "\u0443\u0441\u0442\u0430\u043D\u043E\u0432\u043A\u0430 \u0447\u0435\u0440\u0435\u0437 PyPI",
+        "selfMethodAur": "\u0443\u0441\u0442\u0430\u043D\u043E\u0432\u043A\u0430 \u0447\u0435\u0440\u0435\u0437 AUR",
+        "selfMethodScript": "\u0443\u0441\u0442\u0430\u043D\u043E\u0432\u043A\u0430 \u0441\u043A\u0440\u0438\u043F\u0442\u043E\u043C",
+        "selfUpdateIdle": "\u0412\u0435\u0440\u0441\u0438\u044F {v} \xB7 {method}",
+        "selfUpdateIdleUnknown": "\u0412\u0435\u0440\u0441\u0438\u044F {v} \xB7 \u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043E\u043F\u0440\u0435\u0434\u0435\u043B\u0438\u0442\u044C \u0441\u043F\u043E\u0441\u043E\u0431 \u0443\u0441\u0442\u0430\u043D\u043E\u0432\u043A\u0438; \u043E\u0431\u043D\u043E\u0432\u0438\u0442\u0435 \u0432\u0440\u0443\u0447\u043D\u0443\u044E",
+        "selfUpdateFoundManual": "\u0414\u043E\u0441\u0442\u0443\u043F\u043D\u0430 \u0432\u0435\u0440\u0441\u0438\u044F {v}; \u043E\u0431\u043D\u043E\u0432\u0438\u0442\u0435 \u0432\u0440\u0443\u0447\u043D\u0443\u044E",
+        "selfUpdateDoneRestart": "\u041E\u0431\u043D\u043E\u0432\u043B\u0435\u043D\u043E \u0434\u043E {v}; \u043F\u0435\u0440\u0435\u0437\u0430\u043F\u0443\u0441\u0442\u0438\u0442\u0435 ZCode Pro",
+        "selfUpdateFailed": "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043E\u0431\u043D\u043E\u0432\u0438\u0442\u044C ZCode Pro",
+        "selfUpdatesAvailable": "\u0414\u043E\u0441\u0442\u0443\u043F\u043D\u0430 \u0432\u0435\u0440\u0441\u0438\u044F ZCode Pro {v} (\u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 ZCode Pro \u2192 \u0413\u043B\u0430\u0432\u043D\u0430\u044F)",
+        "selfUpdatesAvailableManual": "\u0414\u043E\u0441\u0442\u0443\u043F\u043D\u0430 \u0432\u0435\u0440\u0441\u0438\u044F ZCode Pro {v}; \u0430\u0432\u0442\u043E\u043E\u0431\u043D\u043E\u0432\u043B\u0435\u043D\u0438\u0435 \u043D\u0435\u0434\u043E\u0441\u0442\u0443\u043F\u043D\u043E, \u043E\u0431\u043D\u043E\u0432\u0438\u0442\u0435 \u0432\u0440\u0443\u0447\u043D\u0443\u044E (\u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 ZCode Pro \u2192 \u0413\u043B\u0430\u0432\u043D\u0430\u044F)",
+        "tabAutoContinue": "\u0410\u0432\u0442\u043E\u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0435\u043D\u0438\u0435 \u0441\u0435\u0441\u0441\u0438\u0439",
         "acDesc": "\u0415\u0441\u043B\u0438 \u0445\u043E\u0434 \u0437\u0430\u0432\u0435\u0440\u0448\u0438\u043B\u0441\u044F \u043E\u0448\u0438\u0431\u043A\u043E\u0439 \u0437\u0430\u043F\u0440\u043E\u0441\u0430 (\u043A\u0440\u0430\u0441\u043D\u044B\u0439 \u0431\u0430\u043D\u043D\u0435\u0440) \u0438\u043B\u0438 \u043E\u0442\u0432\u0435\u0442 \u043E\u0431\u043E\u0440\u0432\u0430\u043B\u0441\u044F \u043D\u0430 \u0441\u0435\u0440\u0435\u0434\u0438\u043D\u0435, \u0437\u0430\u0434\u0430\u0447\u0430 \u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0430\u0435\u0442\u0441\u044F \u0430\u0432\u0442\u043E\u043C\u0430\u0442\u0438\u0447\u0435\u0441\u043A\u0438: \u0432 \u043E\u0442\u043A\u0440\u044B\u0442\u043E\u0439 \u0441\u0435\u0441\u0441\u0438\u0438 \u0432 \u043F\u043E\u043B\u0435 \u0432\u0432\u043E\u0434\u0430 \u043E\u0442\u043F\u0440\u0430\u0432\u043B\u044F\u0435\u0442\u0441\u044F \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0435 \u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0435\u043D\u0438\u044F; \u0434\u0440\u0443\u0433\u0430\u044F \u0441\u0435\u0441\u0441\u0438\u044F \u043E\u0442\u043A\u0440\u044B\u0432\u0430\u0435\u0442\u0441\u044F, \u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0430\u0435\u0442\u0441\u044F, \u0438 \u0432\u044B \u0432\u043E\u0437\u0432\u0440\u0430\u0449\u0430\u0435\u0442\u0435\u0441\u044C \u043E\u0431\u0440\u0430\u0442\u043D\u043E. \u041E\u0448\u0438\u0431\u043A\u0438, \u043A\u043E\u0442\u043E\u0440\u044B\u0435 \u043D\u0435 \u0438\u0441\u043F\u0440\u0430\u0432\u0438\u0442\u044C \u043F\u043E\u0432\u0442\u043E\u0440\u043E\u043C (\u043D\u0435\u0445\u0432\u0430\u0442\u043A\u0430 \u0431\u0430\u043B\u0430\u043D\u0441\u0430, \u043E\u0448\u0438\u0431\u043A\u0430 \u0432\u0445\u043E\u0434\u0430 \u0438 \u0442. \u043F.), \u0430\u0432\u0442\u043E\u043C\u0430\u0442\u0438\u0447\u0435\u0441\u043A\u0438 \u043D\u0435 \u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0430\u044E\u0442\u0441\u044F; \u0435\u0441\u043B\u0438 \u044D\u0442\u0430 \u0441\u0435\u0441\u0441\u0438\u044F \u043D\u0435 \u043E\u0442\u043A\u0440\u044B\u0442\u0430, \u043A\u0430\u0440\u0442\u043E\u0447\u043A\u0430 \u043E\u0431\u044A\u044F\u0441\u043D\u0438\u0442 \u043F\u0440\u0438\u0447\u0438\u043D\u0443. \u041E\u0441\u0442\u0430\u043D\u043E\u0432\u043B\u0435\u043D\u043D\u044B\u0435 \u0432\u0440\u0443\u0447\u043D\u0443\u044E \u0445\u043E\u0434\u044B \u043D\u0435 \u0442\u0440\u043E\u0433\u0430\u044E\u0442\u0441\u044F. \u0425\u043E\u0434, \u0437\u0430\u0432\u0435\u0440\u0448\u0438\u0432\u0448\u0438\u0439\u0441\u044F \u043F\u0443\u0441\u0442\u044B\u043C \u043E\u0442\u0432\u0435\u0442\u043E\u043C, \u0442\u043E\u0436\u0435 \u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0430\u0435\u0442\u0441\u044F. \u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u2014 \u0432 ~/.zcode/auto-continue.json.",
-        "acEnabled": "\u0412\u043A\u043B\u044E\u0447\u0438\u0442\u044C",
+        "acEnabled": "\u0410\u0432\u0442\u043E\u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0435\u043D\u0438\u0435 \u0441\u0435\u0441\u0441\u0438\u0439",
         "acPrompt": "\u041F\u0440\u043E\u043C\u043F\u0442 \u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0435\u043D\u0438\u044F",
         "acStuckAfterMin": "\u041F\u043E\u0440\u043E\u0433 \u043C\u043E\u043B\u0447\u0430\u043D\u0438\u044F (\u043C\u0438\u043D)",
         "acStuckAfterMinHint": "\u0415\u0441\u043B\u0438 \u0444\u043E\u043D\u043E\u0432\u0430\u044F \u0437\u0430\u0434\u0430\u0447\u0430, \u0441\u0443\u0431\u0430\u0433\u0435\u043D\u0442 \u0438\u043B\u0438 \u043E\u0441\u043D\u043E\u0432\u043D\u043E\u0439 \u0445\u043E\u0434 \u043C\u043E\u043B\u0447\u0438\u0442 \u0441\u0442\u043E\u043B\u044C\u043A\u043E \u0432\u0440\u0435\u043C\u0435\u043D\u0438, \u043F\u043E\u044F\u0432\u0438\u0442\u0441\u044F \u043A\u0430\u0440\u0442\u043E\u0447\u043A\u0430-\u043D\u0430\u043F\u043E\u043C\u0438\u043D\u0430\u043D\u0438\u0435. \u0422\u043E\u043B\u044C\u043A\u043E \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u0435, \u043D\u0438\u0447\u0435\u0433\u043E \u043D\u0435 \u0438\u0441\u043F\u0440\u0430\u0432\u043B\u044F\u0435\u0442\u0441\u044F \u0430\u0432\u0442\u043E\u043C\u0430\u0442\u0438\u0447\u0435\u0441\u043A\u0438",
@@ -4919,7 +5076,7 @@
         "acCardJump": "\u041F\u0435\u0440\u0435\u0439\u0442\u0438 \u043A \u0437\u0430\u0434\u0430\u0447\u0435",
         "acSimFail": "\u0421\u043C\u043E\u0434\u0435\u043B\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u0441\u0431\u043E\u0439",
         "acCardContinue": "\u041F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u044C",
-        "acCardCapped": "\u041F\u043E\u0441\u043B\u0435 \u0441\u0435\u0440\u0438\u0438 \u0441\u0431\u043E\u0435\u0432 \u0430\u0432\u0442\u043E-\u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0435\u043D\u0438\u0435 \u043F\u0440\u0438\u043E\u0441\u0442\u0430\u043D\u043E\u0432\u043B\u0435\u043D\u043E. \u041D\u0430\u0436\u043C\u0438\u0442\u0435 \xAB\u041F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u044C\xBB, \u0447\u0442\u043E\u0431\u044B \u0441\u0431\u0440\u043E\u0441\u0438\u0442\u044C \u0441\u0447\u0451\u0442\u0447\u0438\u043A \u0438 \u0432\u043E\u0437\u043E\u0431\u043D\u043E\u0432\u0438\u0442\u044C.",
+        "acCardCapped": "\u0427\u0438\u0441\u043B\u043E \u0441\u0431\u043E\u0435\u0432 \u043F\u043E\u0434\u0440\u044F\u0434 \u0434\u043E\u0441\u0442\u0438\u0433\u043B\u043E {n} \u2014 \u0430\u0432\u0442\u043E-\u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0435\u043D\u0438\u0435 \u043F\u0440\u0438\u043E\u0441\u0442\u0430\u043D\u043E\u0432\u043B\u0435\u043D\u043E. \u041D\u0430\u0436\u043C\u0438\u0442\u0435 \xAB\u041F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u044C\xBB, \u0447\u0442\u043E\u0431\u044B \u0432\u043E\u0437\u043E\u0431\u043D\u043E\u0432\u0438\u0442\u044C \u0430\u0432\u0442\u043E-\u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0435\u043D\u0438\u0435.",
         "acCardDismiss": "\u0417\u0430\u043A\u0440\u044B\u0442\u044C",
         "acInPageSendFailed": "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0435 \u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0435\u043D\u0438\u044F \u0432 \u043F\u043E\u043B\u0435 \u0432\u0432\u043E\u0434\u0430 \u0441\u0435\u0441\u0441\u0438\u0438 (\u0442\u0435\u043A\u0441\u0442 \u043D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0432\u0432\u0435\u0441\u0442\u0438, \u0438\u043B\u0438 \u043A\u043D\u043E\u043F\u043A\u0430 \u043E\u0442\u043F\u0440\u0430\u0432\u043A\u0438 \u0442\u0430\u043A \u0438 \u043D\u0435 \u0441\u0442\u0430\u043B\u0430 \u0434\u043E\u0441\u0442\u0443\u043F\u043D\u043E\u0439). \u041D\u0430\u0436\u043C\u0438\u0442\u0435 \xAB\u041F\u0435\u0440\u0435\u0439\u0442\u0438 \u043A \u0437\u0430\u0434\u0430\u0447\u0435\xBB \u0438 \u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u0435 \u0432\u0440\u0443\u0447\u043D\u0443\u044E \u0432\u043D\u0443\u0442\u0440\u0438 \u0441\u0435\u0441\u0441\u0438\u0438.",
         "acInPageSwitchFailed": "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043F\u0435\u0440\u0435\u043A\u043B\u044E\u0447\u0438\u0442\u044C\u0441\u044F \u043D\u0430 \u044D\u0442\u0443 \u0441\u0435\u0441\u0441\u0438\u044E (\u043F\u0440\u0438 \u0434\u043B\u0438\u043D\u043D\u043E\u0439 \u0431\u043E\u043A\u043E\u0432\u043E\u0439 \u043F\u0430\u043D\u0435\u043B\u0438 \u0435\u0451 \u0441\u0442\u0440\u043E\u043A\u0430 \u043C\u043E\u0436\u0435\u0442 \u0431\u044B\u0442\u044C \u043D\u0435 \u043E\u0442\u0440\u0438\u0441\u043E\u0432\u0430\u043D\u0430). \u0421\u043D\u0430\u0447\u0430\u043B\u0430 \u043E\u0442\u043A\u0440\u043E\u0439\u0442\u0435 \u0441\u0435\u0441\u0441\u0438\u044E \u0432 \u0431\u043E\u043A\u043E\u0432\u043E\u0439 \u043F\u0430\u043D\u0435\u043B\u0438, \u0437\u0430\u0442\u0435\u043C \u043D\u0430\u0436\u043C\u0438\u0442\u0435 \xAB\u041F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u044C\xBB.",
@@ -5086,7 +5243,7 @@
         "serenaDisabled": "Serena \u043E\u0442\u043A\u043B\u044E\u0447\u0435\u043D\u0430; \u043F\u043E\u0441\u043B\u0435 \u043F\u0435\u0440\u0435\u0437\u0430\u043F\u0443\u0441\u043A\u0430 \u0441\u0435\u0441\u0441\u0438\u0438 \u043E\u043D\u0430 \u0431\u0443\u0434\u0435\u0442 \u0443\u0434\u0430\u043B\u0435\u043D\u0430",
         "upgradeCheck": "\u041F\u0440\u043E\u0432\u0435\u0440\u0438\u0442\u044C \u043E\u0431\u043D\u043E\u0432\u043B\u0435\u043D\u0438\u044F",
         "upgradeChecking": "\u041F\u0440\u043E\u0432\u0435\u0440\u043A\u0430\u2026",
-        "upgradeUpToDate": "\u041F\u043E\u0441\u043B\u0435\u0434\u043D\u044F\u044F \u0432\u0435\u0440\u0441\u0438\u044F ({v})",
+        "upgradeUpToDate": "v{v} \u2014 \u043F\u043E\u0441\u043B\u0435\u0434\u043D\u044F\u044F \u0432\u0435\u0440\u0441\u0438\u044F",
         "upgradeFound": "\u0414\u043E\u0441\u0442\u0443\u043F\u043D\u043E \u043E\u0431\u043D\u043E\u0432\u043B\u0435\u043D\u0438\u0435 \u0434\u043E {v}",
         "upgradeNow": "\u041E\u0431\u043D\u043E\u0432\u0438\u0442\u044C",
         "upgradeRunning": "\u041E\u0431\u043D\u043E\u0432\u043B\u0435\u043D\u0438\u0435\u2026",
@@ -5155,6 +5312,23 @@
         "relocateConfirmTitle": "\u041F\u043E\u0434\u0442\u0432\u0435\u0440\u0434\u0438\u0442\u0435 \u0441\u043C\u0435\u043D\u0443 \u043F\u0430\u043F\u043A\u0438",
         "relocateConfirmDesc": "\u041F\u043E\u0441\u043B\u0435 \u043F\u0435\u0440\u0435\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u044F \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u0430 \u043E\u0431\u043D\u043E\u0432\u0438\u0442\u0441\u044F \u0430\u0432\u0442\u043E\u043C\u0430\u0442\u0438\u0447\u0435\u0441\u043A\u0438, \u0430 \u043D\u0435\u043E\u0442\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u043D\u044B\u0439 \u0442\u0435\u043A\u0441\u0442 \u0432 \u043F\u043E\u043B\u0435 \u0432\u0432\u043E\u0434\u0430 \u0447\u0430\u0442\u0430 \u0431\u0443\u0434\u0435\u0442 \u043F\u043E\u0442\u0435\u0440\u044F\u043D. \u0417\u0430\u043F\u0438\u0441\u0438 \u0441\u0435\u0441\u0441\u0438\u0439 \u0438 \u0444\u0430\u0439\u043B\u044B \u043F\u0440\u043E\u0435\u043A\u0442\u0430 \u043D\u0435 \u043F\u043E\u0441\u0442\u0440\u0430\u0434\u0430\u044E\u0442.",
         "relocateConfirmGo": "\u041F\u043E\u0434\u0442\u0432\u0435\u0440\u0434\u0438\u0442\u044C \u043F\u0435\u0440\u0435\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u0435",
+        "tabPromptEnhance": "\u0423\u0441\u0438\u043B\u0435\u043D\u0438\u0435 \u043F\u0440\u043E\u043C\u043F\u0442\u0430",
+        "peShortDesc": "\u041A\u043D\u043E\u043F\u043A\u0430 \xAB\u0423\u0441\u0438\u043B\u0438\u0442\u044C \u043F\u0440\u043E\u043C\u043F\u0442\xBB \u0441\u043B\u0435\u0432\u0430 \u043E\u0442 \u0433\u043E\u043B\u043E\u0441\u043E\u0432\u043E\u0433\u043E \u0432\u0432\u043E\u0434\u0430: \u043E\u0442\u0434\u0430\u0451\u0442 \u043D\u0430\u043F\u0438\u0441\u0430\u043D\u043D\u044B\u0439 \u0432\u043E\u043F\u0440\u043E\u0441 \u043C\u043E\u0434\u0435\u043B\u0438, \u0442\u0430 \u043F\u0435\u0440\u0435\u043F\u0438\u0441\u044B\u0432\u0430\u0435\u0442 \u0435\u0433\u043E \u0432 \u0431\u043E\u043B\u0435\u0435 \u0441\u0438\u043B\u044C\u043D\u044B\u0439 \u0432\u043E\u043F\u0440\u043E\u0441 \u0438 \u0432\u043E\u0437\u0432\u0440\u0430\u0449\u0430\u0435\u0442 \u0432 \u043F\u043E\u043B\u0435 \u0432\u0432\u043E\u0434\u0430. \u041C\u043E\u0436\u043D\u043E \u043E\u0442\u043C\u0435\u043D\u0438\u0442\u044C.",
+        "peShowButton": "\u041F\u043E\u043A\u0430\u0437\u044B\u0432\u0430\u0442\u044C \u043A\u043D\u043E\u043F\u043A\u0443 \xAB\u0423\u0441\u0438\u043B\u0438\u0442\u044C \u043F\u0440\u043E\u043C\u043F\u0442\xBB",
+        "peBtnTitle": "\u0423\u0441\u0438\u043B\u0438\u0442\u044C \u043F\u0440\u043E\u043C\u043F\u0442",
+        "peDone": "\u041F\u0440\u043E\u043C\u043F\u0442 \u0443\u0441\u0438\u043B\u0435\u043D",
+        "peUndo": "\u041E\u0442\u043C\u0435\u043D\u0438\u0442\u044C",
+        "peUndoBtnTitle": "\u041E\u0442\u043C\u0435\u043D\u0438\u0442\u044C \u0443\u0441\u0438\u043B\u0435\u043D\u0438\u0435 \u043F\u0440\u043E\u043C\u043F\u0442\u0430",
+        "peNotNeeded": "\u041C\u043E\u0434\u0435\u043B\u044C \u0440\u0435\u0448\u0438\u043B\u0430, \u0447\u0442\u043E \u0443\u0441\u0438\u043B\u0435\u043D\u0438\u0435 \u043D\u0435 \u043D\u0443\u0436\u043D\u043E; \u043F\u043E\u043B\u0435 \u0432\u0432\u043E\u0434\u0430 \u043D\u0435 \u0438\u0437\u043C\u0435\u043D\u0435\u043D\u043E",
+        "peChanged": "\u041F\u043E\u043A\u0430 \u0448\u043B\u043E \u043E\u0436\u0438\u0434\u0430\u043D\u0438\u0435, \u0432\u0432\u043E\u0434 \u0438\u0437\u043C\u0435\u043D\u0438\u043B\u0441\u044F; \u043D\u0438\u0447\u0435\u0433\u043E \u043D\u0435 \u0437\u0430\u043C\u0435\u043D\u0435\u043D\u043E",
+        "peMentionLost": "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0441\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C \u0441\u0441\u044B\u043B\u0430\u0435\u043C\u044B\u0439 \u044D\u043B\u0435\u043C\u0435\u043D\u0442; \u043D\u0438\u0447\u0435\u0433\u043E \u043D\u0435 \u0437\u0430\u043C\u0435\u043D\u0435\u043D\u043E",
+        "peUnsupported": "\u0412 \u043F\u043E\u043B\u0435 \u0432\u0432\u043E\u0434\u0430 \u0435\u0441\u0442\u044C \u043F\u043E\u043A\u0430 \u043D\u0435 \u043F\u043E\u0434\u0434\u0435\u0440\u0436\u0438\u0432\u0430\u0435\u043C\u043E\u0435 \u0441\u043E\u0434\u0435\u0440\u0436\u0438\u043C\u043E\u0435; \u043D\u0438\u0447\u0435\u0433\u043E \u043D\u0435 \u0437\u0430\u043C\u0435\u043D\u0435\u043D\u043E",
+        "peNoEditor": "\u0418\u043D\u0442\u0435\u0440\u0444\u0435\u0439\u0441 \u0440\u0435\u0434\u0430\u043A\u0442\u043E\u0440\u0430 \u043F\u043E\u043B\u044F \u0432\u0432\u043E\u0434\u0430 \u043D\u0435 \u043D\u0430\u0439\u0434\u0435\u043D, \u0443\u0441\u0438\u043B\u0438\u0442\u044C \u043D\u0435\u043B\u044C\u0437\u044F",
+        "peTooLong": "\u0412\u0432\u043E\u0434 \u0441\u043B\u0438\u0448\u043A\u043E\u043C \u0434\u043B\u0438\u043D\u043D\u044B\u0439 (\u043F\u0440\u0435\u0434\u0435\u043B 60 000 \u0441\u0438\u043C\u0432\u043E\u043B\u043E\u0432)",
+        "pePromptPlaceholder": "\u041E\u0441\u0442\u0430\u0432\u044C\u0442\u0435 \u043F\u0443\u0441\u0442\u044B\u043C, \u0447\u0442\u043E\u0431\u044B \u0438\u0441\u043F\u043E\u043B\u044C\u0437\u043E\u0432\u0430\u0442\u044C \u0432\u0441\u0442\u0440\u043E\u0435\u043D\u043D\u044B\u0439 \u043F\u0440\u043E\u043C\u043F\u0442 \u043F\u043E \u0443\u043C\u043E\u043B\u0447\u0430\u043D\u0438\u044E",
+        "peUsingDefault": "\u0421\u0435\u0439\u0447\u0430\u0441 \u0438\u0441\u043F\u043E\u043B\u044C\u0437\u0443\u0435\u0442\u0441\u044F \u0432\u0441\u0442\u0440\u043E\u0435\u043D\u043D\u044B\u0439 \u043F\u0440\u043E\u043C\u043F\u0442 \u043F\u043E \u0443\u043C\u043E\u043B\u0447\u0430\u043D\u0438\u044E",
+        "peUsingCustom": "\u0421\u0435\u0439\u0447\u0430\u0441 \u0438\u0441\u043F\u043E\u043B\u044C\u0437\u0443\u0435\u0442\u0441\u044F \u0441\u043E\u0445\u0440\u0430\u043D\u0451\u043D\u043D\u044B\u0439 \u0432\u0430\u043C\u0438 \u043F\u0440\u043E\u043C\u043F\u0442",
+        "peLoadFailed": "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0437\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044C \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u0443\u0441\u0438\u043B\u0435\u043D\u0438\u044F \u043F\u0440\u043E\u043C\u043F\u0442\u0430",
         "failed": "\u041E\u043F\u0435\u0440\u0430\u0446\u0438\u044F \u043D\u0435 \u0432\u044B\u043F\u043E\u043B\u043D\u0435\u043D\u0430",
         "retryHint": "\u041F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u0435 \u043F\u043E\u043F\u044B\u0442\u043A\u0443"
       };
@@ -5220,6 +5394,9 @@
         "ZCODE_NOT_FOUND": "\u0418\u0441\u043F\u043E\u043B\u043D\u044F\u0435\u043C\u044B\u0439 \u0444\u0430\u0439\u043B ZCode \u043D\u0435 \u043D\u0430\u0439\u0434\u0435\u043D",
         "plugins-status": "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043F\u0440\u043E\u0447\u0438\u0442\u0430\u0442\u044C \u0441\u043F\u0438\u0441\u043E\u043A \u043F\u043B\u0430\u0433\u0438\u043D\u043E\u0432",
         "plugins-update": "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043E\u0431\u043D\u043E\u0432\u0438\u0442\u044C \u043F\u043B\u0430\u0433\u0438\u043D\u044B",
+        "self-update-check": "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043F\u0440\u043E\u0432\u0435\u0440\u0438\u0442\u044C \u043E\u0431\u043D\u043E\u0432\u043B\u0435\u043D\u0438\u044F ZCode Pro",
+        "self-update": "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043E\u0431\u043D\u043E\u0432\u0438\u0442\u044C ZCode Pro",
+        "self-update-manual": "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043E\u043F\u0440\u0435\u0434\u0435\u043B\u0438\u0442\u044C \u0441\u043F\u043E\u0441\u043E\u0431 \u0443\u0441\u0442\u0430\u043D\u043E\u0432\u043A\u0438 ZCode Pro; \u043E\u0431\u043D\u043E\u0432\u0438\u0442\u0435 \u0432\u0440\u0443\u0447\u043D\u0443\u044E",
         "plugins-market-git": "Git \u043D\u0435 \u043D\u0430\u0439\u0434\u0435\u043D, \u0430 GitHub \u043D\u0435\u0434\u043E\u0441\u0442\u0443\u043F\u0435\u043D. \u0423\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u0435 Git \u0438\u043B\u0438 \u0437\u0430\u0434\u0430\u0439\u0442\u0435 \u043F\u0440\u043E\u043A\u0441\u0438 \u0432 ZCode Pro \u2192 \u041F\u0440\u043E\u043A\u0441\u0438, \u0437\u0430\u0442\u0435\u043C \u043F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u0435 \u043F\u043E\u043F\u044B\u0442\u043A\u0443.",
         "plugins-market-network": "GitHub \u043D\u0435\u0434\u043E\u0441\u0442\u0443\u043F\u0435\u043D. \u0415\u0441\u043B\u0438 \u0432 \u0432\u0430\u0448\u0435\u0439 \u0441\u0435\u0442\u0438 \u0442\u0440\u0435\u0431\u0443\u0435\u0442\u0441\u044F \u043F\u0440\u043E\u043A\u0441\u0438, \u0437\u0430\u0434\u0430\u0439\u0442\u0435 \u0435\u0433\u043E \u0432 ZCode Pro \u2192 \u041F\u0440\u043E\u043A\u0441\u0438 \u0438 \u043F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u0435 \u043F\u043E\u043F\u044B\u0442\u043A\u0443.",
         "sync-invalid": "\u041D\u0435\u0434\u043E\u043F\u0443\u0441\u0442\u0438\u043C\u044B\u0435 \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u0441\u0438\u043D\u0445\u0440\u043E\u043D\u0438\u0437\u0430\u0446\u0438\u0438",
@@ -5268,6 +5445,11 @@
         "title-gen-empty": "\u041E\u0442\u0432\u0435\u0442 \u043C\u043E\u0434\u0435\u043B\u0438 \u0434\u043B\u044F \u0437\u0430\u0433\u043E\u043B\u043E\u0432\u043A\u0430 \u043D\u0435 \u0441\u043E\u0434\u0435\u0440\u0436\u0438\u0442 \u0442\u0435\u043A\u0441\u0442\u0430",
         "title-gen-thinking": "\u041C\u043E\u0434\u0435\u043B\u044C \u0434\u043B\u044F \u0437\u0430\u0433\u043E\u043B\u043E\u0432\u043A\u0430 \u0438\u0437\u0440\u0430\u0441\u0445\u043E\u0434\u043E\u0432\u0430\u043B\u0430 \u0432\u0435\u0441\u044C \u043B\u0438\u043C\u0438\u0442 \u0432\u044B\u0432\u043E\u0434\u0430 \u043D\u0430 \u0440\u0430\u0441\u0441\u0443\u0436\u0434\u0435\u043D\u0438\u044F \u0438 \u043D\u0435 \u0432\u0435\u0440\u043D\u0443\u043B\u0430 \u0437\u0430\u0433\u043E\u043B\u043E\u0432\u043E\u043A",
         "title-gen-timeout": "\u0417\u0430\u043F\u0440\u043E\u0441 \u043A \u043C\u043E\u0434\u0435\u043B\u0438 \u0434\u043B\u044F \u0437\u0430\u0433\u043E\u043B\u043E\u0432\u043A\u0430 \u043F\u0440\u0435\u0432\u044B\u0441\u0438\u043B \u0432\u0440\u0435\u043C\u044F \u043E\u0436\u0438\u0434\u0430\u043D\u0438\u044F",
+        "prompt-enhance-invalid": "\u041D\u0435\u0442 \u0442\u0435\u043A\u0441\u0442\u0430 \u0434\u043B\u044F \u0443\u0441\u0438\u043B\u0435\u043D\u0438\u044F",
+        "prompt-enhance-too-long": "\u0412\u0432\u043E\u0434 \u0441\u043B\u0438\u0448\u043A\u043E\u043C \u0434\u043B\u0438\u043D\u043D\u044B\u0439 (\u043F\u0440\u0435\u0434\u0435\u043B 60 000 \u0441\u0438\u043C\u0432\u043E\u043B\u043E\u0432)",
+        "prompt-enhance-timeout": "\u0417\u0430\u043F\u0440\u043E\u0441 \u043D\u0430 \u0443\u0441\u0438\u043B\u0435\u043D\u0438\u0435 \u043F\u0440\u043E\u043C\u043F\u0442\u0430 \u043F\u0440\u0435\u0432\u044B\u0441\u0438\u043B \u0432\u0440\u0435\u043C\u044F \u043E\u0436\u0438\u0434\u0430\u043D\u0438\u044F",
+        "prompt-enhance-thinking": "\u041C\u043E\u0434\u0435\u043B\u044C \u043F\u043E\u0442\u0440\u0430\u0442\u0438\u043B\u0430 \u0432\u0435\u0441\u044C \u043B\u0438\u043C\u0438\u0442 \u0432\u044B\u0432\u043E\u0434\u0430 \u043D\u0430 \u0440\u0430\u0437\u043C\u044B\u0448\u043B\u0435\u043D\u0438\u044F \u0438 \u043D\u0435 \u0432\u0435\u0440\u043D\u0443\u043B\u0430 \u043F\u0435\u0440\u0435\u043F\u0438\u0441\u0430\u043D\u043D\u044B\u0439 \u0432\u043E\u043F\u0440\u043E\u0441",
+        "prompt-enhance-empty": "\u041C\u043E\u0434\u0435\u043B\u044C \u043D\u0435 \u0432\u0435\u0440\u043D\u0443\u043B\u0430 \u0442\u0435\u043A\u0441\u0442",
         "title-gen-no-title": "\u041C\u043E\u0434\u0435\u043B\u044C \u0434\u043B\u044F \u0437\u0430\u0433\u043E\u043B\u043E\u0432\u043A\u0430 \u043D\u0435 \u0432\u0435\u0440\u043D\u0443\u043B\u0430 \u0434\u043E\u043F\u0443\u0441\u0442\u0438\u043C\u044B\u0439 \u0437\u0430\u0433\u043E\u043B\u043E\u0432\u043E\u043A",
         "headroom-restore": "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0432\u043E\u0441\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C \u043F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440\u044B \u0438\u0437 \u0446\u0435\u043F\u043E\u0447\u043A\u0438 (\u043F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435 headroom.json)",
         "headroom-provider-config": "\u041A\u043E\u043D\u0444\u0438\u0433\u0443\u0440\u0430\u0446\u0438\u044F \u043F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440\u0430 ZCode \u043D\u0435 \u043D\u0430\u0439\u0434\u0435\u043D\u0430 (v2/config.json)",
@@ -5287,7 +5469,7 @@
     "src/inject/locales/es.js"() {
       es = {
         "settingsTitle": "ZCode Pro",
-        "tabFeatures": "Funciones",
+        "tabFeatures": "Inicio",
         "tabStyles": "Apariencia",
         "tabProxy": "Proxy",
         "tabBehavior": "Comportamiento",
@@ -5345,11 +5527,12 @@
         "proxyPlaceholder": "http://127.0.0.1:7890",
         "proxySave": "Guardar",
         "proxySaved": "Ajustes de proxy guardados.",
-        "proxyHint": "Guarda el campo vac\xEDo para quitar el proxy manual; Windows seguir\xE1 el proxy del sistema y las dem\xE1s plataformas conectar\xE1n directamente.",
+        "proxyHint": "Guarda con el host y el puerto vac\xEDos para quitar el proxy manual; Windows seguir\xE1 el proxy del sistema y las dem\xE1s plataformas conectar\xE1n directamente.",
         "proxyTest": "Probar",
         "proxyTesting": "Probando\u2026",
         "proxyTestEmpty": "Introduce primero una direcci\xF3n de proxy",
         "proxyTestFailed": "La prueba fall\xF3",
+        "proxyLegacySaved": "Guardado actualmente: {proxy} (no tiene el formato protocolo://host:puerto; edita cualquier campo y guarda para reemplazarlo)",
         "proxyScopePlugins": "Mercado de plugins",
         "proxyScopePluginsDesc": "Las comprobaciones, instalaciones y desinstalaciones del mercado (operaciones git del zcode CLI) pasan por el proxy.",
         "proxyScopeDeps": "Dependencias de plugins",
@@ -5357,7 +5540,7 @@
         "proxyScopeSync": "Sincronizaci\xF3n",
         "proxyScopeSyncDesc": "La subida y la descarga de WebDAV pasan por el proxy.",
         "proxySubSoftware": "Proxy de software",
-        "proxySubVendor": "Cadenas de proxy",
+        "proxySubVendor": "Cadenas de proxy de proveedores",
         "proxyVendorDesc": "Por proveedor: al activarlo, las peticiones del modelo de ese proveedor pasan por un puerto de reenv\xEDo local y salen por la cadena de proxy de su tarjeta; al desactivarlo, su direcci\xF3n queda como est\xE1. No cambia el proxy global de ZCode ni afecta a otros proveedores.",
         "proxyVendorEmpty": "Todav\xEDa no hay proxies de proveedores. Usa \u201CA\xF1adir proveedor\u201D para elegir uno; se aplica al a\xF1adirlo.",
         "proxySharedTitle": "Proxies compartidos",
@@ -5368,7 +5551,7 @@
         "proxySharedName": "Nombre",
         "proxySharedInvalid": "La direcci\xF3n del proxy debe ser como http://127.0.0.1:7890",
         "chainDesc": "Una cadena de proxy procesa cada petici\xF3n a trav\xE9s de sus nodos en orden: compresi\xF3n de headroom, inyecci\xF3n de prompt y proxy personalizado de salida. Una cadena puede vincularse a varios proveedores, que comparten su configuraci\xF3n y un \xFAnico reenviador. Los proxies de salida (p. ej., clash) van al final de la cadena: los proxies normales suelen negarse a reenviar a puertos locales, as\xED que ponerlos antes de headroom fallar\xE1.",
-        "chainMasterSwitch": "Interruptor general de cadenas de proxy",
+        "chainMasterSwitch": "Cadenas de proxy de proveedores",
         "chainMasterSwitchDesc": "Desactivado: restauraci\xF3n con un clic. La configuraci\xF3n de la cadena se conserva; todos los proveedores marcados vuelven a sus direcciones upstream reales y el reenv\xEDo se detiene. Activado: los proveedores marcados los gestiona su cadena.",
         "chainMasterOffHint": "El interruptor general est\xE1 desactivado: la configuraci\xF3n de la cadena se conserva y los proveedores marcados vuelven a conexi\xF3n directa.",
         "chainGoCompat": "Compatibilidad con OpenCode Go",
@@ -5378,13 +5561,13 @@
         "chainDeleteConfirmDescEmpty": "No hay proveedores marcados en esta cadena.",
         "chainDeleteConfirmGo": "Eliminar",
         "injectGoChain": "Abrir cadenas de proxy",
-        "injectChainHint": "Solo se aplica a los proveedores marcados en \u201CProxy \u2192 Cadenas de proxy\u201D",
+        "injectChainHint": "Solo se aplica a los proveedores marcados en \u201CProxy \u2192 Cadenas de proxy de proveedores\u201D",
         "chainProvidersHint": "Marcado = las peticiones pasan por zcode-pro (compresi\xF3n, inyecci\xF3n, proxies) y la direcci\xF3n la gestiona la cadena; sin marcar = se restaura la conexi\xF3n directa y se mantiene.",
         "chainManualEditHint": "Si la direcci\xF3n cambia a otro valor (editada en ZCode o sincronizada desde otro dispositivo), el proveedor sale autom\xE1ticamente de la cadena y conserva la nueva direcci\xF3n; aparece una tarjeta en la esquina.",
         "noticeAutoUncheckedTitle": "Proveedores que salieron autom\xE1ticamente de la cadena de proxy",
         "noticeAutoUncheckedDesc": "Estos proveedores estaban marcados en una cadena, pero su direcci\xF3n cambi\xF3 (editada en ZCode o sincronizada desde otro dispositivo). Salieron de la cadena y ya no pasan por la compresi\xF3n ni por la inyecci\xF3n de prompt:",
         "noticeAutoUncheckedItem": "{name} \u2192 {url} (estaba en la cadena \u201C{chain}\u201D)",
-        "noticeAutoUncheckedHow": "Para que vuelvan a pasar por la compresi\xF3n y la inyecci\xF3n de prompt, m\xE1rcalos de nuevo en \u201CConfiguraci\xF3n \u2192 Proxy \u2192 Cadenas de proxy\u201D.",
+        "noticeAutoUncheckedHow": "Para que vuelvan a pasar por la compresi\xF3n y la inyecci\xF3n de prompt, m\xE1rcalos de nuevo en \u201CConfiguraci\xF3n \u2192 Proxy \u2192 Cadenas de proxy de proveedores\u201D.",
         "noticeGoChain": "Abrir cadenas de proxy",
         "noticeHealthTitle": "La comprobaci\xF3n de estado de la cadena de proxy encontr\xF3 un problema",
         "noticeHealthDesc": "La comprobaci\xF3n peri\xF3dica (cada 30 segundos) encontr\xF3 un problema y lo resolvi\xF3 autom\xE1ticamente:",
@@ -5399,7 +5582,7 @@
         "noticeTitleGenDesc": "La llamada al modelo que nombra las sesiones nuevas no tuvo \xE9xito, as\xED que la sesi\xF3n conserva el nombre predeterminado de ZCode.",
         "noticeTitleGenItem": "{provider} con {model}: {error}",
         "noticeTitleGenSession": "el proveedor de la sesi\xF3n",
-        "noticeTitleGenHow": "Cambia a un proveedor o modelo compatible con el endpoint en \u201CConfiguraci\xF3n \u2192 Prompt global \u2192 Renombrado autom\xE1tico\u201D.",
+        "noticeTitleGenHow": "Cambia a un proveedor o modelo compatible con el endpoint en \u201CConfiguraci\xF3n \u2192 Comportamiento \u2192 Renombrado autom\xE1tico de sesiones\u201D.",
         "noticeTitleGenGo": "Abrir ajustes de renombrado autom\xE1tico",
         "noticeToolNameTitle": "Comprobaci\xF3n de nombres de herramientas: algunos archivos no se pudieron modificar",
         "noticeToolNameDesc": "Los nombres de servidor de estos archivos no se acortaron; los dem\xE1s archivos se procesaron con normalidad:",
@@ -5583,9 +5766,9 @@
         "featureSessionSwitchDesc": "{last} alterna entre la sesi\xF3n actual y la \xFAltima; alt + letra abre la ventana de cambio, elige con las flechas o los atajos dentro; las teclas se pueden reasignar",
         "featureTitleLock": "Conservar t\xEDtulos de sesi\xF3n renombrados",
         "featureTitleLockDesc": "Las sesiones que renombras conservan su t\xEDtulo personalizado en la barra lateral.",
-        "tabTitleGen": "Renombrado autom\xE1tico",
+        "tabTitleGen": "Renombrado autom\xE1tico de sesiones",
         "titleGenShortDesc": "Cuando una sesi\xF3n nueva empieza a responder, genera el nombre de la tarea con el proveedor y el prompt elegidos y lo guarda como renombrado manual, que el t\xEDtulo integrado nunca sobrescribe.",
-        "titleGenEnabled": "Activar",
+        "titleGenEnabled": "Renombrado autom\xE1tico de sesiones",
         "titleGenProvider": "Proveedor",
         "titleGenProviderNone": "Endpoint personalizado (sin proveedor)",
         "titleGenProviderSession": "Seguir la sesi\xF3n actual",
@@ -5825,7 +6008,7 @@
         "featureTableCopyDesc": "Bot\xF3n de copiar tabla en la barra de herramientas de la tabla; al pegarlo en Excel o en editores queda una tabla limpia.",
         "featureTranslate": "Traducci\xF3n por selecci\xF3n",
         "featureTranslateDesc": "Mant\xE9n pulsado Ctrl y arrastra para seleccionar texto y traducirlo en una ventana junto a la selecci\xF3n; el canal, el nivel de razonamiento y el prompt se cambian en el panel",
-        "tabTranslate": "Traducci\xF3n",
+        "tabTranslate": "Traducci\xF3n por selecci\xF3n",
         "translateEngine": "Servicio de traducci\xF3n",
         "translateEngineLlm": "Traducci\xF3n con IA",
         "translateMtService": "Servicio de traducci\xF3n autom\xE1tica",
@@ -5952,11 +6135,23 @@
         "pluginsUpdatesFound": "Se puede(n) actualizar {n} plugin(s)",
         "pluginsUpdatedDone": "{n} plugin(s) actualizado(s)",
         "pluginsUpdateFailed": "La actualizaci\xF3n de plugins fall\xF3",
-        "pluginsUpdatesAvailable": "Hay {n} actualizaci\xF3n(es) de zcode-plugins disponible(s) (configuraci\xF3n de ZCode Pro \u2192 Funciones)",
+        "pluginsUpdatesAvailable": "Hay {n} actualizaci\xF3n(es) de zcode-plugins disponible(s) (configuraci\xF3n de ZCode Pro \u2192 Inicio)",
         "pluginsAutoUpdated": "zcode-plugins actualizado",
-        "tabAutoContinue": "Continuaci\xF3n autom\xE1tica",
+        "featureAutoUpdateSelf": "Actualizar ZCode Pro autom\xE1ticamente",
+        "selfMethodNpm": "instalaci\xF3n por npm",
+        "selfMethodPypi": "instalaci\xF3n por PyPI",
+        "selfMethodAur": "instalaci\xF3n por AUR",
+        "selfMethodScript": "instalaci\xF3n por script",
+        "selfUpdateIdle": "Versi\xF3n {v} \xB7 {method}",
+        "selfUpdateIdleUnknown": "Versi\xF3n {v} \xB7 No se reconoce el m\xE9todo de instalaci\xF3n; actualiza manualmente",
+        "selfUpdateFoundManual": "Nueva versi\xF3n {v} disponible; actualiza manualmente",
+        "selfUpdateDoneRestart": "Actualizado a {v}; reinicia ZCode Pro para aplicarlo",
+        "selfUpdateFailed": "La actualizaci\xF3n de ZCode Pro fall\xF3",
+        "selfUpdatesAvailable": "Nueva versi\xF3n de ZCode Pro {v} disponible (configuraci\xF3n de ZCode Pro \u2192 Inicio)",
+        "selfUpdatesAvailableManual": "Nueva versi\xF3n de ZCode Pro {v} disponible; no se puede actualizar autom\xE1ticamente, actualiza manualmente (configuraci\xF3n de ZCode Pro \u2192 Inicio)",
+        "tabAutoContinue": "Continuaci\xF3n autom\xE1tica de sesiones",
         "acDesc": "Cuando un turno falla por un error de petici\xF3n (banner rojo) o una respuesta se corta a mitad, la tarea se retoma autom\xE1ticamente: en la sesi\xF3n que tienes abierta se env\xEDa \u201Ccontinuar\u201D desde el campo de entrada; en las dem\xE1s se cambia a la sesi\xF3n, se contin\xFAa y se vuelve a la tuya. Los errores que un reintento no arregla (saldo insuficiente, fallo de autenticaci\xF3n, etc.) no se contin\xFAan autom\xE1ticamente; si esa sesi\xF3n no est\xE1 abierta, una tarjeta explica el motivo. Los turnos que detuviste a mano no se contin\xFAan. Un turno que termina con la respuesta vac\xEDa tambi\xE9n se contin\xFAa. La configuraci\xF3n est\xE1 en ~/.zcode/auto-continue.json.",
-        "acEnabled": "Activar",
+        "acEnabled": "Continuaci\xF3n autom\xE1tica de sesiones",
         "acPrompt": "Prompt de continuaci\xF3n",
         "acStuckAfterMin": "Umbral de silencio (min)",
         "acStuckAfterMinHint": "Si una tarea en segundo plano, un subagente o el turno principal lleva este tiempo sin actividad, aparece una tarjeta de aviso. Solo avisa; no se resuelve nada autom\xE1ticamente",
@@ -5994,7 +6189,7 @@
         "acCardJump": "Ir a la tarea",
         "acSimFail": "Simular fallo",
         "acCardContinue": "Continuar",
-        "acCardCapped": "Las continuaciones autom\xE1ticas se pausaron tras varios fallos seguidos. Pulsa \u201CContinuar\u201D para reiniciar el contador y reanudarlas.",
+        "acCardCapped": "Las continuaciones autom\xE1ticas se pausaron tras {n} fallos seguidos. Pulsa \u201CContinuar\u201D para reanudarlas.",
         "acCardDismiss": "Descartar",
         "acInPageSendFailed": "No se pudo enviar el aviso de continuar desde el campo de entrada de la sesi\xF3n (no se pudo escribir el texto o el bot\xF3n de enviar nunca qued\xF3 disponible). Usa \u201CIr a la tarea\u201D y contin\xFAa desde la sesi\xF3n t\xFA mismo.",
         "acInPageSwitchFailed": "No se pudo cambiar a esta sesi\xF3n (con una barra lateral muy larga su fila puede no estar renderizada). Abre la sesi\xF3n desde la barra lateral y luego pulsa \u201CContinuar\u201D.",
@@ -6161,7 +6356,7 @@
         "serenaDisabled": "Serena desactivado; se retira tras reiniciar la sesi\xF3n",
         "upgradeCheck": "Buscar actualizaciones",
         "upgradeChecking": "Comprobando\u2026",
-        "upgradeUpToDate": "Actualizado ({v})",
+        "upgradeUpToDate": "v{v} est\xE1 actualizado",
         "upgradeFound": "Disponible la versi\xF3n {v}",
         "upgradeNow": "Actualizar",
         "upgradeRunning": "Actualizando\u2026",
@@ -6230,6 +6425,23 @@
         "relocateConfirmTitle": "Confirmar el cambio de carpeta",
         "relocateConfirmDesc": "La p\xE1gina se actualizar\xE1 despu\xE9s de cambiar y el texto sin enviar del cuadro de entrada se perder\xE1. Las sesiones y los archivos del proyecto no se ven afectados.",
         "relocateConfirmGo": "Confirmar el cambio",
+        "tabPromptEnhance": "Mejora de prompt",
+        "peShortDesc": "El bot\xF3n \xABMejorar prompt\xBB, a la izquierda de la entrada de voz: entrega tu borrador al modelo, que lo reescribe como una pregunta m\xE1s s\xF3lida y lo devuelve al cuadro de entrada. Puedes deshacerlo.",
+        "peShowButton": "Mostrar el bot\xF3n \xABMejorar prompt\xBB",
+        "peBtnTitle": "Mejorar prompt",
+        "peDone": "Mejorado",
+        "peUndo": "Deshacer",
+        "peUndoBtnTitle": "Deshacer la mejora del prompt",
+        "peNotNeeded": "El modelo decidi\xF3 que no hace falta mejorar; el cuadro de entrada no ha cambiado",
+        "peChanged": "La entrada cambi\xF3 mientras se esperaba; no se reemplaz\xF3 nada",
+        "peMentionLost": "No se conserv\xF3 un elemento referenciado; no se reemplaz\xF3 nada",
+        "peUnsupported": "El cuadro de entrada contiene contenido a\xFAn no compatible; no se reemplaz\xF3 nada",
+        "peNoEditor": "No se encontr\xF3 la interfaz de edici\xF3n del cuadro de entrada; no se puede mejorar",
+        "peTooLong": "La entrada es demasiado larga (l\xEDmite de 60 000 caracteres)",
+        "pePromptPlaceholder": "Deja el campo vac\xEDo para usar el prompt predeterminado integrado",
+        "peUsingDefault": "Se est\xE1 usando el prompt predeterminado integrado",
+        "peUsingCustom": "Se est\xE1 usando tu propio prompt guardado",
+        "peLoadFailed": "No se pudo cargar la configuraci\xF3n de mejora de prompt",
         "failed": "La operaci\xF3n fall\xF3",
         "retryHint": "Reint\xE9ntalo"
       };
@@ -6296,6 +6508,9 @@
         "ZCODE_NOT_FOUND": "No se encontr\xF3 el ejecutable de ZCode",
         "plugins-status": "No se pudo leer la lista de plugins",
         "plugins-update": "No se pudieron actualizar los plugins",
+        "self-update-check": "No se pudieron buscar actualizaciones de ZCode Pro",
+        "self-update": "La actualizaci\xF3n de ZCode Pro fall\xF3",
+        "self-update-manual": "No se puede detectar c\xF3mo se instal\xF3 ZCode Pro; actualiza manualmente",
         "plugins-market-git": "Falta Git y no se puede acceder a GitHub. Instala Git o configura un proxy en ZCode Pro \u2192 Proxy y vuelve a intentarlo.",
         "plugins-market-network": "No se puede acceder a GitHub. Si tu red necesita un proxy, config\xFAralo en ZCode Pro \u2192 Proxy y vuelve a intentarlo.",
         "sync-invalid": "Ajustes de sincronizaci\xF3n no v\xE1lidos",
@@ -6344,6 +6559,11 @@
         "title-gen-empty": "El modelo de nombres no devolvi\xF3 texto",
         "title-gen-thinking": "El modelo de nombres gast\xF3 todo el presupuesto de salida en razonamiento y no devolvi\xF3 ning\xFAn t\xEDtulo",
         "title-gen-timeout": "Se agot\xF3 el tiempo de espera de la petici\xF3n al modelo de nombres",
+        "prompt-enhance-invalid": "No hay texto que mejorar",
+        "prompt-enhance-too-long": "La entrada es demasiado larga (l\xEDmite de 60 000 caracteres)",
+        "prompt-enhance-timeout": "Se agot\xF3 el tiempo de espera de la mejora de prompt",
+        "prompt-enhance-thinking": "El modelo gast\xF3 todo el l\xEDmite de salida en pensar y no devolvi\xF3 la pregunta reescrita",
+        "prompt-enhance-empty": "El modelo no devolvi\xF3 texto",
         "title-gen-no-title": "El modelo de nombres no devolvi\xF3 ning\xFAn t\xEDtulo utilizable",
         "headroom-provider-config": "No se encontr\xF3 la configuraci\xF3n de proveedores de ZCode (v2/config.json)",
         "pm-invalid-request": "URL de API, clave de API o formato de API no v\xE1lidos",
@@ -6362,7 +6582,7 @@
     "src/inject/locales/pt.js"() {
       pt = {
         "settingsTitle": "ZCode Pro",
-        "tabFeatures": "Recursos",
+        "tabFeatures": "In\xEDcio",
         "tabStyles": "Apar\xEAncia",
         "tabProxy": "Proxy",
         "tabBehavior": "Comportamento",
@@ -6420,11 +6640,12 @@
         "proxyPlaceholder": "http://127.0.0.1:7890",
         "proxySave": "Salvar",
         "proxySaved": "Configura\xE7\xF5es de proxy salvas.",
-        "proxyHint": "Salve em branco para limpar o proxy manual; o Windows passa a seguir o proxy do sistema e as demais plataformas conectam direto.",
+        "proxyHint": "Salve com host e porta vazios para limpar o proxy manual; o Windows passa a seguir o proxy do sistema e as demais plataformas conectam direto.",
         "proxyTest": "Testar",
         "proxyTesting": "Testando\u2026",
         "proxyTestEmpty": "Informe um endere\xE7o de proxy primeiro",
         "proxyTestFailed": "Falha no teste",
+        "proxyLegacySaved": "Salvo atualmente: {proxy} (n\xE3o est\xE1 no formato protocolo://host:porta; edite qualquer campo e salve para substitu\xED-lo)",
         "proxyScopePlugins": "Loja de plugins",
         "proxyScopePluginsDesc": "Verifica\xE7\xF5es, instala\xE7\xF5es e remo\xE7\xF5es da loja (opera\xE7\xF5es Git do zcode CLI) passam pelo proxy.",
         "proxyScopeDeps": "Depend\xEAncias de plugins",
@@ -6432,7 +6653,7 @@
         "proxyScopeSync": "Sincroniza\xE7\xE3o",
         "proxyScopeSyncDesc": "Envio e download via WebDAV passam pelo proxy.",
         "proxySubSoftware": "Proxy de software",
-        "proxySubVendor": "Cadeias de proxies",
+        "proxySubVendor": "Cadeias de proxies de provedores",
         "proxyVendorDesc": "Por provedor: quando ligado, as requisi\xE7\xF5es de modelo desse provedor passam por uma porta local de encaminhamento e saem pela cadeia de proxies do cart\xE3o; quando desligado, o endere\xE7o fica como est\xE1. N\xE3o altera o proxy global do ZCode nem afeta outros provedores.",
         "proxyVendorEmpty": "Nenhum proxy de provedor adicionado. Use \u201CAdicionar provedor\u201D abaixo para escolher um provedor; ele passa a valer ap\xF3s a adi\xE7\xE3o.",
         "proxySharedTitle": "Proxies compartilhados",
@@ -6443,7 +6664,7 @@
         "proxySharedName": "Nome",
         "proxySharedInvalid": "O endere\xE7o do proxy deve ter o formato http://127.0.0.1:7890",
         "chainDesc": "Uma cadeia de proxies processa cada requisi\xE7\xE3o pelos n\xF3s em ordem: compress\xE3o headroom, inje\xE7\xE3o de prompt, proxy personalizado de sa\xEDda. Uma cadeia pode ser ligada a v\xE1rios provedores, que compartilham as configura\xE7\xF5es e um \xFAnico encaminhador. Proxies de sa\xEDda (ex.: clash) ficam no fim da cadeia: proxies comuns normalmente n\xE3o encaminham para portas locais, ent\xE3o coloc\xE1-los antes do headroom falha.",
-        "chainMasterSwitch": "Interruptor principal da cadeia de proxies",
+        "chainMasterSwitch": "Cadeias de proxies de provedores",
         "chainMasterSwitchDesc": "Desligado: restaura\xE7\xE3o em um clique. As configura\xE7\xF5es da cadeia s\xE3o mantidas; todos os provedores marcados voltam aos endere\xE7os reais de upstream e o encaminhamento para. Ligado: os provedores marcados s\xE3o gerenciados pela cadeia.",
         "chainMasterOffHint": "Interruptor principal desligado: as configura\xE7\xF5es da cadeia s\xE3o mantidas e os provedores marcados voltaram \xE0 conex\xE3o direta.",
         "chainGoCompat": "Compatibilidade com OpenCode Go",
@@ -6453,13 +6674,13 @@
         "chainDeleteConfirmDescEmpty": "Nenhum provedor marcado nesta cadeia.",
         "chainDeleteConfirmGo": "Excluir",
         "injectGoChain": "Abrir cadeias de proxies",
-        "injectChainHint": "Vale apenas para provedores marcados em \u201CProxy \u2192 Cadeias de proxies\u201D",
+        "injectChainHint": "Vale apenas para provedores marcados em \u201CProxy \u2192 Cadeias de proxies de provedores\u201D",
         "chainProvidersHint": "Marcado = as requisi\xE7\xF5es passam pelo zcode-pro (compress\xE3o, inje\xE7\xE3o, proxies) e o endere\xE7o \xE9 gerenciado pela cadeia; desmarcado = restaurado para conex\xE3o direta e mantido.",
         "chainManualEditHint": "Se o endere\xE7o mudar para outro valor (editado no ZCode ou sincronizado de outro dispositivo), o provedor sai da cadeia automaticamente e mant\xE9m o novo endere\xE7o; um cart\xE3o aparece no canto.",
         "noticeAutoUncheckedTitle": "Provedores sa\xEDram da cadeia de proxies automaticamente",
         "noticeAutoUncheckedDesc": "Estes provedores estavam marcados em uma cadeia, mas o endere\xE7o mudou (editado no ZCode ou sincronizado de outro dispositivo). Eles sa\xEDram da cadeia e n\xE3o passam mais pela compress\xE3o nem pela inje\xE7\xE3o de prompt:",
         "noticeAutoUncheckedItem": "{name} \u2192 {url} (estava na cadeia \u201C{chain}\u201D)",
-        "noticeAutoUncheckedHow": "Para faz\xEA-los passar de novo pela compress\xE3o e pela inje\xE7\xE3o de prompt, marque-os novamente em \u201CConfigura\xE7\xF5es \u2192 Proxy \u2192 Cadeias de proxies\u201D.",
+        "noticeAutoUncheckedHow": "Para faz\xEA-los passar de novo pela compress\xE3o e pela inje\xE7\xE3o de prompt, marque-os novamente em \u201CConfigura\xE7\xF5es \u2192 Proxy \u2192 Cadeias de proxies de provedores\u201D.",
         "noticeGoChain": "Abrir cadeias de proxies",
         "noticeHealthTitle": "A verifica\xE7\xE3o da cadeia de proxies encontrou um problema",
         "noticeHealthDesc": "A verifica\xE7\xE3o peri\xF3dica de 30 segundos encontrou um problema e tratou dele automaticamente:",
@@ -6474,7 +6695,7 @@
         "noticeTitleGenDesc": "A chamada ao modelo que nomeia uma nova sess\xE3o n\xE3o teve sucesso, ent\xE3o a sess\xE3o mant\xE9m o nome padr\xE3o do ZCode.",
         "noticeTitleGenItem": "{provider} com {model}: {error}",
         "noticeTitleGenSession": "o provedor da sess\xE3o",
-        "noticeTitleGenHow": "Troque por um provedor ou modelo suportado pelo endpoint em \u201CConfigura\xE7\xF5es \u2192 Prompt global \u2192 Renomea\xE7\xE3o autom\xE1tica\u201D.",
+        "noticeTitleGenHow": "Troque por um provedor ou modelo suportado pelo endpoint em \u201CConfigura\xE7\xF5es \u2192 Comportamento \u2192 Renomea\xE7\xE3o autom\xE1tica de sess\xF5es\u201D.",
         "noticeTitleGenGo": "Abrir configura\xE7\xF5es de renomea\xE7\xE3o autom\xE1tica",
         "noticeToolNameTitle": "Verifica\xE7\xE3o de nomes de ferramentas: alguns arquivos n\xE3o puderam ser alterados",
         "noticeToolNameDesc": "Os nomes de servidor nestes arquivos n\xE3o foram encurtados; os demais arquivos foram tratados normalmente:",
@@ -6658,9 +6879,9 @@
         "featureSessionSwitchDesc": "{last} alterna entre a sess\xE3o atual e a \xFAltima; alt + letra abre o popup de altern\xE2ncia, escolha com as setas ou atalhos dentro dele; teclas remape\xE1veis",
         "featureTitleLock": "Manter t\xEDtulos renomeados de sess\xE3o",
         "featureTitleLockDesc": "Sess\xF5es renomeadas por voc\xEA mant\xEAm o t\xEDtulo personalizado na barra lateral.",
-        "tabTitleGen": "Renomea\xE7\xE3o autom\xE1tica",
+        "tabTitleGen": "Renomea\xE7\xE3o autom\xE1tica de sess\xF5es",
         "titleGenShortDesc": "Quando uma nova sess\xE3o come\xE7a a responder, gera o nome da tarefa com o provedor e o prompt escolhidos e salva como renomea\xE7\xE3o manual, que o t\xEDtulo nativo nunca sobrescreve.",
-        "titleGenEnabled": "Ativar",
+        "titleGenEnabled": "Renomea\xE7\xE3o autom\xE1tica de sess\xF5es",
         "titleGenProvider": "Provedor",
         "titleGenProviderNone": "Endpoint personalizado (sem provedor)",
         "titleGenProviderSession": "Seguir sess\xE3o atual",
@@ -6900,7 +7121,7 @@
         "featureTableCopyDesc": "Bot\xE3o de copiar tabela na barra da tabela; cola no Excel / editores como uma tabela limpa.",
         "featureTranslate": "Tradu\xE7\xE3o por sele\xE7\xE3o",
         "featureTranslateDesc": "Segure Ctrl e arraste para selecionar texto e traduzi-lo em um popup ao lado da sele\xE7\xE3o; canal, n\xEDvel de racioc\xEDnio e prompt s\xE3o trocados no painel",
-        "tabTranslate": "Tradu\xE7\xE3o",
+        "tabTranslate": "Tradu\xE7\xE3o por sele\xE7\xE3o",
         "translateEngine": "Servi\xE7o de tradu\xE7\xE3o",
         "translateEngineLlm": "Tradu\xE7\xE3o por IA",
         "translateMtService": "Servi\xE7o de tradu\xE7\xE3o autom\xE1tica",
@@ -7027,11 +7248,23 @@
         "pluginsUpdatesFound": "{n} plugin(s) pode(m) ser atualizado(s)",
         "pluginsUpdatedDone": "{n} plugin(s) atualizado(s)",
         "pluginsUpdateFailed": "Falha ao atualizar plugins",
-        "pluginsUpdatesAvailable": "{n} atualiza\xE7\xE3o(\xF5es) de zcode-plugins dispon\xEDvel(is) (configura\xE7\xF5es do ZCode Pro \u2192 Recursos)",
+        "pluginsUpdatesAvailable": "{n} atualiza\xE7\xE3o(\xF5es) de zcode-plugins dispon\xEDvel(is) (configura\xE7\xF5es do ZCode Pro \u2192 In\xEDcio)",
         "pluginsAutoUpdated": "zcode-plugins atualizado",
-        "tabAutoContinue": "Continua\xE7\xE3o autom\xE1tica",
+        "featureAutoUpdateSelf": "Atualizar o ZCode Pro automaticamente",
+        "selfMethodNpm": "instala\xE7\xE3o via npm",
+        "selfMethodPypi": "instala\xE7\xE3o via PyPI",
+        "selfMethodAur": "instala\xE7\xE3o via AUR",
+        "selfMethodScript": "instala\xE7\xE3o via script",
+        "selfUpdateIdle": "Vers\xE3o {v} \xB7 {method}",
+        "selfUpdateIdleUnknown": "Vers\xE3o {v} \xB7 N\xE3o foi poss\xEDvel identificar a instala\xE7\xE3o; atualize manualmente",
+        "selfUpdateFoundManual": "Nova vers\xE3o {v} dispon\xEDvel; atualize manualmente",
+        "selfUpdateDoneRestart": "Atualizado para {v}; reinicie o ZCode Pro para aplicar",
+        "selfUpdateFailed": "Falha ao atualizar o ZCode Pro",
+        "selfUpdatesAvailable": "Nova vers\xE3o do ZCode Pro {v} dispon\xEDvel (configura\xE7\xF5es do ZCode Pro \u2192 In\xEDcio)",
+        "selfUpdatesAvailableManual": "Nova vers\xE3o do ZCode Pro {v} dispon\xEDvel; atualiza\xE7\xE3o autom\xE1tica indispon\xEDvel, atualize manualmente (configura\xE7\xF5es do ZCode Pro \u2192 In\xEDcio)",
+        "tabAutoContinue": "Continua\xE7\xE3o autom\xE1tica de sess\xF5es",
         "acDesc": "Quando um turno falha por erro de requisi\xE7\xE3o (faixa vermelha) ou uma resposta \xE9 cortada no meio, a tarefa \xE9 retomada automaticamente: na sess\xE3o que voc\xEA tem aberta, \u201Ccontinuar\u201D \xE9 enviado pelo campo de entrada; nas outras, muda para a sess\xE3o, continua e volta para a sua. Erros que uma nova tentativa n\xE3o resolve (saldo insuficiente, falha de autentica\xE7\xE3o etc.) n\xE3o s\xE3o continuados automaticamente; se essa sess\xE3o n\xE3o estiver aberta, um cart\xE3o explica o motivo. Turnos que voc\xEA parou manualmente n\xE3o s\xE3o continuados. Um turno que termina com a resposta vazia tamb\xE9m \xE9 continuado. A configura\xE7\xE3o fica em ~/.zcode/auto-continue.json.",
-        "acEnabled": "Ativar",
+        "acEnabled": "Continua\xE7\xE3o autom\xE1tica de sess\xF5es",
         "acPrompt": "Prompt de continua\xE7\xE3o",
         "acStuckAfterMin": "Limite de sil\xEAncio (min)",
         "acStuckAfterMinHint": "Se uma tarefa em segundo plano, um subagente ou a rodada principal ficar este tempo sem atividade, aparece um cart\xE3o de aviso. S\xF3 avisa; nada \xE9 resolvido automaticamente",
@@ -7069,7 +7302,7 @@
         "acCardJump": "Ir para a tarefa",
         "acSimFail": "Simular falha",
         "acCardContinue": "Continuar",
-        "acCardCapped": "As continua\xE7\xF5es autom\xE1ticas foram pausadas ap\xF3s v\xE1rias falhas seguidas. Clique em \u201CContinuar\u201D para redefinir a contagem e retomar.",
+        "acCardCapped": "As continua\xE7\xF5es autom\xE1ticas foram pausadas ap\xF3s {n} falhas seguidas. Clique em \u201CContinuar\u201D para retomar.",
         "acCardDismiss": "Dispensar",
         "acInPageSendFailed": "N\xE3o foi poss\xEDvel enviar o aviso de continuar no campo de entrada da sess\xE3o (o texto n\xE3o p\xF4de ser digitado, ou o bot\xE3o de enviar nunca ficou clic\xE1vel). Use \u201CIr para a tarefa\u201D e continue pela sess\xE3o voc\xEA mesmo.",
         "acInPageSwitchFailed": "N\xE3o foi poss\xEDvel mudar para esta sess\xE3o (com uma barra lateral longa, a linha dela pode n\xE3o estar renderizada). Abra a sess\xE3o pela barra lateral primeiro e depois clique em \u201CContinuar\u201D.",
@@ -7236,7 +7469,7 @@
         "serenaDisabled": "Serena desativado; removido ap\xF3s reiniciar a sess\xE3o",
         "upgradeCheck": "Verificar atualiza\xE7\xF5es",
         "upgradeChecking": "Verificando\u2026",
-        "upgradeUpToDate": "Atualizado ({v})",
+        "upgradeUpToDate": "v{v} est\xE1 atualizado",
         "upgradeFound": "{v} dispon\xEDvel",
         "upgradeNow": "Atualizar",
         "upgradeRunning": "Atualizando\u2026",
@@ -7305,6 +7538,23 @@
         "relocateConfirmTitle": "Confirmar troca de pasta",
         "relocateConfirmDesc": "A p\xE1gina ser\xE1 atualizada ap\xF3s a troca, e o texto n\xE3o enviado no campo de conversa ser\xE1 perdido. As sess\xF5es e os arquivos do projeto n\xE3o s\xE3o afetados.",
         "relocateConfirmGo": "Confirmar troca",
+        "tabPromptEnhance": "Aprimoramento de prompt",
+        "peShortDesc": "O bot\xE3o \u201CAprimorar prompt\u201D, \xE0 esquerda da entrada por voz: entrega seu rascunho ao modelo, que o reescreve como uma pergunta mais forte e o devolve \xE0 caixa de entrada. Voc\xEA pode desfazer.",
+        "peShowButton": "Mostrar o bot\xE3o \u201CAprimorar prompt\u201D",
+        "peBtnTitle": "Aprimorar prompt",
+        "peDone": "Aprimorado",
+        "peUndo": "Desfazer",
+        "peUndoBtnTitle": "Desfazer o aprimoramento do prompt",
+        "peNotNeeded": "O modelo decidiu que n\xE3o \xE9 preciso aprimorar; a caixa de entrada n\xE3o foi alterada",
+        "peChanged": "A entrada mudou durante a espera; nada foi substitu\xEDdo",
+        "peMentionLost": "Um item referenciado n\xE3o foi mantido; nada foi substitu\xEDdo",
+        "peUnsupported": "A caixa de entrada cont\xE9m conte\xFAdo ainda n\xE3o compat\xEDvel; nada foi substitu\xEDdo",
+        "peNoEditor": "A interface de edi\xE7\xE3o da caixa de entrada n\xE3o foi encontrada; n\xE3o \xE9 poss\xEDvel aprimorar",
+        "peTooLong": "A entrada \xE9 longa demais (limite de 60.000 caracteres)",
+        "pePromptPlaceholder": "Deixe em branco para usar o prompt padr\xE3o embutido",
+        "peUsingDefault": "Est\xE1 sendo usado o prompt padr\xE3o embutido",
+        "peUsingCustom": "Est\xE1 sendo usado o seu pr\xF3prio prompt salvo",
+        "peLoadFailed": "Falha ao carregar as configura\xE7\xF5es de aprimoramento de prompt",
         "failed": "Falha na opera\xE7\xE3o",
         "retryHint": "Tente novamente"
       };
@@ -7371,6 +7621,9 @@
         "ZCODE_NOT_FOUND": "Execut\xE1vel do ZCode n\xE3o encontrado",
         "plugins-status": "Falha ao ler a lista de plugins",
         "plugins-update": "Falha ao atualizar plugins",
+        "self-update-check": "Falha ao verificar atualiza\xE7\xF5es do ZCode Pro",
+        "self-update": "Falha ao atualizar o ZCode Pro",
+        "self-update-manual": "N\xE3o foi poss\xEDvel identificar como o ZCode Pro foi instalado; atualize manualmente",
         "plugins-market-git": "O Git est\xE1 ausente e o GitHub est\xE1 inacess\xEDvel. Instale o Git ou defina um proxy em ZCode Pro \u2192 Proxy e tente de novo.",
         "plugins-market-network": "N\xE3o foi poss\xEDvel acessar o GitHub. Se sua rede precisa de proxy, defina-o em ZCode Pro \u2192 Proxy e tente de novo.",
         "sync-invalid": "Configura\xE7\xF5es de sincroniza\xE7\xE3o inv\xE1lidas",
@@ -7419,6 +7672,11 @@
         "title-gen-empty": "O modelo de t\xEDtulos n\xE3o retornou texto",
         "title-gen-thinking": "O modelo de t\xEDtulos gastou todo o or\xE7amento de sa\xEDda no racioc\xEDnio e n\xE3o retornou t\xEDtulo",
         "title-gen-timeout": "Tempo esgotado na requisi\xE7\xE3o ao modelo de t\xEDtulos",
+        "prompt-enhance-invalid": "N\xE3o h\xE1 texto para aprimorar",
+        "prompt-enhance-too-long": "A entrada \xE9 longa demais (limite de 60.000 caracteres)",
+        "prompt-enhance-timeout": "Tempo esgotado na requisi\xE7\xE3o de aprimoramento de prompt",
+        "prompt-enhance-thinking": "O modelo gastou todo o limite de sa\xEDda pensando e n\xE3o devolveu a pergunta reescrita",
+        "prompt-enhance-empty": "O modelo n\xE3o devolveu texto",
         "title-gen-no-title": "O modelo de t\xEDtulos n\xE3o retornou um t\xEDtulo utiliz\xE1vel",
         "headroom-provider-config": "Configura\xE7\xE3o de provedores do ZCode n\xE3o encontrada (v2/config.json)",
         "pm-invalid-request": "URL da API, chave de API ou formato de API inv\xE1lidos",
@@ -7437,7 +7695,7 @@
     "src/inject/locales/id.js"() {
       id = {
         "settingsTitle": "ZCode Pro",
-        "tabFeatures": "Fitur",
+        "tabFeatures": "Beranda",
         "tabStyles": "Tampilan",
         "tabProxy": "Proxy",
         "tabBehavior": "Perilaku",
@@ -7495,11 +7753,12 @@
         "proxyPlaceholder": "http://127.0.0.1:7890",
         "proxySave": "Simpan",
         "proxySaved": "Pengaturan proxy disimpan.",
-        "proxyHint": "Simpan dalam keadaan kosong untuk menghapus proxy manual; Windows akan mengikuti proxy sistem, platform lain langsung terhubung.",
+        "proxyHint": "Simpan dengan host dan port kosong untuk menghapus proxy manual; Windows akan mengikuti proxy sistem, platform lain langsung terhubung.",
         "proxyTest": "Uji",
         "proxyTesting": "Menguji\u2026",
         "proxyTestEmpty": "Masukkan alamat proxy dulu",
         "proxyTestFailed": "Uji gagal",
+        "proxyLegacySaved": "Tersimpan saat ini: {proxy} (bukan format protokol://host:port; ubah salah satu kolom lalu simpan untuk menggantinya)",
         "proxyScopePlugins": "Toko plugin",
         "proxyScopePluginsDesc": "Pemeriksaan pembaruan, pemasangan, dan pencopotan toko plugin (operasi Git zcode CLI) lewat proxy.",
         "proxyScopeDeps": "Dependensi plugin",
@@ -7507,7 +7766,7 @@
         "proxyScopeSync": "Sinkronisasi",
         "proxyScopeSyncDesc": "Unggahan dan unduhan WebDAV lewat proxy.",
         "proxySubSoftware": "Proxy perangkat lunak",
-        "proxySubVendor": "Rantai proxy",
+        "proxySubVendor": "Rantai proxy penyedia",
         "proxyVendorDesc": "Diatur per penyedia: saat aktif, permintaan model penyedia tersebut menuju port penerusan lokal lalu keluar lewat rantai proxy di kartunya; saat nonaktif, alamatnya tetap seperti semula. Tidak mengubah proxy global ZCode dan tidak memengaruhi penyedia lain.",
         "proxyVendorEmpty": "Belum ada proxy penyedia. Gunakan \u201CTambah penyedia\u201D di bawah untuk memilih penyedia; berlaku setelah ditambahkan.",
         "proxySharedTitle": "Proxy bersama",
@@ -7518,7 +7777,7 @@
         "proxySharedName": "Nama",
         "proxySharedInvalid": "Alamat proxy harus berbentuk http://127.0.0.1:7890",
         "chainDesc": "Rantai proxy memproses setiap permintaan melalui simpulnya secara berurutan: kompresi headroom, injeksi prompt, proxy kustom untuk keluar jaringan. Satu rantai bisa dihubungkan ke beberapa penyedia, yang berbagi pengaturan dan satu penerus. Proxy keluar jaringan (misalnya clash) sebaiknya diletakkan di akhir rantai: proxy biasa umumnya menolak meneruskan ke port lokal, jadi bila diletakkan sebelum headroom akan gagal.",
-        "chainMasterSwitch": "Sakelar utama rantai proxy",
+        "chainMasterSwitch": "Rantai proxy penyedia",
         "chainMasterSwitchDesc": "Nonaktif: pemulihan sekali klik. Pengaturan rantai disimpan; semua penyedia yang dicentang kembali ke alamat upstream asli dan penerusan berhenti. Aktif: penyedia yang dicentang dikelola oleh rantainya.",
         "chainMasterOffHint": "Sakelar utama nonaktif: pengaturan rantai disimpan dan penyedia yang dicentang sudah kembali ke koneksi langsung.",
         "chainGoCompat": "Kompatibilitas OpenCode Go",
@@ -7528,13 +7787,13 @@
         "chainDeleteConfirmDescEmpty": "Tidak ada penyedia yang dicentang di rantai ini.",
         "chainDeleteConfirmGo": "Hapus",
         "injectGoChain": "Buka rantai proxy",
-        "injectChainHint": "Hanya berlaku untuk penyedia yang dicentang di \u201CProxy \u2192 Rantai proxy\u201D",
+        "injectChainHint": "Hanya berlaku untuk penyedia yang dicentang di \u201CProxy \u2192 Rantai proxy penyedia\u201D",
         "chainProvidersHint": "Dicentang = permintaan lewat zcode-pro (kompresi, injeksi, proxy) dan alamat dikelola rantai; tidak dicentang = dikembalikan ke koneksi langsung dan dipertahankan.",
         "chainManualEditHint": "Bila alamat diubah ke nilai lain (diubah manual di ZCode, atau tersinkron dari perangkat lain), penyedia otomatis keluar dari rantai dan mempertahankan alamat baru; muncul kartu pemberitahuan di pojok.",
         "noticeAutoUncheckedTitle": "Ada penyedia yang otomatis keluar dari rantai proxy",
         "noticeAutoUncheckedDesc": "Penyedia-penyedia ini dicentang di sebuah rantai, tetapi alamatnya berubah (diubah manual di ZCode, atau tersinkron dari perangkat lain). Sudah otomatis keluar dari rantai, tidak lagi melewati kompresi dan injeksi prompt:",
         "noticeAutoUncheckedItem": "{name} \u2192 {url} (sebelumnya di rantai \u201C{chain}\u201D)",
-        "noticeAutoUncheckedHow": "Untuk membuatnya melewati kompresi dan injeksi prompt lagi, centang ulang di \u201CPengaturan \u2192 Proxy \u2192 Rantai proxy\u201D.",
+        "noticeAutoUncheckedHow": "Untuk membuatnya melewati kompresi dan injeksi prompt lagi, centang ulang di \u201CPengaturan \u2192 Proxy \u2192 Rantai proxy penyedia\u201D.",
         "noticeGoChain": "Buka rantai proxy",
         "noticeHealthTitle": "Pemeriksaan kesehatan rantai proxy menemukan masalah",
         "noticeHealthDesc": "Pemeriksaan kesehatan tiap 30 detik menemukan masalah dan sudah menanganinya secara otomatis:",
@@ -7549,7 +7808,7 @@
         "noticeTitleGenDesc": "Panggilan model untuk menamai sesi baru tidak berhasil, jadi sesi tetap memakai nama default ZCode.",
         "noticeTitleGenItem": "{provider} dengan {model}: {error}",
         "noticeTitleGenSession": "penyedia sesi",
-        "noticeTitleGenHow": "Ganti ke penyedia atau model yang didukung endpoint di \u201CPengaturan \u2192 Prompt Global \u2192 Ganti nama otomatis\u201D.",
+        "noticeTitleGenHow": "Ganti ke penyedia atau model yang didukung endpoint di \u201CPengaturan \u2192 Perilaku \u2192 Ganti nama sesi otomatis\u201D.",
         "noticeTitleGenGo": "Buka pengaturan ganti nama otomatis",
         "noticeToolNameTitle": "Pemeriksaan nama alat: sebagian file tidak bisa diubah",
         "noticeToolNameDesc": "Nama server di file-file berikut tidak berhasil dipendekkan; file lainnya diproses seperti biasa:",
@@ -7733,9 +7992,9 @@
         "featureSessionSwitchDesc": "{last} berpindah antara sesi saat ini dan sesi terakhir; alt + huruf membuka popup pengalih, pilih dengan panah atau pintasan di dalamnya; tombol bisa diubah",
         "featureTitleLock": "Pertahankan nama sesi yang diganti",
         "featureTitleLockDesc": "Sesi yang Anda ganti namanya tetap memakai nama tersebut di bilah sisi.",
-        "tabTitleGen": "Ganti nama otomatis",
+        "tabTitleGen": "Ganti nama sesi otomatis",
         "titleGenShortDesc": "Saat sesi baru mulai menjawab, nama tugas dibuat dengan penyedia dan prompt yang dipilih lalu disimpan sebagai penggantian nama manual yang tidak akan ditimpa judul bawaan.",
-        "titleGenEnabled": "Aktifkan",
+        "titleGenEnabled": "Ganti nama sesi otomatis",
         "titleGenProvider": "Penyedia",
         "titleGenProviderNone": "Endpoint kustom (tanpa penyedia)",
         "titleGenProviderSession": "Ikuti sesi saat ini",
@@ -7975,7 +8234,7 @@
         "featureTableCopyDesc": "Tombol salin tabel di bilah alat tabel; hasil tempel ke Excel / editor berupa tabel bersih.",
         "featureTranslate": "Terjemahan seleksi",
         "featureTranslateDesc": "Tahan Ctrl lalu seret untuk memilih teks; terjemahan muncul di popup di samping pilihan; kanal, tingkat pemikiran, dan prompt dapat diganti di panel",
-        "tabTranslate": "Terjemahan",
+        "tabTranslate": "Terjemahan seleksi",
         "translateEngine": "Layanan terjemahan",
         "translateEngineLlm": "Terjemahan AI",
         "translateMtService": "Layanan MT",
@@ -8102,11 +8361,23 @@
         "pluginsUpdatesFound": "{n} plugin dapat diperbarui",
         "pluginsUpdatedDone": "{n} plugin diperbarui",
         "pluginsUpdateFailed": "Pembaruan plugin gagal",
-        "pluginsUpdatesAvailable": "Ada {n} pembaruan zcode-plugins (pengaturan ZCode Pro \u2192 Fitur)",
+        "pluginsUpdatesAvailable": "Ada {n} pembaruan zcode-plugins (pengaturan ZCode Pro \u2192 Beranda)",
         "pluginsAutoUpdated": "zcode-plugins diperbarui",
-        "tabAutoContinue": "Lanjut otomatis",
+        "featureAutoUpdateSelf": "Perbarui ZCode Pro otomatis",
+        "selfMethodNpm": "instalasi npm",
+        "selfMethodPypi": "instalasi PyPI",
+        "selfMethodAur": "instalasi AUR",
+        "selfMethodScript": "instalasi skrip",
+        "selfUpdateIdle": "Versi {v} \xB7 {method}",
+        "selfUpdateIdleUnknown": "Versi {v} \xB7 Metode instalasi tidak dikenali; perbarui secara manual",
+        "selfUpdateFoundManual": "Versi baru {v} tersedia; perbarui secara manual",
+        "selfUpdateDoneRestart": "Diperbarui ke {v}; mulai ulang ZCode Pro agar berlaku",
+        "selfUpdateFailed": "Pembaruan ZCode Pro gagal",
+        "selfUpdatesAvailable": "Versi ZCode Pro {v} tersedia (pengaturan ZCode Pro \u2192 Beranda)",
+        "selfUpdatesAvailableManual": "Versi ZCode Pro {v} tersedia; pembaruan otomatis tidak tersedia, perbarui secara manual (pengaturan ZCode Pro \u2192 Beranda)",
+        "tabAutoContinue": "Lanjutkan sesi otomatis",
         "acDesc": "Saat sebuah giliran gagal karena galat permintaan (banner merah) atau jawaban terpotong di tengah, tugas dilanjutkan otomatis: di sesi yang Anda buka, pesan lanjut dikirim dari kolom input; di sesi lain, zcode-pro berpindah ke sesi itu, melanjutkan, lalu kembali ke sesi Anda. Galat yang tidak bisa diperbaiki dengan mencoba lagi (saldo kurang, autentikasi gagal, dan sejenisnya) tidak dilanjutkan otomatis; kalau sesi itu tidak sedang dibuka, kartu menjelaskan alasannya. Giliran yang Anda hentikan sendiri tidak dilanjutkan. Giliran yang berakhir dengan jawaban kosong juga dilanjutkan. Konfigurasi ada di ~/.zcode/auto-continue.json.",
-        "acEnabled": "Aktifkan",
+        "acEnabled": "Lanjutkan sesi otomatis",
         "acPrompt": "Prompt lanjut",
         "acStuckAfterMin": "Batas diam (mnt)",
         "acStuckAfterMinHint": "Jika tugas latar belakang, subagen, atau giliran utama tidak bergerak selama ini, kartu pengingat muncul. Hanya memberi tahu; tidak ada yang ditangani otomatis",
@@ -8144,7 +8415,7 @@
         "acCardJump": "Buka tugas",
         "acSimFail": "Simulasikan kegagalan",
         "acCardContinue": "Lanjut",
-        "acCardCapped": "Lanjut otomatis dijeda setelah beberapa kali gagal. Klik \u201CLanjutkan\u201D untuk mengatur ulang hitungan dan melanjutkan.",
+        "acCardCapped": "Lanjut otomatis dijeda setelah {n} kegagalan berturut-turut. Klik \u201CLanjutkan\u201D untuk melanjutkan.",
         "acCardDismiss": "Abaikan",
         "acInPageSendFailed": "Pesan lanjut tidak terkirim dari kolom input sesi (teks tidak bisa dimasukkan, atau tombol kirim tidak pernah bisa diklik). Gunakan \u201CBuka tugas\u201D lalu lanjutkan sendiri dari sesi.",
         "acInPageSwitchFailed": "Tidak bisa berpindah ke sesi ini (di daftar samping yang panjang barisnya mungkin belum dirender). Buka sesi ini dari daftar samping dulu, lalu klik \u201CLanjut\u201D.",
@@ -8311,7 +8582,7 @@
         "serenaDisabled": "Serena dinonaktifkan; dihapus setelah sesi dimulai ulang",
         "upgradeCheck": "Periksa pembaruan",
         "upgradeChecking": "Memeriksa\u2026",
-        "upgradeUpToDate": "Sudah versi terbaru ({v})",
+        "upgradeUpToDate": "v{v} sudah versi terbaru",
         "upgradeFound": "{v} tersedia",
         "upgradeNow": "Perbarui",
         "upgradeRunning": "Memperbarui\u2026",
@@ -8380,6 +8651,23 @@
         "relocateConfirmTitle": "Konfirmasi penggantian folder",
         "relocateConfirmDesc": "Halaman akan menyegarkan setelah folder diganti, dan teks yang belum terkirim di kolom chat akan hilang. Sesi dan file proyek tidak terpengaruh.",
         "relocateConfirmGo": "Konfirmasi penggantian",
+        "tabPromptEnhance": "Penguatan prompt",
+        "peShortDesc": "Tombol \u201CPerkuat prompt\u201D di sebelah kiri input suara: menyerahkan draf Anda ke model, yang menulis ulangnya menjadi pertanyaan yang lebih kuat dan memasukkannya kembali ke kotak input. Bisa dibatalkan.",
+        "peShowButton": "Tampilkan tombol \u201CPerkuat prompt\u201D",
+        "peBtnTitle": "Perkuat prompt",
+        "peDone": "Diperkuat",
+        "peUndo": "Urungkan",
+        "peUndoBtnTitle": "Batalkan penguatan prompt",
+        "peNotNeeded": "Model menilai tidak perlu diperkuat; kotak input tidak diubah",
+        "peChanged": "Input berubah saat menunggu; tidak ada yang diganti",
+        "peMentionLost": "Item yang dirujuk tidak tersimpan; tidak ada yang diganti",
+        "peUnsupported": "Kotak input berisi konten yang belum didukung; tidak ada yang diganti",
+        "peNoEditor": "Antarmuka editor kotak input tidak ditemukan; prompt tidak bisa diperkuat",
+        "peTooLong": "Input terlalu panjang (batas 60.000 karakter)",
+        "pePromptPlaceholder": "Kosongkan untuk memakai prompt default bawaan",
+        "peUsingDefault": "Saat ini memakai prompt default bawaan",
+        "peUsingCustom": "Saat ini memakai prompt yang Anda simpan sendiri",
+        "peLoadFailed": "Gagal memuat pengaturan penguatan prompt",
         "failed": "Operasi gagal",
         "retryHint": "Silakan coba lagi"
       };
@@ -8446,6 +8734,9 @@
         "ZCODE_NOT_FOUND": "Executable ZCode tidak ditemukan",
         "plugins-status": "Gagal membaca daftar plugin",
         "plugins-update": "Gagal memperbarui plugin",
+        "self-update-check": "Gagal memeriksa pembaruan ZCode Pro",
+        "self-update": "Pembaruan ZCode Pro gagal",
+        "self-update-manual": "Metode instalasi ZCode Pro tidak dikenali; perbarui secara manual",
         "plugins-market-git": "Git tidak ada dan GitHub tidak terjangkau. Pasang Git atau atur proxy di ZCode Pro \u2192 Proxy, lalu coba lagi.",
         "plugins-market-network": "Tidak dapat menghubungi GitHub. Bila jaringan Anda butuh proxy, atur di ZCode Pro \u2192 Proxy, lalu coba lagi.",
         "sync-invalid": "Pengaturan sinkronisasi tidak valid",
@@ -8494,6 +8785,11 @@
         "title-gen-empty": "Model penama tidak mengembalikan teks",
         "title-gen-thinking": "Model penama memakai seluruh anggaran keluaran untuk berpikir dan tidak mengembalikan nama",
         "title-gen-timeout": "Permintaan model penama melebihi batas waktu",
+        "prompt-enhance-invalid": "Tidak ada teks untuk diperkuat",
+        "prompt-enhance-too-long": "Input terlalu panjang (batas 60.000 karakter)",
+        "prompt-enhance-timeout": "Permintaan penguatan prompt melebihi batas waktu",
+        "prompt-enhance-thinking": "Model menghabiskan seluruh batas keluaran untuk berpikir dan tidak mengembalikan pertanyaan hasil tulis ulang",
+        "prompt-enhance-empty": "Model tidak mengembalikan teks",
         "title-gen-no-title": "Model penama tidak mengembalikan nama yang bisa dipakai",
         "headroom-provider-config": "Konfigurasi penyedia ZCode tidak ditemukan (v2/config.json)",
         "pm-invalid-request": "URL API, API Key, atau format API tidak valid",
@@ -8512,7 +8808,7 @@
     "src/inject/locales/hi.js"() {
       hi = {
         "settingsTitle": "ZCode Pro",
-        "tabFeatures": "\u092B\u093C\u0940\u091A\u0930",
+        "tabFeatures": "\u0939\u094B\u092E",
         "tabStyles": "\u0926\u093F\u0916\u093E\u0935\u091F",
         "tabProxy": "\u092A\u094D\u0930\u0949\u0915\u094D\u0938\u0940",
         "tabBehavior": "\u0935\u094D\u092F\u0935\u0939\u093E\u0930",
@@ -8570,11 +8866,12 @@
         "proxyPlaceholder": "http://127.0.0.1:7890",
         "proxySave": "\u0938\u0939\u0947\u091C\u0947\u0902",
         "proxySaved": "\u092A\u094D\u0930\u0949\u0915\u094D\u0938\u0940 \u0938\u0947\u091F\u093F\u0902\u0917\u094D\u0938 \u0938\u0939\u0947\u091C\u0940 \u0917\u0908\u0902\u0964",
-        "proxyHint": "\u092E\u0948\u0928\u094D\u092F\u0941\u0905\u0932 \u092A\u094D\u0930\u0949\u0915\u094D\u0938\u0940 \u0939\u091F\u093E\u0928\u0947 \u0915\u0947 \u0932\u093F\u090F \u0916\u093E\u0932\u0940 \u091B\u094B\u0921\u093C\u0915\u0930 \u0938\u0939\u0947\u091C\u0947\u0902; \u0924\u092C Windows \u0938\u093F\u0938\u094D\u091F\u092E \u092A\u094D\u0930\u0949\u0915\u094D\u0938\u0940 \u0915\u093E \u092A\u093E\u0932\u0928 \u0915\u0930\u0924\u093E \u0939\u0948, \u0905\u0928\u094D\u092F \u092A\u094D\u0932\u0947\u091F\u092B\u093C\u0949\u0930\u094D\u092E \u0938\u0940\u0927\u0947 \u0915\u0928\u0947\u0915\u094D\u091F \u0915\u0930\u0924\u0947 \u0939\u0948\u0902\u0964",
+        "proxyHint": "\u0939\u094B\u0938\u094D\u091F \u0914\u0930 \u092A\u094B\u0930\u094D\u091F \u0926\u094B\u0928\u094B\u0902 \u0916\u093E\u0932\u0940 \u091B\u094B\u0921\u093C\u0915\u0930 \u0938\u0939\u0947\u091C\u0928\u0947 \u092A\u0930 \u092E\u0948\u0928\u094D\u092F\u0941\u0905\u0932 \u092A\u094D\u0930\u0949\u0915\u094D\u0938\u0940 \u0939\u091F \u091C\u093E\u0924\u0940 \u0939\u0948; \u0924\u092C Windows \u0938\u093F\u0938\u094D\u091F\u092E \u092A\u094D\u0930\u0949\u0915\u094D\u0938\u0940 \u0915\u093E \u092A\u093E\u0932\u0928 \u0915\u0930\u0924\u093E \u0939\u0948, \u0905\u0928\u094D\u092F \u092A\u094D\u0932\u0947\u091F\u092B\u093C\u0949\u0930\u094D\u092E \u0938\u0940\u0927\u0947 \u0915\u0928\u0947\u0915\u094D\u091F \u0915\u0930\u0924\u0947 \u0939\u0948\u0902\u0964",
         "proxyTest": "\u091F\u0947\u0938\u094D\u091F \u0915\u0930\u0947\u0902",
         "proxyTesting": "\u091F\u0947\u0938\u094D\u091F \u0939\u094B \u0930\u0939\u093E \u0939\u0948\u2026",
         "proxyTestEmpty": "\u092A\u0939\u0932\u0947 \u092A\u094D\u0930\u0949\u0915\u094D\u0938\u0940 \u092A\u0924\u093E \u0926\u0930\u094D\u091C \u0915\u0930\u0947\u0902",
         "proxyTestFailed": "\u091F\u0947\u0938\u094D\u091F \u0935\u093F\u092B\u0932",
+        "proxyLegacySaved": "\u0935\u0930\u094D\u0924\u092E\u093E\u0928 \u092E\u0947\u0902 \u0938\u0939\u0947\u091C\u093E \u0917\u092F\u093E: {proxy} (\u092A\u094D\u0930\u094B\u091F\u094B\u0915\u0949\u0932://\u0939\u094B\u0938\u094D\u091F:\u092A\u094B\u0930\u094D\u091F \u092A\u094D\u0930\u093E\u0930\u0942\u092A \u092E\u0947\u0902 \u0928\u0939\u0940\u0902; \u0907\u0938\u0947 \u092C\u0926\u0932\u0928\u0947 \u0915\u0947 \u0932\u093F\u090F \u0915\u094B\u0908 \u092D\u0940 \u092B\u093C\u0940\u0932\u094D\u0921 \u0938\u0902\u092A\u093E\u0926\u093F\u0924 \u0915\u0930\u0915\u0947 \u0938\u0939\u0947\u091C\u0947\u0902)",
         "proxyScopePlugins": "\u092A\u094D\u0932\u0917\u0907\u0928 \u092E\u093E\u0930\u094D\u0915\u0947\u091F\u092A\u094D\u0932\u0947\u0938",
         "proxyScopePluginsDesc": "\u092E\u093E\u0930\u094D\u0915\u0947\u091F\u092A\u094D\u0932\u0947\u0938 \u091C\u093E\u0901\u091A, \u0907\u0902\u0938\u094D\u091F\u0949\u0932 \u0914\u0930 \u0905\u0928\u0907\u0902\u0938\u094D\u091F\u0949\u0932 (zcode CLI git \u0911\u092A\u0930\u0947\u0936\u0928) \u092A\u094D\u0930\u0949\u0915\u094D\u0938\u0940 \u0938\u0947 \u091C\u093E\u0924\u0947 \u0939\u0948\u0902\u0964",
         "proxyScopeDeps": "\u092A\u094D\u0932\u0917\u0907\u0928 \u0921\u093F\u092A\u0947\u0902\u0921\u0947\u0902\u0938\u0940",
@@ -8582,7 +8879,7 @@
         "proxyScopeSync": "\u0938\u093F\u0902\u0915",
         "proxyScopeSyncDesc": "WebDAV \u0905\u092A\u0932\u094B\u0921 \u0914\u0930 \u0921\u093E\u0909\u0928\u0932\u094B\u0921 \u092A\u094D\u0930\u0949\u0915\u094D\u0938\u0940 \u0938\u0947 \u091C\u093E\u0924\u0947 \u0939\u0948\u0902\u0964",
         "proxySubSoftware": "\u0938\u0949\u092B\u093C\u094D\u091F\u0935\u0947\u092F\u0930 \u092A\u094D\u0930\u0949\u0915\u094D\u0938\u0940",
-        "proxySubVendor": "\u092A\u094D\u0930\u0949\u0915\u094D\u0938\u0940 \u091A\u0947\u0928",
+        "proxySubVendor": "\u092A\u094D\u0930\u094B\u0935\u093E\u0907\u0921\u0930 \u092A\u094D\u0930\u0949\u0915\u094D\u0938\u0940 \u091A\u0947\u0928",
         "proxyVendorDesc": "\u092A\u094D\u0930\u0924\u093F \u092A\u094D\u0930\u094B\u0935\u093E\u0907\u0921\u0930: \u091A\u093E\u0932\u0942 \u0939\u094B\u0928\u0947 \u092A\u0930 \u0909\u0938 \u092A\u094D\u0930\u094B\u0935\u093E\u0907\u0921\u0930 \u0915\u0947 \u092E\u0949\u0921\u0932 \u0930\u093F\u0915\u094D\u0935\u0947\u0938\u094D\u091F \u092A\u0939\u0932\u0947 \u0932\u094B\u0915\u0932 \u092B\u093C\u0949\u0930\u0935\u0930\u094D\u0921 \u092A\u094B\u0930\u094D\u091F \u092A\u0930 \u091C\u093E\u0924\u0947 \u0939\u0948\u0902, \u092B\u093F\u0930 \u0909\u0938\u0915\u0947 \u0915\u093E\u0930\u094D\u0921 \u092E\u0947\u0902 \u0926\u093F\u0916\u0940 \u092A\u094D\u0930\u0949\u0915\u094D\u0938\u0940 \u091A\u0947\u0928 \u0938\u0947 \u0915\u094D\u0930\u092E\u0936\u0903 \u092C\u093E\u0939\u0930 \u091C\u093E\u0924\u0947 \u0939\u0948\u0902; \u092C\u0902\u0926 \u0939\u094B\u0928\u0947 \u092A\u0930 \u0909\u0938\u0915\u093E \u092A\u0924\u093E \u091C\u0948\u0938\u093E \u0939\u0948 \u0935\u0948\u0938\u093E \u0930\u0939\u0924\u093E \u0939\u0948\u0964 ZCode \u0915\u0940 \u0917\u094D\u0932\u094B\u092C\u0932 \u092A\u094D\u0930\u0949\u0915\u094D\u0938\u0940 \u0928\u0939\u0940\u0902 \u092C\u0926\u0932\u0924\u0940, \u0905\u0928\u094D\u092F \u092A\u094D\u0930\u094B\u0935\u093E\u0907\u0921\u0930 \u092A\u094D\u0930\u092D\u093E\u0935\u093F\u0924 \u0928\u0939\u0940\u0902 \u0939\u094B\u0924\u0947\u0964",
         "proxyVendorEmpty": "\u0905\u092D\u0940 \u0915\u094B\u0908 \u092A\u094D\u0930\u094B\u0935\u093E\u0907\u0921\u0930 \u092A\u094D\u0930\u0949\u0915\u094D\u0938\u0940 \u0928\u0939\u0940\u0902 \u091C\u094B\u0921\u093C\u0940 \u0917\u0908\u0964 \u0928\u0940\u091A\u0947 \u201C\u092A\u094D\u0930\u094B\u0935\u093E\u0907\u0921\u0930 \u091C\u094B\u0921\u093C\u0947\u0902\u201D \u0938\u0947 \u092A\u094D\u0930\u094B\u0935\u093E\u0907\u0921\u0930 \u091A\u0941\u0928\u0947\u0902; \u091C\u094B\u0921\u093C\u0928\u0947 \u0915\u0947 \u092C\u093E\u0926 \u0939\u0940 \u0932\u093E\u0917\u0942 \u0939\u094B\u0917\u0940\u0964",
         "proxySharedTitle": "\u0936\u0947\u092F\u0930\u094D\u0921 \u092A\u094D\u0930\u0949\u0915\u094D\u0938\u0940",
@@ -8593,7 +8890,7 @@
         "proxySharedName": "\u0928\u093E\u092E",
         "proxySharedInvalid": "\u092A\u094D\u0930\u0949\u0915\u094D\u0938\u0940 \u092A\u0924\u093E http://127.0.0.1:7890 \u091C\u0948\u0938\u093E \u0939\u094B\u0928\u093E \u091A\u093E\u0939\u093F\u090F",
         "chainDesc": "\u092A\u094D\u0930\u0949\u0915\u094D\u0938\u0940 \u091A\u0947\u0928 \u0939\u0930 \u0930\u093F\u0915\u094D\u0935\u0947\u0938\u094D\u091F \u0915\u094B \u0905\u092A\u0928\u0947 \u0928\u094B\u0921 \u0915\u094D\u0930\u092E \u0938\u0947 \u092A\u094D\u0930\u094B\u0938\u0947\u0938 \u0915\u0930\u0924\u0940 \u0939\u0948: headroom \u0915\u0902\u092A\u094D\u0930\u0947\u0936\u0928 \u2192 \u092A\u094D\u0930\u0949\u092E\u094D\u092A\u094D\u091F \u0907\u0902\u091C\u0947\u0915\u094D\u0936\u0928 \u2192 \u0906\u0909\u091F\u092C\u093E\u0909\u0902\u0921 \u0915\u0947 \u0932\u093F\u090F \u0915\u0938\u094D\u091F\u092E \u092A\u094D\u0930\u0949\u0915\u094D\u0938\u0940\u0964 \u090F\u0915 \u091A\u0947\u0928 \u0915\u0908 \u092A\u094D\u0930\u094B\u0935\u093E\u0907\u0921\u0930 \u0938\u0947 \u091C\u0941\u0921\u093C \u0938\u0915\u0924\u0940 \u0939\u0948, \u091C\u094B \u0909\u0938\u0915\u0940 \u0938\u0947\u091F\u093F\u0902\u0917\u094D\u0938 \u0914\u0930 \u090F\u0915 \u092B\u093C\u0949\u0930\u0935\u0930\u094D\u0921\u0930 \u0938\u093E\u091D\u093E \u0915\u0930\u0924\u0947 \u0939\u0948\u0902\u0964 \u0906\u0909\u091F\u092C\u093E\u0909\u0902\u0921 \u092A\u094D\u0930\u0949\u0915\u094D\u0938\u0940 (\u091C\u0948\u0938\u0947 clash) \u091A\u0947\u0928 \u0915\u0947 \u0905\u0902\u0924 \u092E\u0947\u0902 \u0930\u0916\u0947\u0902: \u0938\u093E\u092E\u093E\u0928\u094D\u092F \u092A\u094D\u0930\u0949\u0915\u094D\u0938\u0940 \u0906\u092E\u0924\u094C\u0930 \u092A\u0930 \u0932\u094B\u0915\u0932 \u092A\u094B\u0930\u094D\u091F \u092A\u0930 \u092B\u093C\u0949\u0930\u0935\u0930\u094D\u0921 \u0928\u0939\u0940\u0902 \u0915\u0930\u0924\u0940\u0902, \u0907\u0938\u0932\u093F\u090F headroom \u0938\u0947 \u092A\u0939\u0932\u0947 \u0930\u0916\u0928\u0947 \u092A\u0930 \u0935\u093F\u092B\u0932 \u0939\u094B\u0917\u0940\u0964",
-        "chainMasterSwitch": "\u092A\u094D\u0930\u0949\u0915\u094D\u0938\u0940 \u091A\u0947\u0928 \u092E\u093E\u0938\u094D\u091F\u0930 \u0938\u094D\u0935\u093F\u091A",
+        "chainMasterSwitch": "\u092A\u094D\u0930\u094B\u0935\u093E\u0907\u0921\u0930 \u092A\u094D\u0930\u0949\u0915\u094D\u0938\u0940 \u091A\u0947\u0928",
         "chainMasterSwitchDesc": "\u092C\u0902\u0926: \u090F\u0915 \u0915\u094D\u0932\u093F\u0915 \u092E\u0947\u0902 \u0930\u0940\u0938\u094D\u091F\u094B\u0930\u0964 \u091A\u0947\u0928 \u0938\u0947\u091F\u093F\u0902\u0917\u094D\u0938 \u092C\u0928\u0940 \u0930\u0939\u0924\u0940 \u0939\u0948\u0902; \u091A\u0941\u0928\u0947 \u0917\u090F \u0938\u092D\u0940 \u092A\u094D\u0930\u094B\u0935\u093E\u0907\u0921\u0930 \u0905\u092A\u0928\u0947 \u0905\u0938\u0932\u0940 \u0905\u092A\u0938\u094D\u091F\u094D\u0930\u0940\u092E \u092A\u0924\u0947 \u092A\u0930 \u0932\u094C\u091F \u091C\u093E\u0924\u0947 \u0939\u0948\u0902 \u0914\u0930 \u092B\u093C\u0949\u0930\u0935\u0930\u094D\u0921\u093F\u0902\u0917 \u0930\u0941\u0915 \u091C\u093E\u0924\u0940 \u0939\u0948\u0964 \u091A\u093E\u0932\u0942: \u091A\u0941\u0928\u0947 \u0917\u090F \u092A\u094D\u0930\u094B\u0935\u093E\u0907\u0921\u0930 \u0905\u092A\u0928\u0940 \u091A\u0947\u0928 \u0926\u094D\u0935\u093E\u0930\u093E \u092A\u094D\u0930\u092C\u0902\u0927\u093F\u0924 \u0939\u094B\u0924\u0947 \u0939\u0948\u0902\u0964",
         "chainMasterOffHint": "\u092E\u093E\u0938\u094D\u091F\u0930 \u0938\u094D\u0935\u093F\u091A \u092C\u0902\u0926 \u0939\u0948: \u091A\u0947\u0928 \u0938\u0947\u091F\u093F\u0902\u0917\u094D\u0938 \u092C\u0928\u0940 \u0939\u0948\u0902 \u0914\u0930 \u091A\u0941\u0928\u0947 \u0917\u090F \u092A\u094D\u0930\u094B\u0935\u093E\u0907\u0921\u0930 \u092B\u093F\u0930 \u0938\u0947 \u0938\u0940\u0927\u0947 \u0915\u0928\u0947\u0915\u094D\u0936\u0928 \u092A\u0930 \u0939\u0948\u0902\u0964",
         "chainGoCompat": "OpenCode Go \u0938\u0902\u0917\u0924\u0924\u093E",
@@ -8603,13 +8900,13 @@
         "chainDeleteConfirmDescEmpty": "\u0907\u0938 \u091A\u0947\u0928 \u092E\u0947\u0902 \u0915\u094B\u0908 \u092A\u094D\u0930\u094B\u0935\u093E\u0907\u0921\u0930 \u091A\u0941\u0928\u093E \u0928\u0939\u0940\u0902 \u0917\u092F\u093E \u0939\u0948\u0964",
         "chainDeleteConfirmGo": "\u0939\u091F\u093E\u090F\u0901",
         "injectGoChain": "\u092A\u094D\u0930\u0949\u0915\u094D\u0938\u0940 \u091A\u0947\u0928 \u0916\u094B\u0932\u0947\u0902",
-        "injectChainHint": "\u0915\u0947\u0935\u0932 \u201C\u092A\u094D\u0930\u0949\u0915\u094D\u0938\u0940 \u2192 \u092A\u094D\u0930\u0949\u0915\u094D\u0938\u0940 \u091A\u0947\u0928\u201D \u092E\u0947\u0902 \u091A\u0941\u0928\u0947 \u0917\u090F \u092A\u094D\u0930\u094B\u0935\u093E\u0907\u0921\u0930 \u092A\u0930 \u0932\u093E\u0917\u0942 \u0939\u094B\u0924\u093E \u0939\u0948",
+        "injectChainHint": "\u0915\u0947\u0935\u0932 \u201C\u092A\u094D\u0930\u0949\u0915\u094D\u0938\u0940 \u2192 \u092A\u094D\u0930\u094B\u0935\u093E\u0907\u0921\u0930 \u092A\u094D\u0930\u0949\u0915\u094D\u0938\u0940 \u091A\u0947\u0928\u201D \u092E\u0947\u0902 \u091A\u0941\u0928\u0947 \u0917\u090F \u092A\u094D\u0930\u094B\u0935\u093E\u0907\u0921\u0930 \u092A\u0930 \u0932\u093E\u0917\u0942 \u0939\u094B\u0924\u093E \u0939\u0948",
         "chainProvidersHint": "\u091A\u0941\u0928\u093E \u0939\u0941\u0906 = \u0930\u093F\u0915\u094D\u0935\u0947\u0938\u094D\u091F zcode-pro \u0938\u0947 \u091C\u093E\u0924\u0947 \u0939\u0948\u0902 (\u0915\u0902\u092A\u094D\u0930\u0947\u0936\u0928, \u0907\u0902\u091C\u0947\u0915\u094D\u0936\u0928, \u092A\u094D\u0930\u0949\u0915\u094D\u0938\u0940) \u0914\u0930 \u092A\u0924\u093E \u091A\u0947\u0928 \u0926\u094D\u0935\u093E\u0930\u093E \u092A\u094D\u0930\u092C\u0902\u0927\u093F\u0924 \u0939\u094B\u0924\u093E \u0939\u0948; \u0939\u091F\u093E\u092F\u093E \u0939\u0941\u0906 = \u0938\u0940\u0927\u0947 \u0915\u0928\u0947\u0915\u094D\u0936\u0928 \u092A\u0930 \u0932\u094C\u091F\u093E \u0914\u0930 \u0935\u0948\u0938\u093E \u0939\u0940 \u0930\u0939\u0924\u093E \u0939\u0948\u0964",
         "chainManualEditHint": "\u092A\u0924\u093E \u0915\u093F\u0938\u0940 \u0926\u0942\u0938\u0930\u0947 \u092E\u093E\u0928 \u092A\u0930 \u092C\u0926\u0932\u0928\u0947 \u092A\u0930 (ZCode \u092E\u0947\u0902 \u092E\u0948\u0928\u094D\u092F\u0941\u0905\u0932 \u092C\u0926\u0932\u093E\u0935, \u092F\u093E \u0915\u093F\u0938\u0940 \u0926\u0942\u0938\u0930\u0947 \u0921\u093F\u0935\u093E\u0907\u0938 \u0938\u0947 \u0938\u093F\u0902\u0915) \u092A\u094D\u0930\u094B\u0935\u093E\u0907\u0921\u0930 \u0905\u092A\u0928\u0947 \u0906\u092A \u091A\u0947\u0928 \u0938\u0947 \u092C\u093E\u0939\u0930 \u0939\u094B \u091C\u093E\u0924\u093E \u0939\u0948 \u0914\u0930 \u0928\u092F\u093E \u092A\u0924\u093E \u0930\u0916\u0924\u093E \u0939\u0948; \u0915\u094B\u0928\u0947 \u092E\u0947\u0902 \u090F\u0915 \u0915\u093E\u0930\u094D\u0921 \u0926\u093F\u0916\u0924\u093E \u0939\u0948\u0964",
         "noticeAutoUncheckedTitle": "\u0915\u0941\u091B \u092A\u094D\u0930\u094B\u0935\u093E\u0907\u0921\u0930 \u0905\u092A\u0928\u0947 \u0906\u092A \u092A\u094D\u0930\u0949\u0915\u094D\u0938\u0940 \u091A\u0947\u0928 \u0938\u0947 \u092C\u093E\u0939\u0930 \u0939\u094B \u0917\u090F",
         "noticeAutoUncheckedDesc": "\u092F\u0947 \u092A\u094D\u0930\u094B\u0935\u093E\u0907\u0921\u0930 \u091A\u0947\u0928 \u092A\u0930 \u091A\u0941\u0928\u0947 \u0917\u090F \u0925\u0947, \u0932\u0947\u0915\u093F\u0928 \u0909\u0928\u0915\u093E \u092A\u0924\u093E \u092C\u0926\u0932 \u0917\u092F\u093E (ZCode \u092E\u0947\u0902 \u092E\u0948\u0928\u094D\u092F\u0941\u0905\u0932 \u092C\u0926\u0932\u093E\u0935, \u092F\u093E \u0915\u093F\u0938\u0940 \u0926\u0942\u0938\u0930\u0947 \u0921\u093F\u0935\u093E\u0907\u0938 \u0938\u0947 \u0938\u093F\u0902\u0915)\u0964 \u0935\u0947 \u091A\u0947\u0928 \u0938\u0947 \u092C\u093E\u0939\u0930 \u0939\u094B \u0917\u090F \u0939\u0948\u0902 \u0914\u0930 \u0905\u092C \u0915\u0902\u092A\u094D\u0930\u0947\u0936\u0928 \u092F\u093E \u092A\u094D\u0930\u0949\u092E\u094D\u092A\u094D\u091F \u0907\u0902\u091C\u0947\u0915\u094D\u0936\u0928 \u0938\u0947 \u0928\u0939\u0940\u0902 \u0917\u0941\u091C\u093C\u0930\u0924\u0947:",
         "noticeAutoUncheckedItem": "{name} \u2192 {url} (\u092A\u0939\u0932\u0947 \u201C{chain}\u201D \u091A\u0947\u0928 \u092E\u0947\u0902 \u0925\u093E)",
-        "noticeAutoUncheckedHow": "\u0907\u0928\u094D\u0939\u0947\u0902 \u092B\u093F\u0930 \u0938\u0947 \u0915\u0902\u092A\u094D\u0930\u0947\u0936\u0928 \u0914\u0930 \u092A\u094D\u0930\u0949\u092E\u094D\u092A\u094D\u091F \u0907\u0902\u091C\u0947\u0915\u094D\u0936\u0928 \u0938\u0947 \u0917\u0941\u091C\u093C\u093E\u0930\u0928\u0947 \u0915\u0947 \u0932\u093F\u090F \u201C\u0938\u0947\u091F\u093F\u0902\u0917\u094D\u0938 \u2192 \u092A\u094D\u0930\u0949\u0915\u094D\u0938\u0940 \u2192 \u092A\u094D\u0930\u0949\u0915\u094D\u0938\u0940 \u091A\u0947\u0928\u201D \u092E\u0947\u0902 \u092B\u093F\u0930 \u0938\u0947 \u091A\u0941\u0928\u0947\u0902\u0964",
+        "noticeAutoUncheckedHow": "\u0907\u0928\u094D\u0939\u0947\u0902 \u092B\u093F\u0930 \u0938\u0947 \u0915\u0902\u092A\u094D\u0930\u0947\u0936\u0928 \u0914\u0930 \u092A\u094D\u0930\u0949\u092E\u094D\u092A\u094D\u091F \u0907\u0902\u091C\u0947\u0915\u094D\u0936\u0928 \u0938\u0947 \u0917\u0941\u091C\u093C\u093E\u0930\u0928\u0947 \u0915\u0947 \u0932\u093F\u090F \u201C\u0938\u0947\u091F\u093F\u0902\u0917\u094D\u0938 \u2192 \u092A\u094D\u0930\u0949\u0915\u094D\u0938\u0940 \u2192 \u092A\u094D\u0930\u094B\u0935\u093E\u0907\u0921\u0930 \u092A\u094D\u0930\u0949\u0915\u094D\u0938\u0940 \u091A\u0947\u0928\u201D \u092E\u0947\u0902 \u092B\u093F\u0930 \u0938\u0947 \u091A\u0941\u0928\u0947\u0902\u0964",
         "noticeGoChain": "\u092A\u094D\u0930\u0949\u0915\u094D\u0938\u0940 \u091A\u0947\u0928 \u0916\u094B\u0932\u0947\u0902",
         "noticeHealthTitle": "\u092A\u094D\u0930\u0949\u0915\u094D\u0938\u0940 \u091A\u0947\u0928 \u0939\u0947\u0932\u094D\u0925 \u091A\u0947\u0915 \u092E\u0947\u0902 \u0938\u092E\u0938\u094D\u092F\u093E \u092E\u093F\u0932\u0940",
         "noticeHealthDesc": "30 \u0938\u0947\u0915\u0902\u0921 \u0915\u0947 \u0939\u0947\u0932\u094D\u0925 \u091A\u0947\u0915 \u0928\u0947 \u0938\u092E\u0938\u094D\u092F\u093E \u092A\u093E\u0908 \u0914\u0930 \u0905\u092A\u0928\u0947 \u0906\u092A \u0938\u0902\u092D\u093E\u0932 \u0932\u0940:",
@@ -8624,7 +8921,7 @@
         "noticeTitleGenDesc": "\u0928\u092F\u093E \u0938\u0947\u0936\u0928 \u0936\u0941\u0930\u0942 \u0939\u094B\u0928\u0947 \u092A\u0930 \u092E\u0949\u0921\u0932 \u0915\u094B \u0928\u093E\u092E \u0926\u0947\u0928\u0947 \u0915\u0947 \u0932\u093F\u090F \u0915\u0939\u093E \u091C\u093E\u0924\u093E \u0939\u0948, \u0907\u0938 \u092C\u093E\u0930 \u0938\u092B\u0932 \u0928\u0939\u0940\u0902 \u0939\u0941\u0906, \u0907\u0938\u0932\u093F\u090F \u0938\u0947\u0936\u0928 \u0915\u093E \u0928\u093E\u092E ZCode \u0915\u093E \u0921\u093F\u092B\u093C\u0949\u0932\u094D\u091F \u0928\u093E\u092E \u0939\u0940 \u0930\u0939\u093E\u0964",
         "noticeTitleGenItem": "{provider}, {model} \u0915\u0947 \u0938\u093E\u0925: {error}",
         "noticeTitleGenSession": "\u0938\u0947\u0936\u0928 \u0915\u093E \u092A\u094D\u0930\u094B\u0935\u093E\u0907\u0921\u0930",
-        "noticeTitleGenHow": "\u201C\u0938\u0947\u091F\u093F\u0902\u0917\u094D\u0938 \u2192 \u0917\u094D\u0932\u094B\u092C\u0932 \u092A\u094D\u0930\u0949\u092E\u094D\u092A\u094D\u091F \u2192 \u0911\u091F\u094B\u0930\u0940\u0928\u0947\u092E\u201D \u092E\u0947\u0902 \u0915\u094B\u0908 \u0910\u0938\u093E \u092A\u094D\u0930\u094B\u0935\u093E\u0907\u0921\u0930 \u092F\u093E \u092E\u0949\u0921\u0932 \u091A\u0941\u0928\u0947\u0902 \u091C\u094B \u090F\u0902\u0921\u092A\u0949\u0907\u0902\u091F \u0938\u092A\u094B\u0930\u094D\u091F \u0915\u0930\u0924\u093E \u0939\u094B\u0964",
+        "noticeTitleGenHow": "\u201C\u0938\u0947\u091F\u093F\u0902\u0917\u094D\u0938 \u2192 \u0935\u094D\u092F\u0935\u0939\u093E\u0930 \u2192 \u0938\u0947\u0936\u0928 \u0911\u091F\u094B\u0930\u0940\u0928\u0947\u092E\u201D \u092E\u0947\u0902 \u0915\u094B\u0908 \u0910\u0938\u093E \u092A\u094D\u0930\u094B\u0935\u093E\u0907\u0921\u0930 \u092F\u093E \u092E\u0949\u0921\u0932 \u091A\u0941\u0928\u0947\u0902 \u091C\u094B \u090F\u0902\u0921\u092A\u0949\u0907\u0902\u091F \u0938\u092A\u094B\u0930\u094D\u091F \u0915\u0930\u0924\u093E \u0939\u094B\u0964",
         "noticeTitleGenGo": "\u0911\u091F\u094B\u0930\u0940\u0928\u0947\u092E \u0938\u0947\u091F\u093F\u0902\u0917\u094D\u0938 \u0916\u094B\u0932\u0947\u0902",
         "noticeToolNameTitle": "\u091F\u0942\u0932 \u0928\u093E\u092E \u091C\u093E\u0901\u091A: \u0915\u0941\u091B \u092B\u093C\u093E\u0907\u0932\u0947\u0902 \u092C\u0926\u0932\u0940 \u0928\u0939\u0940\u0902 \u091C\u093E \u0938\u0915\u0940\u0902",
         "noticeToolNameDesc": "\u0907\u0928 \u092B\u093C\u093E\u0907\u0932\u094B\u0902 \u092E\u0947\u0902 \u0938\u0930\u094D\u0935\u0930 \u0928\u093E\u092E \u091B\u094B\u091F\u0947 \u0928\u0939\u0940\u0902 \u0939\u094B \u0938\u0915\u0947; \u092C\u093E\u0915\u0940 \u092B\u093C\u093E\u0907\u0932\u0947\u0902 \u0938\u093E\u092E\u093E\u0928\u094D\u092F \u0930\u0942\u092A \u0938\u0947 \u0938\u0902\u092D\u093E\u0932\u0940 \u0917\u0908\u0902:",
@@ -8808,9 +9105,9 @@
         "featureSessionSwitchDesc": "{last} \u092E\u094C\u091C\u0942\u0926\u093E \u0914\u0930 \u092A\u093F\u091B\u0932\u0947 \u0938\u0947\u0936\u0928 \u0915\u0947 \u092C\u0940\u091A \u091F\u0949\u0917\u0932 \u0915\u0930\u0924\u093E \u0939\u0948; alt + \u0905\u0915\u094D\u0937\u0930 \u0938\u094D\u0935\u093F\u091A\u0930 \u092A\u0949\u092A\u0905\u092A \u0916\u094B\u0932\u0924\u093E \u0939\u0948, \u0905\u0902\u0926\u0930 \u0924\u0940\u0930\u094B\u0902 \u092F\u093E \u0939\u0949\u091F\u0915\u0940 \u0938\u0947 \u091A\u0941\u0928\u0947\u0902; \u0915\u0941\u0902\u091C\u093F\u092F\u093E\u0901 \u092C\u0926\u0932\u0940 \u091C\u093E \u0938\u0915\u0924\u0940 \u0939\u0948\u0902",
         "featureTitleLock": "\u0928\u093E\u092E \u092C\u0926\u0932\u0947 \u0917\u090F \u0938\u0947\u0936\u0928 \u0936\u0940\u0930\u094D\u0937\u0915 \u092C\u0928\u093E\u090F \u0930\u0916\u0947\u0902",
         "featureTitleLockDesc": "\u091C\u093F\u0928 \u0938\u0947\u0936\u0928 \u0915\u093E \u0928\u093E\u092E \u0906\u092A\u0928\u0947 \u092C\u0926\u0932\u093E \u0939\u0948, \u0909\u0928\u0915\u093E \u0915\u0938\u094D\u091F\u092E \u0936\u0940\u0930\u094D\u0937\u0915 \u0938\u093E\u0907\u0921\u092C\u093E\u0930 \u092E\u0947\u0902 \u092C\u0928\u093E \u0930\u0939\u0924\u093E \u0939\u0948\u0964",
-        "tabTitleGen": "\u0911\u091F\u094B\u0930\u0940\u0928\u0947\u092E",
+        "tabTitleGen": "\u0938\u0947\u0936\u0928 \u0911\u091F\u094B\u0930\u0940\u0928\u0947\u092E",
         "titleGenShortDesc": "\u0928\u092F\u093E \u0938\u0947\u0936\u0928 \u091C\u0935\u093E\u092C \u0926\u0947\u0928\u093E \u0936\u0941\u0930\u0942 \u0915\u0930\u0928\u0947 \u092A\u0930 \u091A\u0941\u0928\u0947 \u0917\u090F \u092A\u094D\u0930\u094B\u0935\u093E\u0907\u0921\u0930 \u0914\u0930 \u092A\u094D\u0930\u0949\u092E\u094D\u092A\u094D\u091F \u0938\u0947 \u091F\u093E\u0938\u094D\u0915 \u0928\u093E\u092E \u091C\u0928\u0930\u0947\u091F \u0939\u094B\u0924\u093E \u0939\u0948 \u0914\u0930 \u092E\u0948\u0928\u094D\u092F\u0941\u0905\u0932 \u0928\u093E\u092E \u092C\u0926\u0932\u0928\u0947 \u0915\u0940 \u0924\u0930\u0939 \u0938\u0939\u0947\u091C\u093E \u091C\u093E\u0924\u093E \u0939\u0948, \u091C\u093F\u0938\u0947 \u0905\u0902\u0924\u0930\u094D\u0928\u093F\u0939\u093F\u0924 \u0936\u0940\u0930\u094D\u0937\u0915 \u0915\u092D\u0940 \u0913\u0935\u0930\u0930\u093E\u0907\u0921 \u0928\u0939\u0940\u0902 \u0915\u0930\u0924\u093E\u0964",
-        "titleGenEnabled": "\u0938\u0915\u094D\u0937\u092E \u0915\u0930\u0947\u0902",
+        "titleGenEnabled": "\u0938\u0947\u0936\u0928 \u0911\u091F\u094B\u0930\u0940\u0928\u0947\u092E",
         "titleGenProvider": "\u092A\u094D\u0930\u094B\u0935\u093E\u0907\u0921\u0930",
         "titleGenProviderNone": "\u092A\u093E\u0932\u0928 \u0928 \u0915\u0930\u0947\u0902 (\u0915\u0938\u094D\u091F\u092E \u090F\u0902\u0921\u092A\u0949\u0907\u0902\u091F)",
         "titleGenProviderSession": "\u092E\u094C\u091C\u0942\u0926\u093E \u0938\u0947\u0936\u0928 \u0915\u093E \u092A\u093E\u0932\u0928 \u0915\u0930\u0947\u0902",
@@ -9050,7 +9347,7 @@
         "featureTableCopyDesc": "\u0924\u093E\u0932\u093F\u0915\u093E \u091F\u0942\u0932\u092C\u093E\u0930 \u092A\u0930 \u0924\u093E\u0932\u093F\u0915\u093E \u0915\u0949\u092A\u0940 \u0915\u0930\u0947\u0902 \u092C\u091F\u0928; Excel / \u090F\u0921\u093F\u091F\u0930 \u092E\u0947\u0902 \u0938\u093E\u092B\u093C \u0924\u093E\u0932\u093F\u0915\u093E \u0915\u0947 \u0930\u0942\u092A \u092E\u0947\u0902 \u092A\u0947\u0938\u094D\u091F \u0939\u094B\u0924\u0940 \u0939\u0948\u0964",
         "featureTranslate": "\u091A\u092F\u0928 \u0905\u0928\u0941\u0935\u093E\u0926",
         "featureTranslateDesc": "Ctrl \u0926\u092C\u093E\u0915\u0930 \u091F\u0947\u0915\u094D\u0938\u094D\u091F \u0921\u094D\u0930\u0948\u0917-\u091A\u092F\u0928 \u0915\u0930\u0947\u0902, \u091A\u092F\u0928 \u0915\u0947 \u092A\u093E\u0938 \u0905\u0928\u0941\u0935\u093E\u0926 \u092A\u0949\u092A\u0905\u092A \u0916\u0941\u0932\u0924\u093E \u0939\u0948; \u091A\u0948\u0928\u0932, \u0938\u094B\u091A \u0938\u094D\u0924\u0930 \u0914\u0930 \u092A\u094D\u0930\u0949\u092E\u094D\u092A\u094D\u091F \u092A\u0948\u0928\u0932 \u092A\u0930 \u092C\u0926\u0932\u0947\u0902",
-        "tabTranslate": "\u0905\u0928\u0941\u0935\u093E\u0926",
+        "tabTranslate": "\u091A\u092F\u0928 \u0905\u0928\u0941\u0935\u093E\u0926",
         "translateEngine": "\u0905\u0928\u0941\u0935\u093E\u0926 \u0938\u0947\u0935\u093E",
         "translateEngineLlm": "AI \u0905\u0928\u0941\u0935\u093E\u0926",
         "translateMtService": "\u092E\u0936\u0940\u0928 \u0905\u0928\u0941\u0935\u093E\u0926 \u0938\u0947\u0935\u093E",
@@ -9177,11 +9474,23 @@
         "pluginsUpdatesFound": "{n} \u092A\u094D\u0932\u0917\u0907\u0928 \u0905\u092A\u0921\u0947\u091F \u0939\u094B \u0938\u0915\u0924\u0947 \u0939\u0948\u0902",
         "pluginsUpdatedDone": "{n} \u092A\u094D\u0932\u0917\u0907\u0928 \u0905\u092A\u0921\u0947\u091F \u0939\u094B \u0917\u090F",
         "pluginsUpdateFailed": "\u092A\u094D\u0932\u0917\u0907\u0928 \u0905\u092A\u0921\u0947\u091F \u0935\u093F\u092B\u0932",
-        "pluginsUpdatesAvailable": "{n} zcode-plugins \u0905\u092A\u0921\u0947\u091F \u0909\u092A\u0932\u092C\u094D\u0927 \u0939\u0948\u0902 (ZCode Pro \u0938\u0947\u091F\u093F\u0902\u0917\u094D\u0938 \u2192 \u092B\u093C\u0940\u091A\u0930)",
+        "pluginsUpdatesAvailable": "{n} zcode-plugins \u0905\u092A\u0921\u0947\u091F \u0909\u092A\u0932\u092C\u094D\u0927 \u0939\u0948\u0902 (ZCode Pro \u0938\u0947\u091F\u093F\u0902\u0917\u094D\u0938 \u2192 \u0939\u094B\u092E)",
         "pluginsAutoUpdated": "zcode-plugins \u0905\u092A\u0921\u0947\u091F \u0939\u094B \u0917\u090F",
-        "tabAutoContinue": "\u0911\u091F\u094B-\u0915\u0902\u091F\u093F\u0928\u094D\u092F\u0942",
+        "featureAutoUpdateSelf": "ZCode Pro \u0915\u094B \u0911\u091F\u094B-\u0905\u092A\u0921\u0947\u091F \u0915\u0930\u0947\u0902",
+        "selfMethodNpm": "npm \u0907\u0902\u0938\u094D\u091F\u0949\u0932",
+        "selfMethodPypi": "PyPI \u0907\u0902\u0938\u094D\u091F\u0949\u0932",
+        "selfMethodAur": "AUR \u0907\u0902\u0938\u094D\u091F\u0949\u0932",
+        "selfMethodScript": "\u0938\u094D\u0915\u094D\u0930\u093F\u092A\u094D\u091F \u0907\u0902\u0938\u094D\u091F\u0949\u0932",
+        "selfUpdateIdle": "\u0935\u0930\u094D\u0924\u092E\u093E\u0928 \u0938\u0902\u0938\u094D\u0915\u0930\u0923 {v} \xB7 {method}",
+        "selfUpdateIdleUnknown": "\u0935\u0930\u094D\u0924\u092E\u093E\u0928 \u0938\u0902\u0938\u094D\u0915\u0930\u0923 {v} \xB7 \u0907\u0902\u0938\u094D\u091F\u0949\u0932 \u0915\u093E \u0924\u0930\u0940\u0915\u093E \u092A\u0939\u091A\u093E\u0928\u093E \u0928\u0939\u0940\u0902 \u091C\u093E \u0938\u0915\u093E; \u0915\u0943\u092A\u092F\u093E \u092E\u0948\u0928\u094D\u092F\u0941\u0905\u0932\u0940 \u0905\u092A\u0921\u0947\u091F \u0915\u0930\u0947\u0902",
+        "selfUpdateFoundManual": "\u0928\u092F\u093E \u0938\u0902\u0938\u094D\u0915\u0930\u0923 {v} \u0909\u092A\u0932\u092C\u094D\u0927 \u0939\u0948; \u0915\u0943\u092A\u092F\u093E \u092E\u0948\u0928\u094D\u092F\u0941\u0905\u0932\u0940 \u0905\u092A\u0921\u0947\u091F \u0915\u0930\u0947\u0902",
+        "selfUpdateDoneRestart": "{v} \u092A\u0930 \u0905\u092A\u0921\u0947\u091F \u0939\u094B \u0917\u092F\u093E; \u092A\u094D\u0930\u092D\u093E\u0935 \u0915\u0947 \u0932\u093F\u090F ZCode Pro \u0915\u094B \u092A\u0941\u0928\u0903 \u0906\u0930\u0902\u092D \u0915\u0930\u0947\u0902",
+        "selfUpdateFailed": "ZCode Pro \u0905\u092A\u0921\u0947\u091F \u0935\u093F\u092B\u0932",
+        "selfUpdatesAvailable": "ZCode Pro \u0915\u093E \u0928\u092F\u093E \u0938\u0902\u0938\u094D\u0915\u0930\u0923 {v} \u0909\u092A\u0932\u092C\u094D\u0927 \u0939\u0948 (ZCode Pro \u0938\u0947\u091F\u093F\u0902\u0917\u094D\u0938 \u2192 \u0939\u094B\u092E)",
+        "selfUpdatesAvailableManual": "ZCode Pro \u0915\u093E \u0928\u092F\u093E \u0938\u0902\u0938\u094D\u0915\u0930\u0923 {v} \u0909\u092A\u0932\u092C\u094D\u0927 \u0939\u0948; \u0911\u091F\u094B-\u0905\u092A\u0921\u0947\u091F \u0909\u092A\u0932\u092C\u094D\u0927 \u0928\u0939\u0940\u0902 \u0939\u0948, \u0915\u0943\u092A\u092F\u093E \u092E\u0948\u0928\u094D\u092F\u0941\u0905\u0932\u0940 \u0905\u092A\u0921\u0947\u091F \u0915\u0930\u0947\u0902 (ZCode Pro \u0938\u0947\u091F\u093F\u0902\u0917\u094D\u0938 \u2192 \u0939\u094B\u092E)",
+        "tabAutoContinue": "\u0938\u0947\u0936\u0928 \u0911\u091F\u094B-\u0915\u0902\u091F\u093F\u0928\u094D\u092F\u0942",
         "acDesc": "\u091C\u092C \u0915\u094B\u0908 \u091F\u0930\u094D\u0928 \u0905\u0928\u0941\u0930\u094B\u0927 \u0917\u0932\u0924\u0940 (\u0932\u093E\u0932 \u092C\u0948\u0928\u0930) \u0938\u0947 \u0935\u093F\u092B\u0932 \u0939\u094B\u0924\u093E \u0939\u0948 \u092F\u093E \u091C\u0935\u093E\u092C \u092C\u0940\u091A \u092E\u0947\u0902 \u0915\u091F \u091C\u093E\u0924\u093E \u0939\u0948, \u0915\u093E\u092E \u0905\u092A\u0928\u0947 \u0906\u092A \u0906\u0917\u0947 \u092C\u0922\u093C\u093E \u0926\u093F\u092F\u093E \u091C\u093E\u0924\u093E \u0939\u0948: \u091C\u094B \u0938\u0924\u094D\u0930 \u0906\u092A\u0928\u0947 \u0916\u094B\u0932\u093E \u0939\u0941\u0906 \u0939\u0948 \u0909\u0938\u092E\u0947\u0902 \u0907\u0928\u092A\u0941\u091F \u092C\u0949\u0915\u094D\u0938 \u0938\u0947 \u201C\u091C\u093E\u0930\u0940 \u0930\u0916\u0947\u0902\u201D \u092D\u0947\u091C\u093E \u091C\u093E\u0924\u093E \u0939\u0948; \u092C\u093E\u0915\u0940 \u0938\u0924\u094D\u0930\u094B\u0902 \u092E\u0947\u0902 \u0909\u0938 \u0938\u0924\u094D\u0930 \u092A\u0930 \u091C\u093E\u0915\u0930 \u0906\u0917\u0947 \u092C\u0922\u093C\u093E\u092F\u093E \u091C\u093E\u0924\u093E \u0939\u0948 \u0914\u0930 \u092B\u093F\u0930 \u0935\u093E\u092A\u0938 \u0906\u092A\u0915\u0947 \u0938\u0924\u094D\u0930 \u092E\u0947\u0902 \u0932\u094C\u091F \u0906\u0924\u0947 \u0939\u0948\u0902\u0964 \u091C\u093F\u0928 \u0917\u0932\u0924\u093F\u092F\u094B\u0902 \u0915\u094B \u0926\u094B\u092C\u093E\u0930\u093E \u0915\u094B\u0936\u093F\u0936 \u0915\u0930\u0928\u0947 \u0938\u0947 \u0920\u0940\u0915 \u0928\u0939\u0940\u0902 \u0939\u094B\u0924\u093E (\u092C\u0948\u0932\u0947\u0902\u0938 \u0915\u092E, \u0932\u0949\u0917\u093F\u0928 \u0935\u093F\u092B\u0932 \u0906\u0926\u093F), \u0909\u0928\u094D\u0939\u0947\u0902 \u0905\u092A\u0928\u0947 \u0906\u092A \u0906\u0917\u0947 \u0928\u0939\u0940\u0902 \u092C\u0922\u093C\u093E\u092F\u093E \u091C\u093E\u0924\u093E; \u0905\u0917\u0930 \u0935\u0939 \u0938\u0924\u094D\u0930 \u0916\u0941\u0932\u093E \u0928\u0939\u0940\u0902 \u0939\u0948 \u0924\u094B \u0915\u093E\u0930\u094D\u0921 \u092A\u0930 \u0915\u093E\u0930\u0923 \u092C\u0924\u093E\u092F\u093E \u091C\u093E\u0924\u093E \u0939\u0948\u0964 \u091C\u093F\u0928 \u091F\u0930\u094D\u0928 \u0906\u092A\u0928\u0947 \u0916\u0941\u0926 \u0930\u094B\u0915\u0947 \u0939\u0948\u0902 \u0909\u0928\u094D\u0939\u0947\u0902 \u0906\u0917\u0947 \u0928\u0939\u0940\u0902 \u092C\u0922\u093C\u093E\u092F\u093E \u091C\u093E\u0924\u093E\u0964 \u091C\u0935\u093E\u092C \u0916\u093E\u0932\u0940 \u0930\u0939 \u091C\u093E\u0928\u0947 \u0935\u093E\u0932\u093E \u091F\u0930\u094D\u0928 \u092D\u0940 \u0906\u0917\u0947 \u092C\u0922\u093C\u093E\u092F\u093E \u091C\u093E\u0924\u093E \u0939\u0948\u0964 \u0938\u0947\u091F\u093F\u0902\u0917 ~/.zcode/auto-continue.json \u092E\u0947\u0902 \u0939\u0948\u0964",
-        "acEnabled": "\u0938\u0915\u094D\u0937\u092E \u0915\u0930\u0947\u0902",
+        "acEnabled": "\u0938\u0947\u0936\u0928 \u0911\u091F\u094B-\u0915\u0902\u091F\u093F\u0928\u094D\u092F\u0942",
         "acPrompt": "\u0915\u0902\u091F\u093F\u0928\u094D\u092F\u0942 \u092A\u094D\u0930\u0949\u092E\u094D\u092A\u094D\u091F",
         "acStuckAfterMin": "\u091A\u0941\u092A\u094D\u092A\u0940 \u0915\u0940 \u0938\u0940\u092E\u093E (\u092E\u093F\u0928\u091F)",
         "acStuckAfterMinHint": "\u092C\u0948\u0915\u0917\u094D\u0930\u093E\u0909\u0902\u0921 \u0915\u093E\u0930\u094D\u092F, \u0938\u092C\u090F\u091C\u0947\u0902\u091F \u092F\u093E \u092E\u0941\u0916\u094D\u092F \u091F\u0930\u094D\u0928 \u0907\u0924\u0928\u0940 \u0926\u0947\u0930 \u0924\u0915 \u0939\u093F\u0932\u0947 \u092C\u093F\u0928\u093E \u0930\u0939\u0947 \u0924\u094B \u090F\u0915 \u0915\u093E\u0930\u094D\u0921 \u0926\u093F\u0916\u0924\u093E \u0939\u0948\u0964 \u0915\u0947\u0935\u0932 \u0938\u0942\u091A\u0928\u093E; \u0915\u0941\u091B \u092D\u0940 \u0905\u092A\u0928\u0947 \u0906\u092A \u0920\u0940\u0915 \u0928\u0939\u0940\u0902 \u0939\u094B\u0924\u093E",
@@ -9219,7 +9528,7 @@
         "acCardJump": "\u091F\u093E\u0938\u094D\u0915 \u092A\u0930 \u091C\u093E\u090F\u0901",
         "acSimFail": "\u0935\u093F\u092B\u0932\u0924\u093E \u0938\u093F\u092E\u0941\u0932\u0947\u091F \u0915\u0930\u0947\u0902",
         "acCardContinue": "\u091C\u093E\u0930\u0940 \u0930\u0916\u0947\u0902",
-        "acCardCapped": "\u0932\u0917\u093E\u0924\u093E\u0930 \u0935\u093F\u092B\u0932\u0924\u093E\u0913\u0902 \u0915\u0947 \u092C\u093E\u0926 \u0938\u094D\u0935\u091A\u093E\u0932\u093F\u0924 \u091C\u093E\u0930\u0940 \u0930\u0916\u0928\u093E \u0930\u094B\u0915 \u0926\u093F\u092F\u093E \u0917\u092F\u093E \u0939\u0948\u0964 \u0917\u093F\u0928\u0924\u0940 \u0930\u0940\u0938\u0947\u091F \u0915\u0930\u0928\u0947 \u0914\u0930 \u092B\u093F\u0930 \u0938\u0947 \u091C\u093E\u0930\u0940 \u0930\u0916\u0928\u0947 \u0915\u0947 \u0932\u093F\u090F \u201C\u091C\u093E\u0930\u0940 \u0930\u0916\u0947\u0902\u201D \u0926\u092C\u093E\u090F\u0901\u0964",
+        "acCardCapped": "\u0932\u0917\u093E\u0924\u093E\u0930 {n} \u0935\u093F\u092B\u0932\u0924\u093E\u0913\u0902 \u0915\u0947 \u092C\u093E\u0926 \u0938\u094D\u0935\u091A\u093E\u0932\u093F\u0924 \u091C\u093E\u0930\u0940 \u0930\u0916\u0928\u093E \u0930\u094B\u0915 \u0926\u093F\u092F\u093E \u0917\u092F\u093E \u0939\u0948\u0964 \u092B\u093F\u0930 \u0938\u0947 \u091C\u093E\u0930\u0940 \u0930\u0916\u0928\u0947 \u0915\u0947 \u0932\u093F\u090F \u201C\u091C\u093E\u0930\u0940 \u0930\u0916\u0947\u0902\u201D \u0926\u092C\u093E\u090F\u0901\u0964",
         "acCardDismiss": "\u0920\u0940\u0915 \u0939\u0948",
         "acInPageSendFailed": "\u0938\u0924\u094D\u0930 \u0915\u0947 \u0907\u0928\u092A\u0941\u091F \u092C\u0949\u0915\u094D\u0938 \u0938\u0947 \u091C\u093E\u0930\u0940 \u0930\u0916\u0928\u0947 \u0915\u093E \u0938\u0902\u0926\u0947\u0936 \u0928\u0939\u0940\u0902 \u092D\u0947\u091C\u093E \u091C\u093E \u0938\u0915\u093E (\u092A\u093E\u0920 \u0932\u093F\u0916\u093E \u0928\u0939\u0940\u0902 \u0917\u092F\u093E, \u092F\u093E \u092D\u0947\u091C\u0947\u0902 \u092C\u091F\u0928 \u0915\u092D\u0940 \u0926\u092C\u0928\u0947 \u0932\u093E\u092F\u0915 \u0928\u0939\u0940\u0902 \u092C\u0928\u093E)\u0964 \u201C\u091F\u093E\u0938\u094D\u0915 \u092A\u0930 \u091C\u093E\u090F\u0901\u201D \u0926\u092C\u093E\u0915\u0930 \u0938\u0924\u094D\u0930 \u0938\u0947 \u0916\u0941\u0926 \u091C\u093E\u0930\u0940 \u0930\u0916\u0947\u0902\u0964",
         "acInPageSwitchFailed": "\u0907\u0938 \u0938\u0924\u094D\u0930 \u092A\u0930 \u0928\u0939\u0940\u0902 \u091C\u093E\u092F\u093E \u091C\u093E \u0938\u0915\u093E (\u0938\u093E\u0907\u0921\u092C\u093E\u0930 \u0932\u0902\u092C\u093E \u0939\u094B\u0928\u0947 \u092A\u0930 \u0907\u0938\u0915\u0940 \u092A\u0902\u0915\u094D\u0924\u093F \u0936\u093E\u092F\u0926 \u0905\u092D\u0940 \u0926\u093F\u0916\u093E\u0908 \u0928\u0939\u0940\u0902 \u0917\u0908 \u0939\u0948)\u0964 \u092A\u0939\u0932\u0947 \u0938\u093E\u0907\u0921\u092C\u093E\u0930 \u0938\u0947 \u092F\u0939 \u0938\u0924\u094D\u0930 \u0916\u094B\u0932\u0947\u0902, \u092B\u093F\u0930 \u201C\u091C\u093E\u0930\u0940 \u0930\u0916\u0947\u0902\u201D \u0926\u092C\u093E\u090F\u0901\u0964",
@@ -9386,7 +9695,7 @@
         "serenaDisabled": "Serena \u092C\u0902\u0926 \u0939\u094B \u0917\u092F\u093E; \u0938\u0947\u0936\u0928 \u0930\u0940\u0938\u094D\u091F\u093E\u0930\u094D\u091F \u0915\u0947 \u092C\u093E\u0926 \u0939\u091F\u0947\u0917\u093E",
         "upgradeCheck": "\u0905\u092A\u0921\u0947\u091F \u0915\u0940 \u091C\u093E\u0901\u091A \u0915\u0930\u0947\u0902",
         "upgradeChecking": "\u091C\u093E\u0901\u091A \u0939\u094B \u0930\u0939\u0940 \u0939\u0948\u2026",
-        "upgradeUpToDate": "\u0905\u092A-\u091F\u0942-\u0921\u0947\u091F ({v})",
+        "upgradeUpToDate": "v{v} \u0905\u092A-\u091F\u0942-\u0921\u0947\u091F \u0939\u0948",
         "upgradeFound": "{v} \u0909\u092A\u0932\u092C\u094D\u0927 \u0939\u0948",
         "upgradeNow": "\u0905\u092A\u0921\u0947\u091F \u0915\u0930\u0947\u0902",
         "upgradeRunning": "\u0905\u092A\u0921\u0947\u091F \u0939\u094B \u0930\u0939\u093E \u0939\u0948\u2026",
@@ -9455,6 +9764,23 @@
         "relocateConfirmTitle": "\u092B\u093C\u094B\u0932\u094D\u0921\u0930 \u092C\u0926\u0932\u0928\u0947 \u0915\u0940 \u092A\u0941\u0937\u094D\u091F\u093F \u0915\u0930\u0947\u0902",
         "relocateConfirmDesc": "\u092C\u0926\u0932\u0928\u0947 \u0915\u0947 \u092C\u093E\u0926 \u092A\u0947\u091C \u0930\u093F\u092B\u093C\u094D\u0930\u0947\u0936 \u0939\u094B\u0917\u093E \u0914\u0930 \u091A\u0948\u091F \u0907\u0928\u092A\u0941\u091F \u0915\u093E \u092D\u0947\u091C\u093E \u0928 \u0917\u092F\u093E \u091F\u0947\u0915\u094D\u0938\u094D\u091F \u0916\u094B \u091C\u093E\u090F\u0917\u093E\u0964 \u0938\u0947\u0936\u0928 \u0914\u0930 \u092A\u094D\u0930\u094B\u091C\u0947\u0915\u094D\u091F \u092B\u093C\u093E\u0907\u0932\u0947\u0902 \u092A\u094D\u0930\u092D\u093E\u0935\u093F\u0924 \u0928\u0939\u0940\u0902 \u0939\u094B\u0924\u0940\u0902\u0964",
         "relocateConfirmGo": "\u092C\u0926\u0932\u0928\u0947 \u0915\u0940 \u092A\u0941\u0937\u094D\u091F\u093F \u0915\u0930\u0947\u0902",
+        "tabPromptEnhance": "\u092A\u094D\u0930\u0949\u092E\u094D\u092A\u094D\u091F \u0938\u0941\u0927\u093E\u0930",
+        "peShortDesc": "\u0935\u0949\u0907\u0938 \u0907\u0928\u092A\u0941\u091F \u0915\u0947 \u092C\u093E\u0908\u0902 \u0913\u0930 \u201C\u092A\u094D\u0930\u0949\u092E\u094D\u092A\u094D\u091F \u0938\u0941\u0927\u093E\u0930\u0947\u0902\u201D \u092C\u091F\u0928: \u0906\u092A\u0915\u093E \u0932\u093F\u0916\u093E \u092A\u094D\u0930\u0936\u094D\u0928 \u092E\u0949\u0921\u0932 \u0915\u094B \u0926\u0947\u0924\u093E \u0939\u0948, \u091C\u094B \u0909\u0938\u0947 \u0914\u0930 \u0938\u091F\u0940\u0915 \u092A\u094D\u0930\u0936\u094D\u0928 \u092E\u0947\u0902 \u092C\u0926\u0932\u0915\u0930 \u0907\u0928\u092A\u0941\u091F \u092C\u0949\u0915\u094D\u0938 \u092E\u0947\u0902 \u0935\u093E\u092A\u0938 \u0930\u0916\u0924\u093E \u0939\u0948\u0964 \u0907\u0938\u0947 \u0935\u093E\u092A\u0938 \u0932\u093E\u092F\u093E \u091C\u093E \u0938\u0915\u0924\u093E \u0939\u0948\u0964",
+        "peShowButton": "\u201C\u092A\u094D\u0930\u0949\u092E\u094D\u092A\u094D\u091F \u0938\u0941\u0927\u093E\u0930\u0947\u0902\u201D \u092C\u091F\u0928 \u0926\u093F\u0916\u093E\u090F\u0901",
+        "peBtnTitle": "\u092A\u094D\u0930\u0949\u092E\u094D\u092A\u094D\u091F \u0938\u0941\u0927\u093E\u0930\u0947\u0902",
+        "peDone": "\u092A\u094D\u0930\u0949\u092E\u094D\u092A\u094D\u091F \u0938\u0941\u0927\u093E\u0930\u093E \u0917\u092F\u093E",
+        "peUndo": "\u0935\u093E\u092A\u0938 \u0932\u093E\u090F\u0901",
+        "peUndoBtnTitle": "\u092A\u094D\u0930\u0949\u092E\u094D\u092A\u094D\u091F \u0938\u0941\u0927\u093E\u0930 \u0915\u094B \u092A\u0942\u0930\u094D\u0935\u0935\u0924 \u0915\u0930\u0947\u0902",
+        "peNotNeeded": "\u092E\u0949\u0921\u0932 \u0928\u0947 \u0938\u0941\u0927\u093E\u0930 \u0915\u0940 \u091C\u093C\u0930\u0942\u0930\u0924 \u0928\u0939\u0940\u0902 \u092A\u093E\u0908; \u0907\u0928\u092A\u0941\u091F \u092C\u0949\u0915\u094D\u0938 \u0928\u0939\u0940\u0902 \u092C\u0926\u0932\u093E \u0917\u092F\u093E",
+        "peChanged": "\u0907\u0902\u0924\u091C\u093C\u093E\u0930 \u0915\u0947 \u0926\u094C\u0930\u093E\u0928 \u0907\u0928\u092A\u0941\u091F \u092C\u0926\u0932 \u0917\u092F\u093E; \u0915\u0941\u091B \u092D\u0940 \u092C\u0926\u0932\u093E \u0928\u0939\u0940\u0902 \u0917\u092F\u093E",
+        "peMentionLost": "\u0938\u0902\u0926\u0930\u094D\u092D\u093F\u0924 \u0906\u0907\u091F\u092E \u0928\u0939\u0940\u0902 \u092C\u091A\u093E\u092F\u093E \u091C\u093E \u0938\u0915\u093E; \u0915\u0941\u091B \u092D\u0940 \u092C\u0926\u0932\u093E \u0928\u0939\u0940\u0902 \u0917\u092F\u093E",
+        "peUnsupported": "\u0907\u0928\u092A\u0941\u091F \u092C\u0949\u0915\u094D\u0938 \u092E\u0947\u0902 \u0905\u092D\u0940 \u0938\u092E\u0930\u094D\u0925\u093F\u0924 \u0928\u0939\u0940\u0902 \u0939\u0948 \u0910\u0938\u0940 \u0938\u093E\u092E\u0917\u094D\u0930\u0940 \u0939\u0948; \u0915\u0941\u091B \u092D\u0940 \u092C\u0926\u0932\u093E \u0928\u0939\u0940\u0902 \u0917\u092F\u093E",
+        "peNoEditor": "\u0907\u0928\u092A\u0941\u091F \u092C\u0949\u0915\u094D\u0938 \u0915\u093E \u0938\u0902\u092A\u093E\u0926\u0915 \u0907\u0902\u091F\u0930\u092B\u093C\u0947\u0938 \u0928\u0939\u0940\u0902 \u092E\u093F\u0932\u093E; \u092A\u094D\u0930\u0949\u092E\u094D\u092A\u094D\u091F \u0938\u0941\u0927\u093E\u0930\u093E \u0928\u0939\u0940\u0902 \u091C\u093E \u0938\u0915\u0924\u093E",
+        "peTooLong": "\u0907\u0928\u092A\u0941\u091F \u092C\u0939\u0941\u0924 \u0932\u0902\u092C\u093E \u0939\u0948 (\u0938\u0940\u092E\u093E 60,000 \u0935\u0930\u094D\u0923)",
+        "pePromptPlaceholder": "\u092C\u093F\u0932\u094D\u091F-\u0907\u0928 \u0921\u093F\u092B\u093C\u0949\u0932\u094D\u091F \u092A\u094D\u0930\u0949\u092E\u094D\u092A\u094D\u091F \u0915\u0947 \u0932\u093F\u090F \u0916\u093E\u0932\u0940 \u091B\u094B\u0921\u093C\u0947\u0902",
+        "peUsingDefault": "\u0905\u092D\u0940 \u092C\u093F\u0932\u094D\u091F-\u0907\u0928 \u0921\u093F\u092B\u093C\u0949\u0932\u094D\u091F \u092A\u094D\u0930\u0949\u092E\u094D\u092A\u094D\u091F \u0907\u0938\u094D\u0924\u0947\u092E\u093E\u0932 \u0939\u094B \u0930\u0939\u093E \u0939\u0948",
+        "peUsingCustom": "\u0905\u092D\u0940 \u0906\u092A\u0915\u093E \u0905\u092A\u0928\u093E \u0938\u0939\u0947\u091C\u093E \u0939\u0941\u0906 \u092A\u094D\u0930\u0949\u092E\u094D\u092A\u094D\u091F \u0907\u0938\u094D\u0924\u0947\u092E\u093E\u0932 \u0939\u094B \u0930\u0939\u093E \u0939\u0948",
+        "peLoadFailed": "\u092A\u094D\u0930\u0949\u092E\u094D\u092A\u094D\u091F \u0938\u0941\u0927\u093E\u0930 \u0915\u0940 \u0938\u0947\u091F\u093F\u0902\u0917 \u0932\u094B\u0921 \u0928\u0939\u0940\u0902 \u0939\u094B \u0938\u0915\u0940\u0902",
         "failed": "\u0911\u092A\u0930\u0947\u0936\u0928 \u0935\u093F\u092B\u0932",
         "retryHint": "\u0915\u0943\u092A\u092F\u093E \u092A\u0941\u0928\u0903 \u092A\u094D\u0930\u092F\u093E\u0938 \u0915\u0930\u0947\u0902"
       };
@@ -9521,6 +9847,9 @@
         "ZCODE_NOT_FOUND": "ZCode \u090F\u0915\u094D\u091C\u093C\u0940\u0915\u094D\u092F\u0942\u091F\u0947\u092C\u0932 \u0928\u0939\u0940\u0902 \u092E\u093F\u0932\u093E",
         "plugins-status": "\u092A\u094D\u0932\u0917\u0907\u0928 \u0938\u0942\u091A\u0940 \u092A\u0922\u093C\u0928\u0947 \u092E\u0947\u0902 \u0935\u093F\u092B\u0932",
         "plugins-update": "\u092A\u094D\u0932\u0917\u0907\u0928 \u0905\u092A\u0921\u0947\u091F \u0928\u0939\u0940\u0902 \u0939\u094B \u0938\u0915\u0947",
+        "self-update-check": "ZCode Pro \u0905\u092A\u0921\u0947\u091F \u0915\u0940 \u091C\u093E\u0901\u091A \u0935\u093F\u092B\u0932",
+        "self-update": "ZCode Pro \u0905\u092A\u0921\u0947\u091F \u0935\u093F\u092B\u0932",
+        "self-update-manual": "ZCode Pro \u0915\u094B \u0915\u0948\u0938\u0947 \u0907\u0902\u0938\u094D\u091F\u0949\u0932 \u0915\u093F\u092F\u093E \u0917\u092F\u093E \u092F\u0939 \u092A\u0939\u091A\u093E\u0928\u093E \u0928\u0939\u0940\u0902 \u091C\u093E \u0938\u0915\u093E; \u0915\u0943\u092A\u092F\u093E \u092E\u0948\u0928\u094D\u092F\u0941\u0905\u0932\u0940 \u0905\u092A\u0921\u0947\u091F \u0915\u0930\u0947\u0902",
         "plugins-market-git": "Git \u0928\u0939\u0940\u0902 \u0939\u0948 \u0914\u0930 GitHub \u0924\u0915 \u092A\u0939\u0941\u0901\u091A \u0928\u0939\u0940\u0902 \u0939\u094B \u092A\u093E \u0930\u0939\u0940\u0964 Git \u0907\u0902\u0938\u094D\u091F\u0949\u0932 \u0915\u0930\u0947\u0902 \u092F\u093E ZCode Pro \u2192 \u092A\u094D\u0930\u0949\u0915\u094D\u0938\u0940 \u092E\u0947\u0902 \u092A\u094D\u0930\u0949\u0915\u094D\u0938\u0940 \u0938\u0947\u091F \u0915\u0930\u0947\u0902, \u092B\u093F\u0930 \u092A\u0941\u0928\u0903 \u092A\u094D\u0930\u092F\u093E\u0938 \u0915\u0930\u0947\u0902\u0964",
         "plugins-market-network": "GitHub \u0924\u0915 \u092A\u0939\u0941\u0901\u091A \u0928\u0939\u0940\u0902 \u0939\u094B \u092A\u093E \u0930\u0939\u0940\u0964 \u092F\u0926\u093F \u0928\u0947\u091F\u0935\u0930\u094D\u0915 \u0915\u094B \u092A\u094D\u0930\u0949\u0915\u094D\u0938\u0940 \u091A\u093E\u0939\u093F\u090F, \u0924\u094B ZCode Pro \u2192 \u092A\u094D\u0930\u0949\u0915\u094D\u0938\u0940 \u092E\u0947\u0902 \u0938\u0947\u091F \u0915\u0930\u0947\u0902, \u092B\u093F\u0930 \u092A\u0941\u0928\u0903 \u092A\u094D\u0930\u092F\u093E\u0938 \u0915\u0930\u0947\u0902\u0964",
         "sync-invalid": "\u0905\u092E\u093E\u0928\u094D\u092F \u0938\u093F\u0902\u0915 \u0938\u0947\u091F\u093F\u0902\u0917\u094D\u0938",
@@ -9569,6 +9898,11 @@
         "title-gen-empty": "\u091F\u093E\u0907\u091F\u0932 \u092E\u0949\u0921\u0932 \u0928\u0947 \u0915\u094B\u0908 \u091F\u0947\u0915\u094D\u0938\u094D\u091F \u0928\u0939\u0940\u0902 \u0932\u094C\u091F\u093E\u092F\u093E",
         "title-gen-thinking": "\u091F\u093E\u0907\u091F\u0932 \u092E\u0949\u0921\u0932 \u0928\u0947 \u092A\u0942\u0930\u093E \u0906\u0909\u091F\u092A\u0941\u091F \u092C\u091C\u091F \u0938\u094B\u091A \u092A\u0930 \u0932\u0917\u093E \u0926\u093F\u092F\u093E \u0914\u0930 \u0915\u094B\u0908 \u0936\u0940\u0930\u094D\u0937\u0915 \u0928\u0939\u0940\u0902 \u0932\u094C\u091F\u093E\u092F\u093E",
         "title-gen-timeout": "\u091F\u093E\u0907\u091F\u0932 \u092E\u0949\u0921\u0932 \u0930\u093F\u0915\u094D\u0935\u0947\u0938\u094D\u091F \u0915\u093E \u0938\u092E\u092F \u0938\u092E\u093E\u092A\u094D\u0924 \u0939\u094B \u0917\u092F\u093E",
+        "prompt-enhance-invalid": "\u0938\u0941\u0927\u093E\u0930\u0928\u0947 \u0915\u0947 \u0932\u093F\u090F \u0915\u094B\u0908 \u092A\u093E\u0920 \u0928\u0939\u0940\u0902 \u0939\u0948",
+        "prompt-enhance-too-long": "\u0907\u0928\u092A\u0941\u091F \u092C\u0939\u0941\u0924 \u0932\u0902\u092C\u093E \u0939\u0948 (\u0938\u0940\u092E\u093E 60,000 \u0935\u0930\u094D\u0923)",
+        "prompt-enhance-timeout": "\u092A\u094D\u0930\u0949\u092E\u094D\u092A\u094D\u091F \u0938\u0941\u0927\u093E\u0930 \u0915\u093E \u0905\u0928\u0941\u0930\u094B\u0927 \u0938\u092E\u092F \u092A\u0930 \u092A\u0942\u0930\u093E \u0928\u0939\u0940\u0902 \u0939\u0941\u0906",
+        "prompt-enhance-thinking": "\u092E\u0949\u0921\u0932 \u0928\u0947 \u092A\u0942\u0930\u0940 \u0906\u0909\u091F\u092A\u0941\u091F \u0938\u0940\u092E\u093E \u0938\u094B\u091A\u0928\u0947 \u092E\u0947\u0902 \u0932\u0917\u093E \u0926\u0940 \u0914\u0930 \u0915\u094B\u0908 \u0938\u0941\u0927\u093E\u0930\u093E \u092A\u094D\u0930\u0936\u094D\u0928 \u0928\u0939\u0940\u0902 \u0932\u094C\u091F\u093E\u092F\u093E",
+        "prompt-enhance-empty": "\u092E\u0949\u0921\u0932 \u0928\u0947 \u0915\u094B\u0908 \u092A\u093E\u0920 \u0928\u0939\u0940\u0902 \u0932\u094C\u091F\u093E\u092F\u093E",
         "title-gen-no-title": "\u091F\u093E\u0907\u091F\u0932 \u092E\u0949\u0921\u0932 \u0928\u0947 \u0915\u094B\u0908 \u0909\u092A\u092F\u094B\u0917\u0940 \u0936\u0940\u0930\u094D\u0937\u0915 \u0928\u0939\u0940\u0902 \u0932\u094C\u091F\u093E\u092F\u093E",
         "headroom-provider-config": "ZCode \u092A\u094D\u0930\u094B\u0935\u093E\u0907\u0921\u0930 \u0915\u0949\u0928\u094D\u092B\u093C\u093F\u0917 \u0928\u0939\u0940\u0902 \u092E\u093F\u0932\u0940 (v2/config.json)",
         "pm-invalid-request": "API \u092A\u0924\u093E, API Key \u092F\u093E API \u092A\u094D\u0930\u093E\u0930\u0942\u092A \u0905\u092E\u093E\u0928\u094D\u092F \u0939\u0948",
@@ -9587,7 +9921,7 @@
     "src/inject/locales/tr.js"() {
       tr = {
         "settingsTitle": "ZCode Pro",
-        "tabFeatures": "\xD6zellikler",
+        "tabFeatures": "Ana Sayfa",
         "tabStyles": "G\xF6r\xFCn\xFCm",
         "tabProxy": "Proxy",
         "tabBehavior": "Davran\u0131\u015F",
@@ -9645,11 +9979,12 @@
         "proxyPlaceholder": "http://127.0.0.1:7890",
         "proxySave": "Kaydet",
         "proxySaved": "Proxy ayarlar\u0131 kaydedildi.",
-        "proxyHint": "Elle girilen proxy'yi temizlemek i\xE7in bo\u015F kaydedin; Windows sistem proxy'sini izler, di\u011Fer platformlar do\u011Frudan ba\u011Flan\u0131r.",
+        "proxyHint": "Ana bilgisayar ve port alanlar\u0131n\u0131 bo\u015F b\u0131rak\u0131p kaydedince elle girilen proxy temizlenir; Windows sistem proxy'sini izler, di\u011Fer platformlar do\u011Frudan ba\u011Flan\u0131r.",
         "proxyTest": "Test et",
         "proxyTesting": "Test ediliyor\u2026",
         "proxyTestEmpty": "\xD6nce bir proxy adresi girin",
         "proxyTestFailed": "Test ba\u015Far\u0131s\u0131z",
+        "proxyLegacySaved": "\u015Eu anda kay\u0131tl\u0131: {proxy} (protokol://ana bilgisayar:port bi\xE7iminde de\u011Fil; de\u011Fi\u015Ftirmek i\xE7in bir alan\u0131 d\xFCzenleyip kaydedin)",
         "proxyScopePlugins": "Eklenti ma\u011Fazas\u0131",
         "proxyScopePluginsDesc": "Ma\u011Faza denetimleri, y\xFCklemeler ve kald\u0131rmalar (zcode CLI git i\u015Flemleri) proxy'yi kullan\u0131r.",
         "proxyScopeDeps": "Eklenti ba\u011F\u0131ml\u0131l\u0131klar\u0131",
@@ -9657,7 +9992,7 @@
         "proxyScopeSync": "E\u015Fitleme",
         "proxyScopeSyncDesc": "WebDAV y\xFCklemeleri ve indirmeleri proxy'yi kullan\u0131r.",
         "proxySubSoftware": "Yaz\u0131l\u0131m proxy'si",
-        "proxySubVendor": "Proxy zincirleri",
+        "proxySubVendor": "Sa\u011Flay\u0131c\u0131 proxy zincirleri",
         "proxyVendorDesc": "Sa\u011Flay\u0131c\u0131 baz\u0131nda: a\xE7\u0131kken bu sa\u011Flay\u0131c\u0131n\u0131n model istekleri \xF6nce yerel bir iletim portuna gider, sonra kart\u0131ndaki proxy zinciri \xFCzerinden s\u0131rayla \xE7\u0131kar; kapal\u0131yken adresi oldu\u011Fu gibi kal\u0131r. ZCode genel proxy'sini de\u011Fi\u015Ftirmez, di\u011Fer sa\u011Flay\u0131c\u0131lar\u0131 etkilemez.",
         "proxyVendorEmpty": "Hen\xFCz sa\u011Flay\u0131c\u0131 proxy'si eklenmedi. A\u015Fa\u011F\u0131daki \u201CSa\u011Flay\u0131c\u0131 ekle\u201D ile proxy'den ge\xE7ecek sa\u011Flay\u0131c\u0131y\u0131 se\xE7in; eklendikten sonra ge\xE7erli olur.",
         "proxySharedTitle": "Payla\u015F\u0131lan proxy'ler",
@@ -9668,7 +10003,7 @@
         "proxySharedName": "Ad",
         "proxySharedInvalid": "Proxy adresi http://127.0.0.1:7890 bi\xE7iminde olmal\u0131",
         "chainDesc": "Bir proxy zinciri her iste\u011Fi d\xFC\u011F\xFCm s\u0131ras\u0131na g\xF6re i\u015Fler: headroom s\u0131k\u0131\u015Ft\u0131rma \u2192 istem enjeksiyonu \u2192 \xE7\u0131k\u0131\u015F i\xE7in \xF6zel proxy. Bir zincir birden \xE7ok sa\u011Flay\u0131c\u0131ya ba\u011Flanabilir; ayarlar\u0131 ve tek bir y\xF6nlendiriciyi payla\u015F\u0131r. \xC7\u0131k\u0131\u015F proxy'leri (\xF6rn. clash) zincirin sonunda olmal\u0131d\u0131r: s\u0131radan proxy'ler genellikle yerel portlara iletmeyi reddeder, headroom'dan \xF6nce koyulursa ba\u015Far\u0131s\u0131z olur.",
-        "chainMasterSwitch": "Proxy zinciri ana anahtar\u0131",
+        "chainMasterSwitch": "Sa\u011Flay\u0131c\u0131 proxy zincirleri",
         "chainMasterSwitchDesc": "Kapal\u0131: tek t\u0131kla geri alma. Zincir ayarlar\u0131 korunur; i\u015Faretli t\xFCm sa\u011Flay\u0131c\u0131lar ger\xE7ek adreslerine d\xF6ner ve iletim durur. A\xE7\u0131k: i\u015Faretli sa\u011Flay\u0131c\u0131lar zincirleri taraf\u0131ndan y\xF6netilir.",
         "chainMasterOffHint": "Ana anahtar kapal\u0131: zincir ayarlar\u0131 korundu, i\u015Faretli sa\u011Flay\u0131c\u0131lar do\u011Frudan ba\u011Flant\u0131ya d\xF6nd\xFC.",
         "chainGoCompat": "OpenCode Go uyumlulu\u011Fu",
@@ -9678,13 +10013,13 @@
         "chainDeleteConfirmDescEmpty": "Bu zincirde i\u015Faretli sa\u011Flay\u0131c\u0131 yok.",
         "chainDeleteConfirmGo": "Sil",
         "injectGoChain": "Proxy zincirlerini a\xE7",
-        "injectChainHint": "Yaln\u0131zca \u201CProxy \u2192 Proxy zincirleri\u201D alt\u0131nda i\u015Faretli sa\u011Flay\u0131c\u0131larda ge\xE7erlidir",
+        "injectChainHint": "Yaln\u0131zca \u201CProxy \u2192 Sa\u011Flay\u0131c\u0131 proxy zincirleri\u201D alt\u0131nda i\u015Faretli sa\u011Flay\u0131c\u0131larda ge\xE7erlidir",
         "chainProvidersHint": "\u0130\u015Faretli = istekler zcode-pro'dan ge\xE7er (s\u0131k\u0131\u015Ft\u0131rma, enjeksiyon, proxy'ler) ve adres zincir taraf\u0131ndan y\xF6netilir; i\u015Fareti kald\u0131r\u0131ld\u0131 = do\u011Frudan ba\u011Flant\u0131ya d\xF6n\xFCl\xFCr ve \xF6yle kal\u0131r.",
         "chainManualEditHint": "Adres ba\u015Fka bir de\u011Fere de\u011Fi\u015Firse (ZCode'da elle d\xFCzenlenen veya ba\u015Fka bir cihazdan e\u015Fitlenen) sa\u011Flay\u0131c\u0131 otomatik olarak zincirden \xE7\u0131kar ve yeni adresi korur; k\xF6\u015Fede bir kart belirir.",
         "noticeAutoUncheckedTitle": "Baz\u0131 sa\u011Flay\u0131c\u0131lar proxy zincirinden otomatik \xE7\u0131kt\u0131",
         "noticeAutoUncheckedDesc": "Bu sa\u011Flay\u0131c\u0131lar bir zincirde i\u015Faretliydi, ancak adresleri de\u011Fi\u015Fti (ZCode'da elle d\xFCzenlenen veya ba\u015Fka bir cihazdan e\u015Fitlenen). Zincirden \xE7\u0131kt\u0131lar; art\u0131k s\u0131k\u0131\u015Ft\u0131rma ve istem enjeksiyonundan ge\xE7miyorlar:",
         "noticeAutoUncheckedItem": "{name} \u2192 {url} (\xF6nce \u201C{chain}\u201D zincirindeydi)",
-        "noticeAutoUncheckedHow": "Yeniden s\u0131k\u0131\u015Ft\u0131rma ve istem enjeksiyonundan ge\xE7meleri i\xE7in \u201CAyarlar \u2192 Proxy \u2192 Proxy zincirleri\u201D alt\u0131nda tekrar i\u015Faretleyin.",
+        "noticeAutoUncheckedHow": "Yeniden s\u0131k\u0131\u015Ft\u0131rma ve istem enjeksiyonundan ge\xE7meleri i\xE7in \u201CAyarlar \u2192 Proxy \u2192 Sa\u011Flay\u0131c\u0131 proxy zincirleri\u201D alt\u0131nda tekrar i\u015Faretleyin.",
         "noticeGoChain": "Proxy zincirlerini a\xE7",
         "noticeHealthTitle": "Proxy zinciri denetimi bir sorun buldu",
         "noticeHealthDesc": "30 saniyede bir yap\u0131lan denetim bir sorun buldu ve otomatik olarak \xE7\xF6zd\xFC:",
@@ -9699,7 +10034,7 @@
         "noticeTitleGenDesc": "Yeni oturum ba\u015Flarken ad\u0131 model koysun istendi; bu kez olmad\u0131, oturum varsay\u0131lan ZCode ad\u0131n\u0131 koruyor.",
         "noticeTitleGenItem": "{provider} sa\u011Flay\u0131c\u0131s\u0131nda {model}: {error}",
         "noticeTitleGenSession": "oturumun sa\u011Flay\u0131c\u0131s\u0131",
-        "noticeTitleGenHow": "\u201CAyarlar \u2192 Genel \u0130stem \u2192 Otomatik yeniden adland\u0131rma\u201D b\xF6l\xFCm\xFCnden u\xE7 noktan\u0131n destekledi\u011Fi ba\u015Fka bir sa\u011Flay\u0131c\u0131ya veya modele ge\xE7in.",
+        "noticeTitleGenHow": "\u201CAyarlar \u2192 Davran\u0131\u015F \u2192 Oturumlar\u0131 otomatik yeniden adland\u0131rma\u201D b\xF6l\xFCm\xFCnden u\xE7 noktan\u0131n destekledi\u011Fi ba\u015Fka bir sa\u011Flay\u0131c\u0131ya veya modele ge\xE7in.",
         "noticeTitleGenGo": "Otomatik yeniden adland\u0131rma ayarlar\u0131n\u0131 a\xE7",
         "noticeToolNameTitle": "Ara\xE7 ad\u0131 uygunluk denetimi: baz\u0131 dosyalar de\u011Fi\u015Ftirilemedi",
         "noticeToolNameDesc": "Bu dosyalardaki sunucu adlar\u0131 k\u0131salt\u0131lamad\u0131; di\u011Fer dosyalar her zamanki gibi i\u015Flendi:",
@@ -9883,9 +10218,9 @@
         "featureSessionSwitchDesc": "{last} ge\xE7erli ile son oturum aras\u0131nda ge\xE7i\u015F yapar; alt + harf ge\xE7i\u015F penceresini a\xE7ar, pencerenin i\xE7inde oklar veya k\u0131sayollarla se\xE7im yap\u0131n; tu\u015Flar yeniden atanabilir",
         "featureTitleLock": "Yeniden adland\u0131r\u0131lan oturum adlar\u0131n\u0131 koru",
         "featureTitleLockDesc": "Elle yeniden adland\u0131rd\u0131\u011F\u0131n\u0131z oturumlar kenar \xE7ubu\u011Funda \xF6zel ad\u0131n\u0131 korur.",
-        "tabTitleGen": "Otomatik yeniden adland\u0131rma",
+        "tabTitleGen": "Oturumlar\u0131 otomatik yeniden adland\u0131rma",
         "titleGenShortDesc": "Yeni oturum yan\u0131tlamaya ba\u015Flad\u0131\u011F\u0131nda se\xE7ili sa\u011Flay\u0131c\u0131 ve istemle g\xF6rev ad\u0131 \xFCretir ve elle yeniden adland\u0131rma olarak kaydeder; yerle\u015Fik ba\u015Fl\u0131k bunun \xFCzerine yazamaz.",
-        "titleGenEnabled": "Etkinle\u015Ftir",
+        "titleGenEnabled": "Oturumlar\u0131 otomatik yeniden adland\u0131rma",
         "titleGenProvider": "Sa\u011Flay\u0131c\u0131",
         "titleGenProviderNone": "\xD6zel u\xE7 nokta (sa\u011Flay\u0131c\u0131 yok)",
         "titleGenProviderSession": "Ge\xE7erli oturumu izle",
@@ -10125,7 +10460,7 @@
         "featureTableCopyDesc": "Tablo ara\xE7 \xE7ubu\u011Funa tabloyu kopyala d\xFC\u011Fmesi ekler; Excel / d\xFCzenleyicilere temiz tablo olarak yap\u0131\u015Ft\u0131r\u0131l\u0131r.",
         "featureTranslate": "Se\xE7im \xE7evirisi",
         "featureTranslateDesc": "Ctrl tu\u015Funu bas\u0131l\u0131 tutup metni s\xFCr\xFCkleyerek se\xE7in; se\xE7imin yan\u0131nda bir \xE7eviri penceresi a\xE7\u0131l\u0131r; kanal, d\xFC\u015F\xFCnme d\xFCzeyi ve istem panelden de\u011Fi\u015Ftirilir",
-        "tabTranslate": "\xC7eviri",
+        "tabTranslate": "Se\xE7im \xE7evirisi",
         "translateEngine": "\xC7eviri hizmeti",
         "translateEngineLlm": "Yapay zek\xE2 \xE7evirisi",
         "translateMtService": "Makine \xE7evirisi hizmeti",
@@ -10252,11 +10587,23 @@
         "pluginsUpdatesFound": "{n} eklenti g\xFCncellenebilir",
         "pluginsUpdatedDone": "{n} eklenti g\xFCncellendi",
         "pluginsUpdateFailed": "Eklenti g\xFCncellemesi ba\u015Far\u0131s\u0131z",
-        "pluginsUpdatesAvailable": "{n} zcode-plugins g\xFCncellemesi var (ZCode Pro ayarlar\u0131 \u2192 \xD6zellikler)",
+        "pluginsUpdatesAvailable": "{n} zcode-plugins g\xFCncellemesi var (ZCode Pro ayarlar\u0131 \u2192 Ana Sayfa)",
         "pluginsAutoUpdated": "zcode-plugins g\xFCncellendi",
-        "tabAutoContinue": "Otomatik devam",
+        "featureAutoUpdateSelf": "ZCode Pro otomatik g\xFCncelleme",
+        "selfMethodNpm": "npm kurulumu",
+        "selfMethodPypi": "PyPI kurulumu",
+        "selfMethodAur": "AUR kurulumu",
+        "selfMethodScript": "betik kurulumu",
+        "selfUpdateIdle": "S\xFCr\xFCm {v} \xB7 {method}",
+        "selfUpdateIdleUnknown": "S\xFCr\xFCm {v} \xB7 Kurulum y\xF6ntemi tan\u0131namad\u0131; l\xFCtfen elle g\xFCncelleyin",
+        "selfUpdateFoundManual": "Yeni s\xFCr\xFCm {v} mevcut; l\xFCtfen elle g\xFCncelleyin",
+        "selfUpdateDoneRestart": "{v} s\xFCr\xFCm\xFCne g\xFCncellendi; etkin olmas\u0131 i\xE7in ZCode Pro\u2019yu yeniden ba\u015Flat\u0131n",
+        "selfUpdateFailed": "ZCode Pro g\xFCncellemesi ba\u015Far\u0131s\u0131z",
+        "selfUpdatesAvailable": "ZCode Pro {v} s\xFCr\xFCm\xFC mevcut (ZCode Pro ayarlar\u0131 \u2192 Ana Sayfa)",
+        "selfUpdatesAvailableManual": "ZCode Pro {v} s\xFCr\xFCm\xFC mevcut; otomatik g\xFCncelleme kullan\u0131lam\u0131yor, l\xFCtfen elle g\xFCncelleyin (ZCode Pro ayarlar\u0131 \u2192 Ana Sayfa)",
+        "tabAutoContinue": "Oturumlar\u0131 otomatik s\xFCrd\xFCrme",
         "acDesc": "Bir tur istek hatas\u0131yla (k\u0131rm\u0131z\u0131 \u015Ferit) ba\u015Far\u0131s\u0131z oldu\u011Funda veya yan\u0131t ortas\u0131nda kesildi\u011Finde g\xF6rev otomatik olarak s\xFCrd\xFCr\xFCl\xFCr: a\xE7\u0131k oldu\u011Funuz oturumda giri\u015F alan\u0131ndan \u201Cdevam\u201D g\xF6nderilir; di\u011Fer oturumlarda o oturuma ge\xE7ilir, s\xFCrd\xFCr\xFCl\xFCr ve sonra sizin oturuma d\xF6n\xFCl\xFCr. Yeniden denemenin d\xFCzeltmeyece\u011Fi hatalar (yetersiz bakiye, kimlik do\u011Frulama hatas\u0131 vb.) otomatik s\xFCrd\xFCr\xFClmez; o oturum a\xE7\u0131k de\u011Filse bir kart nedenini a\xE7\u0131klar. Elle durdurdu\u011Funuz turlar s\xFCrd\xFCr\xFClmez. Yan\u0131t\u0131 bo\u015F biten tur da s\xFCrd\xFCr\xFCl\xFCr. Yap\u0131land\u0131rma ~/.zcode/auto-continue.json i\xE7indedir.",
-        "acEnabled": "Etkinle\u015Ftir",
+        "acEnabled": "Oturumlar\u0131 otomatik s\xFCrd\xFCrme",
         "acPrompt": "Devam istemi",
         "acStuckAfterMin": "Sessizlik e\u015Fi\u011Fi (dk)",
         "acStuckAfterMinHint": "Arka plan g\xF6revi, alt ajan veya ana tur bu s\xFCre boyunca hi\xE7 hareket etmezse bir uyar\u0131 kart\u0131 \xE7\u0131kar. Yaln\u0131zca bildirir; hi\xE7bir \u015Fey otomatik d\xFCzeltilmez",
@@ -10294,7 +10641,7 @@
         "acCardJump": "G\xF6reve git",
         "acSimFail": "Hatay\u0131 sim\xFCle et",
         "acCardContinue": "Devam et",
-        "acCardCapped": "Arka arkaya ba\u015Far\u0131s\u0131zl\u0131klar\u0131n ard\u0131ndan otomatik devam duraklat\u0131ld\u0131. Sayac\u0131 s\u0131f\u0131rlamak ve devam etmek i\xE7in \u201CDevam\u201D\u0131 t\u0131klay\u0131n.",
+        "acCardCapped": "Art arda {n} ba\u015Far\u0131s\u0131zl\u0131ktan sonra otomatik devam duraklat\u0131ld\u0131. Devam etmek i\xE7in \u201CDevam\u201D\u0131 t\u0131klay\u0131n.",
         "acCardDismiss": "Kapat",
         "acInPageSendFailed": "Devam mesaj\u0131 oturumun giri\u015F alan\u0131ndan g\xF6nderilemedi (metin yaz\u0131lamad\u0131 ya da g\xF6nder d\xFC\u011Fmesi hi\xE7 t\u0131klanabilir olmad\u0131). \u201CG\xF6reve git\u201D ile oturumdan elle devam edin.",
         "acInPageSwitchFailed": "Bu oturuma ge\xE7ilemedi (kenar \xE7ubu\u011Fu uzun oldu\u011Funda sat\u0131r\u0131 hen\xFCz \xE7izilmemi\u015F olabilir). \xD6nce oturumu kenar \xE7ubu\u011Fundan a\xE7\u0131n, sonra \u201CDevam et\u201De t\u0131klay\u0131n.",
@@ -10461,7 +10808,7 @@
         "serenaDisabled": "Serena kapat\u0131ld\u0131; oturum yeniden ba\u015Flat\u0131l\u0131nca kald\u0131r\u0131lacak",
         "upgradeCheck": "G\xFCncellemeleri denetle",
         "upgradeChecking": "Denetleniyor\u2026",
-        "upgradeUpToDate": "G\xFCncel ({v})",
+        "upgradeUpToDate": "v{v} g\xFCncel",
         "upgradeFound": "{v} s\xFCr\xFCm\xFCne y\xFCkseltilebilir",
         "upgradeNow": "G\xFCncelle",
         "upgradeRunning": "G\xFCncelleniyor\u2026",
@@ -10530,6 +10877,23 @@
         "relocateConfirmTitle": "Klas\xF6r de\u011Fi\u015Ftirmeyi onaylay\u0131n",
         "relocateConfirmDesc": "De\u011Fi\u015Fiklikten sonra sayfa yenilenir ve sohbet giri\u015F kutusundaki g\xF6nderilmemi\u015F metin kaybolur. Oturumlar ve proje dosyalar\u0131 etkilenmez.",
         "relocateConfirmGo": "De\u011Fi\u015Fikli\u011Fi onayla",
+        "tabPromptEnhance": "\u0130stem iyile\u015Ftirme",
+        "peShortDesc": "Sesli giri\u015Fin solundaki \u201C\u0130stemi iyile\u015Ftir\u201D d\xFC\u011Fmesi: yazd\u0131\u011F\u0131n\u0131z soruyu modele verir; model onu daha g\xFC\xE7l\xFC bir soruya yeniden yazar ve giri\u015F kutusuna geri koyar. Geri alabilirsiniz.",
+        "peShowButton": "\u201C\u0130stemi iyile\u015Ftir\u201D d\xFC\u011Fmesini g\xF6ster",
+        "peBtnTitle": "\u0130stemi iyile\u015Ftir",
+        "peDone": "\u0130yile\u015Ftirildi",
+        "peUndo": "Geri al",
+        "peUndoBtnTitle": "\u0130stem iyile\u015Ftirmesini geri al",
+        "peNotNeeded": "Model iyile\u015Ftirme gerekmedi\u011Fine karar verdi; giri\u015F kutusu de\u011Fi\u015Fmedi",
+        "peChanged": "Beklerken giri\u015F de\u011Fi\u015Fti; hi\xE7bir \u015Fey de\u011Fi\u015Ftirilmedi",
+        "peMentionLost": "Referans verilen \xF6\u011Fe korunamad\u0131; hi\xE7bir \u015Fey de\u011Fi\u015Ftirilmedi",
+        "peUnsupported": "Giri\u015F kutusunda hen\xFCz desteklenmeyen i\xE7erik var; hi\xE7bir \u015Fey de\u011Fi\u015Ftirilmedi",
+        "peNoEditor": "Giri\u015F kutusu d\xFCzenleyici aray\xFCz\xFC bulunamad\u0131; iyile\u015Ftirilemiyor",
+        "peTooLong": "Giri\u015F \xE7ok uzun (s\u0131n\u0131r 60.000 karakter)",
+        "pePromptPlaceholder": "Yerle\u015Fik varsay\u0131lan istem i\xE7in bo\u015F b\u0131rak\u0131n",
+        "peUsingDefault": "\u015Eu anda yerle\u015Fik varsay\u0131lan istem kullan\u0131l\u0131yor",
+        "peUsingCustom": "\u015Eu anda kendi kaydetti\u011Finiz istem kullan\u0131l\u0131yor",
+        "peLoadFailed": "\u0130stem iyile\u015Ftirme ayarlar\u0131 y\xFCklenemedi",
         "failed": "\u0130\u015Flem ba\u015Far\u0131s\u0131z",
         "retryHint": "L\xFCtfen yeniden deneyin"
       };
@@ -10596,6 +10960,9 @@
         "ZCODE_NOT_FOUND": "ZCode \xE7al\u0131\u015Ft\u0131r\u0131labilir dosyas\u0131 bulunamad\u0131",
         "plugins-status": "Eklenti listesi okunamad\u0131",
         "plugins-update": "Eklentiler g\xFCncellenemedi",
+        "self-update-check": "ZCode Pro g\xFCncellemeleri denetlenemedi",
+        "self-update": "ZCode Pro g\xFCncellenemedi",
+        "self-update-manual": "ZCode Pro'nun nas\u0131l y\xFCklendi\u011Fi tan\u0131namad\u0131; l\xFCtfen elle g\xFCncelleyin",
         "plugins-market-git": "Git eksik ve GitHub'a ula\u015F\u0131lam\u0131yor. Git'i y\xFCkleyin veya ZCode Pro \u2192 Proxy b\xF6l\xFCm\xFCnden bir proxy ayarlay\u0131p yeniden deneyin.",
         "plugins-market-network": "GitHub'a ula\u015F\u0131lam\u0131yor. A\u011F\u0131n\u0131zda proxy gerekiyorsa ZCode Pro \u2192 Proxy b\xF6l\xFCm\xFCnden ayarlay\u0131p yeniden deneyin.",
         "sync-invalid": "Ge\xE7ersiz e\u015Fitleme ayarlar\u0131",
@@ -10644,6 +11011,11 @@
         "title-gen-empty": "Ba\u015Fl\u0131k modeli metin d\xF6nd\xFCrmedi",
         "title-gen-thinking": "Ba\u015Fl\u0131k modeli t\xFCm \xE7\u0131kt\u0131 b\xFCt\xE7esini d\xFC\u015F\xFCnmeye harcad\u0131 ve ba\u015Fl\u0131k d\xF6nd\xFCrmedi",
         "title-gen-timeout": "Ba\u015Fl\u0131k modeli iste\u011Fi zaman a\u015F\u0131m\u0131na u\u011Frad\u0131",
+        "prompt-enhance-invalid": "\u0130yile\u015Ftirilecek metin yok",
+        "prompt-enhance-too-long": "Giri\u015F \xE7ok uzun (s\u0131n\u0131r 60.000 karakter)",
+        "prompt-enhance-timeout": "\u0130stem iyile\u015Ftirme iste\u011Fi zaman a\u015F\u0131m\u0131na u\u011Frad\u0131",
+        "prompt-enhance-thinking": "Model t\xFCm \xE7\u0131kt\u0131 s\u0131n\u0131r\u0131n\u0131 d\xFC\u015F\xFCnmeye harcad\u0131 ve yeniden yaz\u0131lm\u0131\u015F bir soru d\xF6nmedi",
+        "prompt-enhance-empty": "Model metin d\xF6nmedi",
         "title-gen-no-title": "Ba\u015Fl\u0131k modeli kullan\u0131labilir bir ba\u015Fl\u0131k d\xF6nd\xFCrmedi",
         "headroom-provider-config": "ZCode sa\u011Flay\u0131c\u0131 yap\u0131land\u0131rmas\u0131 bulunamad\u0131 (v2/config.json)",
         "pm-invalid-request": "API adresi, API Anahtar\u0131 veya API bi\xE7imi ge\xE7ersiz",
@@ -10878,15 +11250,12 @@
     });
   }
   function uiLocale() {
-    if (uiLocaleCache.v && Date.now() - uiLocaleCache.at < 3e3) return uiLocaleCache.v;
     let pref = null;
     try {
       pref = window.localStorage.getItem("zcode-locale-preference");
     } catch {
     }
-    const v = normalizeUiLocale(pref) || normalizeUiLocale(cachedSystemLocale) || normalizeUiLocale(navigator.language) || "en-US";
-    uiLocaleCache = { at: Date.now(), v };
-    return v;
+    return normalizeUiLocale(pref) || normalizeUiLocale(cachedSystemLocale) || normalizeUiLocale(navigator.language) || "en-US";
   }
   function isZhLocale() {
     return uiLocale() === "zh-CN";
@@ -10971,7 +11340,7 @@
   function itemText(item) {
     return (item.textContent || "").trim();
   }
-  var BOOT, HELPER_URL, configCache, configInflight, configGen, DEFAULT_SHORTCUTS, STATUS_SESSION_IDS, STATUS_GLOBAL_IDS, DEFAULT_TURN_ITEMS, DEFAULT_STATUS_ITEMS, newSidebarCached, cachedSystemLocale, uiLocaleCache, LOCALE_DICTS, LOCALE_ERR_DICTS;
+  var BOOT, HELPER_URL, configCache, configInflight, configGen, DEFAULT_SHORTCUTS, STATUS_SESSION_IDS, STATUS_GLOBAL_IDS, DEFAULT_TURN_ITEMS, DEFAULT_STATUS_ITEMS, newSidebarCached, cachedSystemLocale, LOCALE_DICTS, LOCALE_ERR_DICTS;
   var init_core = __esm({
     "src/inject/core.js"() {
       init_zh();
@@ -11038,7 +11407,6 @@
       ];
       newSidebarCached = false;
       cachedSystemLocale = null;
-      uiLocaleCache = { at: 0, v: null };
       LOCALE_DICTS = {
         "zh-CN": zh_default,
         "en-US": en_default,
@@ -11154,12 +11522,12 @@
     if (usable.length) {
       const row = h("div", { style: "display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;" });
       for (const a of usable) {
-        const btn = h("button", {
+        const btn2 = h("button", {
           type: "button",
           style: a.primary ? "cursor:pointer;border:none;border-radius:8px;padding:5px 12px;background:var(--color-primary, #4a7cf7);color:var(--color-primary-foreground, #fff);font-size:12px;" : "cursor:pointer;border-radius:8px;padding:5px 12px;background:transparent;border:1px solid var(--color-border, #666);color:inherit;font-size:12px;",
-          onclick: () => a.onClick(card, btn)
+          onclick: () => a.onClick(card, btn2)
         }, String(a.label ?? ""));
-        row.append(btn);
+        row.append(btn2);
       }
       el.append(row);
     }
@@ -11332,7 +11700,7 @@
     tipEl.remove();
     tipEl = null;
   }
-  function openDialog({ title, description, onMount, onClose, width = "sm:max-w-md", overlay = "dim", draggable = false, posKey = "", resizable = false, sizeKey = "", dismissOnOutside = true, bodyClass = "", closable = false }) {
+  function openDialog({ title, description, onMount, onClose, width = "sm:max-w-md", overlay = "dim", draggable = false, posKey = "", resizable = false, minWidth = 320, sizeKey = "", dismissOnOutside = true, bodyClass = "", closable = false }) {
     const L = t();
     const prevActive = document.activeElement;
     let cleanupDrag = null;
@@ -11496,7 +11864,7 @@
       restorePos = restore;
     }
     if (resizable) {
-      const MIN_W = 320;
+      const MIN_W = minWidth;
       const edges = [
         ["w", "left:0;top:10px;bottom:10px;width:6px;cursor:ew-resize"],
         ["e", "right:0;top:10px;bottom:10px;width:6px;cursor:ew-resize"]
@@ -11526,6 +11894,7 @@
               content.style.marginLeft = ml0 + shift + "px";
             } else {
               w = Math.max(MIN_W, Math.min(sw + dx, window.innerWidth - sl - 8));
+              content.style.marginLeft = ml0 + (w - sw) + "px";
             }
             content.style.width = w + "px";
             content.style.maxWidth = "none";
@@ -11939,6 +12308,87 @@
       color: var(--color-foreground, #111);
       box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
     }
+    /* \u8BBE\u7F6E\u5F39\u7A97\uFF1A\u5DE6\u4FA7\u5BFC\u822A\u4E0E\u6B63\u6587\u5E76\u6392\uFF1B\u9ED8\u8BA4\u5BBD\u5EA6 56rem\uFF0C\u9AD8\u5EA6\u6309\u8FD0\u884C\u65F6\u9875\u5185\u5BB9\u9AD8\u5EA6\u56FA\u5B9A */
+    .zcodepro-settings-card { width: 100%; max-width: 56rem; }
+    .zcodepro-settings-layout {
+      display: flex;
+      flex: 1 1 auto;
+      min-height: 0;
+      gap: 12px;
+      margin-top: 10px;
+    }
+    .zcodepro-settings-layout > .zcodepro-dialog-body {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+    /* \u8BBE\u7F6E\u5F39\u7A97\u7684\u6EDA\u52A8\u6761\uFF1A\u4E0D\u6EDA\u52A8\u65F6\u900F\u660E\u9690\u85CF\uFF0C\u6EDA\u52A8\u65F6\u77ED\u6682\u663E\u793A\u6ED1\u5757\u3002
+       \u76AE\u80A4\u7ED9\u6ED1\u5757\u989C\u8272\u52A0\u4E86 !important\uFF0C\u8FD9\u91CC\u7684\u9009\u62E9\u5668\u8981\u6BD4\u5B83\u66F4\u5177\u4F53\u5E76\u5E26 !important \u624D\u80FD\u76D6\u8FC7 */
+    .zcodepro-settings-layout > .zcodepro-dialog-body::-webkit-scrollbar,
+    .zcodepro-settings-nav::-webkit-scrollbar { width: 8px; height: 8px; }
+    .zcodepro-settings-layout > .zcodepro-dialog-body::-webkit-scrollbar-track,
+    .zcodepro-settings-nav::-webkit-scrollbar-track { background: transparent; }
+    html body .zcodepro-settings-card .zcodepro-settings-layout > .zcodepro-dialog-body::-webkit-scrollbar-thumb,
+    html body .zcodepro-settings-card .zcodepro-settings-layout > .zcodepro-settings-nav::-webkit-scrollbar-thumb {
+      border-radius: 9999px;
+      background-color: transparent !important;
+    }
+    html body .zcodepro-settings-card .zcodepro-settings-layout > .zcodepro-dialog-body.zcodepro-scrolling::-webkit-scrollbar-thumb,
+    html body .zcodepro-settings-card .zcodepro-settings-layout > .zcodepro-settings-nav.zcodepro-scrolling::-webkit-scrollbar-thumb {
+      background-color: color-mix(in oklab, var(--color-foreground, #888) 28%, transparent) !important;
+    }
+    .zcodepro-settings-nav {
+      /* \u5BBD\u5EA6\u8D34\u5408\u5F53\u524D\u8BED\u8A00\u7684\u6700\u957F\u6761\u76EE\uFF1A\u4E2D\u6587\u8F83\u7A84\uFF0C\u6362\u6210\u66F4\u957F\u7684\u8BD1\u6587\u65F6\u81EA\u52A8\u589E\u5BBD */
+      flex: 0 0 auto;
+      width: max-content;
+      min-width: 6rem;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding-right: 8px;
+      border-right: 1px solid color-mix(in oklab, var(--color-foreground, #888) 10%, transparent);
+    }
+    .zcodepro-settings-nav-item,
+    .zcodepro-settings-nav-group {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      min-height: 26px;
+      padding: 0 8px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      cursor: pointer;
+      text-align: left;
+      font-size: 12px;
+      line-height: 1.2;
+      white-space: nowrap;
+      color: var(--color-muted-foreground, #888);
+      transition: color 0.15s ease, background-color 0.15s ease;
+    }
+    .zcodepro-settings-nav-group { font-weight: 600; }
+    .zcodepro-settings-nav-sub { padding-left: 18px; }
+    /* \u4E00\u7EA7\u5206\u7EC4\u4E4B\u95F4\u7559\u4E00\u70B9\u95F4\u8DDD\uFF0C\u5B50\u9879\u7D27\u8DDF\u6240\u5C5E\u4E00\u7EA7\u9879 */
+    .zcodepro-settings-nav > .zcodepro-settings-nav-group:not(:first-child),
+    .zcodepro-settings-nav > .zcodepro-settings-nav-item:not(.zcodepro-settings-nav-sub):not(:first-child) {
+      margin-top: 6px;
+    }
+    .zcodepro-settings-nav-item:not([data-state="active"]):hover,
+    .zcodepro-settings-nav-group:not([data-state="active"]):hover {
+      background-color: color-mix(in oklab, var(--color-foreground, #888) 6%, transparent);
+      color: var(--color-foreground, #111);
+    }
+    .zcodepro-settings-nav-group[data-state="active"] { color: var(--color-foreground, #111); }
+    .zcodepro-settings-nav-item[data-state="active"] {
+      background-color: var(--color-background, #fff);
+      color: var(--color-foreground, #111);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+    }
+    /* \u4FA7\u8FB9\u680F\u5BFC\u822A\u6CA1\u6709\u9876\u90E8\u6807\u7B7E\u680F\uFF0C\u5404\u9875\u6700\u4E0A\u65B9\u4E0D\u518D\u4FDD\u7559\u4EE5\u524D\u6807\u7B7E\u680F\u4E0B\u65B9\u7684\u95F4\u8DDD */
+    .zcodepro-settings-layout [role="tabpanel"] { margin-top: 0; }
+    .zcodepro-settings-layout [role="tabpanel"] > :first-child { margin-top: 0; }
     /* \u4E3B\u9898\uFF08\u6837\u5F0F \u2192 \u4E3B\u9898\uFF09\uFF1A\u76AE\u80A4\u5361\u7247\uFF08\u8272\u5757\u9884\u89C8 + \u540D\u79F0\uFF09\u4E0E\u80CC\u666F\u7F29\u7565\u56FE */
     .zcodepro-skin-card {
       display: flex; flex-direction: column; gap: 6px;
@@ -12046,7 +12496,11 @@
     /* \u5C0F\u578B\u6587\u672C\u57DF\uFF08\u89C6\u89C9\u4EE3\u7406\u63D0\u793A\u8BCD\u7B49\uFF09\uFF1A11rem \u6700\u5C0F\u9AD8\u5EA6\u53EA\u5C5E\u4E8E\u5168\u5C40\u63D0\u793A\u8BCD\u5927\u7F16\u8F91\u6846\uFF0C\u8FD9\u91CC\u6309 rows \u5B9A\u9AD8 */
     .zcodepro-textarea.zcodepro-textarea-sm { min-height: 0; }
     /* \u5168\u5C40\u63D0\u793A\u8BCD\u5927\u7F16\u8F91\u6846\uFF1A\u9ED8\u8BA4/\u6700\u5927\u9AD8\u5EA6\u90FD\u6BD4\u9ED8\u8BA4\u6587\u672C\u57DF\u66F4\u9AD8 */
-    .zcodepro-textarea.zcodepro-textarea-lg { min-height: 16rem; max-height: 40rem; }
+    .zcodepro-textarea.zcodepro-textarea-lg { min-height: 20rem; max-height: 40rem; }
+    /* \u63D0\u793A\u8BCD\u6CE8\u5165\u7F16\u8F91\u6846\uFF1A\u6BD4\u5168\u5C40\u63D0\u793A\u8BCD\u7F16\u8F91\u6846\u7565\u77EE */
+    .zcodepro-textarea.zcodepro-textarea-inject { min-height: 11.25rem; max-height: 40rem; }
+    /* \u63D0\u793A\u8BCD\u589E\u5F3A\u7F16\u8F91\u6846\uFF1A\u521D\u59CB\u9AD8\u5EA6\u662F\u666E\u901A 8 \u884C\u8F93\u5165\u6846\u7684\u4E24\u500D */
+    .zcodepro-textarea.zcodepro-textarea-xl { min-height: 31.5rem; max-height: 40rem; }
     /* \u8BBE\u7F6E\u9875\u4E0B\u62C9\u6846\uFF1A\u58C1\u7EB8\u5F00\u7740\u65F6\u8868\u9762 token \u88AB\u6362\u6210 color-mix \u534A\u900F\u660E\uFF0C\u539F\u751F\u4E0B\u62C9\u5217\u8868
        \u4F1A\u6E32\u67D3\u6210\u9ED1\u5E95 + \u9ED8\u8BA4\u9ED1\u5B57\uFF08\u6DF1\u8272\u6A21\u5F0F\u770B\u4E0D\u6E05\uFF09\u3002\u7ED9\u9009\u9879\u5199\u6B7B\u4E3B\u9898\u7684\u4E0D\u900F\u660E\u5E95\u8272\u4E0E
        \u6B63\u6587\u8272\uFF0C\u5E76\u6309\u660E\u6697\u7ED9 select \u4E00\u4E2A color-scheme\uFF0C\u5217\u8868\u5728\u4E24\u79CD\u6A21\u5F0F\u4E0B\u90FD\u53EF\u8BFB */
@@ -13059,8 +13513,8 @@
   function sectionHeads() {
     const heads = [];
     for (const sv of document.querySelectorAll("svg[data-purpose-section-chevron]")) {
-      const btn = sv.closest("button");
-      if (btn) heads.push(btn);
+      const btn2 = sv.closest("button");
+      if (btn2) heads.push(btn2);
     }
     for (const h3 of document.querySelectorAll("h3")) {
       if (h3.closest("main")) continue;
@@ -13765,9 +14219,9 @@
       const curWs = draftWorkspacePath();
       if (curWs && normWs(curWs) === normWs(ws)) return true;
       const sec = await findProjectSection(ws);
-      const btn = sec && sec.querySelector('[data-testid="virtual-project-create-task"]');
-      if (btn) {
-        btn.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+      const btn2 = sec && sec.querySelector('[data-testid="virtual-project-create-task"]');
+      if (btn2) {
+        btn2.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
         return true;
       }
       if (!lastTaskDraftPath || lastTaskDraftPath !== normWs(ws)) return false;
@@ -15177,10 +15631,10 @@
   function startImageMenu() {
     if (typeof window === "undefined") return;
     if (typeof navigator.clipboard?.write !== "function" || typeof window.ClipboardItem === "undefined") return;
-    let enabled18 = true;
+    let enabled19 = true;
     const refresh = () => {
       void getConfig().then((c) => {
-        enabled18 = !(c.features && c.features.imageCopy === false);
+        enabled19 = !(c.features && c.features.imageCopy === false);
       });
     };
     refresh();
@@ -15189,7 +15643,7 @@
       const img = copyTargetOf(e.target, e.clientX, e.clientY);
       if (!img) return;
       e.preventDefault();
-      if (enabled18) showMenu(e.clientX, e.clientY, img);
+      if (enabled19) showMenu(e.clientX, e.clientY, img);
       refresh();
     }, true);
   }
@@ -15528,8 +15982,8 @@
     setReactInputValue(input, wantName);
     const save = await waitFor(
       () => {
-        const btn = document.querySelector('[data-testid="virtual-project-save"]');
-        return btn && !btn.disabled ? btn : null;
+        const btn2 = document.querySelector('[data-testid="virtual-project-save"]');
+        return btn2 && !btn2.disabled ? btn2 : null;
       },
       4e3,
       "save-ready"
@@ -17332,6 +17786,152 @@
     showToast(L.pluginsUpdatesAvailable.replaceAll("{n}", String(status.updates.length)), "info");
   }
 
+  // src/inject/features/self-updates.js
+  init_core();
+  init_ui();
+  var NOTIFIED_KEY2 = "zcodepro-self-updates-notified";
+  var AUTO_UPDATE_LAUNCH_KEY2 = "zcodepro-self-autoupdate-launch";
+  var AUTO_UPDATE_SESSION_KEY2 = "zcodepro-self-autoupdate-session-claim";
+  function getStorage(name) {
+    try {
+      const s = globalThis[name];
+      return s == null ? null : s;
+    } catch {
+      return null;
+    }
+  }
+  function autoUpdateLaunchMark2() {
+    try {
+      const raw = new URLSearchParams(location.search).get("zcodeLaunchMarks");
+      if (raw) {
+        const createdAt = JSON.parse(raw)?.createdAt;
+        if (createdAt != null) return `launch:${createdAt}`;
+      }
+    } catch {
+    }
+    try {
+      const session = getStorage("sessionStorage");
+      if (session) {
+        let id2 = session.getItem("zcodepro-self-autoupdate-session");
+        if (!id2) {
+          id2 = `session:${Date.now()}:${Math.random().toString(36).slice(2)}`;
+          session.setItem("zcodepro-self-autoupdate-session", id2);
+        }
+        return id2;
+      }
+    } catch {
+    }
+    return `memory:${Date.now()}:${Math.random().toString(36).slice(2)}`;
+  }
+  var memoryClaimed2 = false;
+  var LAUNCH_MARK2 = autoUpdateLaunchMark2();
+  function claimIn2(storage, key, mark) {
+    if (!storage) return null;
+    try {
+      if (storage.getItem(key) === mark) return false;
+      storage.setItem(key, mark);
+      return true;
+    } catch {
+      return null;
+    }
+  }
+  function claimSelfAutoUpdateRun() {
+    const mark = LAUNCH_MARK2;
+    const viaLocal = claimIn2(getStorage("localStorage"), AUTO_UPDATE_LAUNCH_KEY2, mark);
+    if (viaLocal !== null) return viaLocal;
+    const viaSession = claimIn2(getStorage("sessionStorage"), AUTO_UPDATE_SESSION_KEY2, mark);
+    if (viaSession !== null) return viaSession;
+    if (memoryClaimed2) return false;
+    memoryClaimed2 = true;
+    return true;
+  }
+  var checkInflight = null;
+  var lastCheck = null;
+  function peekSelfUpdateCheck() {
+    return lastCheck;
+  }
+  function checkSelfUpdate({ force = false } = {}) {
+    if (checkInflight) return checkInflight;
+    if (!force && lastCheck) return Promise.resolve(lastCheck);
+    const p = rpc("/self", { method: "POST", body: { checkUpdate: true, lang: uiLocale() } }).then((res) => {
+      lastCheck = res && res.ok ? res : null;
+      return res;
+    }).finally(() => {
+      checkInflight = null;
+    });
+    checkInflight = p;
+    return p;
+  }
+  var statusInflight = null;
+  function getSelfStatus() {
+    if (statusInflight) return statusInflight;
+    const p = rpc("/self").finally(() => {
+      statusInflight = null;
+    });
+    statusInflight = p;
+    return p;
+  }
+  var autoRunPromise = null;
+  function startSelfAutoUpdate() {
+    if (autoRunPromise) return autoRunPromise;
+    if (!claimSelfAutoUpdateRun()) return null;
+    autoRunPromise = (async () => {
+      const started = await rpc("/self", { method: "POST", body: { upgrade: true, lang: uiLocale() } });
+      if (!started.ok) return { ok: false, error: errText(started) || "", code: started.code || "" };
+      for (; ; ) {
+        await new Promise((r) => setTimeout(r, 1500));
+        const res = await rpc("/self/upgrade");
+        if (!res.ok) return { ok: false, error: errText(res) || "" };
+        const snap = res.upgrade || {};
+        if (snap.running) continue;
+        if (!snap.done && !snap.canceled && !snap.error) {
+          if (snap.startedAt == null) return { ok: true, canceled: true };
+          continue;
+        }
+        if (snap.canceled) return { ok: true, canceled: true };
+        if (snap.error) return { ok: false, error: String(snap.error).split("\n")[0] };
+        if (snap.upToDate) return { ok: true, upToDate: true, version: snap.version || "" };
+        return { ok: true, version: snap.version || "" };
+      }
+    })().finally(() => {
+      autoRunPromise = null;
+    });
+    return autoRunPromise;
+  }
+  async function startSelfUpdateCheck() {
+    const res = await checkSelfUpdate();
+    if (!res.ok || res.upToDate) return;
+    const L = t();
+    const config = await getConfig();
+    const methodOk = typeof res.method === "string" && res.method !== "";
+    if ((config.features || {}).autoUpdateSelf === true && methodOk) {
+      const run = startSelfAutoUpdate();
+      if (!run) return;
+      const out = await run;
+      if (!out.ok) {
+        showToast(L.selfUpdateFailed + ": " + (out.error || ""), "error");
+        return;
+      }
+      if (!out.canceled && !out.upToDate) {
+        showToast(L.selfUpdateDoneRestart.replaceAll("{v}", out.version || res.latest || ""), "success");
+      }
+      return;
+    }
+    const sig = String(res.latest || "");
+    if (!sig) return;
+    let seen2 = "";
+    try {
+      seen2 = localStorage.getItem(NOTIFIED_KEY2) || "";
+    } catch {
+    }
+    if (seen2 === sig) return;
+    try {
+      localStorage.setItem(NOTIFIED_KEY2, sig);
+    } catch {
+    }
+    showToast((methodOk ? L.selfUpdatesAvailable : L.selfUpdatesAvailableManual).replaceAll("{v}", sig), "info");
+  }
+
   // src/inject/features/auto-continue.js
   init_core();
   init_ui();
@@ -19026,13 +19626,13 @@
     if (document.querySelector('[data-testid="zcp-simfail"]')) return;
     const send = document.querySelector(SEND_SEL);
     if (!send || !send.parentElement) return;
-    const btn = document.createElement("button");
-    btn.setAttribute("data-testid", "zcp-simfail");
-    btn.type = "button";
-    btn.textContent = String(t().acSimFail ?? "\u6A21\u62DF\u5931\u8D25");
-    btn.className = "inline-flex items-center rounded-md border border-dashed border-border px-2 py-1 text-ui-sm text-foreground-subtle hover:bg-hover";
-    btn.addEventListener("click", simulateFailure);
-    send.parentElement.insertBefore(btn, send);
+    const btn2 = document.createElement("button");
+    btn2.setAttribute("data-testid", "zcp-simfail");
+    btn2.type = "button";
+    btn2.textContent = String(t().acSimFail ?? "\u6A21\u62DF\u5931\u8D25");
+    btn2.className = "inline-flex items-center rounded-md border border-dashed border-border px-2 py-1 text-ui-sm text-foreground-subtle hover:bg-hover";
+    btn2.addEventListener("click", simulateFailure);
+    send.parentElement.insertBefore(btn2, send);
   }
   var lastKeyAt = 0;
   document.addEventListener("keydown", () => {
@@ -19132,7 +19732,7 @@
     old.remove();
     if (settleOld) settleOld("interrupted");
   }
-  async function continueInPageBySwitchNow(f, { text, failures, cfg: cfg2, key, busy = false }) {
+  async function continueInPageBySwitchNow(f, { text, failures, cfg: cfg2, key, busy: busy2 = false }) {
     const sid = f.sessionId;
     let switchBack = cfg2.inPageSwitchBack !== false;
     const why = interruptReason(cfg2, sid);
@@ -19181,8 +19781,8 @@
           kind: "banner",
           // 弹卡片时写上失败原因（日志里记的那句），和横幅那条路的卡片一个样子
           bannerText: String(f.message || ""),
-          note: `\u5B89\u9759 ${Math.round((f.quietSec ?? 0) / 60)} \u5206, ` + (busy ? "\u7E41\u5FD9\u4E0D\u8BA1\u6B21\u6570" : `\u7B2C ${failures + 1} \u6B21`) + "\uFF0C\u81EA\u52A8\u5207\u5230\u4F1A\u8BDD\u7A97\u53E3\u53D1\u9001",
-          counted: !busy
+          note: `\u5B89\u9759 ${Math.round((f.quietSec ?? 0) / 60)} \u5206, ` + (busy2 ? "\u7E41\u5FD9\u4E0D\u8BA1\u6B21\u6570" : `\u7B2C ${failures + 1} \u6B21`) + "\uFF0C\u81EA\u52A8\u5207\u5230\u4F1A\u8BDD\u7A97\u53E3\u53D1\u9001",
+          counted: !busy2
         });
       }
     }
@@ -19325,8 +19925,9 @@
       mins: String(mins),
       msg: msgText
     }, ["title", "msg"]) : null;
-    if (task.capped && rich) rich.push({ text: L.acCardCapped });
-    const desc = task.failedMsg ? rich.map((p) => p.text).join("") : stuckDesc(task, mins) + (task.capped ? L.acCardCapped : "");
+    const cappedText = task.capped ? L.acCardCapped.replaceAll("{n}", String(task.cappedCount ?? "")) : "";
+    if (cappedText && rich) rich.push({ text: "\n" + cappedText });
+    const desc = task.failedMsg ? rich.map((p) => p.text).join("") : stuckDesc(task, mins) + (cappedText ? "\n" + cappedText : "");
     stuckCard = showCornerCard({
       key: "stuck",
       // 右上角画 ×：和“知道了”一样把条目移出队列，稍后弹下一张（见下面的 onClose）
@@ -19364,14 +19965,14 @@
         ...task.permanent ? [] : [{
           label: L.acCardContinue,
           primary: true,
-          onClick: (card, btn) => {
-            btn.disabled = true;
+          onClick: (card, btn2) => {
+            btn2.disabled = true;
             if (task.failedMsg) {
               void (async () => {
                 const cfg2 = await getConfig2();
                 const why = await continueInPageFromCard(task, continueTextFor(cfg2.continueText));
                 if (why) {
-                  btn.disabled = false;
+                  btn2.disabled = false;
                   card.setDesc(why);
                   return;
                 }
@@ -19401,7 +20002,7 @@
                 dequeueStuck(task);
                 closeStuckCard(card);
               } else {
-                btn.disabled = false;
+                btn2.disabled = false;
                 card.setDesc(r.reason);
               }
             })();
@@ -19519,11 +20120,12 @@
       const noCaps = busyError || unlimited;
       const waitSec = Math.max(startSec, Math.round((busyError ? startSec * 1e3 : delayFor(failures + 1, cfg2)) / 1e3));
       if ((f.quietSec ?? 0) < waitSec) continue;
-      if (!noCaps && failures >= (cfg2.maxConsecutive || DEFAULTS.maxConsecutive)) {
+      const maxConsecutive = cfg2.maxConsecutive || DEFAULTS.maxConsecutive;
+      if (!noCaps && failures >= maxConsecutive) {
         failedShownAt.set(key, Date.now());
         if (isCappedHandled(f.sessionId, f.failedAt)) continue;
         cappedShown.add(`capped:${baseKey}`);
-        stuckQueue.push({ ...f, taskId: key, failedMsg: f.message || "", capped: true });
+        stuckQueue.push({ ...f, taskId: key, failedMsg: f.message || "", capped: true, cappedCount: failures });
         logEntry({ sessionId: f.sessionId, kind: "failure", path: "in-page", result: `card: \u8FDE\u7EED\u5931\u8D25 ${failures} \u6B21\u5230\u4E0A\u9650` });
         continue;
       }
@@ -19580,6 +20182,1355 @@
     }, SCAN_MS);
   }
 
+  // src/inject/features/prompt-enhance.js
+  init_core();
+  init_ui();
+
+  // src/inject/features/turn-usage.js
+  init_core();
+  init_host_texts();
+  var YESTERDAY_RE = new RegExp(YESTERDAY_WORDS.join("|"), "i");
+  var enabled3 = true;
+  var rounds = [];
+  var liveRounds = [];
+  var scanTimer = 0;
+  var turnCfg = [
+    { id: "turnIn", on: true },
+    { id: "turnOut", on: true },
+    { id: "turnTps", on: true },
+    { id: "turnCache", on: true },
+    { id: "turnTtft", on: true },
+    { id: "turnReasoning", on: true }
+  ];
+  var refreshTurnItems = () => {
+    void getConfig().then((cfg2) => {
+      const saved = cfg2.statusBar && Array.isArray(cfg2.statusBar.turnItems) ? cfg2.statusBar.turnItems : null;
+      if (!saved) return;
+      const known = new Set(turnCfg.map((x) => x.id));
+      const list = saved.filter((x) => x && known.has(x.id)).map((x) => ({ id: x.id, on: x.on !== false }));
+      for (const d of turnCfg) if (!list.some((x) => x.id === d.id)) list.push({ ...d });
+      turnCfg = list;
+    }).catch(() => {
+    });
+  };
+  var ICONS = {
+    up: '<path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>',
+    cache: '<path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>',
+    // 与状态栏“输出”同款（gauge）：计数段与速度段共用
+    // 墨迹在 24 格视图里垂直居中且不出框（旧字形 U 弧画到框底，描边被裁看着偏下）
+    out: '<path d="m12 11 4-4"/><path d="M3.34 16a10 10 0 1 1 17.32 0"/>',
+    ttft: '<circle cx="12" cy="14" r="8"/><path d="M12 10v4l3 2"/><path d="M9 2h6"/>',
+    reasoning: '<path d="M9 18h6"/><path d="M10 22h4"/><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1.3.5 2.6 1.5 3.5.8.8 1.3 1.5 1.5 2.5"/>'
+  };
+  var icon = (name) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:11px;height:11px;opacity:.6">${ICONS[name]}</svg>`;
+  function fmt(n) {
+    if (!isZhLocale()) {
+      if (n >= 1e9) return (n / 1e9).toFixed(1) + "B";
+      if (n >= 1e6) return (n / 1e6).toFixed(1) + "M";
+      if (n >= 1e3) return (n / 1e3).toFixed(1) + "k";
+      return String(n);
+    }
+    if (n >= 1e8) return (n / 1e8).toFixed(1) + "\u4EBF";
+    if (n >= 1e4) {
+      const wan = Math.round(n / 1e4 * 10) / 10;
+      if (wan >= 1e4) return Math.round(n / 1e8 * 10) / 10 + "\u4EBF";
+      return (wan % 1 === 0 ? String(wan) : wan.toFixed(1)) + "\u4E07";
+    }
+    return String(n);
+  }
+  function findRows() {
+    const rows = [];
+    const seen2 = /* @__PURE__ */ new Set();
+    for (const btn2 of document.querySelectorAll('[data-testid^="v4-copy-"]')) {
+      const row = btn2.parentElement;
+      if (!row || seen2.has(row)) continue;
+      seen2.add(row);
+      if (!row.querySelector('[data-testid^="v4-feedback-"]')) continue;
+      const timeEl = [...row.querySelectorAll("span")].find((s) => /\d{1,2}:\d{2}/.test((s.textContent || "").trim()));
+      if (timeEl) {
+        const ts = rowTimeTs((timeEl.textContent || "").trim());
+        if (ts != null) rows.push({ row, ts });
+      }
+    }
+    return rows;
+  }
+  function currentSessionId() {
+    const pane = document.querySelector("[data-session-id]");
+    const pid = pane ? pane.getAttribute("data-session-id") : "";
+    if (pid && /^(?:sess|session)_/.test(pid)) return pid;
+    const rows = [...document.querySelectorAll("[data-task-item-key]")];
+    const cur = rows.find((e) => (e.className + "").includes("bg-selected")) || rows[rows.length - 1];
+    const key = cur ? cur.getAttribute("data-task-item-key") : "";
+    const i = key.lastIndexOf(":sess");
+    return i > 0 ? key.slice(i + 1) : "";
+  }
+  function injectRow(row, bucket) {
+    if (!bucket || bucket.in + bucket.out <= 0) return;
+    const L = t();
+    const cachePct = bucket.in > 0 && bucket.cacheRead > 0 ? (bucket.cacheRead / bucket.in * 100).toFixed(2) : "";
+    const tps = bucket.genMs > 0 ? bucket.tpsOut / (bucket.genMs / 1e3) : null;
+    const ttft = bucket.ttft > 0 ? Math.round(bucket.ttft / 100) / 10 : null;
+    const reasoning = bucket.reasoning > 0 ? bucket.reasoning : null;
+    const group = (html2) => `<span style="display:inline-flex;align-items:center;gap:2px">${html2}</span>`;
+    const em = (text) => `<em style="font-style:normal;opacity:.75">${text}</em>`;
+    const DOT = '<span style="opacity:.45">\xB7</span>';
+    const sections = [];
+    for (const s of turnCfg) {
+      if (!s.on) continue;
+      if (s.id === "turnIn") sections.push(group(icon("up") + em(L.sbLabelIn) + fmt(bucket.in)));
+      else if (s.id === "turnOut") sections.push(group(icon("out") + em(L.sbLabelOut) + fmt(bucket.out)));
+      else if (s.id === "turnTps" && tps != null) sections.push(group(icon("out") + em(L.sbLabelOut) + Math.round(tps * 10) / 10 + " tok/s"));
+      else if (s.id === "turnCache" && cachePct) sections.push(group(icon("cache") + em(L.sbLabelCache) + cachePct + "%"));
+      else if (s.id === "turnTtft" && ttft != null) sections.push(group(icon("ttft") + em(L.sbLabelTtft) + ttft + "s"));
+      else if (s.id === "turnReasoning" && reasoning != null) sections.push(group(icon("reasoning") + em(L.sbLabelReasoning) + fmt(reasoning)));
+    }
+    const old = row.querySelector("[data-zcodepro-turn-span]");
+    if (!sections.length) {
+      if (old) old.remove();
+      delete row.dataset.zcodeproTurn;
+      return;
+    }
+    const VBAR = '<span style="display:inline-block;width:1px;height:10px;background:currentColor;opacity:.3;margin:0 5px"></span>';
+    const html = VBAR + sections.join(DOT);
+    if (old && old.innerHTML === html) {
+      row.dataset.zcodeproTurn = "1";
+      return;
+    }
+    if (old) old.remove();
+    const el = document.createElement("span");
+    el.dataset.zcodeproTurnSpan = "1";
+    el.className = "select-none text-ui-sm text-foreground-subtlest";
+    el.style.whiteSpace = "nowrap";
+    el.style.display = "inline-flex";
+    el.style.alignItems = "center";
+    el.style.gap = "4px";
+    el.style.marginLeft = "10px";
+    el.innerHTML = html;
+    el.title = `${L.turnUsageTitle}${isCjkLocale() ? "\uFF1A" : ": "}${L.sbLabelIn} ${bucket.in.toLocaleString()} / ${L.sbLabelOut} ${bucket.out.toLocaleString()}` + (tps != null ? ` / ${L.sbLabelOut} ${Math.round(tps * 10) / 10} tok/s` : "") + (reasoning != null ? ` / ${L.sbLabelReasoning} ${reasoning.toLocaleString()}` : "") + (ttft != null ? ` / ${L.sbLabelTtft} ${bucket.ttft.toLocaleString()} ms` : "") + (bucket.cacheRead > 0 ? ` / ${L.sbLabelCache} ${bucket.cacheRead.toLocaleString()}` : "");
+    row.dataset.zcodeproTurn = "1";
+    row.append(el);
+  }
+  function datePair(nums, loc) {
+    const [a, b] = nums;
+    if (a > 12) return [b, a];
+    if (b > 12) return [a, b];
+    return DAY_FIRST.includes(loc) ? [b, a] : [a, b];
+  }
+  function rowTimeTs(text) {
+    const now = /* @__PURE__ */ new Date();
+    const raw = String(text || "").trim();
+    if (!raw) return null;
+    let m = raw.match(/(?:(AM|PM|午前|午後|오전|오후)\s*)?(\d{1,2}):(\d{2})(?:\s*(AM|PM|午前|午後|오전|오후))?/i);
+    if (!m && DOT_TIME_LOCALES.includes(uiLocale())) {
+      m = raw.match(/(?:(AM|PM|午前|午後|오전|오후)\s*)?(\d{1,2})\.(\d{2})(?:\s*(AM|PM|午前|午後|오전|오후))?/i);
+    }
+    if (!m) return null;
+    const marker = (m[1] || m[4] || "").toLowerCase();
+    let hour = +m[2];
+    const minute = +m[3];
+    if (marker === "pm" || marker === "\u5348\u5F8C" || marker === "\uC624\uD6C4") {
+      if (hour < 12) hour += 12;
+    } else if (marker) {
+      if (hour === 12) hour = 0;
+    }
+    const timeText = (raw.slice(0, m.index) + " " + raw.slice(m.index + m[0].length)).trim();
+    if (YESTERDAY_RE.test(timeText)) {
+      const y = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+      return new Date(y.getFullYear(), y.getMonth(), y.getDate(), hour, minute).getTime();
+    }
+    const dateText = timeText.replace(/[^\d./年月日년월일]+/g, " ").trim();
+    if (!dateText) return new Date(now.getFullYear(), now.getMonth(), now.getDate(), hour, minute).getTime();
+    if (!/[./年月日년월일]/.test(timeText)) return null;
+    const nums = (dateText.match(/\d+/g) || []).map(Number);
+    if (nums.length < 2 || nums.length > 3) return null;
+    let year = now.getFullYear();
+    let md = nums;
+    if (nums.length === 3) {
+      const yi = nums.findIndex((n) => n >= 1e3);
+      if (yi === 0) {
+        year = nums[0];
+        md = [nums[1], nums[2]];
+      } else if (yi === 2) {
+        year = nums[2];
+        md = [nums[0], nums[1]];
+      } else return null;
+    }
+    const [month, day] = datePair(md, uiLocale());
+    if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+    let ts = new Date(year, month - 1, day, hour, minute).getTime();
+    if (nums.length === 2 && ts > now.getTime()) ts = new Date(year - 1, month - 1, day, hour, minute).getTime();
+    return ts;
+  }
+  var lastSid = "";
+  function scan3() {
+    const clearRow = (row) => {
+      for (const el of row.querySelectorAll('[data-zcodepro-turn-span], span[title^="\u672C\u8F6E"], span[title^="Turn"]')) el.remove();
+      delete row.dataset.zcodeproTurn;
+    };
+    const rows = findRows().sort((a, b) => a.ts - b.ts);
+    if (!enabled3) {
+      for (const r of rows) clearRow(r.row);
+      return;
+    }
+    const sid = currentSessionId();
+    if (sid !== lastSid) {
+      lastSid = sid;
+      rounds = [];
+      liveRounds = [];
+      for (const r of rows) clearRow(r.row);
+      void tick2();
+      return;
+    }
+    if (document.hidden || !rounds.length) {
+      for (const r of rows) clearRow(r.row);
+      return;
+    }
+    const agg = rows.map(() => ({ in: 0, out: 0, cacheRead: 0, tpsOut: 0, genMs: 0, reasoning: 0, ttft: 0 }));
+    if (rounds.some((r) => r.startAt != null)) {
+      const used = /* @__PURE__ */ new Set();
+      for (const b of rounds) {
+        const startMin = Math.floor((b.startAt ?? b.at) / 6e4);
+        const endMin = Math.floor(b.at / 6e4);
+        let owner = -1;
+        let bestDist = Infinity;
+        for (let i = 0; i < rows.length; i++) {
+          if (used.has(i)) continue;
+          const m = Math.floor(rows[i].ts / 6e4);
+          if (m < startMin || m > endMin) continue;
+          const dist = Math.abs(rows[i].ts - b.at);
+          if (dist < bestDist) {
+            owner = i;
+            bestDist = dist;
+          }
+        }
+        if (owner < 0) continue;
+        used.add(owner);
+        agg[owner].in += b.in;
+        agg[owner].out += b.out;
+        agg[owner].cacheRead += b.cacheRead;
+        agg[owner].reasoning += b.reasoning || 0;
+        if (!agg[owner].ttft && b.ttft) agg[owner].ttft = b.ttft;
+        if (b.genMs) {
+          agg[owner].tpsOut += b.out;
+          agg[owner].genMs += b.genMs;
+        }
+      }
+      if (liveRounds.length && rows.length) {
+        const owner = rows.length - 1;
+        const lastTurnAt = rounds.length ? rounds[rounds.length - 1].at : 0;
+        if (!used.has(owner) && rows[owner].ts >= lastTurnAt - 6e4) {
+          for (const b of liveRounds) {
+            agg[owner].in += b.in;
+            agg[owner].out += b.out;
+            agg[owner].cacheRead += b.cacheRead;
+            agg[owner].reasoning += b.reasoning || 0;
+            if (!agg[owner].ttft && b.ttft) agg[owner].ttft = b.ttft;
+            if (b.genMs) {
+              agg[owner].tpsOut += b.out;
+              agg[owner].genMs += b.genMs;
+            }
+          }
+        }
+      }
+    } else {
+      const dayOf = (t2) => {
+        const d = new Date(t2);
+        return d.getFullYear() * 1e4 + (d.getMonth() + 1) * 100 + d.getDate();
+      };
+      for (const b of rounds) {
+        let owner = -1;
+        for (let i = 0; i < rows.length; i++) {
+          if (rows[i].ts <= b.at) owner = i;
+          else break;
+        }
+        if (owner < 0) continue;
+        if (dayOf(rows[owner].ts) !== dayOf(b.at)) continue;
+        agg[owner].in += b.in;
+        agg[owner].out += b.out;
+        agg[owner].cacheRead += b.cacheRead;
+        agg[owner].reasoning += b.reasoning || 0;
+        if (!agg[owner].ttft && b.ttft) agg[owner].ttft = b.ttft;
+        if (b.genMs) {
+          agg[owner].tpsOut += b.out;
+          agg[owner].genMs += b.genMs;
+        }
+      }
+    }
+    for (let i = 0; i < rows.length; i++) {
+      if (agg[i].in + agg[i].out > 0) injectRow(rows[i].row, agg[i]);
+      else clearRow(rows[i].row);
+    }
+  }
+  var tickSeq = 0;
+  async function tick2() {
+    if (!enabled3 || document.hidden) return;
+    const sid = currentSessionId();
+    const seq = ++tickSeq;
+    const res = await rpc("/stats/turns" + (sid ? "?session=" + encodeURIComponent(sid) : "")).catch(() => null);
+    if (res && res.ok && Array.isArray(res.rounds)) {
+      if (seq !== tickSeq || sid !== currentSessionId()) return;
+      rounds = res.rounds;
+      liveRounds = Array.isArray(res.live) ? res.live : [];
+      scan3();
+    }
+  }
+  function startTurnUsage() {
+    void getConfig().then((cfg2) => {
+      enabled3 = cfg2.features ? cfg2.features.statusBar !== false : true;
+    }).catch(() => {
+    });
+    refreshTurnItems();
+    window.addEventListener("zcodepro:config-changed", () => {
+      void getConfig().then((cfg2) => {
+        enabled3 = cfg2.features ? cfg2.features.statusBar !== false : true;
+        scan3();
+      }).catch(() => {
+      });
+      refreshTurnItems();
+    });
+    const observer2 = new MutationObserver(() => {
+      if (scanTimer) return;
+      scanTimer = setTimeout(() => {
+        scanTimer = 0;
+        scan3();
+      }, 1200);
+    });
+    observer2.observe(document.body, { childList: true, subtree: true });
+    setInterval(() => {
+      void tick2();
+    }, 5e3);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) void tick2();
+    });
+  }
+
+  // src/inject/features/auto-rename.js
+  init_core();
+  init_ui();
+
+  // src/inject/features/title-lock.js
+  init_core();
+  var TASK_SEL2 = "[data-task-item-key]";
+  var SCAN_DEBOUNCE_MS3 = 150;
+  var SCAN_FALLBACK_MS3 = 5e3;
+  var BOOT_RETRY_MS = 5e3;
+  var RECHECK_DELAY_MS = 1e3;
+  var REVERIFY_MS = 3e3;
+  var MAP_REFRESH_MS = 6e4;
+  var installed2 = false;
+  var seenRows = /* @__PURE__ */ new WeakSet();
+  var enabled4 = true;
+  var pinned = null;
+  var resolved = false;
+  var fetching = null;
+  var pendingKeys = /* @__PURE__ */ new Set();
+  function sessIdOf(key) {
+    const i = key.lastIndexOf(":");
+    return i > 0 ? key.slice(i + 1) : key;
+  }
+  function titleElsOf(item) {
+    const copies = item.querySelectorAll("[data-task-title-copy]");
+    if (copies.length) return [...copies];
+    const t2 = item.querySelector('[class*="truncate"]');
+    return t2 ? [t2] : [];
+  }
+  function findRows2(key) {
+    return [...document.querySelectorAll(`${TASK_SEL2}[data-task-item-key="${CSS.escape(key)}"]`)];
+  }
+  async function fetchPinned() {
+    if (fetching) return fetching;
+    const p = (async () => {
+      const res = await rpc("/pinned-titles");
+      if (!res || !res.ok) return null;
+      resolved = true;
+      enabled4 = res.enabled !== false;
+      if (!enabled4) {
+        pinned = null;
+        return null;
+      }
+      pinned = new Map(Object.entries(res.titles || {}));
+      return pinned;
+    })();
+    fetching = p;
+    try {
+      return await p;
+    } finally {
+      if (fetching === p) fetching = null;
+    }
+  }
+  function isMismatch(item) {
+    if (!enabled4 || !pinned) return null;
+    const key = item.getAttribute("data-task-item-key") || "";
+    const want = pinned.get(sessIdOf(key));
+    if (want === void 0) return null;
+    const els = titleElsOf(item);
+    if (!els.length) return null;
+    if ((els[0].textContent || "").trim() === String(want).trim()) return null;
+    if (item.querySelector('input, textarea, [contenteditable="true"]')) return null;
+    return key;
+  }
+  function writeTitle(el, text) {
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    const first = walker.nextNode();
+    if (first && !walker.nextNode()) first.nodeValue = text;
+    else el.textContent = text;
+  }
+  function scheduleEnforce(key, { immediate = false } = {}) {
+    if (immediate) {
+      void (async () => {
+        const map = await fetchPinned();
+        if (!map) return;
+        const want = map.get(sessIdOf(key));
+        if (want === void 0) return;
+        for (const item of findRows2(key)) {
+          if (item.querySelector('input, textarea, [contenteditable="true"]')) continue;
+          for (const el of titleElsOf(item)) writeTitle(el, want);
+        }
+      })();
+    }
+    if (pendingKeys.has(key)) return;
+    pendingKeys.add(key);
+    setTimeout(() => {
+      pendingKeys.delete(key);
+      void (async () => {
+        const map = await fetchPinned();
+        if (!map) return;
+        const want = map.get(sessIdOf(key));
+        if (want === void 0) return;
+        let wrote = false;
+        for (const item of findRows2(key)) {
+          if (isMismatch(item) !== key) continue;
+          for (const el of titleElsOf(item)) writeTitle(el, want);
+          wrote = true;
+        }
+        if (wrote) setTimeout(() => {
+          void enforceKey(key);
+        }, REVERIFY_MS);
+      })();
+    }, RECHECK_DELAY_MS);
+  }
+  async function enforceKey(key) {
+    const map = await fetchPinned();
+    if (!map) return;
+    const want = map.get(sessIdOf(key));
+    if (want === void 0) return;
+    for (const item of findRows2(key)) {
+      if (isMismatch(item) !== key) continue;
+      for (const el of titleElsOf(item)) writeTitle(el, want);
+    }
+  }
+  function scan4() {
+    if (!enabled4 || !pinned || pinned.size === 0) return;
+    for (const item of document.querySelectorAll(TASK_SEL2)) {
+      const key = isMismatch(item);
+      if (!key) {
+        seenRows.add(item);
+        continue;
+      }
+      const fresh2 = !seenRows.has(item);
+      seenRows.add(item);
+      scheduleEnforce(key, { immediate: fresh2 });
+    }
+  }
+  var inTaskRow2 = (node) => !!(node instanceof Element && node.closest && node.closest(TASK_SEL2));
+  function taskRowMutations2(muts) {
+    for (const m of muts) {
+      if (m.type === "attributes") {
+        if (inTaskRow2(m.target)) return true;
+      } else if (m.type === "characterData") {
+        if (m.target.parentElement && inTaskRow2(m.target.parentElement)) return true;
+      } else if (inTaskRow2(m.target)) {
+        return true;
+      } else {
+        for (const n of m.addedNodes) {
+          if (n instanceof Element && (n.matches(TASK_SEL2) || !!n.querySelector(TASK_SEL2))) return true;
+        }
+      }
+    }
+    return false;
+  }
+  var scanDebounce3 = 0;
+  function scheduleScan2() {
+    if (scanDebounce3) return;
+    scanDebounce3 = setTimeout(() => {
+      scanDebounce3 = 0;
+      scan4();
+    }, SCAN_DEBOUNCE_MS3);
+  }
+  var mapRefreshTimer = 0;
+  function refreshMapSoon() {
+    if (mapRefreshTimer) return;
+    const tick10 = () => {
+      if (document.hidden) {
+        mapRefreshTimer = setTimeout(tick10, 1e4);
+        return;
+      }
+      mapRefreshTimer = 0;
+      if (enabled4 && resolved) void fetchPinned().then((m) => {
+        if (m) scan4();
+      });
+    };
+    mapRefreshTimer = setTimeout(tick10, MAP_REFRESH_MS);
+  }
+  var editingKey = null;
+  var bootDelay = 0;
+  function scheduleBootRetry() {
+    bootDelay = bootDelay ? Math.min(bootDelay * 2, MAP_REFRESH_MS) : BOOT_RETRY_MS;
+    setTimeout(() => {
+      if (resolved) return;
+      if (!document.hidden) void bootstrap();
+      scheduleBootRetry();
+    }, bootDelay);
+  }
+  async function bootstrap() {
+    const map = await fetchPinned();
+    if (map) scan4();
+  }
+  function setRowTitle(key, text) {
+    for (const item of findRows2(key)) {
+      for (const el of titleElsOf(item)) writeTitle(el, text);
+    }
+  }
+  function refreshPinnedTitles() {
+    return fetchPinned().then((m) => {
+      if (m) scan4();
+    });
+  }
+  var RENAME_CTX_VALID_MS = 15e3;
+  var renameCtx = null;
+  var renamePrefilled = /* @__PURE__ */ new WeakSet();
+  function setNativeValue(el, text) {
+    if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) {
+      Object.getOwnPropertyDescriptor(el.constructor.prototype, "value").set.call(el, text);
+    } else {
+      el.textContent = text;
+    }
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+  function prefillRenameDialog() {
+    if (!renameCtx || !renameCtx.armed || Date.now() - renameCtx.at > RENAME_CTX_VALID_MS) {
+      renameCtx = null;
+      return;
+    }
+    if (!enabled4 || !pinned) return;
+    const want = pinned.get(sessIdOf(renameCtx.key));
+    if (want === void 0) return;
+    for (const el of document.querySelectorAll('[role="dialog"] input, [role="dialog"] textarea, [role="dialog"] [contenteditable="true"]')) {
+      if (renamePrefilled.has(el) || !el.getClientRects().length) continue;
+      if (el.closest(TASK_SEL2) || el.closest(".zcodepro-overlay")) continue;
+      const cur = String(el.value ?? el.textContent ?? "").trim();
+      if (!cur) continue;
+      renamePrefilled.add(el);
+      if (cur !== String(want).trim()) setNativeValue(el, String(want));
+      renameCtx = null;
+      return;
+    }
+  }
+  function startTitleLock() {
+    if (installed2 || typeof document === "undefined") return;
+    installed2 = true;
+    void bootstrap();
+    new MutationObserver((muts) => {
+      if (renameCtx) prefillRenameDialog();
+      if (!taskRowMutations2(muts)) return;
+      refreshMapSoon();
+      scheduleScan2();
+    }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"], characterData: true });
+    document.addEventListener("contextmenu", (e) => {
+      const row = e.target instanceof Element && e.target.closest(TASK_SEL2);
+      renameCtx = row ? { key: row.getAttribute("data-task-item-key") || "", at: 0, armed: false } : null;
+    }, true);
+    document.addEventListener("click", (e) => {
+      if (!renameCtx || renameCtx.armed) return;
+      const item = e.target instanceof Element && e.target.closest('[role="menuitem"], [data-radix-collection-item]');
+      if (item && isRenameLabel(item.textContent || "")) {
+        renameCtx.armed = true;
+        renameCtx.at = Date.now();
+      }
+    }, true);
+    scheduleBootRetry();
+    setInterval(() => {
+      if (!document.hidden) scan4();
+    }, SCAN_FALLBACK_MS3);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) scan4();
+    });
+    window.addEventListener("zcodepro:config-changed", () => {
+      void bootstrap();
+    });
+    document.addEventListener("focusin", (e) => {
+      const el = e.target;
+      if (!(el instanceof Element)) return;
+      if (!el.matches('input, textarea, [contenteditable="true"]')) return;
+      const row = el.closest(TASK_SEL2);
+      editingKey = row ? row.getAttribute("data-task-item-key") || "" : null;
+    });
+    document.addEventListener("focusout", () => {
+      if (editingKey === null) return;
+      editingKey = null;
+      void fetchPinned().then((m) => {
+        if (m) scan4();
+      });
+    });
+  }
+
+  // src/inject/features/auto-rename.js
+  var TASK_SEL3 = "[data-task-item-key]";
+  var ACTIONS_SEL = "[data-task-row-actions]";
+  var SCAN_DEBOUNCE_MS4 = 300;
+  var RENAME_CTX_VALID_MS2 = 15e3;
+  var installed3 = false;
+  var runningKeys = /* @__PURE__ */ new Set();
+  var ctxKey = "";
+  var ctxAt = 0;
+  function sessIdOf2(key) {
+    const i = key.lastIndexOf(":");
+    return i > 0 ? key.slice(i + 1) : "";
+  }
+  async function runAutoRename(key) {
+    const L = t();
+    const sessId = sessIdOf2(key);
+    if (!sessId || runningKeys.has(key)) return;
+    runningKeys.add(key);
+    showToast(L.autoRenameWorking, "info");
+    try {
+      const res = await rpc("/title-gen/rename", { method: "POST", body: { sessId, locale: uiLocale() } }).catch(() => null);
+      if (res && res.ok && res.title) {
+        setRowTitle(key, res.title);
+        void refreshPinnedTitles();
+        showToast(L.autoRenameDone + res.title, "success");
+      } else {
+        showToast(errText(res) || L.failed, "error");
+      }
+    } finally {
+      runningKeys.delete(key);
+    }
+  }
+  function sparklesSvg(cls) {
+    const ns = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("fill", "none");
+    svg.setAttribute("stroke", "currentColor");
+    svg.setAttribute("stroke-width", "1.5");
+    svg.setAttribute("stroke-linecap", "round");
+    svg.setAttribute("stroke-linejoin", "round");
+    svg.setAttribute("class", cls);
+    svg.setAttribute("aria-hidden", "true");
+    const star = document.createElementNS(ns, "path");
+    star.setAttribute("d", "M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z");
+    const spark = document.createElementNS(ns, "path");
+    spark.setAttribute("d", "M19 14.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2z");
+    svg.append(star, spark);
+    return svg;
+  }
+  async function injectHoverButtons() {
+    const cfg2 = await getConfig();
+    if (!cfg2 || !cfg2.titleGen) return;
+    const enabled19 = cfg2.titleGen.hoverBtn !== false;
+    const L = t();
+    for (const area of document.querySelectorAll(ACTIONS_SEL)) {
+      const existing = area.querySelector('[data-zcodepro-item="auto-rename"]');
+      if (!enabled19) {
+        existing?.remove();
+        continue;
+      }
+      if (existing) continue;
+      const row = area.closest(TASK_SEL3);
+      const key = row ? row.getAttribute("data-task-item-key") : "";
+      if (!key) continue;
+      const archive = area.querySelector('button[data-testid^="task-archive-"]');
+      if (!archive) continue;
+      const anchor = archive.closest('[data-slot="tooltip-trigger"]') || archive;
+      const node = anchor.cloneNode(true);
+      const btn2 = node.tagName === "BUTTON" ? node : node.querySelector("button");
+      if (!btn2) continue;
+      btn2.removeAttribute("data-testid");
+      btn2.setAttribute("data-zcodepro-item", "auto-rename");
+      btn2.setAttribute("aria-label", L.autoRenameItem);
+      btn2.setAttribute("title", L.autoRenameItem);
+      btn2.querySelector("svg")?.remove();
+      btn2.append(sparklesSvg("h-3.5 w-3.5"));
+      btn2.addEventListener("mousedown", (e) => e.stopPropagation());
+      btn2.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        void runAutoRename(key);
+      });
+      anchor.parentNode.insertBefore(node, anchor);
+    }
+  }
+  function handleTaskRowMenu(content) {
+    if (!ctxKey || Date.now() - ctxAt > RENAME_CTX_VALID_MS2) return;
+    if (content.querySelector('[data-zcodepro-item="auto-rename"]')) return;
+    const anchor = itemsOf(content).find((el) => isRenameLabel(itemText(el)));
+    if (!anchor) return;
+    const key = ctxKey;
+    void getConfig().then((cfg2) => {
+      if (!cfg2 || !cfg2.titleGen || cfg2.titleGen.menuEntry === false) return;
+      if (content.querySelector('[data-zcodepro-item="auto-rename"]')) return;
+      const L = t();
+      const item = anchor.cloneNode(false);
+      item.removeAttribute("id");
+      item.removeAttribute("data-highlighted");
+      item.setAttribute("data-zcodepro-item", "auto-rename");
+      item.textContent = L.autoRenameItem;
+      item.addEventListener("mouseenter", () => {
+        for (const el of content.querySelectorAll('[role="menuitem"]')) el.removeAttribute("data-highlighted");
+        item.setAttribute("data-highlighted", "");
+      });
+      item.addEventListener("mouseleave", () => item.removeAttribute("data-highlighted"));
+      item.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        closeRadixMenu(content);
+        void runAutoRename(key);
+      });
+      anchor.after(item);
+    });
+  }
+  function startAutoRename() {
+    if (installed3 || typeof document === "undefined") return;
+    installed3 = true;
+    document.addEventListener("contextmenu", (e) => {
+      const row = e.target instanceof Element && e.target.closest(TASK_SEL3);
+      ctxKey = row ? row.getAttribute("data-task-item-key") || "" : "";
+      ctxAt = Date.now();
+    }, true);
+    let scanTimer3 = 0;
+    const schedule = () => {
+      if (scanTimer3) return;
+      scanTimer3 = setTimeout(() => {
+        scanTimer3 = 0;
+        void injectHoverButtons();
+      }, SCAN_DEBOUNCE_MS4);
+    };
+    const inTaskRow4 = (node) => !!(node instanceof Element && node.closest && node.closest(TASK_SEL3));
+    new MutationObserver((muts) => {
+      for (const m of muts) {
+        if (inTaskRow4(m.target) || [...m.addedNodes].some((n) => inTaskRow4(n))) {
+          schedule();
+          return;
+        }
+      }
+    }).observe(document.body, { childList: true, subtree: true });
+    void injectHoverButtons();
+    window.addEventListener("zcodepro:config-changed", schedule);
+  }
+
+  // src/inject/features/prompt-enhance.js
+  var INPUT_SEL2 = '[data-testid="v4-composer-input"]';
+  var VOICE_SEL = 'button[data-testid="v4-composer-voice-input"]';
+  var SEND_SEL2 = 'button[data-testid="v4-composer-send"]';
+  var STOP_SEL2 = 'button[data-testid="v4-stop"]';
+  var MODEL_TRIGGER_SEL = '[data-testid="chat-model-select-trigger"]';
+  var COMPOSER_BOX_SEL = "[data-composer-layout]";
+  var COMPOSER_SEL = '[data-testid="v4-composer"]';
+  var ITEM = "prompt-enhance";
+  var UNDO_ITEM = "prompt-enhance-undo";
+  var DRAFT_SCOPE = "draft";
+  var UNDO_LIMIT = 50;
+  var SCAN_DEBOUNCE_MS5 = 300;
+  var BAR_TTL_MS = 5e3;
+  var BAR_TICK_MS = 250;
+  var MAX_TEXT = 6e4;
+  var MARKS = [["\u27E6", "\u27E7"], ["\u27EA", "\u27EB"], ["\u2991", "\u2992"]];
+  var LEADING_CATEGORIES = ["commands", "skills"];
+  var installed4 = false;
+  var enabled5 = true;
+  var btn = null;
+  var undoBtn = null;
+  var busy = false;
+  var undoBar = null;
+  var undoHistory = createUndoHistory(UNDO_LIMIT);
+  var undoScopeSeen = null;
+  var draftKnownSessions = null;
+  var escapeRegExp = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  function flattenComposerState(state) {
+    const root = state && state.root;
+    if (!root || !Array.isArray(root.children)) return null;
+    const out = [];
+    for (const block of root.children) {
+      if (!block || block.type !== "paragraph" || !Array.isArray(block.children)) return null;
+      if (out.length) out.push({ kind: "parabreak" });
+      for (const child of block.children) {
+        if (!child || typeof child !== "object") return null;
+        if (child.type === "text" && typeof child.text === "string") out.push({ kind: "text", text: child.text });
+        else if (child.type === "linebreak") out.push({ kind: "text", text: "\n" });
+        else if (child.type === "prompt-mention" && typeof child.markdown === "string") out.push({ kind: "mention", node: child });
+        else return null;
+      }
+    }
+    return out;
+  }
+  function partsText(parts) {
+    return parts.map((p) => p.kind === "parabreak" ? "\n\n" : p.kind === "mention" ? p.node.markdown : p.text).join("");
+  }
+  function splitLeadingReference(parts) {
+    if (!parts.length) return { head: [], rest: parts };
+    const first = parts[0];
+    if (first.kind === "mention" && LEADING_CATEGORIES.includes(first.node.category)) {
+      const head = [first];
+      const rest = parts.slice(1);
+      const lead = rest[0];
+      if (lead && lead.kind === "text") {
+        const m = lead.text.match(/^(\s*)([\s\S]*)$/);
+        if (m[1]) head.push({ kind: "text", text: m[1] });
+        if (m[2]) rest[0] = { kind: "text", text: m[2] };
+        else rest.shift();
+      }
+      return { head, rest };
+    }
+    if (first.kind === "text") {
+      const m = first.text.match(/^([/$]\S+)(\s*)([\s\S]*)$/);
+      if (m) {
+        const rest = parts.slice(1);
+        if (m[3]) rest.unshift({ kind: "text", text: m[3] });
+        return { head: [{ kind: "text", text: m[1] + m[2] }], rest };
+      }
+    }
+    return { head: [], rest: parts };
+  }
+  function markMentions(parts, mark) {
+    const mentions = [];
+    let text = "";
+    for (const p of parts) {
+      if (p.kind === "mention") {
+        mentions.push(p.node);
+        text += `${mark[0]}${mentions.length}${mark[1]}`;
+      } else if (p.kind === "parabreak") text += "\n\n";
+      else text += p.text;
+    }
+    return { text, mentions };
+  }
+  function marksIntact(text, count, [open, close]) {
+    const re = new RegExp(`${escapeRegExp(open)}(\\d+)${escapeRegExp(close)}`, "g");
+    const seen2 = /* @__PURE__ */ new Set();
+    for (const m of String(text || "").matchAll(re)) {
+      const n = Number(m[1]);
+      if (seen2.has(n)) return false;
+      seen2.add(n);
+    }
+    if (seen2.size !== count) return false;
+    for (let i = 1; i <= count; i++) if (!seen2.has(i)) return false;
+    return true;
+  }
+  function promptSettingFromInput(value, defaultPrompt) {
+    const text = String(value ?? "");
+    const def = String(defaultPrompt ?? "").trim();
+    if (!text.trim()) return "";
+    if (def && text.trim() === def) return "";
+    return text;
+  }
+  function createUndoHistory(limit = 50) {
+    const max = Number.isInteger(limit) && limit > 0 ? limit : 50;
+    const stacks = /* @__PURE__ */ new Map();
+    const keyOf = (scope) => String(scope || "");
+    const stackOf = (scope) => {
+      const k = keyOf(scope);
+      let s = stacks.get(k);
+      if (!s) {
+        s = [];
+        stacks.set(k, s);
+      }
+      return s;
+    };
+    return {
+      push(scope, state) {
+        const s = stackOf(scope);
+        s.push(String(state));
+        if (s.length > max) s.splice(0, s.length - max);
+      },
+      pop(scope) {
+        const s = stacks.get(keyOf(scope));
+        const state = s ? s.pop() : void 0;
+        if (s && !s.length) stacks.delete(keyOf(scope));
+        return state === void 0 ? null : state;
+      },
+      count(scope) {
+        return (stacks.get(keyOf(scope)) || []).length;
+      },
+      // 把 from 名下的那几步挪到 to 名下（新会话有了自己的编号时用）
+      move(from, to) {
+        const a = stacks.get(keyOf(from));
+        if (!a || !a.length) return;
+        stacks.delete(keyOf(from));
+        const b = stackOf(to);
+        b.push(...a);
+        if (b.length > max) b.splice(0, b.length - max);
+      }
+    };
+  }
+  function sessionIdOfRow(rowKey) {
+    const key = String(rowKey || "");
+    const i = key.lastIndexOf(":sess");
+    return i > 0 ? key.slice(i + 1) : "";
+  }
+  function draftRecordsFollow(targetScope, knownSessionIds) {
+    return !(knownSessionIds || []).includes(targetScope);
+  }
+  function buildComposerState(origState, headParts, rewritten, mentions, mark) {
+    const root = origState.root;
+    const tpl = root.children.find((c) => c && c.type === "paragraph") || { direction: null, format: "", indent: 0, type: "paragraph", version: 1, textFormat: 0, textStyle: "" };
+    const { children: _children, ...paraMeta } = tpl;
+    const textNode = (text) => ({ detail: 0, format: 0, mode: "normal", style: "", text, type: "text", version: 1 });
+    const linebreak = () => ({ type: "linebreak", version: 1 });
+    const inlineOf = (str) => {
+      const nodes = [];
+      String(str).split("\n").forEach((piece, i) => {
+        if (i > 0) nodes.push(linebreak());
+        if (piece) nodes.push(textNode(piece));
+      });
+      return nodes;
+    };
+    const markRe = new RegExp(`${escapeRegExp(mark[0])}(\\d+)${escapeRegExp(mark[1])}`, "g");
+    const paragraphs = String(rewritten).split(/\n{2,}/).map((block) => {
+      const nodes = [];
+      let last = 0;
+      for (const m of block.matchAll(markRe)) {
+        if (m.index > last) nodes.push(...inlineOf(block.slice(last, m.index)));
+        nodes.push({ ...mentions[Number(m[1]) - 1] });
+        last = m.index + m[0].length;
+      }
+      if (last < block.length) nodes.push(...inlineOf(block.slice(last)));
+      return { ...paraMeta, children: nodes };
+    }).filter((p) => p.children.length);
+    if (!paragraphs.length) paragraphs.push({ ...paraMeta, children: [] });
+    if (headParts.length) {
+      const headNodes = [];
+      for (const p of headParts) headNodes.push(...p.kind === "mention" ? [{ ...p.node }] : inlineOf(p.text));
+      paragraphs[0].children.unshift(...headNodes);
+    }
+    return { root: { ...root, children: paragraphs } };
+  }
+  function currentModelValue() {
+    const trigger = document.querySelector(MODEL_TRIGGER_SEL);
+    return trigger ? trigger.getAttribute("data-model-current-value") || "" : "";
+  }
+  function composerApi() {
+    const input = document.querySelector(INPUT_SEL2);
+    const api = input && input.__zcodeLexicalInputE2E;
+    return api && typeof api.getEditorState === "function" && typeof api.setEditorStateJson === "function" ? api : null;
+  }
+  function composerText2(input) {
+    const api = input && input.__zcodeLexicalInputE2E;
+    if (api && typeof api.getText === "function") {
+      try {
+        return String(api.getText() || "");
+      } catch {
+      }
+    }
+    return String(input && (input.innerText || input.textContent) || "");
+  }
+  function readDraft() {
+    const api = composerApi();
+    if (!api) return null;
+    let orig = null;
+    try {
+      orig = api.getEditorState().toJSON();
+    } catch {
+      return null;
+    }
+    const parts = flattenComposerState(orig);
+    if (!parts) return { orig, head: [], rest: [], plain: "", unsupported: true };
+    const { head, rest } = splitLeadingReference(parts);
+    const plain = rest.filter((p) => p.kind !== "parabreak").map((p) => p.kind === "mention" ? p.node.markdown : p.text).join("");
+    return { api, orig, head, rest, plain, unsupported: false };
+  }
+  function refreshDisabled() {
+    if (!btn) return;
+    const draft = readDraft();
+    const nothing = draft ? draft.unsupported ? false : !draft.plain.trim() : true;
+    btn.disabled = busy || nothing;
+  }
+  var ICON_BTN_CLASS = "group/button inline-flex items-center justify-center border border-transparent bg-clip-padding text-ui-base/relaxed whitespace-nowrap transition-colors outline-none select-none disabled:pointer-events-none disabled:opacity-50 text-foreground hover:bg-hover hover:text-foreground size-7 shrink-0 rounded-full";
+  var SPINNER_PATH = "M21 12a9 9 0 1 1-6.219-8.56";
+  function setBusy(on) {
+    if (!btn) return;
+    const icon2 = btn.querySelector("svg");
+    if (!icon2) return;
+    icon2.remove();
+    if (on) {
+      const ns = "http://www.w3.org/2000/svg";
+      const svg = document.createElementNS(ns, "svg");
+      svg.setAttribute("viewBox", "0 0 24 24");
+      svg.setAttribute("fill", "none");
+      svg.setAttribute("stroke", "currentColor");
+      svg.setAttribute("stroke-width", "1.5");
+      svg.setAttribute("stroke-linecap", "round");
+      svg.setAttribute("stroke-linejoin", "round");
+      svg.setAttribute("class", "size-4 animate-spin");
+      svg.setAttribute("aria-hidden", "true");
+      const path = document.createElementNS(ns, "path");
+      path.setAttribute("d", SPINNER_PATH);
+      svg.append(path);
+      btn.prepend(svg);
+    } else {
+      btn.prepend(sparklesSvg("size-4"));
+    }
+  }
+  function makeToolbarButton(template, keepClass, item, label, icon2, onClick) {
+    const b = template.cloneNode(false);
+    if (!keepClass) b.className = ICON_BTN_CLASS;
+    b.removeAttribute("data-testid");
+    for (const a of ["data-voice-state", "data-state", "aria-pressed", "aria-expanded", "aria-busy"]) b.removeAttribute(a);
+    b.disabled = false;
+    b.setAttribute("type", "button");
+    b.setAttribute("data-zcodepro-item", item);
+    b.setAttribute("aria-label", label);
+    b.setAttribute("title", label);
+    b.append(icon2, h("span", { class: "sr-only" }, label));
+    b.addEventListener("mousedown", (e) => e.preventDefault());
+    b.addEventListener("pointerdown", (e) => e.stopPropagation());
+    b.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      onClick();
+    }, true);
+    return b;
+  }
+  function makeButton(template, keepClass) {
+    const L = t();
+    return makeToolbarButton(template, keepClass, ITEM, L.peBtnTitle, sparklesSvg("size-4"), () => {
+      void runEnhance();
+    });
+  }
+  var sparklesOffSeq = 0;
+  function sparklesOffSvg(cls) {
+    const ns = "http://www.w3.org/2000/svg";
+    const svg = sparklesSvg(cls);
+    const id2 = `zcodepro-sparkles-off-${++sparklesOffSeq}`;
+    const mask = document.createElementNS(ns, "mask");
+    mask.setAttribute("id", id2);
+    mask.setAttribute("maskUnits", "userSpaceOnUse");
+    mask.setAttribute("x", "0");
+    mask.setAttribute("y", "0");
+    mask.setAttribute("width", "24");
+    mask.setAttribute("height", "24");
+    const all = document.createElementNS(ns, "rect");
+    all.setAttribute("width", "24");
+    all.setAttribute("height", "24");
+    all.setAttribute("fill", "#fff");
+    const gap = document.createElementNS(ns, "path");
+    gap.setAttribute("d", "M4 3l17 17");
+    gap.setAttribute("stroke", "#000");
+    gap.setAttribute("stroke-width", "3");
+    gap.setAttribute("stroke-linecap", "round");
+    mask.append(all, gap);
+    const star = document.createElementNS(ns, "g");
+    star.setAttribute("mask", `url(#${id2})`);
+    while (svg.firstChild) star.append(svg.firstChild);
+    const slash = document.createElementNS(ns, "path");
+    slash.setAttribute("d", "M4 3l17 17");
+    slash.setAttribute("stroke-width", "1.8");
+    svg.append(mask, star, slash);
+    return svg;
+  }
+  function restoreState(stateJson) {
+    const api = composerApi();
+    if (!api) return false;
+    try {
+      api.setEditorStateJson(stateJson);
+    } catch {
+      return false;
+    }
+    caretToEnd();
+    return true;
+  }
+  function undoScopeKey() {
+    const pane = document.querySelector("[data-session-id]");
+    const id2 = pane ? pane.getAttribute("data-session-id") : "";
+    if (id2 && /^(?:sess|session)_/.test(id2)) return id2;
+    if (id2 === DRAFT_SCOPE) return DRAFT_SCOPE;
+    return currentSessionId();
+  }
+  function sidebarSessionIds() {
+    const out = [];
+    for (const row of document.querySelectorAll("[data-task-item-key]")) {
+      const id2 = sessionIdOfRow(row.getAttribute("data-task-item-key"));
+      if (id2) out.push(id2);
+    }
+    return out;
+  }
+  function syncUndoScope() {
+    const scope = undoScopeKey();
+    const prev = undoScopeSeen;
+    undoScopeSeen = scope;
+    if (prev !== DRAFT_SCOPE || scope === DRAFT_SCOPE) return;
+    if (!/^(?:sess|session)_/.test(scope)) {
+      undoScopeSeen = prev;
+      return;
+    }
+    const known = draftKnownSessions;
+    draftKnownSessions = null;
+    if (known && draftRecordsFollow(scope, known)) undoHistory.move(DRAFT_SCOPE, scope);
+  }
+  function undoLastEnhance() {
+    const L = t();
+    const scope = undoScopeKey();
+    const state = undoHistory.pop(scope);
+    if (state === null) return;
+    if (!restoreState(state)) {
+      undoHistory.push(scope, state);
+      showToast(L.peNoEditor, "error");
+      return;
+    }
+    closeUndoBar();
+    injectButton();
+  }
+  function placeUndoButton() {
+    if (!btn) return;
+    if (undoHistory.count(undoScopeKey()) === 0) {
+      undoBtn?.remove();
+      undoBtn = null;
+      return;
+    }
+    const existing = document.querySelector(`[data-zcodepro-item="${UNDO_ITEM}"]`);
+    if (existing && existing.parentElement === btn.parentElement && existing.nextSibling === btn) {
+      undoBtn = existing;
+      return;
+    }
+    existing?.remove();
+    const L = t();
+    undoBtn = makeToolbarButton(btn, true, UNDO_ITEM, L.peUndoBtnTitle, sparklesOffSvg("size-4"), undoLastEnhance);
+    btn.parentElement.insertBefore(undoBtn, btn);
+  }
+  function injectButton() {
+    syncUndoScope();
+    const voice = document.querySelector(VOICE_SEL);
+    const send = document.querySelector(SEND_SEL2) || document.querySelector(STOP_SEL2);
+    const anchor = voice ? voice.parentElement : send;
+    if (!enabled5) {
+      btn?.remove();
+      btn = null;
+      undoBtn?.remove();
+      undoBtn = null;
+      return;
+    }
+    if (!anchor || !anchor.parentElement) return;
+    const existing = document.querySelector(`[data-zcodepro-item="${ITEM}"]`);
+    if (existing && existing.parentElement === anchor.parentElement && existing.nextSibling === anchor) {
+      btn = existing;
+      refreshDisabled();
+      placeUndoButton();
+      return;
+    }
+    existing?.remove();
+    const next = voice ? makeButton(voice, true) : makeButton(send, false);
+    anchor.parentElement.insertBefore(next, anchor);
+    btn = next;
+    refreshDisabled();
+    placeUndoButton();
+  }
+  function caretToEnd() {
+    const input = document.querySelector(INPUT_SEL2);
+    if (!input || !input.lastChild) return;
+    const range = document.createRange();
+    range.selectNodeContents(input.lastChild);
+    range.collapse(false);
+    const sel = window.getSelection();
+    if (!sel) return;
+    sel.removeAllRanges();
+    sel.addRange(range);
+  }
+  async function runEnhance() {
+    const L = t();
+    if (busy) return;
+    const draft = readDraft();
+    if (!draft) {
+      showToast(L.peNoEditor, "error");
+      return;
+    }
+    if (draft.unsupported) {
+      showToast(L.peUnsupported, "error");
+      return;
+    }
+    if (!draft.plain.trim()) return;
+    const all = flattenComposerState(draft.orig);
+    const mark = MARKS.find(([o, c]) => !partsText(all).includes(o) && !partsText(all).includes(c));
+    if (!mark) {
+      showToast(L.peUnsupported, "error");
+      return;
+    }
+    const { text, mentions } = markMentions(draft.rest, mark);
+    if (text.trim().length > MAX_TEXT) {
+      showToast(L.peTooLong, "error");
+      return;
+    }
+    busy = true;
+    setBusy(true);
+    refreshDisabled();
+    const api = draft.api;
+    const before = JSON.stringify(draft.orig);
+    const sessId = currentSessionId();
+    const scope = undoScopeKey();
+    try {
+      const res = await rpc("/prompt-enhance/run", {
+        method: "POST",
+        body: {
+          text: text.trim(),
+          locale: uiLocale(),
+          sessId,
+          modelValue: currentModelValue(),
+          mentions: mentions.map((n) => n.markdown),
+          mark: MARKS.indexOf(mark)
+        }
+      }).catch(() => null);
+      if (!res || !res.ok) {
+        showToast(errText(res) || L.failed, "error");
+        return;
+      }
+      if (res.skipped) {
+        showToast(L.peNotNeeded, "info");
+        return;
+      }
+      const now = composerApi();
+      let same = undoScopeKey() === scope && now === api;
+      if (same) {
+        try {
+          same = JSON.stringify(api.getEditorState().toJSON()) === before;
+        } catch {
+          same = false;
+        }
+      }
+      if (!same) {
+        showToast(L.peChanged, "warning");
+        return;
+      }
+      const rewritten = String(res.rewritten || "").trim();
+      if (!rewritten || !marksIntact(rewritten, mentions.length, mark)) {
+        showToast(L.peMentionLost, "error");
+        return;
+      }
+      api.setEditorStateJson(JSON.stringify(buildComposerState(draft.orig, draft.head, rewritten, mentions, mark)));
+      caretToEnd();
+      undoHistory.push(scope, before);
+      if (scope === DRAFT_SCOPE) draftKnownSessions = sidebarSessionIds();
+      showUndoBar(before, scope, String(res.note || ""));
+      injectButton();
+    } finally {
+      busy = false;
+      setBusy(false);
+      refreshDisabled();
+    }
+  }
+  function showUndoBar(origJson, scope, note) {
+    closeUndoBar();
+    const L = t();
+    const bar = h(
+      "div",
+      {
+        "data-zcodepro-pe-bar": "",
+        role: "status",
+        style: "position:fixed;z-index:2147482900;box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:8px 8px 8px 12px;border-radius:12px;border:1px solid var(--color-border, #3f3f46);background:var(--color-popover, #1f1f23);color:var(--color-foreground, #eee);font-size:13px;line-height:1.5;box-shadow:0 4px 24px rgba(0,0,0,.4);animation:zcodepro-fade-in .18s ease;"
+      },
+      // 说明全文显示，不截断；特别长时（高过视口的四成）在小条里滚动看。
+      // 文字都在页面上了，鼠标移上不再弹提示框
+      h("span", {
+        style: "flex:1;min-width:0;max-height:40vh;overflow-y:auto;opacity:.85;overflow-wrap:anywhere;"
+      }, note || L.peDone),
+      h("button", {
+        type: "button",
+        style: "flex:none;cursor:pointer;border-radius:8px;padding:4px 12px;background:transparent;border:1px solid var(--color-border, #666);color:inherit;font-size:12px;",
+        // 点击不抢输入框的焦点，撤销后光标还留在输入框里
+        onMousedown: (e) => e.preventDefault(),
+        onClick: () => {
+          if (undoScopeKey() === scope && restoreState(origJson)) undoHistory.pop(scope);
+          closeUndoBar();
+          injectButton();
+        }
+      }, L.peUndo)
+    );
+    document.body.append(bar);
+    const entry = { bar, timer: 0, tick: 0, remain: BAR_TTL_MS, deadline: 0 };
+    undoBar = entry;
+    const startTimer = () => {
+      entry.deadline = Date.now() + entry.remain;
+      entry.timer = setTimeout(() => closeUndoBar(), entry.remain);
+    };
+    bar.addEventListener("mouseenter", () => {
+      clearTimeout(entry.timer);
+      entry.remain = Math.max(0, entry.deadline - Date.now());
+    });
+    bar.addEventListener("mouseleave", () => {
+      if (undoBar === entry) startTimer();
+    });
+    startTimer();
+    entry.tick = setInterval(() => {
+      if (!bar.isConnected) {
+        closeUndoBar();
+        return;
+      }
+      if (undoScopeKey() !== scope) {
+        closeUndoBar();
+        return;
+      }
+      positionBar(bar);
+      const input = document.querySelector(INPUT_SEL2);
+      if (input && !composerText2(input).trim()) closeUndoBar();
+    }, BAR_TICK_MS);
+    positionBar(bar);
+  }
+  function positionBar(bar) {
+    const box = document.querySelector(COMPOSER_BOX_SEL) || document.querySelector(COMPOSER_SEL);
+    if (!box) return;
+    const r = box.getBoundingClientRect();
+    if (!(r.width > 0 && r.height > 0)) return;
+    const width = Math.min(r.width, 640);
+    bar.style.left = `${Math.round(r.left)}px`;
+    bar.style.width = `${Math.round(width)}px`;
+    bar.style.bottom = `${Math.max(8, Math.round(window.innerHeight - r.top + 6))}px`;
+  }
+  function closeUndoBar() {
+    if (!undoBar) return;
+    clearTimeout(undoBar.timer);
+    clearInterval(undoBar.tick);
+    undoBar.bar.remove();
+    undoBar = null;
+  }
+  function startPromptEnhance() {
+    if (installed4 || typeof document === "undefined") return;
+    installed4 = true;
+    const applyConfig = (cfg2) => {
+      enabled5 = !cfg2 || !cfg2.promptEnhance || cfg2.promptEnhance.button !== false;
+      injectButton();
+    };
+    void getConfig().then(applyConfig).catch(() => {
+    });
+    window.addEventListener("zcodepro:config-changed", () => {
+      void getConfig(true).then(applyConfig).catch(() => {
+      });
+    });
+    const COMPOSER_ANY = `${INPUT_SEL2}, ${VOICE_SEL}, ${SEND_SEL2}, ${COMPOSER_SEL}`;
+    const inComposer = (node) => !!(node instanceof Element && node.closest && node.closest(COMPOSER_SEL));
+    const relevant3 = (muts) => {
+      for (const m of muts) {
+        if (m.type === "attributes" && m.attributeName === "data-session-id") return true;
+        if (m.type === "childList") {
+          if (m.target instanceof Element && inComposer(m.target)) return true;
+          for (const n of m.addedNodes) {
+            if (n instanceof Element && (n.matches?.(COMPOSER_ANY) || n.querySelector?.(COMPOSER_ANY) || inComposer(n))) return true;
+          }
+        } else if (m.type === "characterData") {
+          if (inComposer(m.target.parentElement)) return true;
+        }
+      }
+      return false;
+    };
+    let scanTimer3 = 0;
+    const schedule = () => {
+      if (scanTimer3) return;
+      scanTimer3 = setTimeout(() => {
+        scanTimer3 = 0;
+        injectButton();
+      }, SCAN_DEBOUNCE_MS5);
+    };
+    new MutationObserver((muts) => {
+      if (relevant3(muts)) schedule();
+    }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["data-session-id"] });
+    injectButton();
+  }
+
   // src/inject/features/session-import.js
   init_core();
   init_ui();
@@ -19614,7 +21565,7 @@
     let pendingReload = false;
     let searchTimer = null;
     const statusEl = h("div", { class: "mt-2 min-h-4 text-ui-xs/relaxed text-foreground-subtle" });
-    const listEl = h("div", { class: "max-h-80 overflow-auto divide-y divide-border" });
+    const listEl = h("div", { class: "overflow-auto divide-y divide-border", style: "max-height: 28rem" });
     const sourceTabs = h("div", { role: "tablist", "aria-orientation": "horizontal", class: "zcodepro-tablist" });
     const searchInput = h("input", {
       type: "text",
@@ -19996,7 +21947,7 @@
       state.className = "min-w-0 flex-1 zcodepro-wrap-text text-left text-ui-xs/relaxed " + (kind === "error" ? "text-destructive" : "text-foreground-subtle");
     };
     let latest = null;
-    let busy = false;
+    let busy2 = false;
     let timer = null;
     const stopPoll = () => {
       if (timer) {
@@ -20013,7 +21964,7 @@
       if (v.length <= 80) return v;
       return v.slice(0, 40) + "\u2026" + v.slice(-39);
     };
-    const btn = btnSmall(L.upgradeCheck, () => {
+    const btn2 = btnSmall(L.upgradeCheck, () => {
       void runCheck();
     }, "shrink-0");
     const runCancel = async () => {
@@ -20021,19 +21972,19 @@
       if (!res.ok) showToast(L.failed + ": " + errText(res), "error");
     };
     const runUpgrade = async () => {
-      if (busy) return;
-      busy = true;
+      if (busy2) return;
+      busy2 = true;
       const res = await rpc(endpoint, { method: "POST", body: { upgrade: true, lang: uiLocale() } });
-      busy = false;
+      busy2 = false;
       if (!res.ok) {
-        btn.textContent = L.upgradeNow;
+        btn2.textContent = L.upgradeNow;
         showToast(L.failed + ": " + errText(res), "error");
         return;
       }
       pollStart();
     };
     const runCheck = async () => {
-      if (busy) return;
+      if (busy2) return;
       if (timer) {
         void runCancel();
         return;
@@ -20042,12 +21993,12 @@
         void runUpgrade();
         return;
       }
-      busy = true;
-      btn.disabled = true;
+      busy2 = true;
+      btn2.disabled = true;
       setState(L.upgradeChecking);
       const res = await rpc(endpoint, { method: "POST", body: { checkUpdate: true, lang: uiLocale() } });
-      busy = false;
-      btn.disabled = false;
+      busy2 = false;
+      btn2.disabled = false;
       if (!res.ok) {
         setState(L.upgradeCheckFailed, "error");
         showToast(L.upgradeCheckFailed + ": " + errText(res), "error");
@@ -20060,16 +22011,16 @@
       }
       latest = res.latest;
       setState(L.upgradeFound.replaceAll("{v}", res.latest || ""));
-      btn.textContent = L.upgradeNow;
+      btn2.textContent = L.upgradeNow;
     };
     const tick10 = async () => {
       const res = await rpc(endpoint + "/upgrade");
       if (!res.ok) {
         stopPoll();
         latest = null;
-        busy = false;
-        btn.disabled = false;
-        btn.textContent = L.upgradeCheck;
+        busy2 = false;
+        btn2.disabled = false;
+        btn2.textContent = L.upgradeCheck;
         showToast(L.failed + ": " + errText(res), "error");
         return;
       }
@@ -20080,9 +22031,9 @@
       }
       stopPoll();
       latest = null;
-      busy = false;
-      btn.disabled = false;
-      btn.textContent = L.upgradeCheck;
+      busy2 = false;
+      btn2.disabled = false;
+      btn2.textContent = L.upgradeCheck;
       if (snap.canceled) {
         setState(L.upgradeStopped);
         return;
@@ -20098,8 +22049,8 @@
     };
     const pollStart = () => {
       stopPoll();
-      btn.disabled = false;
-      btn.textContent = L.upgradeStop;
+      btn2.disabled = false;
+      btn2.textContent = L.upgradeStop;
       setState(L.upgradeRunning);
       timer = setInterval(() => {
         void tick10();
@@ -20111,7 +22062,7 @@
       if (res.ok && res.upgrade && res.upgrade.running) pollStart();
     })();
     setState("");
-    return { btn, state, stop: stopPoll };
+    return { btn: btn2, state, stop: stopPoll };
   }
   var SETTINGS_TAB_KEY = "zcodepro-settings-tab";
   var SETTINGS_SUBTAB_KEY = "zcodepro-settings-subtab";
@@ -20143,26 +22094,28 @@
     const L = t();
     let hrUpgradePollStop = null;
     let rtkUpgradePollStop = null;
+    let selfUpgradePollStop = null;
     let hrStatusTimer = null;
     let hrStatusTicks = 0;
     openDialog({
       title: L.settingsTitle,
-      // 宽度类必须用宿主样式表已有的工具类（注入的类名不会生成 CSS）：
-      // sm:max-w-3xl 不存在会失去约束拉满全屏；max-w-3xl=48rem 存在——英文界面
-      // 标签栏较长，42rem 会挤出一块空白并触发横向滚动
-      width: "max-w-3xl",
+      // 侧边栏导航占约 9.5rem，默认宽度 56rem（.zcodepro-settings-card 自有规则，
+      // 不依赖宿主 Tailwind 是否生成了对应类）；最窄 520px 保证内容区可用
+      width: "zcodepro-settings-card",
       bodyClass: "mt-0",
       overlay: "none",
       draggable: true,
       posKey: "settings",
       // 与翻译面板一致：四边/四角可拖动改尺寸，尺寸单独记住（不影响已存的拖动位置）
       resizable: true,
+      minWidth: 520,
       sizeKey: "settings",
       dismissOnOutside: false,
       onClose: () => {
         openSettingsHandle = null;
         if (hrUpgradePollStop) hrUpgradePollStop();
         if (rtkUpgradePollStop) rtkUpgradePollStop();
+        if (selfUpgradePollStop) selfUpgradePollStop();
         if (hrStatusTimer) {
           clearTimeout(hrStatusTimer);
           hrStatusTimer = null;
@@ -20219,7 +22172,7 @@
           }, "\u2715");
           titleEl.replaceChildren(titleLeft, closeX);
         }
-        const [health, config, agentsRes, visionRes, titleGenRes, titleGenProvidersRes, rtkRes, headroomRes, zcodeConfigRes, translateRes, translateProvidersRes, translateSessionRes] = await Promise.all([
+        const [health, config, agentsRes, visionRes, titleGenRes, titleGenProvidersRes, rtkRes, headroomRes, zcodeConfigRes, translateRes, translateProvidersRes, translateSessionRes, promptEnhanceRes, selfRes] = await Promise.all([
           rpc("/health"),
           getConfig(true),
           rpc("/agents"),
@@ -20231,7 +22184,9 @@
           rpc("/zcode-config"),
           rpc("/translate"),
           rpc("/translate/providers"),
-          rpc("/translate/session-model")
+          rpc("/translate/session-model"),
+          rpc("/prompt-enhance?locale=" + encodeURIComponent(uiLocale())),
+          getSelfStatus()
         ]);
         const titleGenProviders = titleGenProvidersRes.ok && Array.isArray(titleGenProvidersRes.providers) ? titleGenProvidersRes.providers : [];
         const setFeature = async (key, value) => {
@@ -20252,8 +22207,8 @@
             class: "ml-2 flex min-w-0 items-center gap-1.5 text-ui-xs text-foreground-subtle",
             "data-zcodepro-status": "1"
           },
-          h("span", { class: "inline-block size-2 rounded-full bg-emerald-500" }),
-          h("span", { class: "truncate text-foreground-subtle/70" }, `${health.version} \xB7 ${HELPER_URL}`)
+          h("span", { class: "inline-block size-2 rounded-full " + (health && health.ok ? "bg-emerald-500" : "bg-amber-400") }),
+          h("span", { class: "truncate text-foreground-subtle/70" }, health && health.ok && health.version ? `${health.version} \xB7 ${HELPER_URL}` : HELPER_URL)
         );
         if (titleLeft) titleLeft.append(statusLine);
         const rows = h("div", { class: "grid grid-cols-2 gap-x-0 gap-y-1 rounded-xl border border-border p-2 divide-x divide-border" });
@@ -20336,6 +22291,249 @@
           }
           setPluginsStatus(n > 0 ? L.pluginsUpdatesFound.replaceAll("{n}", String(n)) : L.pluginsUpToDate);
         })();
+        const selfStatusLine = h("span", { class: "zcodepro-wrap-text text-ui-xs/relaxed text-foreground-subtle" }, "\u2026");
+        const setSelfStatus = (text, kind = "") => {
+          const shown = text || "";
+          selfStatusLine.textContent = shown;
+          selfStatusLine.setAttribute("title", shown);
+          selfStatusLine.className = "zcodepro-wrap-text text-ui-xs/relaxed " + (kind === "error" ? "text-destructive" : "text-foreground-subtle");
+        };
+        let selfMethod = "";
+        let selfCurrent = "";
+        let selfLatest = "";
+        let selfNotify = false;
+        let selfCheckBusy = false;
+        let selfUpgrading = false;
+        let selfPollTimer = null;
+        const selfMethodLabel = (m) => m === "npm" ? L.selfMethodNpm : m === "pypi" ? L.selfMethodPypi : m === "aur" ? L.selfMethodAur : m === "script" ? L.selfMethodScript : "";
+        const showSelfIdle = () => {
+          if (selfMethod && selfCurrent) {
+            setSelfStatus(L.selfUpdateIdle.replaceAll("{v}", selfCurrent).replaceAll("{method}", selfMethodLabel(selfMethod)));
+          } else if (selfCurrent) {
+            setSelfStatus(L.selfUpdateIdleUnknown.replaceAll("{v}", selfCurrent));
+          } else {
+            setSelfStatus("");
+          }
+        };
+        const selfLastLine = (out) => {
+          const lines = String(out || "").split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+          return lines[lines.length - 1] || "";
+        };
+        const selfShortLine = (line) => {
+          const v = line.replace(/[.…]{3,}\s*$/, "").trimEnd();
+          if (v.length <= 80) return v;
+          return v.slice(0, 40) + "\u2026" + v.slice(-39);
+        };
+        const stopSelfPoll = () => {
+          if (selfPollTimer) {
+            clearInterval(selfPollTimer);
+            selfPollTimer = null;
+          }
+        };
+        selfUpgradePollStop = stopSelfPoll;
+        const selfShowError = (msg) => {
+          setSelfStatus(msg, "error");
+          if (selfNotify) showToast(msg, "error");
+        };
+        const selfShowSuccess = (msg) => {
+          setSelfStatus(msg);
+          if (selfNotify) showToast(msg, "success");
+        };
+        const selfTick = async () => {
+          const res = await rpc("/self/upgrade");
+          if (!res.ok) {
+            stopSelfPoll();
+            selfUpgrading = false;
+            selfLatest = "";
+            selfBtn.disabled = false;
+            selfBtn.textContent = L.upgradeCheck;
+            selfShowError(L.selfUpdateFailed + ": " + (errText(res) || L.failed));
+            return;
+          }
+          const snap2 = res.upgrade || {};
+          if (snap2.running || !snap2.done && !snap2.canceled && !snap2.error && snap2.startedAt != null) {
+            selfUpgrading = true;
+            selfBtn.disabled = false;
+            selfBtn.textContent = L.upgradeStop;
+            setSelfStatus(selfShortLine(selfLastLine(snap2.output)) || L.upgradeRunning);
+            return;
+          }
+          stopSelfPoll();
+          selfUpgrading = false;
+          selfBtn.disabled = false;
+          selfBtn.textContent = L.upgradeCheck;
+          selfLatest = "";
+          if (snap2.canceled || !snap2.done && !snap2.error && snap2.startedAt == null) {
+            setSelfStatus(L.upgradeStopped);
+            return;
+          }
+          if (snap2.error) {
+            selfShowError(String(snap2.error).split("\n")[0]);
+            return;
+          }
+          if (snap2.upToDate) {
+            if (snap2.version) selfCurrent = String(snap2.version);
+            setSelfStatus(L.upgradeUpToDate.replaceAll("{v}", selfCurrent));
+            return;
+          }
+          if (snap2.version) selfCurrent = String(snap2.version);
+          selfShowSuccess(L.selfUpdateDoneRestart.replaceAll("{v}", selfCurrent || snap2.version || ""));
+        };
+        const startSelfPoll = () => {
+          stopSelfPoll();
+          selfUpgrading = true;
+          selfBtn.disabled = false;
+          selfBtn.textContent = L.upgradeStop;
+          setSelfStatus(L.upgradeRunning);
+          selfPollTimer = setInterval(() => {
+            void selfTick();
+          }, 1500);
+          void selfTick();
+        };
+        const startSelfUpgrade = async () => {
+          if (selfUpgrading) return;
+          selfNotify = true;
+          const res = await rpc("/self", { method: "POST", body: { upgrade: true, lang: uiLocale() } });
+          if (!res.ok) {
+            selfBtn.textContent = L.upgradeNow;
+            selfShowError(L.selfUpdateFailed + ": " + (errText(res) || L.failed));
+            return;
+          }
+          startSelfPoll();
+        };
+        const onSelfCancel = async () => {
+          const res = await rpc("/self", { method: "POST", body: { cancelUpgrade: true } });
+          if (!res.ok) showToast(L.failed + ": " + errText(res), "error");
+        };
+        const onSelfCheck = async () => {
+          if (selfCheckBusy) return;
+          selfCheckBusy = true;
+          selfNotify = true;
+          selfBtn.disabled = true;
+          setSelfStatus(L.upgradeChecking);
+          const res = await checkSelfUpdate({ force: true });
+          selfCheckBusy = false;
+          selfBtn.disabled = false;
+          if (selfUpgrading) return;
+          if (!res.ok) {
+            selfBtn.textContent = L.upgradeCheck;
+            selfShowError(L.upgradeCheckFailed + ": " + (errText(res) || L.failed));
+            return;
+          }
+          selfCurrent = String(res.current || selfCurrent || "");
+          selfMethod = typeof res.method === "string" ? res.method : selfMethod;
+          if (res.upToDate) {
+            selfLatest = "";
+            selfBtn.textContent = L.upgradeCheck;
+            setSelfStatus(L.upgradeUpToDate.replaceAll("{v}", selfCurrent));
+            return;
+          }
+          if (!selfMethod) {
+            selfLatest = "";
+            selfBtn.textContent = L.upgradeCheck;
+            setSelfStatus(L.selfUpdateFoundManual.replaceAll("{v}", res.latest || ""));
+            return;
+          }
+          selfLatest = String(res.latest || "");
+          selfBtn.textContent = L.upgradeNow;
+          setSelfStatus(L.upgradeFound.replaceAll("{v}", selfLatest));
+        };
+        const onSelfBtn = async () => {
+          if (selfUpgrading) {
+            await onSelfCancel();
+            return;
+          }
+          if (selfLatest && !selfCheckBusy) {
+            await startSelfUpgrade();
+            return;
+          }
+          await onSelfCheck();
+        };
+        const selfBtn = btnSmall(L.upgradeCheck, () => {
+          void onSelfBtn();
+        }, "shrink-0");
+        if (selfRes && selfRes.ok) {
+          selfCurrent = String(selfRes.current || "");
+          selfMethod = typeof selfRes.method === "string" ? selfRes.method : "";
+          if (selfRes.upgrade && selfRes.upgrade.running) startSelfPoll();
+          else showSelfIdle();
+        } else if (selfRes) {
+          setSelfStatus(errText(selfRes) || L.failed, "error");
+        }
+        const applySelfCheckResult = async (res) => {
+          if (selfUpgrading) return;
+          selfBtn.disabled = false;
+          if (!res.ok) {
+            selfNotify = false;
+            selfBtn.textContent = L.upgradeCheck;
+            selfShowError(L.upgradeCheckFailed + ": " + (errText(res) || L.failed));
+            return;
+          }
+          selfCurrent = String(res.current || selfCurrent || "");
+          selfMethod = typeof res.method === "string" ? res.method : selfMethod;
+          if ((config.features || {}).autoUpdateSelf === true && !res.upToDate && selfMethod) {
+            const run = startSelfAutoUpdate();
+            if (run) {
+              selfLatest = String(res.latest || "");
+              selfNotify = false;
+              selfUpgrading = true;
+              selfBtn.disabled = false;
+              selfBtn.textContent = L.upgradeStop;
+              setSelfStatus(L.upgradeRunning);
+              const out = await run;
+              if (!selfUpgrading) return;
+              selfUpgrading = false;
+              selfBtn.textContent = L.upgradeCheck;
+              selfLatest = "";
+              if (!out.ok) {
+                selfShowError(L.selfUpdateFailed + ": " + (out.error || ""));
+                return;
+              }
+              if (out.canceled) {
+                setSelfStatus(L.upgradeStopped);
+                return;
+              }
+              if (out.upToDate) {
+                if (out.version) selfCurrent = String(out.version);
+                setSelfStatus(L.upgradeUpToDate.replaceAll("{v}", selfCurrent));
+                return;
+              }
+              if (out.version) selfCurrent = String(out.version);
+              else if (res.latest) selfCurrent = String(res.latest);
+              setSelfStatus(L.selfUpdateDoneRestart.replaceAll("{v}", selfCurrent));
+              return;
+            }
+          }
+          if (res.upToDate) {
+            selfLatest = "";
+            selfBtn.textContent = L.upgradeCheck;
+            setSelfStatus(L.upgradeUpToDate.replaceAll("{v}", selfCurrent));
+            return;
+          }
+          if (!selfMethod) {
+            selfLatest = "";
+            selfBtn.textContent = L.upgradeCheck;
+            setSelfStatus(L.selfUpdateFoundManual.replaceAll("{v}", res.latest || ""));
+            return;
+          }
+          selfLatest = String(res.latest || "");
+          selfBtn.textContent = L.upgradeNow;
+          setSelfStatus(L.upgradeFound.replaceAll("{v}", selfLatest));
+        };
+        void (async () => {
+          const cached = peekSelfUpdateCheck();
+          const cachedFresh = cached && selfRes && selfRes.ok && String(cached.current || "") === String(selfRes.current || "") && String(cached.method || "") === String(selfRes.method || "");
+          if (cachedFresh) {
+            await applySelfCheckResult(cached);
+            return;
+          }
+          if (selfUpgrading) return;
+          selfBtn.disabled = true;
+          setSelfStatus(L.upgradeChecking);
+          const res = await checkSelfUpdate({ force: true });
+          if (selfUpgrading) return;
+          await applySelfCheckResult(res);
+        })();
         const HK_ACTIONS = [
           ["switchLast", "hkAltZ"],
           ["switchPrev", "hkAltX"],
@@ -20405,11 +22603,6 @@
             settingRow(L.featureTableCopy, L.featureTableCopyDesc, f.tableCopy !== false, async () => {
               const next = !(f.tableCopy !== false);
               if (await setFeature("tableCopy", next)) f.tableCopy = next;
-              refreshRows();
-            }),
-            settingRow(L.featureTranslate, L.featureTranslateDesc, f.translate !== false, async () => {
-              const next = !(f.translate !== false);
-              if (await setFeature("translate", next)) f.translate = next;
               refreshRows();
             }),
             settingRow(L.featureSessionLink, L.featureSessionLinkDesc, f.sessionLink !== false, async () => {
@@ -20490,6 +22683,22 @@
                 descEl.setAttribute("title", descEl.textContent.trim());
               }
               return row;
+            })(),
+            (() => {
+              const row = settingRow("", "", f.autoUpdateSelf === true, async () => {
+                const next = !(f.autoUpdateSelf === true);
+                if (await setFeature("autoUpdateSelf", next)) f.autoUpdateSelf = next;
+                refreshRows();
+              }, h("div", { class: "flex items-center gap-2" }, selfBtn));
+              const nameEl = row.querySelector(".text-ui-sm.font-medium");
+              if (nameEl) nameEl.textContent = L.featureAutoUpdateSelf;
+              const descEl = row.querySelector("[data-zcodepro-row-desc]");
+              if (descEl) {
+                descEl.classList.remove("zcodepro-row-desc");
+                descEl.replaceChildren(selfStatusLine);
+                descEl.setAttribute("title", selfStatusLine.textContent.trim());
+              }
+              return row;
             })()
           );
         };
@@ -20545,7 +22754,7 @@
         let activeTab = explicitTab || (typeof tabMemory.last === "string" ? tabMemory.last : "") || "features";
         const legacyPluginSub = ["vision", "headroom", "rtk"].includes(activeTab) ? activeTab : "";
         if (legacyPluginSub) activeTab = "plugins";
-        const subTabBars = {};
+        const subNavs = {};
         const subMemory = readTabMemory(SETTINGS_SUBTAB_KEY);
         const savedSub = (key, fallback) => typeof subMemory[key] === "string" && subMemory[key] || fallback;
         const rememberSub = (key, value) => writeTabMemory(SETTINGS_SUBTAB_KEY, { [key]: value });
@@ -20687,6 +22896,7 @@
         const panePlugins = h("div", { role: "tabpanel", style: "display:none" });
         const paneAutoContinue = h("div", { role: "tabpanel", style: "display:none" });
         const paneTitleGen = h("div", { role: "tabpanel", style: "display:none" });
+        const panePromptEnhance = h("div", { role: "tabpanel", style: "display:none" });
         const paneTranslate = h("div", { role: "tabpanel", style: "display:none" });
         const paneDebug = h("div", { role: "tabpanel", style: "display:none" });
         const panes = { features: paneFeatures, shortcuts: paneShortcuts, styles: paneStyles, perf: panePerf, agents: paneAgents, proxy: paneProxy, sync: paneSync, import: paneImport, plugins: panePlugins, translate: paneTranslate, debug: paneDebug };
@@ -20705,86 +22915,57 @@
           // 普通用户不可见
           ...config.devMode === true || config.devActive === true ? [["debug", L.tabDebug]] : []
         ];
-        const tablist = h("div", { role: "tablist", "aria-orientation": "horizontal", class: "zcodepro-tablist zcodepro-tablist-scroll mt-1" });
-        const bindTabScroll = () => {
-          const updateOverflow = () => {
-            const overflow = tablist.scrollWidth - tablist.clientWidth;
-            if (overflow <= 1) {
-              delete tablist.dataset.overflow;
-              return;
+        const sidebar = h("div", { role: "tablist", "aria-orientation": "vertical", class: "zcodepro-settings-nav" });
+        const renderTabs = () => {
+          const items2 = [];
+          for (const [id2, label] of tabDefs) {
+            const sub = subNavs[id2];
+            if (!sub) {
+              items2.push(h("button", {
+                type: "button",
+                role: "tab",
+                class: "zcodepro-settings-nav-item",
+                "aria-selected": String(activeTab === id2),
+                "data-state": activeTab === id2 ? "active" : "inactive",
+                onClick: () => switchTab(id2)
+              }, label));
+              continue;
             }
-            const atStart = tablist.scrollLeft <= 1;
-            const atEnd = tablist.scrollLeft >= overflow - 1;
-            tablist.dataset.overflow = atStart ? "start" : atEnd ? "end" : "1";
-          };
-          tablist.addEventListener("scroll", updateOverflow, { passive: true });
-          new ResizeObserver(updateOverflow).observe(tablist);
-          tablist.addEventListener("wheel", (e) => {
-            if (tablist.scrollWidth <= tablist.clientWidth + 1) return;
-            const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-            if (!delta) return;
-            e.preventDefault();
-            tablist.scrollLeft += delta;
-          }, { passive: false });
-          let drag = null;
-          let suppressClick = false;
-          tablist.addEventListener("pointerdown", (e) => {
-            if (e.button !== 0) return;
-            if (tablist.scrollWidth <= tablist.clientWidth + 1) return;
-            drag = { x: e.clientX, left: tablist.scrollLeft, moved: false };
-            suppressClick = false;
-          });
-          tablist.addEventListener("pointermove", (e) => {
-            if (!drag) return;
-            const dx = e.clientX - drag.x;
-            if (!drag.moved && Math.abs(dx) < 4) return;
-            if (!drag.moved) {
-              drag.moved = true;
-              tablist.dataset.dragging = "1";
+            const activeSub = sub.active();
+            items2.push(h("button", {
+              type: "button",
+              role: "tab",
+              class: "zcodepro-settings-nav-group",
+              "aria-selected": String(activeTab === id2),
+              "data-state": activeTab === id2 ? "active" : "inactive",
+              onClick: () => switchTab(id2)
+            }, label));
+            for (const [sid, slabel] of sub.subs) {
+              const active = activeTab === id2 && activeSub === sid;
+              items2.push(h("button", {
+                type: "button",
+                role: "tab",
+                class: "zcodepro-settings-nav-item zcodepro-settings-nav-sub",
+                "aria-selected": String(active),
+                "data-state": active ? "active" : "inactive",
+                onClick: () => {
+                  if (activeTab !== id2) switchTab(id2);
+                  sub.select(sid);
+                }
+              }, slabel));
             }
-            tablist.scrollLeft = drag.left - dx;
-            e.preventDefault();
-          });
-          const endDrag = () => {
-            if (!drag) return;
-            suppressClick = drag.moved;
-            drag = null;
-            delete tablist.dataset.dragging;
-          };
-          tablist.addEventListener("pointerup", endDrag);
-          tablist.addEventListener("pointercancel", endDrag);
-          tablist.addEventListener("pointerleave", endDrag);
-          tablist.addEventListener("click", (e) => {
-            if (!suppressClick) return;
-            suppressClick = false;
-            e.stopPropagation();
-            e.preventDefault();
-          }, true);
-          updateOverflow();
+          }
+          sidebar.replaceChildren(...items2);
         };
-        bindTabScroll();
-        const renderTabs = () => tablist.replaceChildren(...tabDefs.map(([id2, label]) => h("button", {
-          type: "button",
-          role: "tab",
-          class: "zcodepro-tab",
-          "aria-selected": String(activeTab === id2),
-          "data-state": activeTab === id2 ? "active" : "inactive",
-          onClick: () => switchTab(id2)
-        }, label)));
-        requestAnimationFrame(() => {
-          const overflow = tablist.scrollWidth - tablist.clientWidth;
-          if (overflow <= 1) delete tablist.dataset.overflow;
-        });
         const switchTab = (name) => {
           activeTab = name;
           writeTabMemory(SETTINGS_TAB_KEY, { last: name });
           if (name !== "shortcuts" && hkRecording) stopHkRecording();
           for (const [id2, pane] of Object.entries(panes)) pane.style.display = id2 === name ? "" : "none";
-          for (const [id2, bar] of Object.entries(subTabBars)) bar.style.display = id2 === name ? "" : "none";
           if (name === "import") paneImport.__onShow?.();
           renderTabs();
           try {
-            const el = tablist.querySelector('[data-state="active"]');
+            const el = sidebar.querySelector('.zcodepro-settings-nav-sub[data-state="active"]') || sidebar.querySelector('[data-state="active"]');
             el?.scrollIntoView({ block: "nearest", inline: "nearest" });
           } catch {
           }
@@ -20794,30 +22975,21 @@
         const PLUGINS_SUBS = ["vision", "headroom", "rtk"];
         const wantedPluginsSub = initialTab === "plugins" && PLUGINS_SUBS.includes(initialSub) ? initialSub : legacyPluginSub || savedSub("plugins", "");
         let pluginsSubTab = PLUGINS_SUBS.includes(wantedPluginsSub) ? wantedPluginsSub : "vision";
-        const pluginsSubTablist = h("div", { role: "tablist", "aria-orientation": "horizontal", class: "zcodepro-tablist" });
-        const renderPluginsSubTabs = () => pluginsSubTablist.replaceChildren(...[
-          ["vision", L.tabVision],
-          ["headroom", L.tabHeadroom],
-          ["rtk", L.tabRtk]
-        ].map(([id2, label]) => h("button", {
-          type: "button",
-          role: "tab",
-          class: "zcodepro-tab",
-          "aria-selected": String(pluginsSubTab === id2),
-          "data-state": pluginsSubTab === id2 ? "active" : "inactive",
-          onClick: () => showPluginsSub(id2)
-        }, label)));
         const showPluginsSub = (id2) => {
+          if (!PLUGINS_SUBS.includes(id2)) return;
           pluginsSubTab = id2;
           rememberSub("plugins", id2);
           paneVision.style.display = id2 === "vision" ? "" : "none";
           paneHeadroom.style.display = id2 === "headroom" ? "" : "none";
           paneRtk.style.display = id2 === "rtk" ? "" : "none";
-          renderPluginsSubTabs();
+          renderTabs();
         };
-        renderPluginsSubTabs();
-        subTabBars.plugins = pluginsSubTablist;
-        panePlugins.append(pluginsSubTablist, paneVision, paneHeadroom, paneRtk);
+        subNavs.plugins = {
+          subs: [["vision", L.tabVision], ["headroom", L.tabHeadroom], ["rtk", L.tabRtk]],
+          active: () => pluginsSubTab,
+          select: showPluginsSub
+        };
+        panePlugins.append(paneVision, paneHeadroom, paneRtk);
         paneVision.style.display = pluginsSubTab === "vision" ? "" : "none";
         paneHeadroom.style.display = pluginsSubTab === "headroom" ? "" : "none";
         paneRtk.style.display = pluginsSubTab === "rtk" ? "" : "none";
@@ -20999,10 +23171,10 @@
           for (const c of fontCells) c.setOptions(list);
         })();
         renderToolbarSwitch();
-        const paneStylesSub1 = h("div", { class: "mt-2", style: "display:none" });
-        const paneStylesSub2 = h("div", { class: "mt-2", style: "display:none" });
-        const paneStylesSub3 = h("div", { class: "mt-2", style: "display:none" });
-        const paneStylesSub4 = h("div", { class: "mt-2" });
+        const paneStylesSub1 = h("div", { role: "tabpanel", class: "mt-2", style: "display:none" });
+        const paneStylesSub2 = h("div", { role: "tabpanel", class: "mt-2", style: "display:none" });
+        const paneStylesSub3 = h("div", { role: "tabpanel", class: "mt-2", style: "display:none" });
+        const paneStylesSub4 = h("div", { role: "tabpanel", class: "mt-2" });
         const ITEM_NAMES = {
           tokRate: "sbItemTokRate",
           avgHit: "sbItemHit",
@@ -21954,34 +24126,25 @@
         void refreshFolderInfo();
         const STYLES_SUBS = ["bgimg", "colors", "styles", "status"];
         let stylesSubTab = STYLES_SUBS.includes(savedSub("styles", "")) ? savedSub("styles", "") : "bgimg";
-        const stylesSubTablist = h("div", { role: "tablist", "aria-orientation": "horizontal", class: "zcodepro-tablist" });
-        const renderStylesSubTabs = () => stylesSubTablist.replaceChildren(...[
-          ["bgimg", L.themeBgPane],
-          ["colors", L.themeColorsPane],
-          ["styles", L.tabStylesPane],
-          ["status", L.tabStatusPane]
-        ].map(([id2, label]) => h("button", {
-          type: "button",
-          role: "tab",
-          class: "zcodepro-tab",
-          "aria-selected": String(stylesSubTab === id2),
-          "data-state": stylesSubTab === id2 ? "active" : "inactive",
-          onClick: () => {
-            stylesSubTab = id2;
-            rememberSub("styles", id2);
-            paneStylesSub1.style.display = id2 === "styles" ? "" : "none";
-            paneStylesSub2.style.display = id2 === "status" ? "" : "none";
-            paneStylesSub3.style.display = id2 === "colors" ? "" : "none";
-            paneStylesSub4.style.display = id2 === "bgimg" ? "" : "none";
-            renderStylesSubTabs();
-          }
-        }, label)));
+        const showStylesSub = (id2) => {
+          if (!STYLES_SUBS.includes(id2)) return;
+          stylesSubTab = id2;
+          rememberSub("styles", id2);
+          paneStylesSub1.style.display = id2 === "styles" ? "" : "none";
+          paneStylesSub2.style.display = id2 === "status" ? "" : "none";
+          paneStylesSub3.style.display = id2 === "colors" ? "" : "none";
+          paneStylesSub4.style.display = id2 === "bgimg" ? "" : "none";
+          renderTabs();
+        };
+        subNavs.styles = {
+          subs: [["bgimg", L.themeBgPane], ["colors", L.themeColorsPane], ["styles", L.tabStylesPane], ["status", L.tabStatusPane]],
+          active: () => stylesSubTab,
+          select: showStylesSub
+        };
         paneStylesSub1.style.display = stylesSubTab === "styles" ? "" : "none";
         paneStylesSub2.style.display = stylesSubTab === "status" ? "" : "none";
         paneStylesSub3.style.display = stylesSubTab === "colors" ? "" : "none";
         paneStylesSub4.style.display = stylesSubTab === "bgimg" ? "" : "none";
-        renderStylesSubTabs();
-        subTabBars.styles = stylesSubTablist;
         paneStyles.append(paneStylesSub1, paneStylesSub2, paneStylesSub3, paneStylesSub4);
         paneStylesSub1.append(
           toolbarSwitchWrap,
@@ -22092,7 +24255,7 @@
           );
         };
         renderToolNameAuto();
-        const paneZcode = h("div", { class: "mt-2" });
+        const paneZcode = h("div", { role: "tabpanel", class: "mt-2" });
         let snap = zcodeConfigRes;
         const setZcode = async (body2) => {
           const res = await rpc("/zcode-config", { method: "POST", body: body2 });
@@ -22247,7 +24410,7 @@
         const piCount = h("span", { class: "text-ui-xs text-foreground-subtle" });
         const piLongHint = h("span", { class: "text-ui-xs text-foreground-subtle" }, L.injectLongHint);
         const piArea = h("textarea", {
-          class: "zcodepro-textarea zcodepro-textarea-lg",
+          class: "zcodepro-textarea zcodepro-textarea-inject",
           placeholder: L.injectPlaceholder,
           spellcheck: "false"
         });
@@ -22332,7 +24495,7 @@
           ),
           piSubRow
         ));
-        const agentsPromptPane = h("div", { class: "mt-2" });
+        const agentsPromptPane = h("div", { role: "tabpanel", class: "mt-2" });
         agentsPromptPane.append(
           h("p", { class: "text-ui-sm/relaxed text-foreground-subtle" }, L.agentsDesc),
           ...agentsFailed ? [h("p", { class: "mt-2 text-ui-sm text-destructive" }, L.agentsLoadFailed + ": " + errText(agentsRes))] : [],
@@ -22340,71 +24503,158 @@
           h("div", { class: "mt-3 flex justify-end" }, agentsSaveBtn),
           h("div", { class: "mt-5" }, injectBlock)
         );
-        const AGENTS_SUBS = ["zcode", "prompt", "titleGen", "autoContinue"];
+        const AGENTS_SUBS = ["zcode", "prompt", "titleGen", "promptEnhance", "autoContinue"];
         const wantedAgentsSub = initialTab === "agents" && AGENTS_SUBS.includes(initialSub) ? initialSub : savedSub("agents", "");
         let agentsSubTab = AGENTS_SUBS.includes(wantedAgentsSub) ? wantedAgentsSub : "zcode";
-        const agentsSubPanes = { zcode: paneZcode, prompt: agentsPromptPane, titleGen: paneTitleGen, autoContinue: paneAutoContinue };
-        const agentsSubList = h("div", { role: "tablist", "aria-orientation": "horizontal", class: "zcodepro-tablist" });
-        const renderAgentsSubTabs = () => {
-          agentsSubList.replaceChildren(...[
+        const agentsSubPanes = { zcode: paneZcode, prompt: agentsPromptPane, titleGen: paneTitleGen, promptEnhance: panePromptEnhance, autoContinue: paneAutoContinue };
+        const showAgentsSub = (id2) => {
+          if (!AGENTS_SUBS.includes(id2)) return;
+          agentsSubTab = id2;
+          rememberSub("agents", id2);
+          for (const [pid, pane] of Object.entries(agentsSubPanes)) pane.style.display = pid === id2 ? "" : "none";
+          renderTabs();
+        };
+        subNavs.agents = {
+          subs: [
             ["zcode", L.tabZcode],
             ["prompt", L.tabAgents],
             ["titleGen", L.tabTitleGen],
+            ["promptEnhance", L.tabPromptEnhance],
             ["autoContinue", L.tabAutoContinue]
-          ].map(([id2, label]) => h("button", {
-            type: "button",
-            role: "tab",
-            class: "zcodepro-tab",
-            "aria-selected": String(agentsSubTab === id2),
-            "data-state": agentsSubTab === id2 ? "active" : "inactive",
-            onClick: () => {
-              agentsSubTab = id2;
-              rememberSub("agents", id2);
-              for (const [pid, pane] of Object.entries(agentsSubPanes)) pane.style.display = pid === id2 ? "" : "none";
-              renderAgentsSubTabs();
-            }
-          }, label)));
+          ],
+          active: () => agentsSubTab,
+          select: showAgentsSub
         };
         for (const [pid, pane] of Object.entries(agentsSubPanes)) pane.style.display = pid === agentsSubTab ? "" : "none";
-        renderAgentsSubTabs();
-        subTabBars.agents = agentsSubList;
-        paneAgents.append(paneZcode, agentsPromptPane, paneTitleGen, paneAutoContinue);
+        paneAgents.append(paneZcode, agentsPromptPane, paneTitleGen, panePromptEnhance, paneAutoContinue);
+        const fieldCls = "h-7 rounded-lg border border-border bg-input px-2 text-ui-xs text-foreground outline-none transition-shadow placeholder:text-foreground-subtle focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40";
+        const parseProxyUrl = (url) => {
+          const parsed = /^(https?):\/\/([^/:]+):(\d+)$/.exec(url || "");
+          return parsed ? { proto: parsed[1], host: parsed[2], port: parsed[3] } : null;
+        };
+        const makeProxyFields = ({ url = "", onCommit, onInput } = {}) => {
+          const parsed = parseProxyUrl(url);
+          const protoSel = h(
+            "select",
+            { class: fieldCls + " shrink-0" },
+            h("option", { value: "http" }, "http"),
+            h("option", { value: "https" }, "https")
+          );
+          protoSel.value = parsed ? parsed.proto : "http";
+          const hostInput = h("input", {
+            type: "text",
+            value: parsed ? parsed.host : "",
+            placeholder: "127.0.0.1",
+            spellcheck: "false",
+            class: fieldCls + " min-w-0 flex-1"
+          });
+          const portInput = h("input", {
+            type: "text",
+            value: parsed ? parsed.port : "",
+            placeholder: "7890",
+            spellcheck: "false",
+            class: fieldCls + " w-16 shrink-0"
+          });
+          const read = () => {
+            const host = hostInput.value.trim();
+            const portText = portInput.value.trim();
+            if (!host && !portText) return { empty: true, valid: true, value: "" };
+            if (!host) return { empty: false, valid: false, value: "" };
+            const portNum = portText === "" ? 7890 : Number(portText);
+            if (portText !== "" && (!/^\d+$/.test(portText) || !Number.isInteger(portNum) || portNum < 1 || portNum > 65535)) {
+              return { empty: false, valid: false, value: "" };
+            }
+            return { empty: false, valid: true, value: `${protoSel.value}://${host}:${portNum}` };
+          };
+          const handle = () => {
+            const r = read();
+            if (onInput) onInput(r);
+            if (!onCommit) return;
+            if (r.empty) return;
+            if (!r.valid) {
+              showToast(L.failed + ": " + L.proxySharedInvalid, "error");
+              return;
+            }
+            onCommit(r.value);
+          };
+          for (const el2 of [protoSel, hostInput, portInput]) {
+            if (onInput) el2.addEventListener("input", handle);
+            el2.addEventListener("change", handle);
+          }
+          const set = (value) => {
+            const p = parseProxyUrl(value);
+            protoSel.value = p ? p.proto : "http";
+            hostInput.value = p ? p.host : "";
+            portInput.value = p ? p.port : "";
+          };
+          const el = h("div", { class: "flex min-w-0 flex-1 items-center gap-1" }, protoSel, hostInput, portInput);
+          return { el, read, set };
+        };
+        const proxyFields = (opts) => makeProxyFields(opts).el;
         const savedProxy = typeof config.proxy === "string" ? config.proxy : "";
-        const proxyInputCls = "h-8 w-full rounded-lg border border-border bg-input px-2.5 text-ui-sm text-foreground outline-none transition-shadow placeholder:text-foreground-subtle focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40";
-        const proxyInput = h("input", { type: "text", value: savedProxy, placeholder: L.proxyPlaceholder, spellcheck: "false", class: proxyInputCls + " min-w-0 flex-1" });
+        let proxyOriginal = savedProxy;
+        let proxyDirty = false;
         const proxySaveBtn = btnSmall(L.proxySave, () => {
           void saveProxy();
         }, "shrink-0", "primary");
-        let proxyOriginal = savedProxy;
-        proxySaveBtn.disabled = true;
-        proxyInput.addEventListener("input", () => {
-          proxySaveBtn.disabled = proxyInput.value.trim() === proxyOriginal;
-        });
-        const saveProxy = async () => {
-          proxySaveBtn.disabled = true;
-          const res = await rpc("/config", { method: "POST", body: { proxy: proxyInput.value.trim() } });
-          if (res.ok) {
-            proxyOriginal = res.config && typeof res.config.proxy === "string" ? res.config.proxy : proxyInput.value.trim();
-            proxyInput.value = proxyOriginal;
-            showToast(L.proxySaved, "success");
-          } else {
-            proxySaveBtn.disabled = false;
-            showToast(L.failed + ": " + errText(res), "error");
-          }
-        };
         const proxyTestState = h("p", { class: "mt-2 text-ui-xs/relaxed text-foreground-subtle" });
+        const proxyLegacyState = h("p", { class: "mt-2 text-ui-xs/relaxed text-amber-500" });
         let proxyTesting = false;
         const proxyTestBtn = btnSmall(L.proxyTest, () => {
           void runProxyTest();
         }, "shrink-0");
+        const proxyEditor = makeProxyFields({
+          url: savedProxy,
+          onInput: (r) => {
+            if (!r.empty || parseProxyUrl(proxyOriginal)) proxyDirty = true;
+            updateProxySaveState();
+          }
+        });
+        const updateProxySaveState = () => {
+          const r = proxyEditor.read();
+          const changed = r.valid && r.value !== proxyOriginal;
+          proxySaveBtn.disabled = !proxyDirty || !r.valid || !changed;
+        };
+        const updateProxyLegacyState = () => {
+          const unmatched = proxyOriginal && !parseProxyUrl(proxyOriginal);
+          proxyLegacyState.style.display = unmatched ? "" : "none";
+          proxyLegacyState.textContent = unmatched ? L.proxyLegacySaved.replaceAll("{proxy}", proxyOriginal) : "";
+        };
+        updateProxySaveState();
+        updateProxyLegacyState();
+        const saveProxy = async () => {
+          const r = proxyEditor.read();
+          if (!r.valid) {
+            showToast(L.failed + ": " + L.proxySharedInvalid, "error");
+            return;
+          }
+          proxySaveBtn.disabled = true;
+          const res = await rpc("/config", { method: "POST", body: { proxy: r.value } });
+          if (res.ok) {
+            proxyOriginal = res.config && typeof res.config.proxy === "string" ? res.config.proxy : r.value;
+            proxyEditor.set(proxyOriginal);
+            proxyDirty = false;
+            updateProxySaveState();
+            updateProxyLegacyState();
+            showToast(L.proxySaved, "success");
+          } else {
+            updateProxySaveState();
+            showToast(L.failed + ": " + errText(res), "error");
+          }
+        };
         const runProxyTest = async () => {
           if (proxyTesting) return;
+          const r = proxyEditor.read();
+          if (!r.valid) {
+            showToast(L.failed + ": " + L.proxySharedInvalid, "error");
+            return;
+          }
           proxyTesting = true;
           proxyTestBtn.disabled = true;
           proxyTestBtn.textContent = L.proxyTesting;
           proxyTestState.textContent = "";
           proxyTestState.className = "mt-2 text-ui-xs/relaxed text-foreground-subtle";
-          const res = await rpc("/proxy/test", { method: "POST", body: { proxy: proxyInput.value.trim() } });
+          const res = await rpc("/proxy/test", { method: "POST", body: { proxy: r.value } });
           proxyTesting = false;
           proxyTestBtn.disabled = false;
           proxyTestBtn.textContent = L.proxyTest;
@@ -22452,20 +24702,8 @@
         const PROXY_SUBS = ["software", "vendor"];
         const wantedProxySub = initialTab === "proxy" && PROXY_SUBS.includes(initialSub) ? initialSub : savedSub("proxy", "");
         let proxySubTab = PROXY_SUBS.includes(wantedProxySub) ? wantedProxySub : "vendor";
-        const proxySubTablist = h("div", { role: "tablist", "aria-orientation": "horizontal", class: "zcodepro-tablist" });
-        const paneProxySoftware = h("div", { class: "mt-2" });
-        const proxyChainPane = h("div", { class: "mt-2" });
-        const renderProxySubTabs = () => proxySubTablist.replaceChildren(...[
-          ["vendor", L.proxySubVendor],
-          ["software", L.proxySubSoftware]
-        ].map(([id2, label]) => h("button", {
-          type: "button",
-          role: "tab",
-          class: "zcodepro-tab",
-          "aria-selected": String(proxySubTab === id2),
-          "data-state": proxySubTab === id2 ? "active" : "inactive",
-          onClick: () => showProxySub(id2)
-        }, label)));
+        const paneProxySoftware = h("div", { role: "tabpanel", class: "mt-2" });
+        const proxyChainPane = h("div", { role: "tabpanel", class: "mt-2" });
         const showProxySub = (id2) => {
           if (!PROXY_SUBS.includes(id2)) return;
           proxySubTab = id2;
@@ -22473,11 +24711,14 @@
           paneProxySoftware.style.display = id2 === "software" ? "" : "none";
           proxyChainPane.style.display = id2 === "vendor" ? "" : "none";
           if (id2 === "vendor") void refreshChainStatus();
-          renderProxySubTabs();
+          renderTabs();
         };
-        renderProxySubTabs();
-        subTabBars.proxy = proxySubTablist;
-        paneProxy.append(proxySubTablist, proxyChainPane, paneProxySoftware);
+        subNavs.proxy = {
+          subs: [["vendor", L.proxySubVendor], ["software", L.proxySubSoftware]],
+          active: () => proxySubTab,
+          select: showProxySub
+        };
+        paneProxy.append(proxyChainPane, paneProxySoftware);
         paneProxySoftware.style.display = proxySubTab === "software" ? "" : "none";
         proxyChainPane.style.display = proxySubTab === "vendor" ? "" : "none";
         if (proxySubTab === "vendor") queueMicrotask(() => {
@@ -22491,10 +24732,11 @@
           h(
             "div",
             { class: "mt-3 flex items-center gap-2" },
-            proxyInput,
+            proxyEditor.el,
             proxySaveBtn,
             proxyTestBtn
           ),
+          proxyLegacyState,
           h("p", { class: "mt-2 text-ui-xs/relaxed text-foreground-subtle" }, L.proxyHint),
           proxyTestState,
           h("div", { class: "mt-3 divide-y divide-border rounded-xl border border-border" }, proxyScopeWrap)
@@ -22545,52 +24787,8 @@
           );
         };
         renderChainGo();
-        const fieldCls = "h-7 rounded-lg border border-border bg-input px-2 text-ui-xs text-foreground outline-none transition-shadow placeholder:text-foreground-subtle focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40";
         const providerName = (id2) => (chainProviders.find((x) => x.id === id2) || {}).name || id2;
         const chainPortOf = (c) => chainPorts.get(c.id) || c.port || null;
-        const proxyFields = ({ url = "", onCommit }) => {
-          const parsed = /^(https?):\/\/([^/:]+):(\d+)$/.exec(url || "");
-          const protoSel = h(
-            "select",
-            { class: fieldCls + " shrink-0" },
-            h("option", { value: "http" }, "http"),
-            h("option", { value: "https" }, "https")
-          );
-          protoSel.value = parsed ? parsed[1] : "http";
-          const hostInput = h("input", {
-            type: "text",
-            value: parsed ? parsed[2] : "",
-            placeholder: "127.0.0.1",
-            spellcheck: "false",
-            class: fieldCls + " min-w-0 flex-1"
-          });
-          const portInput = h("input", {
-            type: "text",
-            value: parsed ? parsed[3] : "",
-            placeholder: "7890",
-            spellcheck: "false",
-            class: fieldCls + " w-16 shrink-0"
-          });
-          const commit = () => {
-            const host = hostInput.value.trim();
-            const portText = portInput.value.trim();
-            if (!host && !portText) return;
-            if (!host) {
-              showToast(L.failed + ": " + L.proxySharedInvalid, "error");
-              return;
-            }
-            const portNum = portText === "" ? 7890 : Number(portText);
-            if (portText !== "" && (!/^\d+$/.test(portText) || !Number.isInteger(portNum) || portNum < 1 || portNum > 65535)) {
-              showToast(L.failed + ": " + L.proxySharedInvalid, "error");
-              return;
-            }
-            onCommit(`${protoSel.value}://${host}:${portNum}`);
-          };
-          protoSel.addEventListener("change", commit);
-          hostInput.addEventListener("change", commit);
-          portInput.addEventListener("change", commit);
-          return h("div", { class: "flex min-w-0 flex-1 items-center gap-1" }, protoSel, hostInput, portInput);
-        };
         const sharedWrap = h("div", { class: "flex flex-col gap-1.5" });
         const saveShared = async (mutate) => {
           const cur = await rpc("/config");
@@ -22926,13 +25124,14 @@
           return L.chainDefaultName.replace("{n}", String(Date.now() % 1e5));
         };
         proxyChainPane.append(
-          // 说明放最上面（二级页签正下方）：链怎么工作 + 勾选的规则都在这一块，全页只写一次
+          // 总开关放在最上方：小标题 + 描述在左，开关在右（与外观样式/状态栏同款）
+          chainMasterWrap,
+          // 说明：链怎么工作 + 勾选的规则都在这一块，全页只写一次
           //（以前这两行规则挂在每条链下，几条链就重复几遍）
           h("p", { class: "mt-2 text-ui-sm/relaxed text-foreground-subtle" }, L.chainDesc),
           h("div", { class: "mt-1 text-ui-xs/relaxed text-foreground-subtle" }, L.chainProvidersHint),
           h("div", { class: "text-ui-xs/relaxed text-foreground-subtle" }, L.chainManualEditHint),
-          h("div", { class: "mt-3 rounded-xl border border-border p-1" }, chainMasterWrap),
-          h("div", { class: "mt-2 rounded-xl border border-border p-1" }, chainGoWrap),
+          h("div", { class: "mt-3 rounded-xl border border-border p-1" }, chainGoWrap),
           h(
             "div",
             { class: "mt-3 rounded-xl border border-border p-3" },
@@ -23238,8 +25437,8 @@
               const setStatus = (el) => {
                 listWrap.replaceChildren(el);
               };
-              const setRowBusy = (btns, busy) => {
-                for (const b of btns) b.disabled = busy;
+              const setRowBusy = (btns, busy2) => {
+                for (const b of btns) b.disabled = busy2;
               };
               const versionRow = (f) => {
                 const isLatest = !/-\d{4}-\d{2}-\d{2}T/.test(f.name);
@@ -24128,12 +26327,14 @@
             );
           })();
           paneTranslate.replaceChildren(
-            h(
-              "div",
-              { class: "flex flex-wrap items-center justify-between gap-2" },
-              h("p", { class: "min-w-0 flex-1 text-ui-sm/relaxed text-foreground-subtle" }, L.translateDesc),
-              testBtn
-            ),
+            settingRow(L.featureTranslate, L.featureTranslateDesc, (config.features || {}).translate !== false, async () => {
+              const next = !((config.features || {}).translate !== false);
+              if (await setFeature("translate", next)) {
+                config.features = config.features || {};
+                config.features.translate = next;
+                renderTranslate();
+              }
+            }),
             h(
               "div",
               { class: "mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3" },
@@ -24175,7 +26376,8 @@
                 class: "cursor-pointer text-ui-xs underline-offset-4 hover:underline",
                 title: TR_MT_URLS[mtSvc],
                 onClick: () => openExternal(TR_MT_URLS[mtSvc])
-              }, "\u2197 " + L.translateGetKey)
+              }, "\u2197 " + L.translateGetKey),
+              h("div", { class: "ml-auto shrink-0" }, testBtn)
             ),
             engineArea
           );
@@ -24649,7 +26851,7 @@
           const renderHrUsageSwitch = () => {
             const usageOn = !!(headroomRes.usage && headroomRes.usage.enabled);
             hrSwitchRow.replaceChildren(
-              settingRow(L.pluginEnable, L.hrUsageDesc, usageOn, async () => {
+              settingRow(L.pluginEnable, "", usageOn, async () => {
                 const next = !usageOn;
                 const res = await rpc("/headroom", { method: "POST", body: { usage: next } });
                 if (!res.ok) {
@@ -24777,10 +26979,10 @@
             const b = btnSmall(L.hrInstallBin, () => {
               void run();
             }, "shrink-0");
-            let busy = false;
+            let busy2 = false;
             const run = async () => {
-              if (busy) return;
-              busy = true;
+              if (busy2) return;
+              busy2 = true;
               b.disabled = true;
               b.textContent = L.headroomInstalling;
               const res = await rpc("/headroom", { method: "POST", body: { upgrade: true, lang: uiLocale() } });
@@ -24788,7 +26990,7 @@
                 b.disabled = false;
                 b.textContent = L.hrInstallBin;
                 showToast(L.failed + ": " + errText(res), "error");
-                busy = false;
+                busy2 = false;
                 return;
               }
               const done = await new Promise((resolve) => {
@@ -24804,7 +27006,7 @@
                   resolve(null);
                 }, 12 * 60 * 1e3);
               });
-              busy = false;
+              busy2 = false;
               if (done && !done.error && done.version) {
                 const meta = await rpc("/headroom");
                 if (meta.ok) {
@@ -24831,6 +27033,8 @@
           })();
           paneHeadroom.append(
             h("p", { class: "text-ui-sm/relaxed text-foreground-subtle" }, L.headroomDesc),
+            // 开关说明放到页面顶部，版本卡里的开关行与 rtk 保持一致（只有“启用”+ 开关）
+            h("p", { class: "mt-1 text-ui-sm/relaxed text-foreground-subtle" }, L.hrUsageDesc),
             ...headroomRes.installed === false ? [h(
               "div",
               { class: "mt-2 flex items-center gap-2" },
@@ -24843,7 +27047,7 @@
               hrVersionLine,
               hrUp.state,
               hrUp.btn,
-              h("div", { class: "ml-auto min-w-0" }, hrSwitchRow)
+              h("div", { class: "ml-auto shrink-0" }, hrSwitchRow)
             ),
             h(
               "div",
@@ -24985,7 +27189,7 @@
           );
           const promptArea = h("textarea", {
             class: "zcodepro-textarea zcodepro-textarea-sm",
-            rows: "8",
+            rows: "10",
             placeholder: L.titleGenPromptPlaceholder
           });
           promptArea.value = titleGenCfg.prompt || "";
@@ -25020,17 +27224,12 @@
             }
           }, "shrink-0");
           paneTitleGen.replaceChildren(
-            // 信息卡：一句话简介在左，启用开关右对齐
-            h(
-              "div",
-              { class: "mt-3 flex items-center justify-between gap-2 rounded-xl border border-border p-2" },
-              h("span", { class: "min-w-0 text-ui-sm/relaxed text-foreground-subtle" }, L.titleGenShortDesc),
-              h("div", { class: "shrink-0" }, settingRow(L.titleGenEnabled, "", titleGenCfg.enabled === true, async () => {
-                titleGenCfg.enabled = !(titleGenCfg.enabled === true);
-                await persistTitleGen();
-                renderTitleGenPane();
-              }))
-            ),
+            // 启用开关：小标题 + 描述在左，开关在右（与外观样式/状态栏同款）
+            settingRow(L.titleGenEnabled, L.titleGenShortDesc, titleGenCfg.enabled === true, async () => {
+              titleGenCfg.enabled = !(titleGenCfg.enabled === true);
+              await persistTitleGen();
+              renderTitleGenPane();
+            }),
             // 供应商 + 模型 + 思考级别
             h(
               "div",
@@ -25109,6 +27308,100 @@
           );
         };
         renderTitleGenPane();
+        let peCfg = promptEnhanceRes.ok && promptEnhanceRes.promptEnhance && typeof promptEnhanceRes.promptEnhance === "object" ? structuredClone(promptEnhanceRes.promptEnhance) : null;
+        let peSaveTimer = null;
+        const persistPe = async () => {
+          const res = await rpc("/prompt-enhance", { method: "POST", body: { promptEnhance: peCfg } });
+          clearConfigCache();
+          window.dispatchEvent(new CustomEvent("zcodepro:config-changed"));
+          if (!res.ok) showToast(L.failed + ": " + errText(res), "error");
+          return res.ok;
+        };
+        const savePeSoon = () => {
+          clearTimeout(peSaveTimer);
+          peSaveTimer = setTimeout(() => {
+            void persistPe();
+          }, 500);
+        };
+        const renderPromptEnhancePane = () => {
+          if (!peCfg) {
+            panePromptEnhance.replaceChildren(
+              h("p", { class: "mt-3 text-ui-sm/relaxed text-foreground-subtle" }, L.peShortDesc),
+              h("p", { class: "mt-2 text-ui-sm text-destructive" }, L.peLoadFailed + ": " + errText(promptEnhanceRes))
+            );
+            return;
+          }
+          const pePmt = providerModelThinkingFields({
+            providers: titleGenProviders,
+            L,
+            provider: peCfg.provider || "",
+            model: peCfg.model || "",
+            thinking: peCfg.thinking || "off",
+            sessionInfo: translateSessionRes.ok ? translateSessionRes.session : null,
+            withManual: false,
+            labels: { provider: L.titleGenProvider, model: L.titleGenModel, thinking: L.translateThinking },
+            onChange: (patch) => {
+              peCfg.provider = patch.provider;
+              peCfg.model = patch.model;
+              peCfg.thinking = patch.thinking;
+              savePeSoon();
+            },
+            requestRender: () => {
+              void persistPe();
+              renderPromptEnhancePane();
+            }
+          });
+          const peDefaultPrompt = promptEnhanceRes.ok && typeof promptEnhanceRes.defaultPrompt === "string" ? promptEnhanceRes.defaultPrompt : "";
+          const pePromptArea = h("textarea", {
+            class: "zcodepro-textarea zcodepro-textarea-xl",
+            rows: "24",
+            placeholder: L.pePromptPlaceholder
+          });
+          const peUsingDefault = !String(peCfg.prompt || "").trim();
+          pePromptArea.value = peUsingDefault ? peDefaultPrompt : peCfg.prompt;
+          const pePromptState = h(
+            "div",
+            { class: "mt-1 text-ui-xs/relaxed text-foreground-subtle" },
+            peUsingDefault ? L.peUsingDefault : L.peUsingCustom
+          );
+          pePromptArea.addEventListener("input", () => {
+            peCfg.prompt = promptSettingFromInput(pePromptArea.value, peDefaultPrompt);
+            pePromptState.textContent = peCfg.prompt ? L.peUsingCustom : L.peUsingDefault;
+            savePeSoon();
+          });
+          panePromptEnhance.replaceChildren(
+            // 显示开关：小标题 + 描述在左，开关在右（与外观样式/状态栏同款）
+            settingRow(L.peShowButton, L.peShortDesc, peCfg.button !== false, async () => {
+              peCfg.button = !(peCfg.button !== false);
+              await persistPe();
+              renderPromptEnhancePane();
+            }),
+            h(
+              "div",
+              { class: "mt-2 grid grid-cols-1 gap-2 rounded-xl border border-border p-2 sm:grid-cols-3" },
+              ...pePmt.fields
+            ),
+            h(
+              "div",
+              { class: "mt-2 rounded-xl border border-border p-2" },
+              h(
+                "div",
+                { class: "mb-1 flex items-center justify-between gap-2" },
+                h("span", { class: "text-ui-xs font-medium text-foreground-subtle" }, L.titleGenPrompt),
+                btnSmall(L.titleGenPromptReset, () => {
+                  pePromptArea.value = peDefaultPrompt;
+                  peCfg.prompt = "";
+                  void persistPe();
+                  pePromptState.textContent = L.peUsingDefault;
+                  pePromptArea.focus();
+                })
+              ),
+              pePromptArea,
+              pePromptState
+            )
+          );
+        };
+        renderPromptEnhancePane();
         let acRes = null;
         let acCfg = null;
         let acSaveTimer = null;
@@ -25191,17 +27484,12 @@
           });
           const section = (title) => h("div", { class: "mt-3 mb-1.5 text-ui-xs font-medium text-foreground-subtle" }, title);
           const parts = [
-            // 信息卡：一句话简介在左，启用开关右对齐（与自动重命名页同款）
-            h(
-              "div",
-              { class: "mt-3 flex items-center justify-between gap-2 rounded-xl border border-border p-2" },
-              h("span", { class: "min-w-0 text-ui-sm/relaxed text-foreground-subtle" }, L.acDesc),
-              h("div", { class: "shrink-0" }, settingRow(L.acEnabled, "", acCfg.enabled !== false, () => {
-                acCfg.enabled = !(acCfg.enabled !== false);
-                saveAcSoon();
-                renderAutoContinue();
-              }))
-            )
+            // 启用开关：小标题 + 描述在左，开关在右（与外观样式/状态栏同款）
+            settingRow(L.acEnabled, L.acDesc, acCfg.enabled !== false, () => {
+              acCfg.enabled = !(acCfg.enabled !== false);
+              saveAcSoon();
+              renderAutoContinue();
+            })
           ];
           if (acRes.hooksEnabled === false && acCfg.enabled !== false) {
             parts.push(h("p", { class: "mt-2 text-ui-sm/relaxed text-destructive" }, L.acHooksOffHint));
@@ -25266,12 +27554,19 @@
           acRes = await rpc("/auto-continue");
           renderAutoContinue();
         })();
-        const subTabHost = h("div", { class: "mt-2" });
-        for (const bar of Object.values(subTabBars)) {
-          bar.style.display = "none";
-          subTabHost.append(bar);
-        }
-        content.insertBefore(h("div", { class: "flex flex-col items-start" }, tablist, subTabHost), body);
+        const layout = h("div", { class: "zcodepro-settings-layout" });
+        content.insertBefore(layout, body);
+        layout.append(sidebar, body);
+        const attachAutoHideScrollbar = (el) => {
+          let hideTimer = null;
+          el.addEventListener("scroll", () => {
+            el.classList.add("zcodepro-scrolling");
+            clearTimeout(hideTimer);
+            hideTimer = setTimeout(() => el.classList.remove("zcodepro-scrolling"), 800);
+          }, { passive: true });
+        };
+        attachAutoHideScrollbar(body);
+        attachAutoHideScrollbar(sidebar);
         body.append(
           paneFeatures,
           paneShortcuts,
@@ -25285,6 +27580,15 @@
           panePlugins,
           paneDebug
         );
+        for (const [id2, pane] of Object.entries(panes)) pane.style.display = id2 === "agents" ? "" : "none";
+        for (const [pid, pane] of Object.entries(agentsSubPanes)) pane.style.display = pid === "zcode" ? "" : "none";
+        renderTabs();
+        const baseMaxHeight = content.style.maxHeight;
+        content.style.maxHeight = "none";
+        const fixedHeight = Math.round(content.getBoundingClientRect().height);
+        content.style.maxHeight = baseMaxHeight;
+        for (const [pid, pane] of Object.entries(agentsSubPanes)) pane.style.display = pid === agentsSubTab ? "" : "none";
+        if (fixedHeight > 0) content.style.height = fixedHeight + "px";
         switchTab(activeTab);
       }
     });
@@ -25309,7 +27613,7 @@
   init_core();
   init_ui();
   init_core();
-  var installed2 = false;
+  var installed5 = false;
   var dragKey = null;
   var lastOverRow = null;
   var lastOverBefore = false;
@@ -25335,8 +27639,8 @@
     });
   }
   function startTaskOrderWatcher() {
-    if (installed2 || typeof document === "undefined") return;
-    installed2 = true;
+    if (installed5 || typeof document === "undefined") return;
+    installed5 = true;
     ensureStyle();
     document.addEventListener("dragstart", (e) => {
       const row = e.target.closest && e.target.closest("[data-task-item-key]");
@@ -25409,7 +27713,7 @@
   init_ui();
   var OFFICIAL_SUFFIX = "@zcode-plugins-official";
   var OPEN_FN_MARK = "\u6253\u5F00\u63D2\u4EF6 UI";
-  var enabled3 = true;
+  var enabled6 = true;
   var injectTimer = 0;
   function eachFiber(visit) {
     const rootEl = document.getElementById("root");
@@ -25590,7 +27894,7 @@
     }
   }
   function tryInject() {
-    if (!enabled3 || document.hidden) return;
+    if (!enabled6 || document.hidden) return;
     const grids = findNewTabGrids();
     if (!grids.length) return;
     for (const grid of grids) {
@@ -25604,7 +27908,7 @@
     ensureStyle();
     const refreshEnabled2 = () => {
       void getConfig().then((cfg2) => {
-        enabled3 = cfg2.features ? cfg2.features.newtabPanels !== false : true;
+        enabled6 = cfg2.features ? cfg2.features.newtabPanels !== false : true;
       }).catch(() => {
       });
     };
@@ -25626,15 +27930,15 @@
   init_host_texts();
   init_ui();
   var CTX_WORD_RE = new RegExp(CTX_WORDS.join("|"), "i");
-  var enabled4 = true;
+  var enabled7 = true;
   var items = DEFAULT_STATUS_ITEMS.map((x) => ({ ...x }));
   var barEl = null;
   var liftedPane = null;
   var BAR_LIFT = 10;
   var lastStats = null;
-  var lastSid = null;
+  var lastSid2 = null;
   var statsSid = null;
-  var tickSeq = 0;
+  var tickSeq2 = 0;
   var EST_CHARS_PER_TOKEN = 2;
   var EST_WINDOW_MS = 8e3;
   var EST_MIN_SPAN_MS = 2e3;
@@ -25919,7 +28223,7 @@
   function renderBar() {
     const ta = composerEl();
     const host = ta && (ta.closest("form") || ta.parentElement);
-    if (!enabled4 || !host || !host.parentElement) {
+    if (!enabled7 || !host || !host.parentElement) {
       if (barEl) barEl.remove();
       barEl = null;
       if (liftedPane) {
@@ -26022,24 +28326,24 @@
     }
   }
   var HIDE_ORDER = ["tasks", "questions", "totalTokens", "todayTokens", "inOut"];
-  async function tick2() {
-    if (!enabled4 || document.hidden) return;
+  async function tick3() {
+    if (!enabled7 || document.hidden) return;
     refreshOfficial();
     const wantRate = items.some((it) => it.on && it.id === "tokRate");
     const wantSession = wantRate || items.some((it) => it.on && it.id === "ctx");
     const sid = wantSession ? selectedSessionId() : "";
     if (!official || wantSession && sid) {
-      if (sid !== lastSid) {
-        lastSid = sid;
+      if (sid !== lastSid2) {
+        lastSid2 = sid;
         lastStats = null;
         streamSample = null;
         streamEst = null;
         streamGrowth = [];
       }
       sampleStream();
-      const seq = ++tickSeq;
+      const seq = ++tickSeq2;
       const res = await rpc("/stats/usage?turns=0" + (sid ? "&session=" + encodeURIComponent(sid) : "")).catch(() => null);
-      if (res && res.ok && seq === tickSeq) {
+      if (res && res.ok && seq === tickSeq2) {
         lastStats = res;
         statsSid = sid;
       }
@@ -26050,7 +28354,7 @@
     ensureStyle();
     const refreshCfg = () => {
       void getConfig().then((cfg2) => {
-        enabled4 = cfg2.features ? cfg2.features.statusBar !== false : true;
+        enabled7 = cfg2.features ? cfg2.features.statusBar !== false : true;
         const saved = cfg2.statusBar && Array.isArray(cfg2.statusBar.items) ? cfg2.statusBar.items : null;
         if (saved) {
           const list = saved.filter((x) => DEFAULT_STATUS_ITEMS.some((d) => d.id === x.id)).map((x) => ({ ...x, on: x.on !== false }));
@@ -26074,10 +28378,10 @@
     refreshCfg();
     window.addEventListener("zcodepro:config-changed", refreshCfg);
     document.addEventListener("visibilitychange", () => {
-      if (!document.hidden) void tick2();
+      if (!document.hidden) void tick3();
     });
     setInterval(() => {
-      void tick2();
+      void tick3();
     }, 2e3);
     let rerenderTimer = 0;
     new MutationObserver(() => {
@@ -26089,605 +28393,21 @@
     }).observe(document.body, { childList: true, subtree: true });
   }
 
-  // src/inject/features/turn-usage.js
-  init_core();
-  init_host_texts();
-  var YESTERDAY_RE = new RegExp(YESTERDAY_WORDS.join("|"), "i");
-  var enabled5 = true;
-  var rounds = [];
-  var liveRounds = [];
-  var scanTimer = 0;
-  var turnCfg = [
-    { id: "turnIn", on: true },
-    { id: "turnOut", on: true },
-    { id: "turnTps", on: true },
-    { id: "turnCache", on: true },
-    { id: "turnTtft", on: true },
-    { id: "turnReasoning", on: true }
-  ];
-  var refreshTurnItems = () => {
-    void getConfig().then((cfg2) => {
-      const saved = cfg2.statusBar && Array.isArray(cfg2.statusBar.turnItems) ? cfg2.statusBar.turnItems : null;
-      if (!saved) return;
-      const known = new Set(turnCfg.map((x) => x.id));
-      const list = saved.filter((x) => x && known.has(x.id)).map((x) => ({ id: x.id, on: x.on !== false }));
-      for (const d of turnCfg) if (!list.some((x) => x.id === d.id)) list.push({ ...d });
-      turnCfg = list;
-    }).catch(() => {
-    });
-  };
-  var ICONS = {
-    up: '<path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>',
-    cache: '<path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>',
-    // 与状态栏“输出”同款（gauge）：计数段与速度段共用
-    // 墨迹在 24 格视图里垂直居中且不出框（旧字形 U 弧画到框底，描边被裁看着偏下）
-    out: '<path d="m12 11 4-4"/><path d="M3.34 16a10 10 0 1 1 17.32 0"/>',
-    ttft: '<circle cx="12" cy="14" r="8"/><path d="M12 10v4l3 2"/><path d="M9 2h6"/>',
-    reasoning: '<path d="M9 18h6"/><path d="M10 22h4"/><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1.3.5 2.6 1.5 3.5.8.8 1.3 1.5 1.5 2.5"/>'
-  };
-  var icon = (name) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:11px;height:11px;opacity:.6">${ICONS[name]}</svg>`;
-  function fmt(n) {
-    if (!isZhLocale()) {
-      if (n >= 1e9) return (n / 1e9).toFixed(1) + "B";
-      if (n >= 1e6) return (n / 1e6).toFixed(1) + "M";
-      if (n >= 1e3) return (n / 1e3).toFixed(1) + "k";
-      return String(n);
-    }
-    if (n >= 1e8) return (n / 1e8).toFixed(1) + "\u4EBF";
-    if (n >= 1e4) {
-      const wan = Math.round(n / 1e4 * 10) / 10;
-      if (wan >= 1e4) return Math.round(n / 1e8 * 10) / 10 + "\u4EBF";
-      return (wan % 1 === 0 ? String(wan) : wan.toFixed(1)) + "\u4E07";
-    }
-    return String(n);
-  }
-  function findRows() {
-    const rows = [];
-    const seen2 = /* @__PURE__ */ new Set();
-    for (const btn of document.querySelectorAll('[data-testid^="v4-copy-"]')) {
-      const row = btn.parentElement;
-      if (!row || seen2.has(row)) continue;
-      seen2.add(row);
-      if (!row.querySelector('[data-testid^="v4-feedback-"]')) continue;
-      const timeEl = [...row.querySelectorAll("span")].find((s) => /\d{1,2}:\d{2}/.test((s.textContent || "").trim()));
-      if (timeEl) {
-        const ts = rowTimeTs((timeEl.textContent || "").trim());
-        if (ts != null) rows.push({ row, ts });
-      }
-    }
-    return rows;
-  }
-  function currentSessionId() {
-    const pane = document.querySelector("[data-session-id]");
-    const pid = pane ? pane.getAttribute("data-session-id") : "";
-    if (pid && /^(?:sess|session)_/.test(pid)) return pid;
-    const rows = [...document.querySelectorAll("[data-task-item-key]")];
-    const cur = rows.find((e) => (e.className + "").includes("bg-selected")) || rows[rows.length - 1];
-    const key = cur ? cur.getAttribute("data-task-item-key") : "";
-    const i = key.lastIndexOf(":sess");
-    return i > 0 ? key.slice(i + 1) : "";
-  }
-  function injectRow(row, bucket) {
-    if (!bucket || bucket.in + bucket.out <= 0) return;
-    const L = t();
-    const cachePct = bucket.in > 0 && bucket.cacheRead > 0 ? (bucket.cacheRead / bucket.in * 100).toFixed(2) : "";
-    const tps = bucket.genMs > 0 ? bucket.tpsOut / (bucket.genMs / 1e3) : null;
-    const ttft = bucket.ttft > 0 ? Math.round(bucket.ttft / 100) / 10 : null;
-    const reasoning = bucket.reasoning > 0 ? bucket.reasoning : null;
-    const group = (html2) => `<span style="display:inline-flex;align-items:center;gap:2px">${html2}</span>`;
-    const em = (text) => `<em style="font-style:normal;opacity:.75">${text}</em>`;
-    const DOT = '<span style="opacity:.45">\xB7</span>';
-    const sections = [];
-    for (const s of turnCfg) {
-      if (!s.on) continue;
-      if (s.id === "turnIn") sections.push(group(icon("up") + em(L.sbLabelIn) + fmt(bucket.in)));
-      else if (s.id === "turnOut") sections.push(group(icon("out") + em(L.sbLabelOut) + fmt(bucket.out)));
-      else if (s.id === "turnTps" && tps != null) sections.push(group(icon("out") + em(L.sbLabelOut) + Math.round(tps * 10) / 10 + " tok/s"));
-      else if (s.id === "turnCache" && cachePct) sections.push(group(icon("cache") + em(L.sbLabelCache) + cachePct + "%"));
-      else if (s.id === "turnTtft" && ttft != null) sections.push(group(icon("ttft") + em(L.sbLabelTtft) + ttft + "s"));
-      else if (s.id === "turnReasoning" && reasoning != null) sections.push(group(icon("reasoning") + em(L.sbLabelReasoning) + fmt(reasoning)));
-    }
-    const old = row.querySelector("[data-zcodepro-turn-span]");
-    if (!sections.length) {
-      if (old) old.remove();
-      delete row.dataset.zcodeproTurn;
-      return;
-    }
-    const VBAR = '<span style="display:inline-block;width:1px;height:10px;background:currentColor;opacity:.3;margin:0 5px"></span>';
-    const html = VBAR + sections.join(DOT);
-    if (old && old.innerHTML === html) {
-      row.dataset.zcodeproTurn = "1";
-      return;
-    }
-    if (old) old.remove();
-    const el = document.createElement("span");
-    el.dataset.zcodeproTurnSpan = "1";
-    el.className = "select-none text-ui-sm text-foreground-subtlest";
-    el.style.whiteSpace = "nowrap";
-    el.style.display = "inline-flex";
-    el.style.alignItems = "center";
-    el.style.gap = "4px";
-    el.style.marginLeft = "10px";
-    el.innerHTML = html;
-    el.title = `${L.turnUsageTitle}${isCjkLocale() ? "\uFF1A" : ": "}${L.sbLabelIn} ${bucket.in.toLocaleString()} / ${L.sbLabelOut} ${bucket.out.toLocaleString()}` + (tps != null ? ` / ${L.sbLabelOut} ${Math.round(tps * 10) / 10} tok/s` : "") + (reasoning != null ? ` / ${L.sbLabelReasoning} ${reasoning.toLocaleString()}` : "") + (ttft != null ? ` / ${L.sbLabelTtft} ${bucket.ttft.toLocaleString()} ms` : "") + (bucket.cacheRead > 0 ? ` / ${L.sbLabelCache} ${bucket.cacheRead.toLocaleString()}` : "");
-    row.dataset.zcodeproTurn = "1";
-    row.append(el);
-  }
-  function datePair(nums, loc) {
-    const [a, b] = nums;
-    if (a > 12) return [b, a];
-    if (b > 12) return [a, b];
-    return DAY_FIRST.includes(loc) ? [b, a] : [a, b];
-  }
-  function rowTimeTs(text) {
-    const now = /* @__PURE__ */ new Date();
-    const raw = String(text || "").trim();
-    if (!raw) return null;
-    let m = raw.match(/(?:(AM|PM|午前|午後|오전|오후)\s*)?(\d{1,2}):(\d{2})(?:\s*(AM|PM|午前|午後|오전|오후))?/i);
-    if (!m && DOT_TIME_LOCALES.includes(uiLocale())) {
-      m = raw.match(/(?:(AM|PM|午前|午後|오전|오후)\s*)?(\d{1,2})\.(\d{2})(?:\s*(AM|PM|午前|午後|오전|오후))?/i);
-    }
-    if (!m) return null;
-    const marker = (m[1] || m[4] || "").toLowerCase();
-    let hour = +m[2];
-    const minute = +m[3];
-    if (marker === "pm" || marker === "\u5348\u5F8C" || marker === "\uC624\uD6C4") {
-      if (hour < 12) hour += 12;
-    } else if (marker) {
-      if (hour === 12) hour = 0;
-    }
-    const timeText = (raw.slice(0, m.index) + " " + raw.slice(m.index + m[0].length)).trim();
-    if (YESTERDAY_RE.test(timeText)) {
-      const y = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
-      return new Date(y.getFullYear(), y.getMonth(), y.getDate(), hour, minute).getTime();
-    }
-    const dateText = timeText.replace(/[^\d./年月日년월일]+/g, " ").trim();
-    if (!dateText) return new Date(now.getFullYear(), now.getMonth(), now.getDate(), hour, minute).getTime();
-    if (!/[./年月日년월일]/.test(timeText)) return null;
-    const nums = (dateText.match(/\d+/g) || []).map(Number);
-    if (nums.length < 2 || nums.length > 3) return null;
-    let year = now.getFullYear();
-    let md = nums;
-    if (nums.length === 3) {
-      const yi = nums.findIndex((n) => n >= 1e3);
-      if (yi === 0) {
-        year = nums[0];
-        md = [nums[1], nums[2]];
-      } else if (yi === 2) {
-        year = nums[2];
-        md = [nums[0], nums[1]];
-      } else return null;
-    }
-    const [month, day] = datePair(md, uiLocale());
-    if (month < 1 || month > 12 || day < 1 || day > 31) return null;
-    let ts = new Date(year, month - 1, day, hour, minute).getTime();
-    if (nums.length === 2 && ts > now.getTime()) ts = new Date(year - 1, month - 1, day, hour, minute).getTime();
-    return ts;
-  }
-  var lastSid2 = "";
-  function scan3() {
-    const clearRow = (row) => {
-      for (const el of row.querySelectorAll('[data-zcodepro-turn-span], span[title^="\u672C\u8F6E"], span[title^="Turn"]')) el.remove();
-      delete row.dataset.zcodeproTurn;
-    };
-    const rows = findRows().sort((a, b) => a.ts - b.ts);
-    if (!enabled5) {
-      for (const r of rows) clearRow(r.row);
-      return;
-    }
-    const sid = currentSessionId();
-    if (sid !== lastSid2) {
-      lastSid2 = sid;
-      rounds = [];
-      liveRounds = [];
-      for (const r of rows) clearRow(r.row);
-      void tick3();
-      return;
-    }
-    if (document.hidden || !rounds.length) {
-      for (const r of rows) clearRow(r.row);
-      return;
-    }
-    const agg = rows.map(() => ({ in: 0, out: 0, cacheRead: 0, tpsOut: 0, genMs: 0, reasoning: 0, ttft: 0 }));
-    if (rounds.some((r) => r.startAt != null)) {
-      const used = /* @__PURE__ */ new Set();
-      for (const b of rounds) {
-        const startMin = Math.floor((b.startAt ?? b.at) / 6e4);
-        const endMin = Math.floor(b.at / 6e4);
-        let owner = -1;
-        let bestDist = Infinity;
-        for (let i = 0; i < rows.length; i++) {
-          if (used.has(i)) continue;
-          const m = Math.floor(rows[i].ts / 6e4);
-          if (m < startMin || m > endMin) continue;
-          const dist = Math.abs(rows[i].ts - b.at);
-          if (dist < bestDist) {
-            owner = i;
-            bestDist = dist;
-          }
-        }
-        if (owner < 0) continue;
-        used.add(owner);
-        agg[owner].in += b.in;
-        agg[owner].out += b.out;
-        agg[owner].cacheRead += b.cacheRead;
-        agg[owner].reasoning += b.reasoning || 0;
-        if (!agg[owner].ttft && b.ttft) agg[owner].ttft = b.ttft;
-        if (b.genMs) {
-          agg[owner].tpsOut += b.out;
-          agg[owner].genMs += b.genMs;
-        }
-      }
-      if (liveRounds.length && rows.length) {
-        const owner = rows.length - 1;
-        const lastTurnAt = rounds.length ? rounds[rounds.length - 1].at : 0;
-        if (!used.has(owner) && rows[owner].ts >= lastTurnAt - 6e4) {
-          for (const b of liveRounds) {
-            agg[owner].in += b.in;
-            agg[owner].out += b.out;
-            agg[owner].cacheRead += b.cacheRead;
-            agg[owner].reasoning += b.reasoning || 0;
-            if (!agg[owner].ttft && b.ttft) agg[owner].ttft = b.ttft;
-            if (b.genMs) {
-              agg[owner].tpsOut += b.out;
-              agg[owner].genMs += b.genMs;
-            }
-          }
-        }
-      }
-    } else {
-      const dayOf = (t2) => {
-        const d = new Date(t2);
-        return d.getFullYear() * 1e4 + (d.getMonth() + 1) * 100 + d.getDate();
-      };
-      for (const b of rounds) {
-        let owner = -1;
-        for (let i = 0; i < rows.length; i++) {
-          if (rows[i].ts <= b.at) owner = i;
-          else break;
-        }
-        if (owner < 0) continue;
-        if (dayOf(rows[owner].ts) !== dayOf(b.at)) continue;
-        agg[owner].in += b.in;
-        agg[owner].out += b.out;
-        agg[owner].cacheRead += b.cacheRead;
-        agg[owner].reasoning += b.reasoning || 0;
-        if (!agg[owner].ttft && b.ttft) agg[owner].ttft = b.ttft;
-        if (b.genMs) {
-          agg[owner].tpsOut += b.out;
-          agg[owner].genMs += b.genMs;
-        }
-      }
-    }
-    for (let i = 0; i < rows.length; i++) {
-      if (agg[i].in + agg[i].out > 0) injectRow(rows[i].row, agg[i]);
-      else clearRow(rows[i].row);
-    }
-  }
-  var tickSeq2 = 0;
-  async function tick3() {
-    if (!enabled5 || document.hidden) return;
-    const sid = currentSessionId();
-    const seq = ++tickSeq2;
-    const res = await rpc("/stats/turns" + (sid ? "?session=" + encodeURIComponent(sid) : "")).catch(() => null);
-    if (res && res.ok && Array.isArray(res.rounds)) {
-      if (seq !== tickSeq2 || sid !== currentSessionId()) return;
-      rounds = res.rounds;
-      liveRounds = Array.isArray(res.live) ? res.live : [];
-      scan3();
-    }
-  }
-  function startTurnUsage() {
-    void getConfig().then((cfg2) => {
-      enabled5 = cfg2.features ? cfg2.features.statusBar !== false : true;
-    }).catch(() => {
-    });
-    refreshTurnItems();
-    window.addEventListener("zcodepro:config-changed", () => {
-      void getConfig().then((cfg2) => {
-        enabled5 = cfg2.features ? cfg2.features.statusBar !== false : true;
-        scan3();
-      }).catch(() => {
-      });
-      refreshTurnItems();
-    });
-    const observer2 = new MutationObserver(() => {
-      if (scanTimer) return;
-      scanTimer = setTimeout(() => {
-        scanTimer = 0;
-        scan3();
-      }, 1200);
-    });
-    observer2.observe(document.body, { childList: true, subtree: true });
-    setInterval(() => {
-      void tick3();
-    }, 5e3);
-    document.addEventListener("visibilitychange", () => {
-      if (!document.hidden) void tick3();
-    });
-  }
-
-  // src/inject/features/title-lock.js
-  init_core();
-  var TASK_SEL2 = "[data-task-item-key]";
-  var SCAN_DEBOUNCE_MS3 = 150;
-  var SCAN_FALLBACK_MS3 = 5e3;
-  var BOOT_RETRY_MS = 5e3;
-  var RECHECK_DELAY_MS = 1e3;
-  var REVERIFY_MS = 3e3;
-  var MAP_REFRESH_MS = 6e4;
-  var installed3 = false;
-  var seenRows = /* @__PURE__ */ new WeakSet();
-  var enabled6 = true;
-  var pinned = null;
-  var resolved = false;
-  var fetching = null;
-  var pendingKeys = /* @__PURE__ */ new Set();
-  function sessIdOf(key) {
-    const i = key.lastIndexOf(":");
-    return i > 0 ? key.slice(i + 1) : key;
-  }
-  function titleElsOf(item) {
-    const copies = item.querySelectorAll("[data-task-title-copy]");
-    if (copies.length) return [...copies];
-    const t2 = item.querySelector('[class*="truncate"]');
-    return t2 ? [t2] : [];
-  }
-  function findRows2(key) {
-    return [...document.querySelectorAll(`${TASK_SEL2}[data-task-item-key="${CSS.escape(key)}"]`)];
-  }
-  async function fetchPinned() {
-    if (fetching) return fetching;
-    const p = (async () => {
-      const res = await rpc("/pinned-titles");
-      if (!res || !res.ok) return null;
-      resolved = true;
-      enabled6 = res.enabled !== false;
-      if (!enabled6) {
-        pinned = null;
-        return null;
-      }
-      pinned = new Map(Object.entries(res.titles || {}));
-      return pinned;
-    })();
-    fetching = p;
-    try {
-      return await p;
-    } finally {
-      if (fetching === p) fetching = null;
-    }
-  }
-  function isMismatch(item) {
-    if (!enabled6 || !pinned) return null;
-    const key = item.getAttribute("data-task-item-key") || "";
-    const want = pinned.get(sessIdOf(key));
-    if (want === void 0) return null;
-    const els = titleElsOf(item);
-    if (!els.length) return null;
-    if ((els[0].textContent || "").trim() === String(want).trim()) return null;
-    if (item.querySelector('input, textarea, [contenteditable="true"]')) return null;
-    return key;
-  }
-  function writeTitle(el, text) {
-    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
-    const first = walker.nextNode();
-    if (first && !walker.nextNode()) first.nodeValue = text;
-    else el.textContent = text;
-  }
-  function scheduleEnforce(key, { immediate = false } = {}) {
-    if (immediate) {
-      void (async () => {
-        const map = await fetchPinned();
-        if (!map) return;
-        const want = map.get(sessIdOf(key));
-        if (want === void 0) return;
-        for (const item of findRows2(key)) {
-          if (item.querySelector('input, textarea, [contenteditable="true"]')) continue;
-          for (const el of titleElsOf(item)) writeTitle(el, want);
-        }
-      })();
-    }
-    if (pendingKeys.has(key)) return;
-    pendingKeys.add(key);
-    setTimeout(() => {
-      pendingKeys.delete(key);
-      void (async () => {
-        const map = await fetchPinned();
-        if (!map) return;
-        const want = map.get(sessIdOf(key));
-        if (want === void 0) return;
-        let wrote = false;
-        for (const item of findRows2(key)) {
-          if (isMismatch(item) !== key) continue;
-          for (const el of titleElsOf(item)) writeTitle(el, want);
-          wrote = true;
-        }
-        if (wrote) setTimeout(() => {
-          void enforceKey(key);
-        }, REVERIFY_MS);
-      })();
-    }, RECHECK_DELAY_MS);
-  }
-  async function enforceKey(key) {
-    const map = await fetchPinned();
-    if (!map) return;
-    const want = map.get(sessIdOf(key));
-    if (want === void 0) return;
-    for (const item of findRows2(key)) {
-      if (isMismatch(item) !== key) continue;
-      for (const el of titleElsOf(item)) writeTitle(el, want);
-    }
-  }
-  function scan4() {
-    if (!enabled6 || !pinned || pinned.size === 0) return;
-    for (const item of document.querySelectorAll(TASK_SEL2)) {
-      const key = isMismatch(item);
-      if (!key) {
-        seenRows.add(item);
-        continue;
-      }
-      const fresh2 = !seenRows.has(item);
-      seenRows.add(item);
-      scheduleEnforce(key, { immediate: fresh2 });
-    }
-  }
-  var inTaskRow2 = (node) => !!(node instanceof Element && node.closest && node.closest(TASK_SEL2));
-  function taskRowMutations2(muts) {
-    for (const m of muts) {
-      if (m.type === "attributes") {
-        if (inTaskRow2(m.target)) return true;
-      } else if (m.type === "characterData") {
-        if (m.target.parentElement && inTaskRow2(m.target.parentElement)) return true;
-      } else if (inTaskRow2(m.target)) {
-        return true;
-      } else {
-        for (const n of m.addedNodes) {
-          if (n instanceof Element && (n.matches(TASK_SEL2) || !!n.querySelector(TASK_SEL2))) return true;
-        }
-      }
-    }
-    return false;
-  }
-  var scanDebounce3 = 0;
-  function scheduleScan2() {
-    if (scanDebounce3) return;
-    scanDebounce3 = setTimeout(() => {
-      scanDebounce3 = 0;
-      scan4();
-    }, SCAN_DEBOUNCE_MS3);
-  }
-  var mapRefreshTimer = 0;
-  function refreshMapSoon() {
-    if (mapRefreshTimer) return;
-    const tick10 = () => {
-      if (document.hidden) {
-        mapRefreshTimer = setTimeout(tick10, 1e4);
-        return;
-      }
-      mapRefreshTimer = 0;
-      if (enabled6 && resolved) void fetchPinned().then((m) => {
-        if (m) scan4();
-      });
-    };
-    mapRefreshTimer = setTimeout(tick10, MAP_REFRESH_MS);
-  }
-  var editingKey = null;
-  var bootDelay = 0;
-  function scheduleBootRetry() {
-    bootDelay = bootDelay ? Math.min(bootDelay * 2, MAP_REFRESH_MS) : BOOT_RETRY_MS;
-    setTimeout(() => {
-      if (resolved) return;
-      if (!document.hidden) void bootstrap();
-      scheduleBootRetry();
-    }, bootDelay);
-  }
-  async function bootstrap() {
-    const map = await fetchPinned();
-    if (map) scan4();
-  }
-  function setRowTitle(key, text) {
-    for (const item of findRows2(key)) {
-      for (const el of titleElsOf(item)) writeTitle(el, text);
-    }
-  }
-  function refreshPinnedTitles() {
-    return fetchPinned().then((m) => {
-      if (m) scan4();
-    });
-  }
-  var RENAME_CTX_VALID_MS = 15e3;
-  var renameCtx = null;
-  var renamePrefilled = /* @__PURE__ */ new WeakSet();
-  function setNativeValue(el, text) {
-    if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) {
-      Object.getOwnPropertyDescriptor(el.constructor.prototype, "value").set.call(el, text);
-    } else {
-      el.textContent = text;
-    }
-    el.dispatchEvent(new Event("input", { bubbles: true }));
-  }
-  function prefillRenameDialog() {
-    if (!renameCtx || !renameCtx.armed || Date.now() - renameCtx.at > RENAME_CTX_VALID_MS) {
-      renameCtx = null;
-      return;
-    }
-    if (!enabled6 || !pinned) return;
-    const want = pinned.get(sessIdOf(renameCtx.key));
-    if (want === void 0) return;
-    for (const el of document.querySelectorAll('[role="dialog"] input, [role="dialog"] textarea, [role="dialog"] [contenteditable="true"]')) {
-      if (renamePrefilled.has(el) || !el.getClientRects().length) continue;
-      if (el.closest(TASK_SEL2) || el.closest(".zcodepro-overlay")) continue;
-      const cur = String(el.value ?? el.textContent ?? "").trim();
-      if (!cur) continue;
-      renamePrefilled.add(el);
-      if (cur !== String(want).trim()) setNativeValue(el, String(want));
-      renameCtx = null;
-      return;
-    }
-  }
-  function startTitleLock() {
-    if (installed3 || typeof document === "undefined") return;
-    installed3 = true;
-    void bootstrap();
-    new MutationObserver((muts) => {
-      if (renameCtx) prefillRenameDialog();
-      if (!taskRowMutations2(muts)) return;
-      refreshMapSoon();
-      scheduleScan2();
-    }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"], characterData: true });
-    document.addEventListener("contextmenu", (e) => {
-      const row = e.target instanceof Element && e.target.closest(TASK_SEL2);
-      renameCtx = row ? { key: row.getAttribute("data-task-item-key") || "", at: 0, armed: false } : null;
-    }, true);
-    document.addEventListener("click", (e) => {
-      if (!renameCtx || renameCtx.armed) return;
-      const item = e.target instanceof Element && e.target.closest('[role="menuitem"], [data-radix-collection-item]');
-      if (item && isRenameLabel(item.textContent || "")) {
-        renameCtx.armed = true;
-        renameCtx.at = Date.now();
-      }
-    }, true);
-    scheduleBootRetry();
-    setInterval(() => {
-      if (!document.hidden) scan4();
-    }, SCAN_FALLBACK_MS3);
-    document.addEventListener("visibilitychange", () => {
-      if (!document.hidden) scan4();
-    });
-    window.addEventListener("zcodepro:config-changed", () => {
-      void bootstrap();
-    });
-    document.addEventListener("focusin", (e) => {
-      const el = e.target;
-      if (!(el instanceof Element)) return;
-      if (!el.matches('input, textarea, [contenteditable="true"]')) return;
-      const row = el.closest(TASK_SEL2);
-      editingKey = row ? row.getAttribute("data-task-item-key") || "" : null;
-    });
-    document.addEventListener("focusout", () => {
-      if (editingKey === null) return;
-      editingKey = null;
-      void fetchPinned().then((m) => {
-        if (m) scan4();
-      });
-    });
-  }
-
   // src/inject/features/title-gen.js
   init_core();
   var CONV2 = '[class*="@md/conversation"]';
   var USER_ROW = '[class*="user-row"]';
-  var SCAN_DEBOUNCE_MS4 = 300;
+  var SCAN_DEBOUNCE_MS6 = 300;
   var SCAN_FALLBACK_MS4 = 5e3;
   var SELECT_WAIT_MS = 2e3;
   var MSG_WAIT_MS = 1e4;
   var QUIET_FALLBACK_MS = 12e4;
   var COLLECT_MAX_MS = 6e5;
-  var installed4 = false;
+  var installed6 = false;
   var knownKeys = /* @__PURE__ */ new Set();
   var attempted = /* @__PURE__ */ new Set();
   var sleep3 = (ms) => new Promise((r) => setTimeout(r, ms));
-  function sessIdOf2(key) {
+  function sessIdOf3(key) {
     const i = key.lastIndexOf(":");
     return i > 0 ? key.slice(i + 1) : "";
   }
@@ -26723,7 +28443,7 @@
     const selDeadline = Date.now() + SELECT_WAIT_MS;
     while (currentKey() !== key && Date.now() < selDeadline) await sleep3(200);
     if (currentKey() !== key) return;
-    const sessId = sessIdOf2(key);
+    const sessId = sessIdOf3(key);
     if (!sessId || attempted.has(sessId)) return;
     attempted.add(sessId);
     let texts = [];
@@ -26804,8 +28524,8 @@
       void onNewTaskRow(key);
     }
   }
-  var TASK_SEL3 = "[data-task-item-key]";
-  var inTaskRow3 = (node) => !!(node instanceof Element && node.closest && node.closest(TASK_SEL3));
+  var TASK_SEL4 = "[data-task-item-key]";
+  var inTaskRow3 = (node) => !!(node instanceof Element && node.closest && node.closest(TASK_SEL4));
   function taskRowMutations3(muts) {
     for (const m of muts) {
       if (m.type === "attributes") {
@@ -26816,7 +28536,7 @@
         return true;
       } else {
         for (const n of m.addedNodes) {
-          if (n instanceof Element && (n.matches(TASK_SEL3) || !!n.querySelector(TASK_SEL3))) return true;
+          if (n instanceof Element && (n.matches(TASK_SEL4) || !!n.querySelector(TASK_SEL4))) return true;
         }
       }
     }
@@ -26828,11 +28548,11 @@
     scanDebounce4 = setTimeout(() => {
       scanDebounce4 = 0;
       scanForNewRows();
-    }, SCAN_DEBOUNCE_MS4);
+    }, SCAN_DEBOUNCE_MS6);
   }
   function startTitleGen() {
-    if (installed4 || typeof document === "undefined") return;
-    installed4 = true;
+    if (installed6 || typeof document === "undefined") return;
+    installed6 = true;
     scanForNewRows();
     new MutationObserver((muts) => {
       if (taskRowMutations3(muts)) scheduleScan3();
@@ -26845,152 +28565,6 @@
     });
   }
 
-  // src/inject/features/auto-rename.js
-  init_core();
-  init_ui();
-  var TASK_SEL4 = "[data-task-item-key]";
-  var ACTIONS_SEL = "[data-task-row-actions]";
-  var SCAN_DEBOUNCE_MS5 = 300;
-  var RENAME_CTX_VALID_MS2 = 15e3;
-  var installed5 = false;
-  var runningKeys = /* @__PURE__ */ new Set();
-  var ctxKey = "";
-  var ctxAt = 0;
-  function sessIdOf3(key) {
-    const i = key.lastIndexOf(":");
-    return i > 0 ? key.slice(i + 1) : "";
-  }
-  async function runAutoRename(key) {
-    const L = t();
-    const sessId = sessIdOf3(key);
-    if (!sessId || runningKeys.has(key)) return;
-    runningKeys.add(key);
-    showToast(L.autoRenameWorking, "info");
-    try {
-      const res = await rpc("/title-gen/rename", { method: "POST", body: { sessId, locale: uiLocale() } }).catch(() => null);
-      if (res && res.ok && res.title) {
-        setRowTitle(key, res.title);
-        void refreshPinnedTitles();
-        showToast(L.autoRenameDone + res.title, "success");
-      } else {
-        showToast(errText(res) || L.failed, "error");
-      }
-    } finally {
-      runningKeys.delete(key);
-    }
-  }
-  function sparklesSvg(cls) {
-    const ns = "http://www.w3.org/2000/svg";
-    const svg = document.createElementNS(ns, "svg");
-    svg.setAttribute("viewBox", "0 0 24 24");
-    svg.setAttribute("fill", "none");
-    svg.setAttribute("stroke", "currentColor");
-    svg.setAttribute("stroke-width", "1.5");
-    svg.setAttribute("stroke-linecap", "round");
-    svg.setAttribute("stroke-linejoin", "round");
-    svg.setAttribute("class", cls);
-    svg.setAttribute("aria-hidden", "true");
-    const star = document.createElementNS(ns, "path");
-    star.setAttribute("d", "M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z");
-    const spark = document.createElementNS(ns, "path");
-    spark.setAttribute("d", "M19 14.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2z");
-    svg.append(star, spark);
-    return svg;
-  }
-  async function injectHoverButtons() {
-    const cfg2 = await getConfig();
-    if (!cfg2 || !cfg2.titleGen) return;
-    const enabled18 = cfg2.titleGen.hoverBtn !== false;
-    const L = t();
-    for (const area of document.querySelectorAll(ACTIONS_SEL)) {
-      const existing = area.querySelector('[data-zcodepro-item="auto-rename"]');
-      if (!enabled18) {
-        existing?.remove();
-        continue;
-      }
-      if (existing) continue;
-      const row = area.closest(TASK_SEL4);
-      const key = row ? row.getAttribute("data-task-item-key") : "";
-      if (!key) continue;
-      const archive = area.querySelector('button[data-testid^="task-archive-"]');
-      if (!archive) continue;
-      const anchor = archive.closest('[data-slot="tooltip-trigger"]') || archive;
-      const node = anchor.cloneNode(true);
-      const btn = node.tagName === "BUTTON" ? node : node.querySelector("button");
-      if (!btn) continue;
-      btn.removeAttribute("data-testid");
-      btn.setAttribute("data-zcodepro-item", "auto-rename");
-      btn.setAttribute("aria-label", L.autoRenameItem);
-      btn.setAttribute("title", L.autoRenameItem);
-      btn.querySelector("svg")?.remove();
-      btn.append(sparklesSvg("h-3.5 w-3.5"));
-      btn.addEventListener("mousedown", (e) => e.stopPropagation());
-      btn.addEventListener("click", (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        void runAutoRename(key);
-      });
-      anchor.parentNode.insertBefore(node, anchor);
-    }
-  }
-  function handleTaskRowMenu(content) {
-    if (!ctxKey || Date.now() - ctxAt > RENAME_CTX_VALID_MS2) return;
-    if (content.querySelector('[data-zcodepro-item="auto-rename"]')) return;
-    const anchor = itemsOf(content).find((el) => isRenameLabel(itemText(el)));
-    if (!anchor) return;
-    const key = ctxKey;
-    void getConfig().then((cfg2) => {
-      if (!cfg2 || !cfg2.titleGen || cfg2.titleGen.menuEntry === false) return;
-      if (content.querySelector('[data-zcodepro-item="auto-rename"]')) return;
-      const L = t();
-      const item = anchor.cloneNode(false);
-      item.removeAttribute("id");
-      item.removeAttribute("data-highlighted");
-      item.setAttribute("data-zcodepro-item", "auto-rename");
-      item.textContent = L.autoRenameItem;
-      item.addEventListener("mouseenter", () => {
-        for (const el of content.querySelectorAll('[role="menuitem"]')) el.removeAttribute("data-highlighted");
-        item.setAttribute("data-highlighted", "");
-      });
-      item.addEventListener("mouseleave", () => item.removeAttribute("data-highlighted"));
-      item.addEventListener("click", (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        closeRadixMenu(content);
-        void runAutoRename(key);
-      });
-      anchor.after(item);
-    });
-  }
-  function startAutoRename() {
-    if (installed5 || typeof document === "undefined") return;
-    installed5 = true;
-    document.addEventListener("contextmenu", (e) => {
-      const row = e.target instanceof Element && e.target.closest(TASK_SEL4);
-      ctxKey = row ? row.getAttribute("data-task-item-key") || "" : "";
-      ctxAt = Date.now();
-    }, true);
-    let scanTimer3 = 0;
-    const schedule = () => {
-      if (scanTimer3) return;
-      scanTimer3 = setTimeout(() => {
-        scanTimer3 = 0;
-        void injectHoverButtons();
-      }, SCAN_DEBOUNCE_MS5);
-    };
-    const inTaskRow4 = (node) => !!(node instanceof Element && node.closest && node.closest(TASK_SEL4));
-    new MutationObserver((muts) => {
-      for (const m of muts) {
-        if (inTaskRow4(m.target) || [...m.addedNodes].some((n) => inTaskRow4(n))) {
-          schedule();
-          return;
-        }
-      }
-    }).observe(document.body, { childList: true, subtree: true });
-    void injectHoverButtons();
-    window.addEventListener("zcodepro:config-changed", schedule);
-  }
-
   // src/inject/index.js
   init_ws_running();
 
@@ -26998,8 +28572,8 @@
   init_core();
   init_ws_running();
   init_ws_rows();
-  var installed6 = false;
-  var enabled7 = true;
+  var installed7 = false;
+  var enabled8 = true;
   var POLL_MS = 2e4;
   var DEFAULT_FRESH_MS = 60 * 6e4;
   var freshMs = DEFAULT_FRESH_MS;
@@ -27122,7 +28696,7 @@
     }
     return svg;
   }
-  function updateRow(row, sub, busy, term) {
+  function updateRow(row, sub, busy2, term) {
     const slot = rowIconSlot(row);
     if (!slot) return;
     const unread = !!slot.querySelector("[data-unread-indicator]");
@@ -27131,9 +28705,9 @@
     );
     const hidden = slot.classList.contains("hidden") || slot.classList.contains("invisible");
     const ok = !hasBlocking && !hidden;
-    const wantLoader = ok && busy && unread;
-    const wantRobot = ok && sub && !busy;
-    const wantTerm = ok && term && !busy && !wantRobot;
+    const wantLoader = ok && busy2 && unread;
+    const wantRobot = ok && sub && !busy2;
+    const wantTerm = ok && term && !busy2 && !wantRobot;
     const curRobot = slot.querySelector(`:scope > svg.${ROBOT_CLASS}`);
     if (wantRobot && !curRobot) slot.append(makeBotSvg("size-4 text-foreground-subtle"));
     else if (!wantRobot && curRobot) curRobot.remove();
@@ -27220,7 +28794,7 @@
     return ids;
   }
   async function tick4() {
-    if (!enabled7 || document.hidden || ticking) return;
+    if (!enabled8 || document.hidden || ticking) return;
     ticking = true;
     const guard = setTimeout(() => {
       ticking = false;
@@ -27338,7 +28912,7 @@
       }
       liveSessions = live;
       liveByWs = liveWs;
-      const busy = /* @__PURE__ */ new Set();
+      const busy2 = /* @__PURE__ */ new Set();
       const needBusyWs = /* @__PURE__ */ new Set();
       for (const el of document.querySelectorAll(TASK_SEL5)) {
         const key = el.getAttribute("data-task-item-key") || "";
@@ -27350,9 +28924,9 @@
       }
       await Promise.all([...needBusyWs].map(async (ws) => {
         const ids = await withTimeout(listActiveIdsCached(ws), CALL_TIMEOUT_MS, null);
-        if (ids) for (const id2 of ids) busy.add(id2);
+        if (ids) for (const id2 of ids) busy2.add(id2);
       }));
-      busySessions = busy;
+      busySessions = busy2;
       const term = /* @__PURE__ */ new Set();
       const termWs = /* @__PURE__ */ new Set();
       const bbRes = await withTimeout(rpc("/background-bash"), CALL_TIMEOUT_MS, null);
@@ -27385,7 +28959,7 @@
       const key = el.getAttribute("data-task-item-key") || "";
       const cut = key.lastIndexOf(":");
       const sid = cut > 1 ? key.slice(cut + 1) : "";
-      updateRow(el, enabled7 && liveSessions.has(sid), busySessions.has(sid), enabled7 && liveTermSessions.has(sid));
+      updateRow(el, enabled8 && liveSessions.has(sid), busySessions.has(sid), enabled8 && liveTermSessions.has(sid));
     }
     const roots = projRootsCache.map;
     for (const row of projectRows()) {
@@ -27394,11 +28968,11 @@
       const paths = projectPathsOf(row, roots);
       setProjectIcon(
         row,
-        enabled7 && collapsed && paths.some((p) => liveByWs.has(normWs2(p))),
-        enabled7 && collapsed && paths.some((p) => liveTermByWs.has(normWs2(p)))
+        enabled8 && collapsed && paths.some((p) => liveByWs.has(normWs2(p))),
+        enabled8 && collapsed && paths.some((p) => liveTermByWs.has(normWs2(p)))
       );
       const pid = row.getAttribute("data-project-id");
-      row.classList.toggle(UNREAD_IGNORE_CLASS, enabled7 && pid !== null && projectTrueUnread.get(pid) === 0);
+      row.classList.toggle(UNREAD_IGNORE_CLASS, enabled8 && pid !== null && projectTrueUnread.get(pid) === 0);
     }
   }
   async function refreshConfig2() {
@@ -27413,8 +28987,8 @@
         freshGen++;
       }
       freshMs = nextFresh;
-      if (next !== enabled7) {
-        enabled7 = next;
+      if (next !== enabled8) {
+        enabled8 = next;
         apply2();
       }
       return true;
@@ -27425,8 +28999,8 @@
   var applyDebounce = 0;
   var tickThrottle = 0;
   function startSubagentIcon() {
-    if (installed6 || typeof document === "undefined") return;
-    installed6 = true;
+    if (installed7 || typeof document === "undefined") return;
+    installed7 = true;
     void refreshConfig2().then((ok) => {
       if (ok) void tick4();
     });
@@ -27478,7 +29052,7 @@
   var scanDisabledLogged = false;
   var bootAt = Date.now();
   var startupSweepDone = false;
-  var enabled8 = true;
+  var enabled9 = true;
   var normP = (v) => String(v || "").replace(/[\\/]+$/, "");
   async function sidebarWorkspaces() {
     const out = /* @__PURE__ */ new Set();
@@ -27536,7 +29110,7 @@
     await reclaim(ws);
     blockUntil.set(ws, Date.now() + cooldownMs);
   }
-  function dueForReclaim(workspaces, busy, idleSince2, blockUntil2, now, threshold, startupDue) {
+  function dueForReclaim(workspaces, busy2, idleSince2, blockUntil2, now, threshold, startupDue) {
     const due = [];
     const seen2 = /* @__PURE__ */ new Set();
     const add = (ws) => {
@@ -27547,12 +29121,12 @@
     };
     if (startupDue) {
       for (const ws of workspaces) {
-        if (busy.has(ws) || (blockUntil2.get(ws) || 0) > now) continue;
+        if (busy2.has(ws) || (blockUntil2.get(ws) || 0) > now) continue;
         add(ws);
       }
     }
     for (const ws of workspaces) {
-      if (busy.has(ws)) {
+      if (busy2.has(ws)) {
         idleSince2.delete(ws);
         continue;
       }
@@ -27569,13 +29143,13 @@
     return due;
   }
   async function tick5() {
-    if (!enabled8) {
+    if (!enabled9) {
       idleSince.clear();
       return;
     }
     const cfg2 = await getConfig();
-    enabled8 = !cfg2.features || cfg2.features.idleReclaim !== false;
-    if (!enabled8) {
+    enabled9 = !cfg2.features || cfg2.features.idleReclaim !== false;
+    if (!enabled9) {
       idleSince.clear();
       return;
     }
@@ -27591,8 +29165,8 @@
       idleSince.clear();
       return;
     }
-    const busy = new Set(snap.running.map(normP));
-    busy.add(normP(snap.current));
+    const busy2 = new Set(snap.running.map(normP));
+    busy2.add(normP(snap.current));
     const workspaces = await sidebarWorkspaces();
     for (const ws of [...idleSince.keys(), ...blockUntil.keys()]) {
       if (!workspaces.has(ws)) {
@@ -27602,7 +29176,7 @@
     }
     const now = Date.now();
     const startupDue = !startupSweepDone && now - bootAt >= startupMinutes * 6e4;
-    const due = dueForReclaim(workspaces, busy, idleSince, blockUntil, now, threshold, startupDue);
+    const due = dueForReclaim(workspaces, busy2, idleSince, blockUntil, now, threshold, startupDue);
     if (!due.length) {
       if (startupDue) startupSweepDone = true;
       return;
@@ -27634,8 +29208,8 @@
   function startIdleReclaim() {
     window.addEventListener("zcodepro:config-changed", () => {
       void getConfig(true).then((cfg2) => {
-        enabled8 = !cfg2.features || cfg2.features.idleReclaim !== false;
-        if (!enabled8) idleSince.clear();
+        enabled9 = !cfg2.features || cfg2.features.idleReclaim !== false;
+        if (!enabled9) idleSince.clear();
       }).catch(() => {
       });
     });
@@ -27679,7 +29253,7 @@
   }
   var cooldown = /* @__PURE__ */ new Map();
   var disabledLogged = false;
-  var enabled9 = true;
+  var enabled10 = true;
   function onPortsMessage(e) {
     const d = e.data;
     if (!d || d.type !== "zcode:plugin-sandbox-ports" || typeof d.sandboxId !== "string") return;
@@ -27697,13 +29271,13 @@
     return Number(getComputedStyle(root).opacity) > 0.5;
   }
   async function tick6() {
-    if (!enabled9) {
+    if (!enabled10) {
       seen.clear();
       return;
     }
     const cfg2 = await getConfig();
-    enabled9 = !cfg2.features || cfg2.features.sandboxReclaim !== false;
-    if (!enabled9) {
+    enabled10 = !cfg2.features || cfg2.features.sandboxReclaim !== false;
+    if (!enabled10) {
       seen.clear();
       return;
     }
@@ -27760,8 +29334,8 @@
     window.addEventListener("message", onPortsMessage);
     window.addEventListener("zcodepro:config-changed", () => {
       void getConfig(true).then((cfg2) => {
-        enabled9 = !cfg2.features || cfg2.features.sandboxReclaim !== false;
-        if (!enabled9) seen.clear();
+        enabled10 = !cfg2.features || cfg2.features.sandboxReclaim !== false;
+        if (!enabled10) seen.clear();
       }).catch(() => {
       });
     });
@@ -27783,14 +29357,14 @@
   var cardHint = () => !!document.querySelector("webview, [data-sandbox-page-root]");
   function failedRetryButtons() {
     const out = [];
-    for (const btn of document.querySelectorAll("button")) {
-      if (!BUTTON_TEXTS.includes((btn.textContent || "").trim().toLowerCase())) continue;
-      let anc = btn;
+    for (const btn2 of document.querySelectorAll("button")) {
+      if (!BUTTON_TEXTS.includes((btn2.textContent || "").trim().toLowerCase())) continue;
+      let anc = btn2;
       for (let i = 0; i < 4 && anc.parentElement; i++) {
         anc = anc.parentElement;
         const ctx = (anc.textContent || "").toLowerCase();
         if (markerHit(ctx)) {
-          out.push(btn);
+          out.push(btn2);
           break;
         }
       }
@@ -27803,9 +29377,9 @@
     const now = Date.now();
     if (now - lastClickAt < CLICK_INTERVAL_MS) return;
     if (!cardHint()) return;
-    for (const btn of failedRetryButtons()) {
+    for (const btn2 of failedRetryButtons()) {
       lastClickAt = now;
-      btn.click();
+      btn2.click();
       break;
     }
   }
@@ -27824,7 +29398,7 @@
   var SCAN_FALLBACK_MS5 = 5e3;
   var ROW_SEL2 = "[data-task-item-key]";
   var MENU_SEL = '[data-testid="task-new-button"], [data-testid="automations-open"], [data-testid="plugin-store-sidebar-open"], [data-testid="sidebar-search-open"], [data-slot="command"], [data-testid="desktop-top-nav-back"]';
-  var enabled10 = true;
+  var enabled11 = true;
   var rowEl = null;
   var origs = null;
   var syncTimer = 0;
@@ -27870,11 +29444,11 @@
     return clone;
   }
   function setActive(kind, on) {
-    const btn = rowEl?.querySelector(`[data-kind="${kind}"]`);
-    if (!btn) return;
-    if (on) btn.setAttribute("data-active", "1");
-    else btn.removeAttribute("data-active");
-    if (kind === "auto" || kind === "plugin") btn.setAttribute("aria-pressed", on ? "true" : "false");
+    const btn2 = rowEl?.querySelector(`[data-kind="${kind}"]`);
+    if (!btn2) return;
+    if (on) btn2.setAttribute("data-active", "1");
+    else btn2.removeAttribute("data-active");
+    if (kind === "auto" || kind === "plugin") btn2.setAttribute("aria-pressed", on ? "true" : "false");
   }
   var lastSelectedKey = "";
   function syncActive() {
@@ -27897,8 +29471,8 @@
         newTaskOn = !auto && !plugin;
         lastSelectedKey = "";
       } else {
-        const btn = rowEl?.querySelector('[data-kind="newTask"]');
-        newTaskOn = btn ? btn.getAttribute("data-active") === "1" : false;
+        const btn2 = rowEl?.querySelector('[data-kind="newTask"]');
+        newTaskOn = btn2 ? btn2.getAttribute("data-active") === "1" : false;
       }
     } else if (!selected) {
       newTaskOn = !auto && !plugin;
@@ -27967,7 +29541,7 @@
     return scroll.getBoundingClientRect().width < NARROW_SIDEBAR_PX;
   }
   function sync() {
-    if (!enabled10) return;
+    if (!enabled11) return;
     const parts = findParts();
     if (!parts) {
       if (rowEl) rowEl.style.display = "none";
@@ -28029,8 +29603,8 @@
   }
   async function refreshConfig3() {
     const cfg2 = await getConfig(true).catch(() => null);
-    enabled10 = !cfg2 || !cfg2.features || cfg2.features.toolbarIcons !== false;
-    if (enabled10) sync();
+    enabled11 = !cfg2 || !cfg2.features || cfg2.features.toolbarIcons !== false;
+    if (enabled11) sync();
     else teardown();
   }
   function startToolbarIcons() {
@@ -28058,7 +29632,7 @@
   var STORE_KEY = "zcodepro:pinned-collapsed";
   var SYNC_DEBOUNCE_MS2 = 300;
   var SCAN_FALLBACK_MS6 = 5e3;
-  var enabled11 = true;
+  var enabled12 = true;
   var syncTimer2 = 0;
   function findPinnedHeader() {
     for (const h3 of document.querySelectorAll("h3")) {
@@ -28118,25 +29692,25 @@
     if (!h3.dataset.zcodeproPinHead) {
       h3.dataset.zcodeproPinHead = "1";
       h3.addEventListener("click", () => {
-        if (enabled11) toggle();
+        if (enabled12) toggle();
       });
     }
-    const btn = h("button", {
+    const btn2 = h("button", {
       type: "button",
       class: "zcodepro-pin-chevron",
       "aria-label": t().pinnedToggleAria,
       "aria-expanded": collapsed ? "false" : "true",
       onClick: (e) => {
         e.stopPropagation();
-        if (enabled11) toggle();
+        if (enabled12) toggle();
       }
     });
-    btn.append(chevronSvg());
-    h3.append(btn);
+    btn2.append(chevronSvg());
+    h3.append(btn2);
     return true;
   }
   function sync2() {
-    if (enabled11) apply3();
+    if (enabled12) apply3();
   }
   function scheduleSync2() {
     if (syncTimer2) return;
@@ -28165,8 +29739,8 @@
   }
   async function refreshConfig4() {
     const cfg2 = await getConfig(true).catch(() => null);
-    enabled11 = !cfg2 || !cfg2.features || cfg2.features.pinnedCollapse !== false;
-    if (enabled11) sync2();
+    enabled12 = !cfg2 || !cfg2.features || cfg2.features.pinnedCollapse !== false;
+    if (enabled12) sync2();
     else teardown2();
   }
   function startPinnedCollapse() {
@@ -28189,8 +29763,8 @@
   // src/inject/features/table-copy.js
   init_ui();
   init_core();
-  var installed7 = false;
-  var enabled12 = true;
+  var installed8 = false;
+  var enabled13 = true;
   function cleanTable(table) {
     const clone = table.cloneNode(false);
     const walk = (src, dst) => {
@@ -28266,23 +29840,23 @@
     }
     showToast(L.failed, "error");
   }
-  function makeButton(onClick) {
+  function makeButton2(onClick) {
     const L = t();
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.setAttribute("aria-label", L.tableCopyBtn);
-    btn.title = L.tableCopyBtn;
-    btn.className = "group/button inline-flex items-center justify-center border border-transparent bg-clip-padding whitespace-nowrap transition-colors outline-none select-none text-foreground hover:bg-hover hover:text-foreground size-7 rounded-lg [&_svg:not([class*='size-'])]:size-4 shrink-0";
-    btn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-table size-3.5" aria-hidden="true"><path d="M12 3v18"></path><path d="M3 9h18"></path><path d="M3 15h18"></path><path d="M5 21h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2"></path></svg>';
-    btn.addEventListener("click", (e) => {
+    const btn2 = document.createElement("button");
+    btn2.type = "button";
+    btn2.setAttribute("aria-label", L.tableCopyBtn);
+    btn2.title = L.tableCopyBtn;
+    btn2.className = "group/button inline-flex items-center justify-center border border-transparent bg-clip-padding whitespace-nowrap transition-colors outline-none select-none text-foreground hover:bg-hover hover:text-foreground size-7 rounded-lg [&_svg:not([class*='size-'])]:size-4 shrink-0";
+    btn2.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-table size-3.5" aria-hidden="true"><path d="M12 3v18"></path><path d="M3 9h18"></path><path d="M3 15h18"></path><path d="M5 21h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2"></path></svg>';
+    btn2.addEventListener("click", (e) => {
       e.stopPropagation();
       onClick();
     });
-    return btn;
+    return btn2;
   }
   function startTableCopy() {
-    if (installed7 || typeof document === "undefined") return;
-    installed7 = true;
+    if (installed8 || typeof document === "undefined") return;
+    installed8 = true;
     ensureStyle();
     const tableOf = (bar) => {
       let scope = bar.parentElement;
@@ -28298,7 +29872,7 @@
       bar.dataset.zcodeproTableCopy = "1";
       const table = tableOf(bar);
       if (!table) return;
-      bar.append(makeButton(() => {
+      bar.append(makeButton2(() => {
         void copyTable(table);
       }));
     };
@@ -28307,12 +29881,12 @@
     };
     scan8();
     void getConfig().then((cfg2) => {
-      enabled12 = cfg2.features ? cfg2.features.tableCopy !== false : true;
+      enabled13 = cfg2.features ? cfg2.features.tableCopy !== false : true;
     }).catch(() => {
     });
     window.addEventListener("zcodepro:config-changed", () => {
       void getConfig(true).then((cfg2) => {
-        enabled12 = cfg2.features ? cfg2.features.tableCopy !== false : true;
+        enabled13 = cfg2.features ? cfg2.features.tableCopy !== false : true;
       }).catch(() => {
       });
     });
@@ -28321,7 +29895,7 @@
       if (scanTimer3) return;
       scanTimer3 = setTimeout(() => {
         scanTimer3 = 0;
-        if (enabled12) scan8();
+        if (enabled13) scan8();
       }, 300);
     };
     const maybeTable = (muts) => {
@@ -28334,7 +29908,7 @@
       return false;
     };
     const observer2 = new MutationObserver((muts) => {
-      if (enabled12 && maybeTable(muts)) scheduleScan5();
+      if (enabled13 && maybeTable(muts)) scheduleScan5();
     });
     observer2.observe(document.body, { childList: true, subtree: true });
   }
@@ -28342,7 +29916,7 @@
   // src/inject/features/translate-panel.js
   init_core();
   init_ui();
-  var installed8 = false;
+  var installed9 = false;
   var featureOn2 = true;
   var cfg = null;
   var providers = [];
@@ -28376,8 +29950,8 @@
     }
   }
   function startTranslatePanel() {
-    if (installed8) return;
-    installed8 = true;
+    if (installed9) return;
+    installed9 = true;
     void loadState();
     window.addEventListener("zcodepro:config-changed", () => {
       void loadState();
@@ -29213,13 +30787,13 @@
   // src/inject/features/selection-toolbar-translate.js
   init_core();
   init_ui();
-  var installed9 = false;
-  var enabled13 = true;
+  var installed10 = false;
+  var enabled14 = true;
   var MARK = "data-zcodepro-translate-btn";
   async function refreshEnabled() {
     try {
       const cfg2 = await getConfig();
-      enabled13 = !(cfg2 && cfg2.features && cfg2.features.translate === false);
+      enabled14 = !(cfg2 && cfg2.features && cfg2.features.translate === false);
     } catch {
     }
   }
@@ -29267,12 +30841,12 @@
     });
     setTimeout(once, 120);
   }
-  function injectButton(tooltip) {
-    if (!enabled13) return;
+  function injectButton2(tooltip) {
+    if (!enabled14) return;
     if (tooltip.querySelector("[" + MARK + "]")) return;
     const anchor = tooltip.querySelector('[data-conversation-selection-action="comment"]');
     if (!anchor) return;
-    const btn = h(
+    const btn2 = h(
       "button",
       {
         type: "button",
@@ -29285,7 +30859,7 @@
       svgIcon(["m5 8 6 6", "m4 14 6-6 2-3", "M2 5h12", "M7 2h1", "m22 22-5-10-5 10", "M14 18h6"], "size-3.5 shrink-0 text-foreground-subtle"),
       h("span", {}, t().translateToolbarLabel)
     );
-    btn.addEventListener("click", (e) => {
+    btn2.addEventListener("click", (e) => {
       e.preventDefault();
       e.stopPropagation();
       const cur = currentSelection();
@@ -29307,10 +30881,10 @@
       openTranslatePanelAt(rect, text);
       dismissToolbar();
     }, true);
-    btn.addEventListener("pointerdown", (e) => e.stopPropagation(), true);
+    btn2.addEventListener("pointerdown", (e) => e.stopPropagation(), true);
     const sep = h("div", { class: "w-px shrink-0 bg-border" });
     anchor.after(sep);
-    sep.after(btn);
+    sep.after(btn2);
   }
   var TIP_SEL = "[data-conversation-selection-tooltip]";
   var lastTip = null;
@@ -29330,11 +30904,11 @@
     if (cur !== lastTip) lastTip = cur;
     if (!maybe && !cur) return;
     if (!cur) return;
-    injectButton(cur);
+    injectButton2(cur);
   }
   function startSelectionToolbarTranslate() {
-    if (installed9) return;
-    installed9 = true;
+    if (installed10) return;
+    installed10 = true;
     void refreshEnabled();
     window.addEventListener("zcodepro:config-changed", () => {
       void refreshEnabled();
@@ -29358,8 +30932,8 @@
     }
     return out;
   }
-  var installed10 = false;
-  var enabled14 = true;
+  var installed11 = false;
+  var enabled15 = true;
   var titleCache = /* @__PURE__ */ new Map();
   var TITLE_CACHE_MAX = 500;
   var pendingIds = /* @__PURE__ */ new Set();
@@ -29464,14 +31038,14 @@
   }
   function setEnabled(cfg2) {
     const next = cfg2.features ? cfg2.features.sessionLink !== false : true;
-    if (enabled14 && !next) unwrapAll();
-    enabled14 = next;
+    if (enabled15 && !next) unwrapAll();
+    enabled15 = next;
     if (next) scan6();
   }
   var inConv = (el) => !!(el && el.closest && el.closest(CONV3));
   function startSessionLink() {
-    if (installed10 || typeof document === "undefined") return;
-    installed10 = true;
+    if (installed11 || typeof document === "undefined") return;
+    installed11 = true;
     ensureStyle();
     void getConfig().then(setEnabled).catch(() => {
     });
@@ -29486,11 +31060,11 @@
       for (const m of muts) {
         if (m.type === "characterData") {
           doneNodes.delete(m.target);
-          if (enabled14 && inConv(m.target.parentElement)) texts.push(m.target);
+          if (enabled15 && inConv(m.target.parentElement)) texts.push(m.target);
           continue;
         }
         for (const n of m.addedNodes) {
-          if (!enabled14) continue;
+          if (!enabled15) continue;
           if (n.nodeType === Node.TEXT_NODE) {
             if (inConv(n.parentElement)) texts.push(n);
             continue;
@@ -29503,7 +31077,7 @@
           if (inConv(n) && !n.closest(SKIP_SEL)) walkTexts(n, texts);
         }
       }
-      if (!enabled14) return;
+      if (!enabled15) return;
       if (structural) {
         scan6();
         return;
@@ -29514,7 +31088,7 @@
     }).observe(document.body, { childList: true, subtree: true, characterData: true });
     document.addEventListener("click", (e) => {
       const span = e.target instanceof Element && e.target.closest("[data-zcodepro-sess]");
-      if (!span || !enabled14) return;
+      if (!span || !enabled15) return;
       e.preventDefault();
       e.stopPropagation();
       const id2 = span.getAttribute("data-zcodepro-sess") || "";
@@ -29528,8 +31102,8 @@
 
   // src/inject/features/composer-provider.js
   init_core();
-  var installed11 = false;
-  var enabled15 = true;
+  var installed12 = false;
+  var enabled16 = true;
   var TRIGGER_SEL = '[data-testid="chat-model-select-trigger"]';
   function labelParts(label) {
     const text = (label || "").trim();
@@ -29542,8 +31116,8 @@
     }
     return { provider: null, model: text.split(/\s+/)[0] };
   }
-  function holdersOf(btn, model) {
-    const innermost = [...btn.querySelectorAll("span[title]")].filter((sp) => !sp.querySelector("span[title]"));
+  function holdersOf(btn2, model) {
+    const innermost = [...btn2.querySelectorAll("span[title]")].filter((sp) => !sp.querySelector("span[title]"));
     const holders = [];
     for (const sp of innermost) {
       for (const el of sp.querySelectorAll("span:not([title])")) {
@@ -29561,43 +31135,43 @@
     else el.textContent = text;
   }
   function apply4() {
-    for (const btn of document.querySelectorAll(TRIGGER_SEL)) {
-      const parts = labelParts(btn.getAttribute("aria-label") || "");
+    for (const btn2 of document.querySelectorAll(TRIGGER_SEL)) {
+      const parts = labelParts(btn2.getAttribute("aria-label") || "");
       if (!parts) continue;
-      const holders = holdersOf(btn, parts.model);
-      if (enabled15) {
+      const holders = holdersOf(btn2, parts.model);
+      if (enabled16) {
         if (!parts.provider || !holders.length) continue;
         const target = `${parts.provider} / ${parts.model}`;
         for (const el of holders) {
           if (el.textContent.trim() !== target) setText(el, target);
         }
-        for (const sp of btn.querySelectorAll("span[title]")) {
+        for (const sp of btn2.querySelectorAll("span[title]")) {
           if (sp.getAttribute("title") !== target) sp.setAttribute("title", target);
         }
-        btn.dataset.zcodeproProviderShown = "1";
-      } else if (btn.dataset.zcodeproProviderShown) {
+        btn2.dataset.zcodeproProviderShown = "1";
+      } else if (btn2.dataset.zcodeproProviderShown) {
         for (const el of holders) {
           if (el.textContent.trim() !== parts.model) setText(el, parts.model);
         }
-        for (const sp of btn.querySelectorAll("span[title]")) sp.setAttribute("title", parts.model);
-        delete btn.dataset.zcodeproProviderShown;
+        for (const sp of btn2.querySelectorAll("span[title]")) sp.setAttribute("title", parts.model);
+        delete btn2.dataset.zcodeproProviderShown;
       }
     }
   }
   function startComposerProvider() {
-    if (installed11 || typeof document === "undefined") return;
-    installed11 = true;
-    const COMPOSER_SEL = '[data-composer-layout], [data-composer-leading-actions], [data-composer-leading-content], [data-testid="chat-model-select-trigger"]';
+    if (installed12 || typeof document === "undefined") return;
+    installed12 = true;
+    const COMPOSER_SEL2 = '[data-composer-layout], [data-composer-leading-actions], [data-composer-leading-content], [data-testid="chat-model-select-trigger"]';
     const relevant3 = (muts) => {
       for (const m of muts) {
         if (m.type === "childList") {
           for (const n of [...m.addedNodes, ...m.removedNodes]) {
-            if (n instanceof Element && (n.matches?.(COMPOSER_SEL) || n.querySelector?.(COMPOSER_SEL) || n.closest?.(TRIGGER_SEL))) return true;
+            if (n instanceof Element && (n.matches?.(COMPOSER_SEL2) || n.querySelector?.(COMPOSER_SEL2) || n.closest?.(TRIGGER_SEL))) return true;
           }
         } else if (m.type === "attributes") {
           if (m.target instanceof Element && m.target.closest?.(TRIGGER_SEL)) return true;
         } else if (m.type === "characterData") {
-          const el = m.target.parentElement?.closest?.(COMPOSER_SEL);
+          const el = m.target.parentElement?.closest?.(COMPOSER_SEL2);
           if (el) return true;
         }
       }
@@ -29608,21 +31182,21 @@
       schedule.t = setTimeout(apply4, 120);
     };
     void getConfig().then((cfg2) => {
-      enabled15 = cfg2.features ? cfg2.features.composerProvider !== false : true;
+      enabled16 = cfg2.features ? cfg2.features.composerProvider !== false : true;
     }).catch(() => {
     });
     window.addEventListener("zcodepro:config-changed", () => {
       void getConfig(true).then((cfg2) => {
         const next = cfg2.features ? cfg2.features.composerProvider !== false : true;
-        if (next !== enabled15) {
-          enabled15 = next;
+        if (next !== enabled16) {
+          enabled16 = next;
           apply4();
         }
       }).catch(() => {
       });
     });
     const observer2 = new MutationObserver((muts) => {
-      if (enabled15 && relevant3(muts)) schedule();
+      if (enabled16 && relevant3(muts)) schedule();
     });
     observer2.observe(document.body, {
       childList: true,
@@ -29643,14 +31217,14 @@
   var EDIT_BTN_PREFIX = "v4-edit-";
   var ITEM_PREFIX = "chat-model-select-item-";
   var GROUP_PREFIX = "chat-model-select-group-";
-  var installed12 = false;
-  var enabled16 = true;
+  var installed13 = false;
+  var enabled17 = true;
   var modelBeforeEdit = null;
   var pendingEdit = false;
   var editRequestAt = 0;
   var providerListAt = 0;
   var applying = false;
-  function currentModelValue() {
+  function currentModelValue2() {
     const trigger = document.querySelector(TRIGGER_SEL2);
     return trigger ? trigger.getAttribute("data-model-current-value") || "" : "";
   }
@@ -29755,8 +31329,8 @@
       return;
     }
     setTimeout(() => {
-      if (!enabled16 || !document.querySelector(EDIT_BAR_SEL)) return;
-      if (currentModelValue() !== value) selectModel(value);
+      if (!enabled17 || !document.querySelector(EDIT_BAR_SEL)) return;
+      if (currentModelValue2() !== value) selectModel(value);
     }, 300);
   }
   function closeModelMenu() {
@@ -29775,13 +31349,13 @@
     document.body.dispatchEvent(new MouseEvent("click", { ...base, buttons: 0 }));
   }
   function selectModel(value) {
-    if (applying || !enabled16) return;
-    if (currentModelValue() === value) return;
+    if (applying || !enabled17) return;
+    if (currentModelValue2() === value) return;
     applying = true;
     let attempts = 0;
     let groupOpened = false;
     const step = () => {
-      if (!enabled16 || currentModelValue() === value) {
+      if (!enabled17 || currentModelValue2() === value) {
         applying = false;
         return;
       }
@@ -29828,11 +31402,11 @@
     setTimeout(step, 80);
   }
   function onEditClick(event) {
-    if (!enabled16) return;
+    if (!enabled17) return;
     const target = event.target;
     if (!(target instanceof Element)) return;
     if (!target.closest(`[data-testid^="${EDIT_BTN_PREFIX}"]`)) return;
-    const value = currentModelValue();
+    const value = currentModelValue2();
     if (document.querySelector(EDIT_BAR_SEL)) return;
     if (!value) return;
     modelBeforeEdit = value;
@@ -29840,7 +31414,7 @@
     editRequestAt = Date.now();
   }
   function onMutate() {
-    if (!enabled16) return;
+    if (!enabled17) return;
     const bar = document.querySelector(EDIT_BAR_SEL);
     if (!bar) {
       if (!pendingEdit || Date.now() - editRequestAt > 3e3) {
@@ -29860,14 +31434,14 @@
     const target = modelBeforeEdit;
     let checks = 0;
     const tick10 = () => {
-      if (!enabled16 || !document.querySelector(EDIT_BAR_SEL)) return;
-      const current2 = currentModelValue();
+      if (!enabled17 || !document.querySelector(EDIT_BAR_SEL)) return;
+      const current2 = currentModelValue2();
       if (current2 && current2 !== target) {
         const official2 = current2;
         applyModel(target);
         const watch = (left) => {
-          if (!enabled16 || !document.querySelector(EDIT_BAR_SEL)) return;
-          if (currentModelValue() === official2 && left > 0) {
+          if (!enabled17 || !document.querySelector(EDIT_BAR_SEL)) return;
+          if (currentModelValue2() === official2 && left > 0) {
             applyModel(target);
             setTimeout(() => watch(left - 1), 400);
           }
@@ -29881,16 +31455,16 @@
     setTimeout(tick10, 60);
   }
   function startComposerEditModel() {
-    if (installed12 || typeof document === "undefined") return;
-    installed12 = true;
+    if (installed13 || typeof document === "undefined") return;
+    installed13 = true;
     void getConfig().then((cfg2) => {
-      enabled16 = cfg2.features ? cfg2.features.composerEditModel !== false : true;
+      enabled17 = cfg2.features ? cfg2.features.composerEditModel !== false : true;
     }).catch(() => {
     });
     window.addEventListener("zcodepro:config-changed", () => {
       void getConfig(true).then((cfg2) => {
-        enabled16 = cfg2.features ? cfg2.features.composerEditModel !== false : true;
-        if (!enabled16) {
+        enabled17 = cfg2.features ? cfg2.features.composerEditModel !== false : true;
+        if (!enabled17) {
           pendingEdit = false;
           modelBeforeEdit = null;
         }
@@ -29924,8 +31498,8 @@
   var POP_MIN_H = 160;
   var POP_MAX_H = 380;
   var POP_MARGIN = 8;
-  var installed13 = false;
-  var enabled17 = true;
+  var installed14 = false;
+  var enabled18 = true;
   var states = /* @__PURE__ */ new WeakMap();
   var mounted = /* @__PURE__ */ new Set();
   var scanTimer2 = null;
@@ -30080,8 +31654,8 @@
     st.row.append(st.errorEl);
   }
   function refreshButton(st) {
-    const btn = st.btn;
-    if (!btn) return;
+    const btn2 = st.btn;
+    if (!btn2) return;
     const L = t();
     const conn = readConnection();
     if (st.conn && st.conn !== conn.key) {
@@ -30094,21 +31668,21 @@
       }
       closeDropdown(st);
     }
-    btn.style.display = conn.available ? "" : "none";
+    btn2.style.display = conn.available ? "" : "none";
     const hint = !conn.baseUrl || !conn.apiKey ? L.pmNeedConn : !conn.apiFormat ? L.pmNeedFormat : "";
-    btn.disabled = st.loading || !!hint;
-    btn.title = hint;
-    btn.style.pointerEvents = hint && !st.loading ? "auto" : "";
-    btn.textContent = st.loading ? L.pmLoading : L.pmFetch;
+    btn2.disabled = st.loading || !!hint;
+    btn2.title = hint;
+    btn2.style.pointerEvents = hint && !st.loading ? "auto" : "";
+    btn2.textContent = st.loading ? L.pmLoading : L.pmFetch;
     matchButtonSize(st);
   }
   function matchButtonSize(st) {
-    const { btn, input } = st;
-    if (!btn || !input) return;
+    const { btn: btn2, input } = st;
+    if (!btn2 || !input) return;
     const height = input.offsetHeight;
-    if (height) btn.style.height = `${height}px`;
-    btn.style.fontSize = getComputedStyle(input).fontSize || "";
-    btn.style.padding = "0 12px";
+    if (height) btn2.style.height = `${height}px`;
+    btn2.style.fontSize = getComputedStyle(input).fontSize || "";
+    btn2.style.padding = "0 12px";
   }
   function positionPop(st) {
     const d = st.dropdown;
@@ -30298,7 +31872,7 @@
     refreshButton(st);
   }
   function onButtonClick(st) {
-    if (!enabled17 || st.loading) return;
+    if (!enabled18 || st.loading) return;
     if (st.dropdown) {
       closeDropdown(st);
       return;
@@ -30322,10 +31896,10 @@
     }
     if (!st.btn) {
       for (const [prop, value] of Object.entries(ROW_STYLE)) row.style.setProperty(prop, value);
-      const btn = btnSecondary(t().pmFetch, () => onButtonClick(st));
-      btn.classList.add("zcodepro-pm-btn");
-      row.append(btn);
-      st.btn = btn;
+      const btn2 = btnSecondary(t().pmFetch, () => onButtonClick(st));
+      btn2.classList.add("zcodepro-pm-btn");
+      row.append(btn2);
+      st.btn = btn2;
       mounted.add(st);
     }
     refreshButton(st);
@@ -30333,7 +31907,7 @@
   }
   function scan7() {
     scanTimer2 = null;
-    if (!enabled17) return;
+    if (!enabled18) return;
     for (const st of [...mounted]) {
       if (st.row.isConnected) continue;
       closeDropdown(st);
@@ -30361,13 +31935,13 @@
     return false;
   }
   function onPageInput(e) {
-    if (!enabled17 || !(e.target instanceof Element)) return;
+    if (!enabled18 || !(e.target instanceof Element)) return;
     const id2 = e.target.getAttribute("data-testid");
     if (id2 !== BASE_URL_TESTID && id2 !== API_KEY_TESTID) return;
     for (const st of mounted) refreshButton(st);
   }
   function onKeyCapture(e) {
-    if (!enabled17 || e.key !== "Escape" || e.isComposing || e.keyCode === 229) return;
+    if (!enabled18 || e.key !== "Escape" || e.isComposing || e.keyCode === 229) return;
     for (const st of mounted) {
       if (!st.dropdown) continue;
       e.stopPropagation();
@@ -30388,7 +31962,7 @@
     }
   }
   function applyEnabled() {
-    if (enabled17) {
+    if (enabled18) {
       scan7();
       return;
     }
@@ -30397,24 +31971,24 @@
     for (const st of [...mounted]) teardown3(st);
   }
   function startProviderModels() {
-    if (installed13 || typeof document === "undefined") return;
-    installed13 = true;
+    if (installed14 || typeof document === "undefined") return;
+    installed14 = true;
     void getConfig().then((cfg2) => {
-      enabled17 = cfg2.features ? cfg2.features.modelListFetch !== false : true;
+      enabled18 = cfg2.features ? cfg2.features.modelListFetch !== false : true;
       applyEnabled();
     }).catch(() => {
     });
     window.addEventListener("zcodepro:config-changed", () => {
       void getConfig(true).then((cfg2) => {
         const next = cfg2.features ? cfg2.features.modelListFetch !== false : true;
-        if (next === enabled17) return;
-        enabled17 = next;
+        if (next === enabled18) return;
+        enabled18 = next;
         applyEnabled();
       }).catch(() => {
       });
     });
     new MutationObserver((muts) => {
-      if (enabled17 && relevant2(muts)) scheduleScan4();
+      if (enabled18 && relevant2(muts)) scheduleScan4();
     }).observe(document.body, { childList: true, subtree: true });
     document.addEventListener("input", onPageInput, true);
     window.addEventListener("keydown", onKeyCapture, true);
@@ -30783,6 +32357,10 @@
       } catch {
       }
       try {
+        startPromptEnhance();
+      } catch {
+      }
+      try {
         startImageMenu();
       } catch {
       }
@@ -30880,6 +32458,10 @@
       }
       try {
         void startPluginUpdateCheck();
+      } catch {
+      }
+      try {
+        void startSelfUpdateCheck();
       } catch {
       }
     };
