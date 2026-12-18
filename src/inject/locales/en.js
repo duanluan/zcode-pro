@@ -708,7 +708,7 @@ const en = {
   acSimFail: 'Simulate failure',
   acCardJump: 'Go to task',
   acCardContinue: 'Continue',
-  'acCardCapped': 'Auto-continue is paused after repeated failures. Click “Continue” to reset the count and resume.',
+  'acCardCapped': 'Auto-continue is paused after {n} consecutive failures. Click “Continue” to resume.',
   acCardDismiss: 'Dismiss',
   acInPageSendFailed: 'Could not send “continue” in the session’s composer (the text could not be typed, or the send button never became clickable). Use “Go to task” and continue from the session yourself.',
   acInPageSwitchFailed: 'Could not switch to this session (with a long sidebar its row may not be rendered). Open the session from the sidebar first, then click “Continue”.',

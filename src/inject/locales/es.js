@@ -708,7 +708,7 @@ const es = {
   "acCardJump": "Ir a la tarea",
   "acSimFail": "Simular fallo",
   "acCardContinue": "Continuar",
-  "acCardCapped": "Las continuaciones automáticas se pausaron tras varios fallos seguidos. Pulsa “Continuar” para reiniciar el contador y reanudarlas.",
+  "acCardCapped": "Las continuaciones automáticas se pausaron tras {n} fallos seguidos. Pulsa “Continuar” para reanudarlas.",
   "acCardDismiss": "Descartar",
   "acInPageSendFailed": "No se pudo enviar el aviso de continuar desde el campo de entrada de la sesión (no se pudo escribir el texto o el botón de enviar nunca quedó disponible). Usa “Ir a la tarea” y continúa desde la sesión tú mismo.",
   "acInPageSwitchFailed": "No se pudo cambiar a esta sesión (con una barra lateral muy larga su fila puede no estar renderizada). Abre la sesión desde la barra lateral y luego pulsa “Continuar”.",

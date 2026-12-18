@@ -717,7 +717,7 @@ const zh = {
   acSimFail: '模拟失败',
   acCardJump: '跳转任务',
   acCardContinue: '继续',
-  acCardCapped: '已连续失败到上限，自动继续已暂停；点“继续”把次数清零并恢复自动继续。',
+  acCardCapped: '已连续失败 {n} 次，自动继续已暂停；点“继续”恢复自动继续。',
   acCardDismiss: '知道了',
   acInPageSendFailed: '没能在会话的输入框里发出“继续”（输入框写不进去，或发送按钮一直不可点）。可以点“跳转任务”到会话里手动继续。',
   acInPageSwitchFailed: '没能切到这个会话（侧栏列表太长时它可能没渲染出来）。请先在侧栏点开这个会话，再点“继续”。',
