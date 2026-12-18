@@ -200,16 +200,16 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
   let hrStatusTicks = 0;
   openDialog({
     title: L.settingsTitle,
-    // 宽度类必须用宿主样式表已有的工具类（注入的类名不会生成 CSS）：
-    // sm:max-w-3xl 不存在会失去约束拉满全屏；max-w-3xl=48rem 存在——英文界面
-    // 标签栏较长，42rem 会挤出一块空白并触发横向滚动
-    width: 'max-w-3xl',
+    // 侧边栏导航占约 9.5rem，默认宽度 56rem（.zcodepro-settings-card 自有规则，
+    // 不依赖宿主 Tailwind 是否生成了对应类）；最窄 520px 保证内容区可用
+    width: 'zcodepro-settings-card',
     bodyClass: 'mt-0',
     overlay: 'none',
     draggable: true,
     posKey: 'settings',
     // 与翻译面板一致：四边/四角可拖动改尺寸，尺寸单独记住（不影响已存的拖动位置）
     resizable: true,
+    minWidth: 520,
     sizeKey: 'settings',
     dismissOnOutside: false,
     onClose: () => {
@@ -631,8 +631,9 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
       // 三个页并入“插件”一级页后，按旧值落到对应的二级页签
       const legacyPluginSub = ['vision', 'headroom', 'rtk'].includes(activeTab) ? activeTab : '';
       if (legacyPluginSub) activeTab = 'plugins';
-      // 二级 tab 栏（外观 / 行为各一条）：登记后统一放到滚动区上方的固定区
-      const subTabBars = {};
+      // 二级页登记表：一级页有细分页面时登记「子页列表 / 当前子页 / 切换函数」，
+      // 侧边栏统一按它渲染缩进的二级项（外观 / 行为 / 插件 / 代理）
+      const subNavs = {};
 // 二级 tab 记忆：每页一条 key（styles / agents / proxy），默认值保持原行为
       const subMemory = readTabMemory(SETTINGS_SUBTAB_KEY);
       const savedSub = (key, fallback) => (typeof subMemory[key] === 'string' && subMemory[key]) || fallback;
@@ -773,99 +774,57 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
         // 普通用户不可见
         ...(config.devMode === true || config.devActive === true ? [['debug', L.tabDebug]] : []),
       ];
-      // 一级 tab 加 scrollable：tab 数量多时横向滚动而不是被裁掉（二级 tab 栏不加）
-      const tablist = h('div', { role: 'tablist', 'aria-orientation': 'horizontal', class: 'zcodepro-tablist zcodepro-tablist-scroll mt-1' });
-      // 一级 tab 栏的滚动增强：
-      // - 只在内容真正溢出时给数据属性（控制两端渐隐），能全部显示时无遮罩
-      // - 滚到某一端时那端不再渐隐
-      // - 鼠标滚轮（含纵向滚轮）在 tab 栏上转为横向滚动
-      // - 按住 tab 左右拖动滚动（click 会被抑制，避免拖动误切页）
-      const bindTabScroll = () => {
-        const updateOverflow = () => {
-          const overflow = tablist.scrollWidth - tablist.clientWidth;
-          if (overflow <= 1) {
-            delete tablist.dataset.overflow;
-            return;
+      // 左侧导航：一级页按原顺序排成一列；有二级页的一级页作为可点分组标题，
+      // 二级页缩进列在下面，全部可见，放不下时侧栏自己滚动
+      const sidebar = h('div', { role: 'tablist', 'aria-orientation': 'vertical', class: 'zcodepro-settings-nav' });
+      const renderTabs = () => {
+        const items = [];
+        for (const [id, label] of tabDefs) {
+          const sub = subNavs[id];
+          if (!sub) {
+            items.push(h('button', {
+              type: 'button', role: 'tab', class: 'zcodepro-settings-nav-item',
+              'aria-selected': String(activeTab === id),
+              'data-state': activeTab === id ? 'active' : 'inactive',
+              onClick: () => switchTab(id),
+            }, label));
+            continue;
           }
-          const atStart = tablist.scrollLeft <= 1;
-          const atEnd = tablist.scrollLeft >= overflow - 1;
-          tablist.dataset.overflow = atStart ? 'start' : atEnd ? 'end' : '1';
-        };
-        tablist.addEventListener('scroll', updateOverflow, { passive: true });
-        new ResizeObserver(updateOverflow).observe(tablist);
-        // 纵向滚轮转横向
-        tablist.addEventListener('wheel', (e) => {
-          if (tablist.scrollWidth <= tablist.clientWidth + 1) return;
-          const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-          if (!delta) return;
-          e.preventDefault();
-          tablist.scrollLeft += delta;
-        }, { passive: false });
-        // 按住拖动滚动
-        let drag = null;
-        let suppressClick = false;
-        tablist.addEventListener('pointerdown', (e) => {
-          if (e.button !== 0) return;
-          if (tablist.scrollWidth <= tablist.clientWidth + 1) return;
-          drag = { x: e.clientX, left: tablist.scrollLeft, moved: false };
-          suppressClick = false;
-        });
-        tablist.addEventListener('pointermove', (e) => {
-          if (!drag) return;
-          const dx = e.clientX - drag.x;
-          if (!drag.moved && Math.abs(dx) < 4) return; // 小抖动不算拖动
-          if (!drag.moved) {
-            drag.moved = true;
-            tablist.dataset.dragging = '1';
+          const activeSub = sub.active();
+          items.push(h('button', {
+            type: 'button', role: 'tab', class: 'zcodepro-settings-nav-group',
+            'aria-selected': String(activeTab === id),
+            'data-state': activeTab === id ? 'active' : 'inactive',
+            onClick: () => switchTab(id),
+          }, label));
+          for (const [sid, slabel] of sub.subs) {
+            const active = activeTab === id && activeSub === sid;
+            items.push(h('button', {
+              type: 'button', role: 'tab', class: 'zcodepro-settings-nav-item zcodepro-settings-nav-sub',
+              'aria-selected': String(active),
+              'data-state': active ? 'active' : 'inactive',
+              onClick: () => {
+                if (activeTab !== id) switchTab(id);
+                sub.select(sid);
+              },
+            }, slabel));
           }
-          tablist.scrollLeft = drag.left - dx;
-          e.preventDefault();
-        });
-        const endDrag = () => {
-          if (!drag) return;
-          suppressClick = drag.moved;
-          drag = null;
-          delete tablist.dataset.dragging;
-        };
-        tablist.addEventListener('pointerup', endDrag);
-        tablist.addEventListener('pointercancel', endDrag);
-        tablist.addEventListener('pointerleave', endDrag);
-        // 拖动结束后紧跟的 click 要吞掉，否则会误切到松手位置的 tab
-        tablist.addEventListener('click', (e) => {
-          if (!suppressClick) return;
-          suppressClick = false;
-          e.stopPropagation();
-          e.preventDefault();
-        }, true);
-        updateOverflow();
+        }
+        sidebar.replaceChildren(...items);
       };
-      bindTabScroll();
-
-      const renderTabs = () => tablist.replaceChildren(...tabDefs.map(([id, label]) =>
-        h('button', {
-          type: 'button', role: 'tab', class: 'zcodepro-tab',
-          'aria-selected': String(activeTab === id),
-          'data-state': activeTab === id ? 'active' : 'inactive',
-          onClick: () => switchTab(id),
-        }, label)));
-      // 重建按钮后重算是否需要渐隐
-      requestAnimationFrame(() => {
-        const overflow = tablist.scrollWidth - tablist.clientWidth;
-        if (overflow <= 1) delete tablist.dataset.overflow;
-      });
       const switchTab = (name) => {
         activeTab = name;
-        // 记住一级 tab，下次打开回到这里
+        // 记住一级页，下次打开回到这里
         writeTabMemory(SETTINGS_TAB_KEY, { last: name });
-        // 切走“快捷键”标签页时结束键位录制：否则在其它标签页打字会被录制监听吞掉
+        // 切走“快捷键”页面时结束键位录制：否则在其它页面打字会被录制监听吞掉
         if (name !== 'shortcuts' && hkRecording) stopHkRecording();
         for (const [id, pane] of Object.entries(panes)) pane.style.display = id === name ? '' : 'none';
-        for (const [id, bar] of Object.entries(subTabBars)) bar.style.display = id === name ? '' : 'none';
         if (name === 'import') paneImport.__onShow?.();
         renderTabs();
-        // 激活的 tab 滚进视野：横向滚动后，从外部直达的 tab 可能在可视区外
+        // 激活项滚进视野：侧栏较长时，从外部直达的页面可能在可视区外
         try {
-          const el = tablist.querySelector('[data-state="active"]');
+          const el = sidebar.querySelector('.zcodepro-settings-nav-sub[data-state="active"]')
+            || sidebar.querySelector('[data-state="active"]');
           el?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
         } catch { /* ignore */ }
       };
@@ -873,40 +832,33 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
       openSettingsHandle = { el: content.closest('.zcodepro-overlay') || content, close };
       // 记忆的 tab 可能已不存在（版本升级删了某页、导入会话被关掉等）：退回“功能”
       activeTab = tabDefs.some(([id]) => id === activeTab) ? activeTab : 'features';
-      // —— “插件”一级页的二级 tab：Vision / Headroom / rtk（原三个一级页并入） ——
-      // 结构与“代理”页一致：二级栏登记进 subTabBars 随一级切换显隐；二级选择
-      // 记进 subMemory，下次打开回原位
+      // —— “插件”一级页的二级页：Vision / Headroom / rtk（原三个一级页并入） ——
+      // 结构同“代理”页：二级页登记进 subNavs，侧边栏统一渲染；选择记进
+      // subMemory，下次打开回原位
       const PLUGINS_SUBS = ['vision', 'headroom', 'rtk'];
       const wantedPluginsSub = (initialTab === 'plugins' && PLUGINS_SUBS.includes(initialSub))
         ? initialSub : (legacyPluginSub || savedSub('plugins', ''));
       let pluginsSubTab = PLUGINS_SUBS.includes(wantedPluginsSub) ? wantedPluginsSub : 'vision';
-      const pluginsSubTablist = h('div', { role: 'tablist', 'aria-orientation': 'horizontal', class: 'zcodepro-tablist' });
-      const renderPluginsSubTabs = () => pluginsSubTablist.replaceChildren(...[
-        ['vision', L.tabVision],
-        ['headroom', L.tabHeadroom],
-        ['rtk', L.tabRtk],
-      ].map(([id, label]) => h('button', {
-        type: 'button', role: 'tab', class: 'zcodepro-tab',
-        'aria-selected': String(pluginsSubTab === id),
-        'data-state': pluginsSubTab === id ? 'active' : 'inactive',
-        onClick: () => showPluginsSub(id),
-      }, label)));
       const showPluginsSub = (id) => {
+        if (!PLUGINS_SUBS.includes(id)) return;
         pluginsSubTab = id;
         rememberSub('plugins', id);
         paneVision.style.display = id === 'vision' ? '' : 'none';
         paneHeadroom.style.display = id === 'headroom' ? '' : 'none';
         paneRtk.style.display = id === 'rtk' ? '' : 'none';
-        renderPluginsSubTabs();
+        renderTabs();
       };
-      renderPluginsSubTabs();
-      subTabBars.plugins = pluginsSubTablist;
-      panePlugins.append(pluginsSubTablist, paneVision, paneHeadroom, paneRtk);
+      subNavs.plugins = {
+        subs: [['vision', L.tabVision], ['headroom', L.tabHeadroom], ['rtk', L.tabRtk]],
+        active: () => pluginsSubTab,
+        select: showPluginsSub,
+      };
+      panePlugins.append(paneVision, paneHeadroom, paneRtk);
       paneVision.style.display = pluginsSubTab === 'vision' ? '' : 'none';
       paneHeadroom.style.display = pluginsSubTab === 'headroom' ? '' : 'none';
       paneRtk.style.display = pluginsSubTab === 'rtk' ? '' : 'none';
       // 注意：真正的首次切换推迟到 onMount 末尾（所有 pane 都建好并 append 之后）。
-      // 这里只渲染一次 tab 按钮，避免内容区在 pane 未就绪时切过去留下空白。
+      // 侧边栏在这里不渲染，避免内容区在 pane 未就绪时切过去留下空白。
 
       // “样式”：一行两项、相关项同行；无描述文字，悬停名称显示 tip；
       // 数字框滚轮/手输调节，改完即存即生效
@@ -1067,10 +1019,10 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
       renderToolbarSwitch();
       // “外观”标签页的二级结构：样式（原内容）/ 状态栏（统计项顺序与显隐）/
       // 主题（皮肤与自定义主题）/ 背景图（图库、文件夹轮换、网址）
-      const paneStylesSub1 = h('div', { class: 'mt-2', style: 'display:none' });
-      const paneStylesSub2 = h('div', { class: 'mt-2', style: 'display:none' });
-      const paneStylesSub3 = h('div', { class: 'mt-2', style: 'display:none' });
-      const paneStylesSub4 = h('div', { class: 'mt-2' }); // 默认子页是壁纸，初始显示它
+      const paneStylesSub1 = h('div', { role: 'tabpanel', class: 'mt-2', style: 'display:none' });
+      const paneStylesSub2 = h('div', { role: 'tabpanel', class: 'mt-2', style: 'display:none' });
+      const paneStylesSub3 = h('div', { role: 'tabpanel', class: 'mt-2', style: 'display:none' });
+      const paneStylesSub4 = h('div', { role: 'tabpanel', class: 'mt-2' }); // 默认子页是壁纸，初始显示它
       // 键的书写顺序与 DEFAULT_STATUS_ITEMS 的默认顺序一致：从没保存过的新用户
       // 走默认清单，这里是兜底文案表，顺序本身不参与排序
       const ITEM_NAMES = {
@@ -1751,33 +1703,26 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
 
       const STYLES_SUBS = ['bgimg', 'colors', 'styles', 'status'];
       let stylesSubTab = STYLES_SUBS.includes(savedSub('styles', '')) ? savedSub('styles', '') : 'bgimg';
-      const stylesSubTablist = h('div', { role: 'tablist', 'aria-orientation': 'horizontal', class: 'zcodepro-tablist' });
-      const renderStylesSubTabs = () => stylesSubTablist.replaceChildren(...[
-        ['bgimg', L.themeBgPane],
-        ['colors', L.themeColorsPane],
-        ['styles', L.tabStylesPane],
-        ['status', L.tabStatusPane],
-      ].map(([id, label]) => h('button', {
-        type: 'button', role: 'tab', class: 'zcodepro-tab',
-        'aria-selected': String(stylesSubTab === id),
-        'data-state': stylesSubTab === id ? 'active' : 'inactive',
-        onClick: () => {
-          stylesSubTab = id;
-          rememberSub('styles', id);
-          paneStylesSub1.style.display = id === 'styles' ? '' : 'none';
-          paneStylesSub2.style.display = id === 'status' ? '' : 'none';
-          paneStylesSub3.style.display = id === 'colors' ? '' : 'none';
-          paneStylesSub4.style.display = id === 'bgimg' ? '' : 'none';
-          renderStylesSubTabs();
-        },
-      }, label)));
+      const showStylesSub = (id) => {
+        if (!STYLES_SUBS.includes(id)) return;
+        stylesSubTab = id;
+        rememberSub('styles', id);
+        paneStylesSub1.style.display = id === 'styles' ? '' : 'none';
+        paneStylesSub2.style.display = id === 'status' ? '' : 'none';
+        paneStylesSub3.style.display = id === 'colors' ? '' : 'none';
+        paneStylesSub4.style.display = id === 'bgimg' ? '' : 'none';
+        renderTabs();
+      };
+      subNavs.styles = {
+        subs: [['bgimg', L.themeBgPane], ['colors', L.themeColorsPane], ['styles', L.tabStylesPane], ['status', L.tabStatusPane]],
+        active: () => stylesSubTab,
+        select: showStylesSub,
+      };
       // 按记住的子页设置初始可见性（首次打开时四个 pane 都会显示，必须显式关掉）
       paneStylesSub1.style.display = stylesSubTab === 'styles' ? '' : 'none';
       paneStylesSub2.style.display = stylesSubTab === 'status' ? '' : 'none';
       paneStylesSub3.style.display = stylesSubTab === 'colors' ? '' : 'none';
       paneStylesSub4.style.display = stylesSubTab === 'bgimg' ? '' : 'none';
-      renderStylesSubTabs();
-      subTabBars.styles = stylesSubTablist;
       paneStyles.append(paneStylesSub1, paneStylesSub2, paneStylesSub3, paneStylesSub4);
       paneStylesSub1.append(
         toolbarSwitchWrap,
@@ -1873,7 +1818,7 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
       };
       renderToolNameAuto();
 
-      const paneZcode = h('div', { class: 'mt-2' });
+      const paneZcode = h('div', { role: 'tabpanel', class: 'mt-2' });
       let snap = zcodeConfigRes;
       const setZcode = async (body) => {
         const res = await rpc('/zcode-config', { method: 'POST', body });
@@ -2092,7 +2037,7 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
           piSaveBtn),
         piSubRow));
 
-      const agentsPromptPane = h('div', { class: 'mt-2' });
+      const agentsPromptPane = h('div', { role: 'tabpanel', class: 'mt-2' });
       agentsPromptPane.append(
         h('p', { class: 'text-ui-sm/relaxed text-foreground-subtle' }, L.agentsDesc),
         ...(agentsFailed
@@ -2108,29 +2053,25 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
       const wantedAgentsSub = (initialTab === 'agents' && AGENTS_SUBS.includes(initialSub)) ? initialSub : savedSub('agents', '');
       let agentsSubTab = AGENTS_SUBS.includes(wantedAgentsSub) ? wantedAgentsSub : 'zcode';
       const agentsSubPanes = { zcode: paneZcode, prompt: agentsPromptPane, titleGen: paneTitleGen, promptEnhance: panePromptEnhance, autoContinue: paneAutoContinue };
-      const agentsSubList = h('div', { role: 'tablist', 'aria-orientation': 'horizontal', class: 'zcodepro-tablist' });
-      const renderAgentsSubTabs = () => {
-        agentsSubList.replaceChildren(...[
+      const showAgentsSub = (id) => {
+        if (!AGENTS_SUBS.includes(id)) return;
+        agentsSubTab = id;
+        rememberSub('agents', id);
+        for (const [pid, pane] of Object.entries(agentsSubPanes)) pane.style.display = pid === id ? '' : 'none';
+        renderTabs();
+      };
+      subNavs.agents = {
+        subs: [
           ['zcode', L.tabZcode],
           ['prompt', L.tabAgents],
           ['titleGen', L.tabTitleGen],
           ['promptEnhance', L.tabPromptEnhance],
           ['autoContinue', L.tabAutoContinue],
-        ].map(([id, label]) => h('button', {
-          type: 'button', role: 'tab', class: 'zcodepro-tab',
-          'aria-selected': String(agentsSubTab === id),
-          'data-state': agentsSubTab === id ? 'active' : 'inactive',
-          onClick: () => {
-            agentsSubTab = id;
-            rememberSub('agents', id);
-            for (const [pid, pane] of Object.entries(agentsSubPanes)) pane.style.display = pid === id ? '' : 'none';
-            renderAgentsSubTabs();
-          },
-        }, label)));
+        ],
+        active: () => agentsSubTab,
+        select: showAgentsSub,
       };
       for (const [pid, pane] of Object.entries(agentsSubPanes)) pane.style.display = pid === agentsSubTab ? '' : 'none';
-      renderAgentsSubTabs();
-      subTabBars.agents = agentsSubList;
       paneAgents.append(paneZcode, agentsPromptPane, paneTitleGen, panePromptEnhance, paneAutoContinue);
 
       // “代理”：为 helper 发起的网络访问（插件市场更新/安装、headroom 本体升级）设
@@ -2215,25 +2156,14 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
         );
       };
       renderProxyScopes();
-      // 两级 tab：软件代理（原有界面）/ 供应商代理（按供应商转发 + 工具名检查）
+      // 两级页：软件代理（原有界面）/ 供应商代理（按供应商转发 + 工具名检查）
       const PROXY_SUBS = ['software', 'vendor'];
-      // 从外面直达代理页时（比如右下角卡片的“去代理链”）用指定的二级页签，否则用记住的
+      // 从外面直达代理页时（比如右下角卡片的“去代理链”）用指定的二级页，否则用记住的
       const wantedProxySub = (initialTab === 'proxy' && PROXY_SUBS.includes(initialSub)) ? initialSub : savedSub('proxy', '');
       let proxySubTab = PROXY_SUBS.includes(wantedProxySub) ? wantedProxySub : 'vendor';
-      const proxySubTablist = h('div', { role: 'tablist', 'aria-orientation': 'horizontal', class: 'zcodepro-tablist' });
-      // mt-2 与“行为”二级 tab 保持一致：内容面板与上方 tab 栏之间留出间距
-      const paneProxySoftware = h('div', { class: 'mt-2' });
-      const proxyChainPane = h('div', { class: 'mt-2' });
-      const renderProxySubTabs = () => proxySubTablist.replaceChildren(...[
-        ['vendor', L.proxySubVendor],
-        ['software', L.proxySubSoftware],
-      ].map(([id, label]) => h('button', {
-        type: 'button', role: 'tab', class: 'zcodepro-tab',
-        'aria-selected': String(proxySubTab === id),
-        'data-state': proxySubTab === id ? 'active' : 'inactive',
-        onClick: () => showProxySub(id),
-      }, label)));
-      // 切换代理页的二级页签。refreshChainStatus 定义在本段之后（const 有暂时性死区），
+      const paneProxySoftware = h('div', { role: 'tabpanel', class: 'mt-2' });
+      const proxyChainPane = h('div', { role: 'tabpanel', class: 'mt-2' });
+      // 切换代理页的二级页。refreshChainStatus 定义在本段之后（const 有暂时性死区），
       // 只能在事件回调里调；提示词注入那边的“去代理链勾选”按钮也走这里
       const showProxySub = (id) => {
         if (!PROXY_SUBS.includes(id)) return;
@@ -2242,11 +2172,14 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
         paneProxySoftware.style.display = id === 'software' ? '' : 'none';
         proxyChainPane.style.display = id === 'vendor' ? '' : 'none';
         if (id === 'vendor') void refreshChainStatus();
-        renderProxySubTabs();
+        renderTabs();
       };
-      renderProxySubTabs();
-      subTabBars.proxy = proxySubTablist;
-      paneProxy.append(proxySubTablist, proxyChainPane, paneProxySoftware);
+      subNavs.proxy = {
+        subs: [['vendor', L.proxySubVendor], ['software', L.proxySubSoftware]],
+        active: () => proxySubTab,
+        select: showProxySub,
+      };
+      paneProxy.append(proxyChainPane, paneProxySoftware);
       // 按记住的子页设置初始可见性。refreshChainStatus 定义在本段之后
       // （const 有暂时性死区），这里不能直接调；延到下一个微任务再触发
       paneProxySoftware.style.display = proxySubTab === 'software' ? '' : 'none';
@@ -4845,16 +4778,21 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
         renderAutoContinue();
       })();
 
-      // 一级 / 二级 tab 放到滚动区（body）之上的固定区：内容滚动时标题、
-      // 版本行（已并入标题行）与两级 tab 始终可见
-      const subTabHost = h('div', { class: 'mt-2' });
-      for (const bar of Object.values(subTabBars)) {
-        bar.style.display = 'none';
-        subTabHost.append(bar);
-      }
-      // flex-col：两个 tab 栏都是 inline-flex，走块布局会在栏下垫出基线空隙；
-      // items-start：不拉伸子项，tab 栏胶囊底色保持内容宽度
-      content.insertBefore(h('div', { class: 'flex flex-col items-start' }, tablist, subTabHost), body);
+      // 标题固定在上方；标题下是侧边栏与正文并排，两者各自滚动
+      const layout = h('div', { class: 'zcodepro-settings-layout' });
+      content.insertBefore(layout, body);
+      layout.append(sidebar, body);
+      // 滚动条不滚动时隐藏，滚动时短暂显示滑块；停手约 0.8 秒后再隐藏
+      const attachAutoHideScrollbar = (el) => {
+        let hideTimer = null;
+        el.addEventListener('scroll', () => {
+          el.classList.add('zcodepro-scrolling');
+          clearTimeout(hideTimer);
+          hideTimer = setTimeout(() => el.classList.remove('zcodepro-scrolling'), 800);
+        }, { passive: true });
+      };
+      attachAutoHideScrollbar(body);
+      attachAutoHideScrollbar(sidebar);
       body.append(
         paneFeatures,
         paneShortcuts,
@@ -4868,7 +4806,23 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
         panePlugins,
         paneDebug,
       );
-      // 所有 pane 就绪后再切到目标 tab：pane 与二级 pane 的初始可见性都已在上面
+      // 弹窗高度固定为“行为 → 运行时”页的内容高度：目前它是各页里最高的，
+      // 切页时弹窗不跳动，也不按窗口比例留下一大片空白。量完后恢复各二级页
+      // 原来的可见性，再由 switchTab 切到目标页。窗口比它矮时仍由 max-height 收住
+      for (const [id, pane] of Object.entries(panes)) pane.style.display = id === 'agents' ? '' : 'none';
+      for (const [pid, pane] of Object.entries(agentsSubPanes)) pane.style.display = pid === 'zcode' ? '' : 'none';
+      // 先渲染侧边栏再量高度：helper 不可用时运行时页只剩一行报错，只量正文会把
+      // 弹窗高度压成一小条；侧边栏有完整导航，能撑住可用高度
+      renderTabs();
+      // 临时放宽 max-height 量自然高度：窗口较矮时量到的是被夹住的值，
+      // 写死后拉大窗口也不会恢复
+      const baseMaxHeight = content.style.maxHeight;
+      content.style.maxHeight = 'none';
+      const fixedHeight = Math.round(content.getBoundingClientRect().height);
+      content.style.maxHeight = baseMaxHeight;
+      for (const [pid, pane] of Object.entries(agentsSubPanes)) pane.style.display = pid === agentsSubTab ? '' : 'none';
+      if (fixedHeight > 0) content.style.height = fixedHeight + 'px';
+      // 所有 pane 就绪后再切到目标页：pane 与二级 pane 的初始可见性都已在上面
       // 设好，此后 switchTab 只会调整显示，不会出现“内容区空白”
       switchTab(activeTab);
     },
