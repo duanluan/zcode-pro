@@ -35,6 +35,7 @@ import { startComposerProvider } from './features/composer-provider.js';
 import { startComposerEditModel } from './features/composer-edit-model.js';
 import { startProviderModels } from './features/provider-models.js';
 import { startPluginUpdateCheck } from './features/plugin-updates.js';
+import { startSelfUpdateCheck } from './features/self-updates.js';
 import { startHrNotice } from './features/hr-notice.js';
 import { startProxyChainNotice } from './features/proxy-chain-notice.js';
 import { ensureStyle } from './ui.js';
@@ -117,6 +118,8 @@ import { ensureStyle } from './ui.js';
     try { startProxyChainNotice(); } catch { /* ignore */ }
     // 插件更新检查慢（可能 git pull），异步进行，不阻塞其他功能
     try { void startPluginUpdateCheck(); } catch { /* ignore */ }
+    // ZCode Pro 自身更新检查同样异步进行
+    try { void startSelfUpdateCheck(); } catch { /* ignore */ }
   };
 
   if (document.readyState === 'loading') {

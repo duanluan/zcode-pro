@@ -6,7 +6,7 @@ import { createServer } from 'node:http';
 import { connect as netConnect } from 'node:net';
 import { execFile, spawn, spawnSync } from 'node:child_process';
 import { createDecipheriv, createHash, randomBytes } from 'node:crypto';
-import { appendFileSync, chmodSync, closeSync, copyFileSync, createReadStream, createWriteStream, existsSync, fstatSync, mkdirSync, openSync, readdirSync, readFileSync, readlinkSync, readSync, realpathSync, renameSync, rmSync, statSync, unlinkSync, watch, writeFileSync } from 'node:fs';
+import { appendFileSync, chmodSync, closeSync, copyFileSync, cpSync, createReadStream, createWriteStream, existsSync, fstatSync, lstatSync, mkdirSync, openSync, readdirSync, readFileSync, readlinkSync, readSync, realpathSync, renameSync, rmSync, statSync, unlinkSync, watch, writeFileSync } from 'node:fs';
 import { mkdtemp } from 'node:fs/promises'; // 注意：fs 的 mkdtemp 是回调版，await 它会把 undefined 当回调
 import { basename, delimiter, dirname, isAbsolute, join, resolve, sep } from 'node:path';
 import { homedir, tmpdir, userInfo } from 'node:os';
@@ -26,6 +26,7 @@ import { rewriteRequest } from './prompt-inject.mjs';
 import { fetchProviderModels } from './provider-models.mjs';
 import { applyToolNameMaps, toolNameCheckSummary } from './tool-name-check.mjs';
 import { defaultTranslateFile, readTranslateConfig, writeTranslateConfig, validateTranslateConfig, translateServicesStatus, translateMt, translateJson, streamTranslateText, isWordText, targetLangFor, renderTranslatePrompt, TRANSLATE_MAX_TEXT, isValidThinking, applyThinking, readTranslateHistory, appendTranslateHistory } from './translate-lib.mjs';
+import { installMethodFromPath, npmPrefixFromPath, pypiLayoutFromPath, isUserSiteInstall, isNewerVersion, isVersionString, normalizeVersion, normalizeTagVersion, parseAurVersion, parsePipLatestVersion, parseNpmVersion, parsePacmanVersion, parsePyProbeOutput, PY_PROBE_MARK, quoteCmdArg, redactHomePath } from './self-update.mjs';
 
 // 会话导入（/import/list、/import/run）：把外部 CLI 的历史会话写成 ZCode 任务。
 
@@ -400,6 +401,7 @@ export function defaultConfig() {
       taskOrder: true,          // 侧边栏会话拖动排序持久化
       fileActions: true,        // 文件菜单：默认应用打开 / 打开所在目录
       autoUpdatePlugins: true,   // 启动时自动更新已装的 zcode-plugins 插件（含安装市场里新增的）
+      autoUpdateSelf: true,      // 启动时自动更新 ZCode Pro 自身（识别 npm / PyPI / AUR / 脚本安装）
       sessionSwitch: true,     // 会话快捷切换（alt+z 上次会话；按住 alt x/c 弹窗导航，类 alt+tab）
       titleLock: true,        // 会话名锁定：手动重命名过的会话不被运行时推送的自动标题覆盖（侧栏钉回索引库中的名字）
       wsRunningSpin: true,     // 折叠项目运行提示：折叠后其中仍有会话运行时项目图标旋转
@@ -5816,6 +5818,51 @@ export function startHelper({ port, token, dataRoot, state, agentsFile = default
         json(res, result.status, result.payload);
         return;
       }
+      // —— ZCode Pro 自身更新：设置首页与启动自动更新共用 ——
+      if (req.method === 'GET' && url.pathname === '/self') {
+        const method = selfInstallMethod();
+        const current = await selfCurrentVersion(method);
+        json(res, 200, { ok: true, current, method, upgrade: selfUpgradeSnapshot() });
+        return;
+      }
+      if (req.method === 'GET' && url.pathname === '/self/upgrade') {
+        json(res, 200, { ok: true, upgrade: selfUpgradeSnapshot() });
+        return;
+      }
+      if (req.method === 'POST' && url.pathname === '/self') {
+        const body = await readBody(req);
+        if (body && body.checkUpdate === true) {
+          const r = await selfCheckUpdate(body.lang || '');
+          json(res, r.status, r.payload);
+          return;
+        }
+        if (body && body.upgrade === true) {
+          const method = selfInstallMethod();
+          if (!method) {
+            json(res, 400, { ok: false, code: 'self-update-manual', error: '无法识别 ZCode Pro 的安装方式，请自行更新' });
+            return;
+          }
+          let prepared;
+          try {
+            prepared = await selfPreflightUpdater(method);
+          } catch (err) {
+            json(res, 400, { ok: false, code: 'self-update', error: selfErrText(err) });
+            return;
+          }
+          if (prepared.error) {
+            json(res, 400, { ok: false, code: prepared.code || 'self-update', error: prepared.error });
+            return;
+          }
+          json(res, 200, { ok: true, upgrade: startSelfUpgrade(method, prepared, body.lang || '') });
+          return;
+        }
+        if (body && body.cancelUpgrade === true) {
+          json(res, 200, { ok: true, upgrade: cancelSelfUpgrade() });
+          return;
+        }
+        json(res, 400, { ok: false, code: 'invalid-request', error: 'body 需包含 checkUpdate/upgrade/cancelUpgrade 之一' });
+        return;
+      }
       json(res, 404, { ok: false, error: 'not found' });
     } catch (err) {
       // 完整错误只进日志；响应里的消息抹掉主目录前缀，别把本机路径结构带出去
@@ -9584,13 +9631,15 @@ function upgradeJobSnapshot(j) {
     canceled: j.canceled || false,
     error: j.error || null,
     version: j.version || null,
+    latest: j.latest || null,
+    upToDate: j.upToDate === true,
     startedAt: j.startedAt,
     output: j.output.length > 4000 ? j.output.slice(-4000) : j.output,
   };
 }
 
 function newUpgradeJob() {
-  return { running: true, done: false, canceled: false, timedOut: false, error: null, version: null, output: '', startedAt: Date.now(), kill: null };
+  return { running: true, done: false, canceled: false, timedOut: false, error: null, version: null, latest: null, upToDate: false, output: '', startedAt: Date.now(), kill: null };
 }
 
 // 停止进行中的升级（SIGKILL 当前子进程；任务随即以 canceled 收尾，不算失败）
@@ -9603,10 +9652,10 @@ function cancelUpgradeJob(job) {
 }
 
 // 升级任务的可取消子进程执行：输出喂给任务对象供面板轮询，环境按用途注入代理
-function jobRun(j, cmd, args, timeoutMs, scope = 'deps') {
+function jobRun(j, cmd, args, timeoutMs, scope = 'deps', extraEnv = {}, spawnOptions = {}) {
   return new Promise((resolveRun, rejectRun) => {
     if (j.canceled) { rejectRun(new Error('canceled')); return; }
-    const child = spawn(cmd, args, { env: { ...process.env, ...proxyEnv({}, scope) }, windowsHide: true });
+    const child = spawn(cmd, args, { ...spawnOptions, env: { ...process.env, ...proxyEnv({}, scope), ...extraEnv }, windowsHide: true });
     j.kill = () => { try { child.kill('SIGKILL'); } catch { /* ignore */ } };
     const feed = (d) => { j.output = (j.output + d.toString()).slice(-65536); };
     child.stdout.on('data', feed);
@@ -9707,9 +9756,9 @@ async function headroomBinaryInfo() {
 // 通用命令执行（headroom 本体的 pip 检查/升级等），输出合并 stdout+stderr，
 // 环境按用途注入代理（默认 deps：headroom/rtk；CLI 的市场命令走 runNodeScript，
 // 市场回退克隆的 git 操作走这里，scope 传 plugins）
-function execCapture(cmd, args, timeoutMs = 30000, scope = 'deps') {
+function execCapture(cmd, args, timeoutMs = 30000, scope = 'deps', extraEnv = {}, spawnOptions = {}) {
   return new Promise((resolveRun) => {
-    execFile(cmd, args, { timeout: timeoutMs, env: { ...process.env, ...proxyEnv({}, scope) }, windowsHide: true }, (err, stdout, stderr) => {
+    execFile(cmd, args, { ...spawnOptions, timeout: timeoutMs, env: { ...process.env, ...proxyEnv({}, scope), ...extraEnv }, windowsHide: true }, (err, stdout, stderr) => {
       resolveRun({
         ok: !err,
         code: err ? (err.code ?? 'error') : 0,
@@ -9833,13 +9882,19 @@ function headroomFallbackPython() {
 // 默认不带 pip，先用 ensurepip 补上（venv 自带该模块）；补不上就报明确错误，
 // 别让检查/升级端各自报一句“没有 pip”
 const pipEnsured = new Set();
-async function ensurePip(py) {
+const pipEnsuring = new Map();
+export async function ensurePip(py, label = 'headroom') {
   if (pipEnsured.has(py)) return { ok: true };
-  const probe = await execCapture(py, ['-m', 'pip', '--version'], 10000);
-  if (probe.ok) { pipEnsured.add(py); return { ok: true }; }
-  const ins = await execCapture(py, ['-m', 'ensurepip'], 60000);
-  if (ins.ok) { pipEnsured.add(py); return { ok: true }; }
-  return { ok: false, error: 'headroom 所在 Python 环境缺少 pip，自动安装 pip 失败: ' + (ins.output || ins.error || '').split('\n')[0] };
+  if (pipEnsuring.has(py)) return pipEnsuring.get(py);
+  const pending = (async () => {
+    const probe = await execCapture(py, ['-m', 'pip', '--version'], 10000);
+    if (probe.ok) { pipEnsured.add(py); return { ok: true }; }
+    const ins = await execCapture(py, ['-m', 'ensurepip'], 60000);
+    if (ins.ok) { pipEnsured.add(py); return { ok: true }; }
+    return { ok: false, error: `${label} 所在 Python 环境缺少 pip，自动安装 pip 失败: ` + (ins.output || ins.error || '').split('\n')[0] };
+  })();
+  pipEnsuring.set(py, pending);
+  try { return await pending; } finally { pipEnsuring.delete(py); }
 }
 
 async function headroomPipChannel() {
@@ -9906,6 +9961,573 @@ function startHeadroomUpgrade(channel, mirrorArgs = []) {
     }
   })();
   return headroomUpgradeSnapshot();
+}
+
+// —— ZCode Pro 自身更新：按安装方式调用 npm / pip / AUR 助手 / 重装脚本 ——
+// 安装方式按运行中的 helper.mjs 所在路径识别；都不是（仓库直接运行、手动拷贝到
+// 别处等）只提示用户自行更新，不猜也不动用户的包管理器。
+const SELF_REPO = 'duanluan/zcode-pro';
+
+function selfModuleFile() {
+  return fileURLToPath(import.meta.url);
+}
+
+function selfInstallMethod() {
+  return installMethodFromPath(selfModuleFile());
+}
+
+function selfInstallRoot() {
+  return resolve(dirname(selfModuleFile()), '..', '..');
+}
+
+function selfPackageVersion() {
+  try {
+    const pkg = JSON.parse(readFileSync(join(selfInstallRoot(), 'package.json'), 'utf8'));
+    const v = typeof pkg?.version === 'string' ? pkg.version.trim() : '';
+    return isVersionString(v) ? v : '';
+  } catch { return ''; }
+}
+
+async function selfCurrentVersion(method = selfInstallMethod()) {
+  // AUR 包目前没有把 package.json 装进 /usr/lib/zcode-pro，版本号从 pacman 查
+  if (method === 'aur') {
+    const pacman = findBinFile(['pacman'], ['/usr/bin/pacman', '/usr/local/bin/pacman']);
+    if (pacman) {
+      const r = await execCapture(pacman, ['-Q', 'zcode-pro'], 5000, 'none');
+      const v = r.ok ? parsePacmanVersion(r.output) : '';
+      if (v && isVersionString(v)) return v;
+    }
+  }
+  return selfPackageVersion() || VERSION;
+}
+
+function selfLastLine(text) {
+  const lines = String(text || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  return lines[lines.length - 1] || '';
+}
+
+// 错误信息回显到页面/提示：抹掉主目录前缀，别把本机路径结构带出去
+function selfErrText(err) {
+  return redactHomePath(String(err?.message || err), homedir());
+}
+
+// 与 headroom 的 pip 通道同规则：简体中文界面走清华 PyPI 镜像（默认源国内慢），
+// 但开着代理时不走镜像，避免两边互相拖慢。
+function selfPipMirrorArgs(lang = '') {
+  const pipViaProxy = activeProxyScopes.deps === true && !!effectiveProxyUrl();
+  return /^zh/i.test(String(lang || '')) && !pipViaProxy
+    ? ['-i', 'https://pypi.tuna.tsinghua.edu.cn/simple'] : [];
+}
+
+const SELF_PY_PROBE = [
+  'import os, sys',
+  'try:',
+  '    import zcode_pro',
+  'except Exception:',
+  '    sys.exit(1)',
+  'try:',
+  '    import site',
+  '    usersite = site.getusersitepackages()',
+  'except Exception:',
+  '    usersite = ""',
+  'if usersite:',
+  '    usersite = os.path.realpath(usersite)',
+  `print("${PY_PROBE_MARK}" + sys.executable + "\\t" + os.path.realpath(zcode_pro.__file__) + "\\t" + usersite)`,
+].join('\n');
+
+let selfPythonCache = '';
+let selfPythonPending = null;
+let selfPythonUserSite = false;
+
+// 找安装 zcode-pro 的 Python 解释器：从路径推导环境根目录，再用导入
+// zcode_pro 的实际位置核对，找不到返回空串（不猜一个别的 Python）。
+// 同一时刻的并发请求共用一次探测，避免两个请求同时跑 ensurepip。
+function selfFindPython() {
+  if (selfPythonCache) return Promise.resolve(selfPythonCache);
+  if (!selfPythonPending) {
+    selfPythonPending = selfFindPythonByProbe().finally(() => { selfPythonPending = null; });
+  }
+  return selfPythonPending;
+}
+
+async function selfFindPythonByProbe() {
+  const layout = pypiLayoutFromPath(selfModuleFile());
+  if (!layout) return '';
+  const candidates = [];
+  const add = (p) => { if (p && !candidates.includes(p)) candidates.push(p); };
+  if (process.platform === 'win32') {
+    add(join(layout.prefix, 'python.exe'));
+    add(join(layout.prefix, 'Scripts', 'python.exe'));
+    if (layout.pyVersion) add(join(layout.prefix, `python${layout.pyVersion}.exe`));
+    const localAppData = process.env.LOCALAPPDATA || join(homedir(), 'AppData', 'Local');
+    const programFiles = process.env.ProgramFiles || process.env.PROGRAMFILES || '';
+    if (layout.winPythonTag) {
+      add(join(localAppData, 'Programs', 'Python', `Python${layout.winPythonTag}`, 'python.exe'));
+      if (programFiles) add(join(programFiles, `Python${layout.winPythonTag}`, 'python.exe'));
+    }
+    const addPythonDirs = (base) => {
+      try {
+        for (const name of readdirSync(base)) {
+          if (/^Python\d+$/i.test(name)) add(join(base, name, 'python.exe'));
+        }
+      } catch { /* 目录不存在 */ }
+    };
+    addPythonDirs(join(localAppData, 'Programs', 'Python'));
+    addPythonDirs(join(localAppData, 'Programs'));
+    if (programFiles) addPythonDirs(programFiles);
+    for (const p of winPythonSearchPaths()) add(p);
+    for (const p of winPythonAll()) add(p);
+  } else if (layout.pyVersion) {
+    add(join(layout.prefix, 'bin', `python${layout.pyVersion}`));
+    add(join(layout.prefix, 'bin', 'python3'));
+    add(join(layout.prefix, 'bin', 'python'));
+    if (process.platform === 'darwin') {
+      add(`/opt/homebrew/bin/python${layout.pyVersion}`);
+      add(`/Library/Frameworks/Python.framework/Versions/${layout.pyVersion}/bin/python${layout.pyVersion}`);
+    }
+    add(`python${layout.pyVersion}`);
+    add(`/usr/bin/python${layout.pyVersion}`);
+    add(`/usr/local/bin/python${layout.pyVersion}`);
+    add('python3');
+    add('python');
+  } else {
+    add(join(layout.prefix, 'bin', 'python3'));
+    add(join(layout.prefix, 'bin', 'python'));
+    add('/usr/bin/python3');
+    add('/usr/local/bin/python3');
+    add('python3');
+    add('python');
+  }
+  const wantRoot = `${layout.packageRoot.replace(/\\/g, '/')}/`.toLowerCase();
+  for (const py of candidates) {
+    // 绝对路径先看存不存在，避免为每个候选都 spawn 一次
+    if ((py.includes('/') || py.includes('\\')) && !existsSync(py)) continue;
+    const r = await execCapture(py, ['-c', SELF_PY_PROBE], 15000, 'none');
+    if (!r.ok) continue;
+    // execCapture 把 stderr 拼在 stdout 后面，按固定前缀找那一行，别取最后一行
+    const parsed = parsePyProbeOutput(r.output);
+    if (!parsed) continue;
+    const exe = parsed.exe;
+    const file = parsed.file.replace(/\\/g, '/').toLowerCase();
+    if (!exe || !file.startsWith(wantRoot)) continue;
+    const ep = await ensurePip(exe, 'zcode-pro');
+    if (!ep.ok) throw new Error(ep.error);
+    selfPythonUserSite = isUserSiteInstall(layout.packageRoot, parsed.userSite || '');
+    selfPythonCache = exe;
+    return exe;
+  }
+  return '';
+}
+
+function selfNpmBinary() {
+  const prefix = npmPrefixFromPath(selfModuleFile());
+  const first = [];
+  if (process.platform === 'win32') {
+    if (prefix) first.push(join(prefix, 'npm.cmd'));
+  } else if (prefix) {
+    first.push(join(prefix, 'bin', 'npm'));
+  }
+  for (const c of first) {
+    try { if (existsSync(c)) return { bin: c, prefix }; } catch { /* ignore */ }
+  }
+  const pf = process.env.ProgramFiles || process.env.PROGRAMFILES;
+  const extra = process.platform === 'win32'
+    ? [pf && join(pf, 'nodejs', 'npm.cmd'), 'C:\\Program Files\\nodejs\\npm.cmd'].filter(Boolean)
+    : ['/usr/local/bin/npm', '/usr/bin/npm'];
+  const bin = findBinFile(process.platform === 'win32' ? ['npm.cmd', 'npm'] : ['npm'], extra);
+  return { bin, prefix };
+}
+
+// Windows 的 npm.cmd 不能直接 spawn：优先用同目录的 node.exe 跑 npm-cli.js；
+// 退而用当前 ZCode 的 Node 运行时跑它；都没有时再经 cmd.exe 执行。
+// POSIX 的 npm 脚本 shebang 是 `#!/usr/bin/env node`，桌面启动时 PATH 里可能
+// 没有 node（nvm 等常只在 shell 配置里）：优先找到 npm-cli.js 用对应环境 node 跑。
+function selfNpmInvocation(args) {
+  const { bin, prefix } = selfNpmBinary();
+  if (!bin) return null;
+  if (process.platform === 'win32') {
+    if (/\.(?:cmd|bat)$/i.test(bin)) {
+      const dir = dirname(bin);
+      const npmCli = join(dir, 'node_modules', 'npm', 'bin', 'npm-cli.js');
+      if (existsSync(npmCli)) {
+        const nodeExe = join(dir, 'node.exe');
+        if (existsSync(nodeExe)) return { cmd: nodeExe, args: [npmCli, ...args], extraEnv: {} };
+        return { cmd: process.execPath, args: [npmCli, ...args], extraEnv: { ELECTRON_RUN_AS_NODE: '1' } };
+      }
+      const comspec = process.env.ComSpec || 'cmd.exe';
+      // cmd /s /c 会剥掉最外层引号，整条命令再套一层引号；参数里的引号交给 quoteCmdArg
+      const cmdline = `"${[bin, ...args].map(quoteCmdArg).join(' ')}"`;
+      return {
+        cmd: comspec, args: ['/d', '/s', '/c', cmdline], extraEnv: {},
+        spawnOptions: { windowsVerbatimArguments: true },
+      };
+    }
+    return { cmd: bin, args, extraEnv: {} };
+  }
+  let npmCli = '';
+  let root = prefix;
+  try {
+    const real = realpathSync(bin);
+    if (basename(real).toLowerCase() === 'npm-cli.js' && existsSync(real)) {
+      npmCli = real;
+      const m = /^(.*)\/lib\/node_modules\/npm\/bin\/npm-cli\.js$/.exec(real.replace(/\\/g, '/'));
+      if (m) root = m[1];
+    }
+  } catch { /* ignore */ }
+  if (!npmCli && prefix) {
+    const c = join(prefix, 'lib', 'node_modules', 'npm', 'bin', 'npm-cli.js');
+    if (existsSync(c)) { npmCli = c; root = prefix; }
+  }
+  if (!npmCli) {
+    const c = join(dirname(bin), '..', 'lib', 'node_modules', 'npm', 'bin', 'npm-cli.js');
+    if (existsSync(c)) { npmCli = c; root = resolve(dirname(bin), '..'); }
+  }
+  if (npmCli) {
+    const nodeCandidates = [];
+    if (root) nodeCandidates.push(join(root, 'bin', 'node'));
+    nodeCandidates.push(join(dirname(bin), 'node'));
+    const nodeBin = nodeCandidates.find((p) => { try { return existsSync(p); } catch { return false; } })
+      || findBinFile(['node'], ['/usr/local/bin/node', '/usr/bin/node']);
+    if (nodeBin) return { cmd: nodeBin, args: [npmCli, ...args], extraEnv: {} };
+    return { cmd: process.execPath, args: [npmCli, ...args], extraEnv: { ELECTRON_RUN_AS_NODE: '1' } };
+  }
+  return { cmd: bin, args, extraEnv: {} };
+}
+
+async function selfNpmLatest() {
+  const inv = selfNpmInvocation(['view', 'zcode-pro', 'version']);
+  if (!inv) throw new Error('未找到 npm，无法检查更新');
+  const r = await execCapture(inv.cmd, inv.args, 45000, 'deps', inv.extraEnv, inv.spawnOptions || {});
+  if (!r.ok) throw new Error('查询 npm 可用版本失败: ' + (selfLastLine(r.output) || r.error || '未知错误'));
+  const v = parseNpmVersion(r.output);
+  if (!v) throw new Error('npm 没有返回 zcode-pro 的版本号');
+  return v;
+}
+
+async function selfPypiLatest(py, lang = '') {
+  const r = await execCapture(py, ['-m', 'pip', 'index', 'versions', 'zcode-pro', ...selfPipMirrorArgs(lang)], 45000, 'deps');
+  if (!r.ok) throw new Error('查询 pip 可用版本失败: ' + (selfLastLine(r.output) || r.error || '未知错误'));
+  const v = parsePipLatestVersion(r.output);
+  if (!v) throw new Error('pip 没有返回 zcode-pro 的可用版本');
+  return v;
+}
+
+async function selfGithubLatestTag(repo) {
+  const proxyUrl = proxyUrlFor('deps');
+  const api = await webdavRequest({
+    method: 'GET', url: `https://api.github.com/repos/${repo}/releases/latest`,
+    proxyUrl, timeoutMs: 12000, headers: ['User-Agent: zcode-pro'],
+  });
+  if (api.ok && api.httpCode === 200) {
+    try {
+      const tag = normalizeTagVersion(JSON.parse(api.body)?.tag_name);
+      if (tag) return tag;
+    } catch { /* body 不是 JSON：换重定向通道 */ }
+  }
+  const redir = await webdavRequest({
+    method: 'GET', url: `https://github.com/${repo}/releases/latest`, proxyUrl, timeoutMs: 10000,
+  });
+  const m = /\/tag\/([^/?#\s]+)\s*$/.exec(redir.redirectUrl || '');
+  if (m) {
+    let raw = m[1];
+    try { raw = decodeURIComponent(raw); } catch { /* 已是普通字符串 */ }
+    const tag = normalizeTagVersion(raw);
+    if (tag) return tag;
+  }
+  throw new Error('查询 GitHub Releases 失败（网络不通或需代理）');
+}
+
+async function selfAurLatestVersion() {
+  const r = await webdavRequest({
+    method: 'GET', url: 'https://aur.archlinux.org/rpc/?v=5&type=info&arg%5B%5D=zcode-pro',
+    proxyUrl: proxyUrlFor('deps'), timeoutMs: 15000, headers: ['User-Agent: zcode-pro'],
+  });
+  if (!r.ok || r.httpCode !== 200) throw new Error('查询 AUR 版本失败（网络不通或需代理）');
+  const v = parseAurVersion(r.body);
+  if (v) return v;
+  throw new Error('AUR 没有返回有效的 zcode-pro 版本');
+}
+
+async function selfLatestVersion(method, lang = '') {
+  if (method === 'npm') return selfNpmLatest();
+  if (method === 'pypi') {
+    const py = await selfFindPython();
+    if (!py) throw new Error('未找到安装 zcode-pro 的 Python 环境');
+    return selfPypiLatest(py, lang);
+  }
+  if (method === 'aur') return selfAurLatestVersion();
+  // 脚本安装与未识别安装方式都查 GitHub 最新 tag（zcode-pro 的版本号与 tag 一致）
+  return selfGithubLatestTag(SELF_REPO);
+}
+
+async function selfCheckUpdate(lang = '') {
+  const method = selfInstallMethod();
+  try {
+    const current = await selfCurrentVersion(method);
+    const latest = await selfLatestVersion(method, lang);
+    return { status: 200, payload: { ok: true, method, current, latest, upToDate: !isNewerVersion(latest, current) } };
+  } catch (err) {
+    return { status: 500, payload: { ok: false, code: 'self-update-check', error: selfErrText(err) } };
+  }
+}
+
+function selfAurHelper() {
+  for (const name of ['yay', 'paru']) {
+    const bin = findBinFile([name], [`/usr/bin/${name}`, `/usr/local/bin/${name}`]);
+    if (bin) return bin;
+  }
+  return null;
+}
+
+async function selfPreflightUpdater(method) {
+  if (!method) return { code: 'self-update-manual', error: '无法识别 ZCode Pro 的安装方式，请自行更新' };
+  if (method === 'npm') {
+    if (!selfNpmInvocation(['--version'])) {
+      return { code: 'self-update', error: '未找到 npm，请手动更新：npm install -g zcode-pro' };
+    }
+    return {};
+  }
+  if (method === 'pypi') {
+    const py = await selfFindPython();
+    if (!py) return { code: 'self-update', error: '未找到安装 zcode-pro 的 Python 环境，请手动更新：pip install --upgrade zcode-pro' };
+    return { py, pyUser: selfPythonUserSite };
+  }
+  if (method === 'aur') {
+    const helper = selfAurHelper();
+    if (!helper) return { code: 'self-update', error: '未找到 AUR 助手（yay / paru），请手动更新：yay -S zcode-pro' };
+    return { helper };
+  }
+  if (method === 'script') return {};
+  return { code: 'self-update-manual', error: '无法识别 ZCode Pro 的安装方式，请自行更新' };
+}
+
+// 脚本安装的自更新：下载对应版本的源码包，解压后按 install.sh 的清单替换安装根
+// 目录里的程序文件；先从安装根里把旧文件移到临时备份，复制成功再删备份，失败还原。
+// 源码包要完整、版本号要和目标一致，确认无误后才动现有安装。
+const SELF_SCRIPT_FILES = ['bin', 'src', 'hooks', 'dist', 'cli.mjs', 'package.json', 'LICENSE'];
+const SELF_SCRIPT_REQUIRED_DIRS = ['bin', 'src', 'hooks', 'dist'];
+const SELF_SCRIPT_REQUIRED_FILES = ['cli.mjs', 'package.json', 'LICENSE', 'dist/inject.js', 'hooks/stop-hook.mjs', 'src/host/helper.mjs'];
+
+function selfLstat(p) {
+  try { return lstatSync(p); } catch { return null; }
+}
+
+// 核验解压出来的源码包：必需条目齐全、类型正确，整棵树里不能有符号链接或特殊文件
+//（tar 解压后原样复制到安装目录，符号链接会把安装目录里的文件指到别处）
+export function selfVerifyScriptPackage(srcRoot, platform = process.platform) {
+  const missing = [];
+  const unsafe = [];
+  const relOf = (p) => String(p).slice(String(srcRoot).length + 1).replace(/\\/g, '/');
+  const walk = (dir) => {
+    let names;
+    try { names = readdirSync(dir); } catch { unsafe.push(relOf(dir)); return; }
+    for (const name of names) {
+      const p = join(dir, name);
+      const st = selfLstat(p);
+      if (!st) { missing.push(relOf(p)); continue; }
+      if (st.isSymbolicLink() || (!st.isDirectory() && !st.isFile())) { unsafe.push(relOf(p)); continue; }
+      if (st.isDirectory()) walk(p);
+    }
+  };
+  for (const rel of SELF_SCRIPT_REQUIRED_DIRS) {
+    const st = selfLstat(join(srcRoot, rel));
+    if (!st) missing.push(rel);
+    else if (st.isSymbolicLink() || !st.isDirectory()) unsafe.push(rel);
+    else walk(join(srcRoot, rel));
+  }
+  // Windows 开始菜单快捷方式经 wscript 跑 bin/zcode-pro.vbs 再调 .cmd，两个都必需
+  const launchers = platform === 'win32'
+    ? ['bin/zcode-pro.cmd', 'bin/zcode-pro.vbs']
+    : ['bin/zcode-pro'];
+  for (const rel of [...SELF_SCRIPT_REQUIRED_FILES, ...launchers]) {
+    const st = selfLstat(join(srcRoot, rel));
+    if (!st) missing.push(rel);
+    else if (st.isSymbolicLink() || !st.isFile()) unsafe.push(rel);
+  }
+  const miss = [...new Set(missing)];
+  const bad = [...new Set(unsafe)];
+  return { ok: !miss.length && !bad.length, missing: miss, unsafe: bad };
+}
+
+async function selfUpdateScriptInstall(j, latest) {
+  if (j.canceled) throw new Error('canceled');
+  const version = normalizeTagVersion(latest);
+  if (!version) throw new Error('无法确定最新版本号');
+  const work = await mkdtemp(join(tmpdir(), 'zcodepro-self-update-'));
+  try {
+    const tarball = join(work, 'source.tar.gz');
+    // 优先下载 release 里的源码包（CDN 快）；没有该附件时退回 tag 源码压缩包
+    const urls = [
+      `https://github.com/${SELF_REPO}/releases/download/v${version}/zcode-pro-${version}.tar.gz`,
+      `https://github.com/${SELF_REPO}/archive/refs/tags/v${version}.tar.gz`,
+    ];
+    let downloaded = false;
+    let lastErr = null;
+    for (const url of urls) {
+      if (j.canceled) throw new Error('canceled');
+      j.timedOut = false; // 上一个地址超时不算本次超时
+      j.output += `下载 ${url}\n`;
+      try {
+        await downloadToFile(j, url, tarball, 5 * 60 * 1000);
+        downloaded = true;
+        break;
+      } catch (err) {
+        if (j.canceled) throw err;
+        lastErr = err;
+        try { rmSync(tarball, { force: true }); } catch { /* ignore */ }
+        j.output += '下载失败，换下一个地址重试…\n';
+      }
+    }
+    if (!downloaded) throw lastErr || new Error('下载更新包失败');
+    if (j.canceled) throw new Error('canceled');
+    j.output += '解压源码包…\n';
+    await jobRun(j, 'tar', ['-xzf', tarball, '-C', work], 120000);
+    const dirs = readdirSync(work, { withFileTypes: true })
+      .filter((d) => d.isDirectory())
+      .map((d) => join(work, d.name));
+    const srcRoot = dirs.find((d) => existsSync(join(d, 'dist', 'inject.js'))
+      && existsSync(join(d, 'hooks', 'stop-hook.mjs'))
+      && existsSync(join(d, 'src', 'host', 'helper.mjs'))
+      && existsSync(join(d, 'cli.mjs'))
+      && existsSync(join(d, 'package.json')));
+    if (!srcRoot) throw new Error('源码包不完整（缺少 dist/inject.js / hooks/stop-hook.mjs / cli.mjs）');
+    const checked = selfVerifyScriptPackage(srcRoot);
+    if (checked.missing.length) throw new Error('源码包不完整（缺少 ' + checked.missing.join(' / ') + '）');
+    if (checked.unsafe.length) {
+      throw new Error('源码包包含符号链接或不支持的文件（' + checked.unsafe.slice(0, 3).join(' / ') + '），已中止更新');
+    }
+    let archiveVersion = '';
+    try { archiveVersion = String(JSON.parse(readFileSync(join(srcRoot, 'package.json'), 'utf8'))?.version || '').trim(); } catch { /* 下面统一报 */ }
+    if (!isVersionString(archiveVersion)) throw new Error('源码包里的 package.json 缺少有效版本号');
+    if (normalizeVersion(archiveVersion) !== version) {
+      throw new Error(`源码包版本 ${archiveVersion} 与目标版本 ${version} 不一致`);
+    }
+    if (j.canceled) throw new Error('canceled');
+    const root = selfInstallRoot();
+    const backup = join(root, `.self-update-backup-${process.pid}-${Date.now().toString(36)}`);
+    const moved = [];
+    const copied = [];
+    let keepBackup = false;
+    try {
+      mkdirSync(backup, { recursive: true });
+      for (const e of SELF_SCRIPT_FILES) {
+        if (j.canceled) throw new Error('canceled');
+        const target = join(root, e);
+        if (existsSync(target)) {
+          renameSync(target, join(backup, e));
+          moved.push(e);
+        }
+      }
+      for (const e of SELF_SCRIPT_FILES) {
+        if (j.canceled) throw new Error('canceled');
+        copied.push(e);
+        if (e === 'dist') {
+          // install.sh / install.ps1 只装 dist/inject.js，源码包 dist 里的旧 wheel/tar 不跟着装
+          mkdirSync(join(root, 'dist'), { recursive: true });
+          cpSync(join(srcRoot, 'dist', 'inject.js'), join(root, 'dist', 'inject.js'));
+        } else {
+          cpSync(join(srcRoot, e), join(root, e), { recursive: true });
+        }
+      }
+      if (j.canceled) throw new Error('canceled');
+      if (process.platform !== 'win32') chmodSync(join(root, 'bin', 'zcode-pro'), 0o755);
+      if (j.canceled) throw new Error('canceled');
+    } catch (err) {
+      for (const e of copied) { try { rmSync(join(root, e), { recursive: true, force: true }); } catch { /* ignore */ } }
+      let restoreFailed = false;
+      for (const e of moved) {
+        try { renameSync(join(backup, e), join(root, e)); } catch { restoreFailed = true; }
+      }
+      if (restoreFailed) {
+        keepBackup = true; // 还原失败时别删备份，至少把旧文件留在安装目录里
+        j.output += `旧文件恢复失败，备份保留在安装目录的 ${basename(backup)} 下\n`;
+      }
+      throw err;
+    } finally {
+      if (!keepBackup) { try { rmSync(backup, { recursive: true, force: true }); } catch { /* ignore */ } }
+    }
+  } finally {
+    try { rmSync(work, { recursive: true, force: true }); } catch { /* ignore */ }
+  }
+}
+
+let selfUpgradeJob = null;
+
+export function selfUpgradeSnapshot() {
+  const snap = upgradeJobSnapshot(selfUpgradeJob);
+  if (snap.output) snap.output = redactHomePath(snap.output, homedir());
+  return snap;
+}
+
+function cancelSelfUpgrade() { return cancelUpgradeJob(selfUpgradeJob); }
+
+// 启动自身升级（后台任务，面板经 GET /self/upgrade 轮询）。先在任务里检查一次
+// 最新版本，确实有更新才执行包管理器命令；完成后核对安装目录的版本号。
+function startSelfUpgrade(method, prepared = {}, lang = '') {
+  if (selfUpgradeJob && selfUpgradeJob.running) return selfUpgradeSnapshot();
+  const j = newUpgradeJob();
+  selfUpgradeJob = j;
+  void (async () => {
+    try {
+      if (j.canceled) return;
+      const current = await selfCurrentVersion(method);
+      if (j.canceled) return;
+      const latest = await selfLatestVersion(method, lang);
+      if (j.canceled) return;
+      j.latest = latest;
+      if (!isNewerVersion(latest, current)) {
+        j.upToDate = true;
+        j.version = current;
+        j.output += `已是最新版本 ${current}\n`;
+        return;
+      }
+      if (method === 'npm') {
+        const npm = selfNpmBinary();
+        const inv = selfNpmInvocation(['install', '-g', ...(npm.prefix ? ['--prefix', npm.prefix] : []), `zcode-pro@${latest}`]);
+        if (!inv) throw new Error('未找到 npm，请手动更新：npm install -g zcode-pro');
+        await jobRun(j, inv.cmd, inv.args, 10 * 60 * 1000, 'deps', inv.extraEnv, inv.spawnOptions || {});
+      } else if (method === 'pypi') {
+        const py = prepared.py || await selfFindPython();
+        if (!py) throw new Error('未找到安装 zcode-pro 的 Python 环境，请手动更新：pip install --upgrade zcode-pro');
+        const pyUser = typeof prepared.pyUser === 'boolean' ? prepared.pyUser : selfPythonUserSite;
+        const pipArgs = ['-m', 'pip', 'install', '--upgrade'];
+        if (pyUser) pipArgs.push('--user');
+        pipArgs.push('zcode-pro', ...selfPipMirrorArgs(lang));
+        await jobRun(j, py, pipArgs, 10 * 60 * 1000);
+      } else if (method === 'aur') {
+
+        const helper = prepared.helper || selfAurHelper();
+        if (!helper) throw new Error('未找到 AUR 助手（yay / paru），请手动更新：yay -S zcode-pro');
+        await jobRun(j, helper, ['-S', '--noconfirm', 'zcode-pro'], 10 * 60 * 1000);
+      } else if (method === 'script') {
+        await selfUpdateScriptInstall(j, latest);
+      } else {
+        throw new Error('无法识别 ZCode Pro 的安装方式，请自行更新');
+      }
+      if (j.canceled) return;
+      const after = await selfCurrentVersion(method);
+      if (!after || !isNewerVersion(after, current)) {
+        throw new Error(`更新命令已执行，但当前安装仍是 ${after || '未知版本'}，请手动检查或更新`);
+      }
+      j.version = after;
+      j.output += `\n已更新到 ${j.version}\n`;
+    } catch (err) {
+      if (!j.canceled) {
+        if (j.timedOut) {
+          j.error = '升级超时（10 分钟）已终止';
+        } else {
+          const msg = selfErrText(err);
+          const detail = selfLastLine(j.output).slice(0, 300);
+          j.error = detail && !msg.includes(detail) ? selfErrText(`${msg}: ${detail}`) : msg;
+        }
+      }
+    } finally {
+      j.running = false;
+      j.done = true;
+      j.kill = null;
+    }
+  })();
+  return selfUpgradeSnapshot();
 }
 
 // 运行 headroom 插件钩子：新版插件（≥1.2.0）是跨平台 node 入口 ensure-proxy.mjs
@@ -10530,7 +11152,7 @@ let busyBackground = 0;
 // 不继承任务锁，立刻换会跟旧实例拉起的子进程（插件更新/同步/转码等）并发互删中间文件。
 // 升级任务对象完成后变量不置回 null（只把 running 置 false），必须看 running
 export function busyJobs() {
-  return !!(pluginsUpdateJobs.size || busyBackground || (headroomUpgradeJob && headroomUpgradeJob.running) || (rtkUpgradeJob && rtkUpgradeJob.running) || transcodeJobs.size);
+  return !!(pluginsUpdateJobs.size || busyBackground || (headroomUpgradeJob && headroomUpgradeJob.running) || (rtkUpgradeJob && rtkUpgradeJob.running) || (selfUpgradeJob && selfUpgradeJob.running) || transcodeJobs.size);
 }
 let pluginsUpdateQueue = Promise.resolve();
 
