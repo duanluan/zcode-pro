@@ -2333,41 +2333,126 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
       for (const [pid, pane] of Object.entries(agentsSubPanes)) pane.style.display = pid === agentsSubTab ? '' : 'none';
       paneAgents.append(paneZcode, agentsPromptPane, paneTitleGen, panePromptEnhance, paneAutoContinue);
 
+      // 三段式代理编辑器（协议 + 地址 + 端口），软件代理、共享代理与自定义节点共用
+      const fieldCls = 'h-7 rounded-lg border border-border bg-input px-2 text-ui-xs text-foreground outline-none transition-shadow placeholder:text-foreground-subtle focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40';
+      const parseProxyUrl = (url) => {
+        const parsed = /^(https?):\/\/([^/:]+):(\d+)$/.exec(url || '');
+        return parsed ? { proto: parsed[1], host: parsed[2], port: parsed[3] } : null;
+      };
+      const makeProxyFields = ({ url = '', onCommit, onInput } = {}) => {
+        const parsed = parseProxyUrl(url);
+        const protoSel = h('select', { class: fieldCls + ' shrink-0' },
+          h('option', { value: 'http' }, 'http'),
+          h('option', { value: 'https' }, 'https'));
+        protoSel.value = parsed ? parsed.proto : 'http';
+        const hostInput = h('input', {
+          type: 'text', value: parsed ? parsed.host : '', placeholder: '127.0.0.1',
+          spellcheck: 'false', class: fieldCls + ' min-w-0 flex-1',
+        });
+        const portInput = h('input', {
+          type: 'text', value: parsed ? parsed.port : '', placeholder: '7890',
+          spellcheck: 'false', class: fieldCls + ' w-16 shrink-0',
+        });
+        const read = () => {
+          const host = hostInput.value.trim();
+          const portText = portInput.value.trim();
+          if (!host && !portText) return { empty: true, valid: true, value: '' };
+          if (!host) return { empty: false, valid: false, value: '' };
+          const portNum = portText === '' ? 7890 : Number(portText);
+          if (portText !== '' && (!/^\d+$/.test(portText) || !Number.isInteger(portNum) || portNum < 1 || portNum > 65535)) {
+            return { empty: false, valid: false, value: '' };
+          }
+          return { empty: false, valid: true, value: `${protoSel.value}://${host}:${portNum}` };
+        };
+        const handle = () => {
+          const r = read();
+          if (onInput) onInput(r);
+          // 软件代理等点“保存”，不即时提交；共享代理与代理链节点在 change 时提交
+          if (!onCommit) return;
+          if (r.empty) return;
+          if (!r.valid) { showToast(L.failed + ': ' + L.proxySharedInvalid, 'error'); return; }
+          onCommit(r.value);
+        };
+        // 输入时只刷新保存按钮；提交留给 change（逐字提交会重建整表、输入框丢焦点）
+        for (const el of [protoSel, hostInput, portInput]) {
+          if (onInput) el.addEventListener('input', handle);
+          el.addEventListener('change', handle);
+        }
+        const set = (value) => {
+          const p = parseProxyUrl(value);
+          protoSel.value = p ? p.proto : 'http';
+          hostInput.value = p ? p.host : '';
+          portInput.value = p ? p.port : '';
+        };
+        const el = h('div', { class: 'flex min-w-0 flex-1 items-center gap-1' }, protoSel, hostInput, portInput);
+        return { el, read, set };
+      };
+      const proxyFields = (opts) => makeProxyFields(opts).el;
+
       // “代理”：为 helper 发起的网络访问（插件市场更新/安装、headroom 本体升级）设
       // HTTP 代理；保存即生效（helper 子进程环境变量注入），不影响 ZCode 应用与模型请求。
       // “检测”经 curl -x 走代理访问 GitHub / PyPI，测输入框当前的地址（可先测再存）
       const savedProxy = typeof config.proxy === 'string' ? config.proxy : '';
-      const proxyInputCls = 'h-8 w-full rounded-lg border border-border bg-input px-2.5 text-ui-sm text-foreground outline-none transition-shadow placeholder:text-foreground-subtle focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40';
-      const proxyInput = h('input', { type: 'text', value: savedProxy, placeholder: L.proxyPlaceholder, spellcheck: 'false', class: proxyInputCls + ' min-w-0 flex-1' });
-      const proxySaveBtn = btnSmall(L.proxySave, () => { void saveProxy(); }, 'shrink-0', 'primary');
       let proxyOriginal = savedProxy;
-      proxySaveBtn.disabled = true;
-      proxyInput.addEventListener('input', () => {
-        proxySaveBtn.disabled = proxyInput.value.trim() === proxyOriginal;
+      let proxyDirty = false;
+      const proxySaveBtn = btnSmall(L.proxySave, () => { void saveProxy(); }, 'shrink-0', 'primary');
+      const proxyTestState = h('p', { class: 'mt-2 text-ui-xs/relaxed text-foreground-subtle' });
+      const proxyLegacyState = h('p', { class: 'mt-2 text-ui-xs/relaxed text-amber-500' });
+      let proxyTesting = false;
+      const proxyTestBtn = btnSmall(L.proxyTest, () => { void runProxyTest(); }, 'shrink-0');
+      const proxyEditor = makeProxyFields({
+        url: savedProxy,
+        onInput: (r) => {
+          // 拆不开的旧地址一开始三个框是空的，只改协议不算修改，避免误把旧地址清掉
+          if (!r.empty || parseProxyUrl(proxyOriginal)) proxyDirty = true;
+          updateProxySaveState();
+        },
       });
+      const updateProxySaveState = () => {
+        const r = proxyEditor.read();
+        const changed = r.valid && r.value !== proxyOriginal;
+        proxySaveBtn.disabled = !proxyDirty || !r.valid || !changed;
+      };
+      const updateProxyLegacyState = () => {
+        const unmatched = proxyOriginal && !parseProxyUrl(proxyOriginal);
+        proxyLegacyState.style.display = unmatched ? '' : 'none';
+        proxyLegacyState.textContent = unmatched ? L.proxyLegacySaved.replaceAll('{proxy}', proxyOriginal) : '';
+      };
+      updateProxySaveState();
+      updateProxyLegacyState();
       const saveProxy = async () => {
+        const r = proxyEditor.read();
+        if (!r.valid) {
+          showToast(L.failed + ': ' + L.proxySharedInvalid, 'error');
+          return;
+        }
         proxySaveBtn.disabled = true;
-        const res = await rpc('/config', { method: 'POST', body: { proxy: proxyInput.value.trim() } });
+        const res = await rpc('/config', { method: 'POST', body: { proxy: r.value } });
         if (res.ok) {
-          proxyOriginal = res.config && typeof res.config.proxy === 'string' ? res.config.proxy : proxyInput.value.trim();
-          proxyInput.value = proxyOriginal;
+          proxyOriginal = res.config && typeof res.config.proxy === 'string' ? res.config.proxy : r.value;
+          proxyEditor.set(proxyOriginal);
+          proxyDirty = false;
+          updateProxySaveState();
+          updateProxyLegacyState();
           showToast(L.proxySaved, 'success');
         } else {
-          proxySaveBtn.disabled = false;
+          updateProxySaveState();
           showToast(L.failed + ': ' + errText(res), 'error');
         }
       };
-      const proxyTestState = h('p', { class: 'mt-2 text-ui-xs/relaxed text-foreground-subtle' });
-      let proxyTesting = false;
-      const proxyTestBtn = btnSmall(L.proxyTest, () => { void runProxyTest(); }, 'shrink-0');
       const runProxyTest = async () => {
         if (proxyTesting) return;
+        const r = proxyEditor.read();
+        if (!r.valid) {
+          showToast(L.failed + ': ' + L.proxySharedInvalid, 'error');
+          return;
+        }
         proxyTesting = true;
         proxyTestBtn.disabled = true;
         proxyTestBtn.textContent = L.proxyTesting;
         proxyTestState.textContent = '';
         proxyTestState.className = 'mt-2 text-ui-xs/relaxed text-foreground-subtle';
-        const res = await rpc('/proxy/test', { method: 'POST', body: { proxy: proxyInput.value.trim() } });
+        const res = await rpc('/proxy/test', { method: 'POST', body: { proxy: r.value } });
         proxyTesting = false;
         proxyTestBtn.disabled = false;
         proxyTestBtn.textContent = L.proxyTest;
@@ -2447,9 +2532,10 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
       paneProxySoftware.append(
         h('p', { class: 'text-ui-sm/relaxed text-foreground-subtle' }, L.proxyDesc),
         h('div', { class: 'mt-3 flex items-center gap-2' },
-          proxyInput,
+          proxyEditor.el,
           proxySaveBtn,
           proxyTestBtn),
+        proxyLegacyState,
         h('p', { class: 'mt-2 text-ui-xs/relaxed text-foreground-subtle' }, L.proxyHint),
         proxyTestState,
         h('div', { class: 'mt-3 divide-y divide-border rounded-xl border border-border' }, proxyScopeWrap),
@@ -2518,43 +2604,9 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
       };
       renderChainGo();
 
-      const fieldCls = 'h-7 rounded-lg border border-border bg-input px-2 text-ui-xs text-foreground outline-none transition-shadow placeholder:text-foreground-subtle focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40';
       const providerName = (id) => (chainProviders.find((x) => x.id === id) || {}).name || id;
       // 链的转发端口：以 helper 对齐结果为准（新建的链配置里还没有 port），其次配置值
       const chainPortOf = (c) => chainPorts.get(c.id) || c.port || null;
-
-      // 三段式代理编辑器（协议 + 地址 + 端口），共享代理与自定义节点共用
-      const proxyFields = ({ url = '', onCommit }) => {
-        const parsed = /^(https?):\/\/([^/:]+):(\d+)$/.exec(url || '');
-        const protoSel = h('select', { class: fieldCls + ' shrink-0' },
-          h('option', { value: 'http' }, 'http'),
-          h('option', { value: 'https' }, 'https'));
-        protoSel.value = parsed ? parsed[1] : 'http';
-        const hostInput = h('input', {
-          type: 'text', value: parsed ? parsed[2] : '', placeholder: '127.0.0.1',
-          spellcheck: 'false', class: fieldCls + ' min-w-0 flex-1',
-        });
-        const portInput = h('input', {
-          type: 'text', value: parsed ? parsed[3] : '', placeholder: '7890',
-          spellcheck: 'false', class: fieldCls + ' w-16 shrink-0',
-        });
-        const commit = () => {
-          const host = hostInput.value.trim();
-          const portText = portInput.value.trim();
-          if (!host && !portText) return;
-          if (!host) { showToast(L.failed + ': ' + L.proxySharedInvalid, 'error'); return; }
-          const portNum = portText === '' ? 7890 : Number(portText);
-          if (portText !== '' && (!/^\d+$/.test(portText) || !Number.isInteger(portNum) || portNum < 1 || portNum > 65535)) {
-            showToast(L.failed + ': ' + L.proxySharedInvalid, 'error');
-            return;
-          }
-          onCommit(`${protoSel.value}://${host}:${portNum}`);
-        };
-        protoSel.addEventListener('change', commit);
-        hostInput.addEventListener('change', commit);
-        portInput.addEventListener('change', commit);
-        return h('div', { class: 'flex min-w-0 flex-1 items-center gap-1' }, protoSel, hostInput, portInput);
-      };
 
       // —— 共享代理 ——
       const sharedWrap = h('div', { class: 'flex flex-col gap-1.5' });
@@ -2874,13 +2926,14 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
       };
 
       proxyChainPane.append(
-        // 说明放最上面（二级页签正下方）：链怎么工作 + 勾选的规则都在这一块，全页只写一次
+        // 总开关放在最上方：小标题 + 描述在左，开关在右（与外观样式/状态栏同款）
+        chainMasterWrap,
+        // 说明：链怎么工作 + 勾选的规则都在这一块，全页只写一次
         //（以前这两行规则挂在每条链下，几条链就重复几遍）
         h('p', { class: 'mt-2 text-ui-sm/relaxed text-foreground-subtle' }, L.chainDesc),
         h('div', { class: 'mt-1 text-ui-xs/relaxed text-foreground-subtle' }, L.chainProvidersHint),
         h('div', { class: 'text-ui-xs/relaxed text-foreground-subtle' }, L.chainManualEditHint),
-        h('div', { class: 'mt-3 rounded-xl border border-border p-1' }, chainMasterWrap),
-        h('div', { class: 'mt-2 rounded-xl border border-border p-1' }, chainGoWrap),
+        h('div', { class: 'mt-3 rounded-xl border border-border p-1' }, chainGoWrap),
         h('div', { class: 'mt-3 rounded-xl border border-border p-3' },
           h('div', { class: 'text-ui-sm font-medium text-foreground' }, L.proxySharedTitle),
           h('p', { class: 'mt-1 text-ui-xs/relaxed text-foreground-subtle' }, L.proxySharedDesc),
