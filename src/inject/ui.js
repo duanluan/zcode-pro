@@ -1155,7 +1155,11 @@ export function ensureStyle() {
     /* 小型文本域（视觉代理提示词等）：11rem 最小高度只属于全局提示词大编辑框，这里按 rows 定高 */
     .zcodepro-textarea.zcodepro-textarea-sm { min-height: 0; }
     /* 全局提示词大编辑框：默认/最大高度都比默认文本域更高 */
-    .zcodepro-textarea.zcodepro-textarea-lg { min-height: 16rem; max-height: 40rem; }
+    .zcodepro-textarea.zcodepro-textarea-lg { min-height: 20rem; max-height: 40rem; }
+    /* 提示词注入编辑框：比全局提示词编辑框略矮 */
+    .zcodepro-textarea.zcodepro-textarea-inject { min-height: 11.25rem; max-height: 40rem; }
+    /* 提示词增强编辑框：初始高度是普通 8 行输入框的两倍 */
+    .zcodepro-textarea.zcodepro-textarea-xl { min-height: 31.5rem; max-height: 40rem; }
     /* 设置页下拉框：壁纸开着时表面 token 被换成 color-mix 半透明，原生下拉列表
        会渲染成黑底 + 默认黑字（深色模式看不清）。给选项写死主题的不透明底色与
        正文色，并按明暗给 select 一个 color-scheme，列表在两种模式下都可读 */
