@@ -183,19 +183,15 @@ export function startLocaleResolver() {
     .catch(() => { /* 取回失败：沿用 navigator.language 兜底 */ });
 }
 
-let uiLocaleCache = { at: 0, v: null };
 export function uiLocale() {
-  // 结果缓存 3 秒：一轮渲染里要调十几次，localStorage 每次读有成本；
-  // 语言切换本来就会重载界面，短缓存跟得上
-  if (uiLocaleCache.v && Date.now() - uiLocaleCache.at < 3000) return uiLocaleCache.v;
+  // 不缓存：官方切换语言是原地更新（改界面状态并马上写入 zcode-locale-preference），
+  // 不刷新页面；缓存旧值会让紧接着打开的设置弹窗仍显示切换前的语言
   let pref = null;
   try { pref = window.localStorage.getItem('zcode-locale-preference'); } catch { /* ignore */ }
-  const v = normalizeUiLocale(pref)
+  return normalizeUiLocale(pref)
     || normalizeUiLocale(cachedSystemLocale)
     || normalizeUiLocale(navigator.language)
     || 'en-US';
-  uiLocaleCache = { at: Date.now(), v };
-  return v;
 }
 
 export function isZhLocale() {
