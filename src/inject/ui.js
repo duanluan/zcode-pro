@@ -1347,6 +1347,44 @@ export function ensureStyle() {
     .zcodepro-imgmenu-item:hover {
       background-color: var(--color-accent, color-mix(in oklab, var(--color-foreground, #888) 10%, transparent));
     }
+    /* 表格图片下拉菜单（table-image.js）：样式、包含表头、留白与自定义输入框 */
+    .zcodepro-tableimg-menu {
+      position: fixed;
+      z-index: 2147483000;
+      min-width: 13.5rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, .18);
+      pointer-events: auto;
+    }
+    .zcodepro-tableimg-item {
+      display: flex; align-items: center; gap: .375rem;
+      cursor: pointer; user-select: none;
+      border-radius: .5rem; padding: .375rem .5rem;
+      transition: background-color 0.12s ease;
+    }
+    .zcodepro-tableimg-item:hover {
+      background-color: var(--color-accent, color-mix(in oklab, var(--color-foreground, #888) 10%, transparent));
+    }
+    .zcodepro-tableimg-check {
+      flex: 0 0 1rem; width: 1rem;
+      text-align: center; font-size: .75rem; opacity: 0;
+    }
+    .zcodepro-tableimg-item[data-active="1"] .zcodepro-tableimg-check { opacity: 1; }
+    .zcodepro-tableimg-label {
+      padding: .25rem .5rem .125rem;
+      font-size: .7rem;
+      color: var(--color-foreground-subtle, #888);
+    }
+    .zcodepro-tableimg-sep {
+      height: 1px; margin: .25rem 0;
+      background: var(--color-border, rgba(128, 128, 128, .25));
+    }
+    .zcodepro-tableimg-input {
+      width: 3.25rem; margin-left: auto; padding: 1px 4px;
+      border: 1px solid var(--color-border, #555); border-radius: .375rem;
+      background: transparent; color: var(--color-foreground, #eee);
+      font-size: .75rem; text-align: right; outline: none;
+    }
+    .zcodepro-tableimg-input:focus { border-color: var(--color-primary, #4a9eff); }
     /* 折叠项目运行提示：folder 图标让位给 loader（loader 由脚本插入，
        folder 可能被 React 随时重建，靠类选择器统一隐藏，后代写法兼容包装层） */
     span.zcodepro-ws-running svg:not(.zcodepro-ws-loader) { display: none !important; }

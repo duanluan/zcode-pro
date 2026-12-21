@@ -742,6 +742,11 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
             if (await setFeature('tableCopy', next)) f.tableCopy = next;
             refreshRows();
           }),
+          settingRow(L.featureTableImage, L.featureTableImageDesc, f.tableImage !== false, async () => {
+            const next = !(f.tableImage !== false);
+            if (await setFeature('tableImage', next)) f.tableImage = next;
+            refreshRows();
+          }),
           settingRow(L.featureSessionLink, L.featureSessionLinkDesc, f.sessionLink !== false, async () => {
             const next = !(f.sessionLink !== false);
             if (await setFeature('sessionLink', next)) f.sessionLink = next;
