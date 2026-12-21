@@ -26,6 +26,7 @@ import { rewriteRequest } from './prompt-inject.mjs';
 import { fetchProviderModels } from './provider-models.mjs';
 import { applyToolNameMaps, toolNameCheckSummary } from './tool-name-check.mjs';
 import { defaultTranslateFile, readTranslateConfig, writeTranslateConfig, validateTranslateConfig, translateServicesStatus, translateMt, translateJson, streamTranslateText, isWordText, targetLangFor, renderTranslatePrompt, TRANSLATE_MAX_TEXT, isValidThinking, applyThinking, readTranslateHistory, appendTranslateHistory } from './translate-lib.mjs';
+import { defaultQuickPromptFile, readQuickPromptConfig, writeQuickPromptConfig, validateQuickPromptConfig } from './quick-prompt-lib.mjs';
 import { installMethodFromPath, npmPrefixFromPath, pypiLayoutFromPath, isUserSiteInstall, isNewerVersion, isVersionString, normalizeVersion, normalizeTagVersion, parseAurVersion, parsePipLatestVersion, parseNpmVersion, parsePacmanVersion, parsePyProbeOutput, PY_PROBE_MARK, quoteCmdArg, redactHomePath } from './self-update.mjs';
 
 // 会话导入（/import/list、/import/run）：把外部 CLI 的历史会话写成 ZCode 任务。
@@ -416,6 +417,7 @@ export function defaultConfig() {
       composerEditModel: true, // 编辑上一条消息时保持输入框当前模型（composer-edit-model.js）
       modelListFetch: true,   // 获取供应商模型：官方添加/编辑模型弹窗里按供应商查询模型列表（provider-models.js）
       sessionImport: true,    // 导入会话：把 Codex/Claude Code/dsh/pi 的历史会话复制成 ZCode 任务
+      quickPrompt: true,      // 快捷提示词：输入框敲触发符（默认 %）弹出预设提示词列表，选中插入（quick-prompt.js）
     },
     // 空闲项目内存回收的判定时长（分钟，1–1440）：项目无运行中会话、无后台命令
     // 且非当前选中，持续满该时长后释放其会话进程
@@ -2986,7 +2988,7 @@ function readLinesFrom(file, start, onLine) {
   }
 }
 
-export function startHelper({ port, token, dataRoot, state, agentsFile = defaultAgentsFile(), listenTries = 40, rolloutDir = '', visionFile = '', translateFile = '', zcodeConfigFile = '' }) {
+export function startHelper({ port, token, dataRoot, state, agentsFile = defaultAgentsFile(), listenTries = 40, rolloutDir = '', visionFile = '', translateFile = '', quickPromptFile = '', zcodeConfigFile = '' }) {
   zcodeConfigFileOverride = zcodeConfigFile || '';
   // 自动继续的配置、状态、记录都放在这个数据根下（见文件开头 defaultAutoContinue*File）
   acDataRoot = dataRoot || '';
@@ -2994,6 +2996,7 @@ export function startHelper({ port, token, dataRoot, state, agentsFile = default
   if (rolloutDir) rolloutDirOverride = rolloutDir;
   if (!visionFile) visionFile = defaultVisionFile(); // 测试可覆盖，别把启动补写落到真实 ~/.zcode
   if (!translateFile) translateFile = defaultTranslateFile(); // 划词翻译配置，同上可覆盖
+  if (!quickPromptFile) quickPromptFile = defaultQuickPromptFile(); // 快捷提示词配置，同上可覆盖
   const configFile = join(dataRoot, 'zcodepro.json');
   const settingsFile = join(dataRoot, 'v2', 'setting.json');
   const bootConfig = loadConfig(configFile);
@@ -4176,6 +4179,28 @@ export function startHelper({ port, token, dataRoot, state, agentsFile = default
           return;
         }
         json(res, 200, { ok: true, config: readTranslateConfig(translateFile) });
+        return;
+      }
+      // —— 快捷提示词（/quick-prompt）：输入框弹窗与设置页“快捷提示词”标签共用 ————
+      // 配置读写（与 /translate 同款：前端只提交认识的键，磁盘上多出的键保留）
+      if (req.method === 'GET' && url.pathname === '/quick-prompt') {
+        json(res, 200, { ok: true, config: readQuickPromptConfig(quickPromptFile), file: quickPromptFile });
+        return;
+      }
+      if (req.method === 'POST' && url.pathname === '/quick-prompt') {
+        const body = await readBody(req);
+        const [cfg, verr] = validateQuickPromptConfig(body?.config);
+        if (verr) {
+          json(res, 400, { ok: false, code: 'quick-prompt-invalid', error: verr });
+          return;
+        }
+        try {
+          writeQuickPromptConfig(quickPromptFile, cfg);
+        } catch (err2) {
+          json(res, 500, { ok: false, code: 'quick-prompt-write', error: '写入 zcode-quick-prompts.json 失败: ' + (err2?.message || err2) });
+          return;
+        }
+        json(res, 200, { ok: true, config: readQuickPromptConfig(quickPromptFile) });
         return;
       }
       // 面板通道下拉：LLM 供应商（与智能起名同源，剔密钥）+ 机翻服务配置状态

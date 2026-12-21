@@ -1825,5 +1825,54 @@ export function ensureStyle() {
     .zcodepro-tr-histitem:hover { background: var(--color-accent, rgba(0, 0, 0, 0.06)); }
     .zcodepro-tr-histtime { color: var(--color-muted-foreground, #999); font-size: 11px; flex-shrink: 0; }
     .zcodepro-tr-histtext { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    /* ———— 快捷提示词弹窗（quick-prompt.js）：外观照客户端 MentionPanel ———— */
+    .zcodepro-qp-panel {
+      position: fixed; /* placePanel 按视口坐标摆位，必须 fixed 才生效 */
+      z-index: 99999;
+      box-sizing: border-box;
+      background: var(--color-menu, var(--color-popover, #fff));
+      color: var(--color-foreground, #1f2329);
+      border: 1px solid var(--color-border, rgba(0, 0, 0, 0.1));
+      border-radius: 16px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+      overflow: hidden;
+      font-size: 13px;
+    }
+    .zcodepro-qp-list {
+      max-height: 224px; /* 照客户端 max-h-56 */
+      overflow-y: auto;
+      padding: 3px 4px;
+    }
+    .zcodepro-qp-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      height: 32px;
+      padding: 0 12px;
+      border: none;
+      border-radius: 12px;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+    .zcodepro-qp-item:hover { background: var(--color-hover, rgba(0, 0, 0, 0.05)); }
+    .zcodepro-qp-item-hover { background: var(--color-hover, rgba(0, 0, 0, 0.05)); }
+    .zcodepro-qp-item-selected { background: var(--color-selected, rgba(0, 0, 0, 0.08)); }
+    .zcodepro-qp-name {
+      flex: 1;
+      min-width: 0;
+      font-weight: 500;
+      color: var(--color-foreground, #1f2329);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .zcodepro-qp-empty {
+      padding: 12px 16px;
+      color: var(--color-muted-foreground, #888);
+    }
   `));
 }

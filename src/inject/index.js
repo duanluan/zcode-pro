@@ -30,6 +30,7 @@ import { startTheme } from './features/theme.js';
 import { startTableCopy } from './features/table-copy.js';
 import { startTableImage } from './features/table-image.js';
 import { startTranslatePanel } from './features/translate-panel.js';
+import { startQuickPrompt } from './features/quick-prompt.js';
 import { startSelectionToolbarTranslate } from './features/selection-toolbar-translate.js';
 import { startSessionLink } from './features/session-link.js';
 import { startComposerProvider } from './features/composer-provider.js';
@@ -107,6 +108,7 @@ import { ensureStyle } from './ui.js';
     try { startTableCopy(); } catch { /* ignore */ }
     try { startTableImage(); } catch { /* ignore */ }
     try { startTranslatePanel(); } catch { /* ignore */ }
+    try { startQuickPrompt(); } catch { /* ignore */ }
     try { startSelectionToolbarTranslate(); } catch { /* ignore */ }
     try { startSessionLink(); } catch { /* ignore */ }
     try { startComposerProvider(); } catch { /* ignore */ }

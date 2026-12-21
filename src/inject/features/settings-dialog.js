@@ -268,7 +268,7 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
       }
       // 十一个只读请求相互独立：并行取（串行时 headroom 的版本探测一项就约
       // 700ms，弹窗打开明显卡顿）
-      const [health, config, agentsRes, visionRes, titleGenRes, titleGenProvidersRes, rtkRes, headroomRes, zcodeConfigRes, translateRes, translateProvidersRes, translateSessionRes, promptEnhanceRes, selfRes] = await Promise.all([
+      const [health, config, agentsRes, visionRes, titleGenRes, titleGenProvidersRes, rtkRes, headroomRes, zcodeConfigRes, translateRes, translateProvidersRes, translateSessionRes, promptEnhanceRes, selfRes, quickPromptRes] = await Promise.all([
         rpc('/health'),
         getConfig(true),
         rpc('/agents'),
@@ -283,6 +283,7 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
         rpc('/translate/session-model'),
         rpc('/prompt-enhance?locale=' + encodeURIComponent(uiLocale())),
         getSelfStatus(),
+        rpc('/quick-prompt'),
       ]);
       // 供应商表（含各供应商可选模型）：视觉代理的模型下拉也用这份
       const titleGenProviders = titleGenProvidersRes.ok && Array.isArray(titleGenProvidersRes.providers)
@@ -1015,6 +1016,7 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
       const paneTitleGen = h('div', { role: 'tabpanel', style: 'display:none' });
       const panePromptEnhance = h('div', { role: 'tabpanel', style: 'display:none' });
       const paneTranslate = h('div', { role: 'tabpanel', style: 'display:none' });
+      const paneQuickPrompt = h('div', { role: 'tabpanel', style: 'display:none' });
       const paneDebug = h('div', { role: 'tabpanel', style: 'display:none' });
       const panes = { features: paneFeatures, shortcuts: paneShortcuts, styles: paneStyles, perf: panePerf, agents: paneAgents, proxy: paneProxy, sync: paneSync, import: paneImport, plugins: panePlugins, translate: paneTranslate, debug: paneDebug };
       // 一级 tab 顺序：功能 → 外观 → 行为 → 性能 → 快捷键 → 代理/同步/插件页
@@ -1089,7 +1091,12 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
       };
       // 登记给单实例逻辑用：已开着时再打开，先把它关掉
       openSettingsHandle = { el: content.closest('.zcodepro-overlay') || content, close };
-      // 记忆的 tab 可能已不存在（版本升级删了某页、导入会话被关掉等）：退回“功能”
+      // 记忆的 tab 可能已不存在（版本升级删了某页、导入会话被关掉等）：退回“功能”；
+      // 快捷提示词挪进“行为”二级页后，旧记忆直接带到新位置
+      if (activeTab === 'quickPrompt') {
+        activeTab = 'agents';
+        rememberSub('agents', 'quickPrompt');
+      }
       activeTab = tabDefs.some(([id]) => id === activeTab) ? activeTab : 'features';
       // —— “插件”一级页的二级页：Vision / Headroom / rtk（原三个一级页并入） ——
       // 结构同“代理”页：二级页登记进 subNavs，侧边栏统一渲染；选择记进
@@ -2306,12 +2313,12 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
         h('div', { class: 'mt-3 flex justify-end' }, agentsSaveBtn),
         h('div', { class: 'mt-5' }, injectBlock),
       );
-      const AGENTS_SUBS = ['zcode', 'prompt', 'titleGen', 'promptEnhance', 'autoContinue'];
+      const AGENTS_SUBS = ['zcode', 'prompt', 'titleGen', 'promptEnhance', 'quickPrompt', 'autoContinue'];
       // 从外面直达行为页时（右下角卡片的“去自动重命名设置”“去运行时设置”）用指定的
       // 二级页签，与代理页的规则一致；否则用记住的
       const wantedAgentsSub = (initialTab === 'agents' && AGENTS_SUBS.includes(initialSub)) ? initialSub : savedSub('agents', '');
       let agentsSubTab = AGENTS_SUBS.includes(wantedAgentsSub) ? wantedAgentsSub : 'zcode';
-      const agentsSubPanes = { zcode: paneZcode, prompt: agentsPromptPane, titleGen: paneTitleGen, promptEnhance: panePromptEnhance, autoContinue: paneAutoContinue };
+      const agentsSubPanes = { zcode: paneZcode, prompt: agentsPromptPane, titleGen: paneTitleGen, promptEnhance: panePromptEnhance, quickPrompt: paneQuickPrompt, autoContinue: paneAutoContinue };
       const showAgentsSub = (id) => {
         if (!AGENTS_SUBS.includes(id)) return;
         agentsSubTab = id;
@@ -2325,13 +2332,14 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
           ['prompt', L.tabAgents],
           ['titleGen', L.tabTitleGen],
           ['promptEnhance', L.tabPromptEnhance],
+          ['quickPrompt', L.tabQuickPrompt],
           ['autoContinue', L.tabAutoContinue],
         ],
         active: () => agentsSubTab,
         select: showAgentsSub,
       };
       for (const [pid, pane] of Object.entries(agentsSubPanes)) pane.style.display = pid === agentsSubTab ? '' : 'none';
-      paneAgents.append(paneZcode, agentsPromptPane, paneTitleGen, panePromptEnhance, paneAutoContinue);
+      paneAgents.append(paneZcode, agentsPromptPane, paneTitleGen, panePromptEnhance, paneQuickPrompt, paneAutoContinue);
 
       // 三段式代理编辑器（协议 + 地址 + 端口），软件代理、共享代理与自定义节点共用
       const fieldCls = 'h-7 rounded-lg border border-border bg-input px-2 text-ui-xs text-foreground outline-none transition-shadow placeholder:text-foreground-subtle focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40';
@@ -4027,6 +4035,115 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
           engineArea,
         );
       };
+      // “快捷提示词”页：触发符 + 提示词列表（增删改、上下移），照视觉供应商列表的交互。
+      // 数据在独立配置文件 zcode-quick-prompts.json，改动即时防抖提交 /quick-prompt
+      const renderQuickPrompt = () => {
+        if (!quickPromptRes.ok) {
+          paneQuickPrompt.replaceChildren(
+            h('p', { class: 'text-ui-sm/relaxed text-foreground-subtle' }, L.qpDesc),
+            h('p', { class: 'mt-2 text-ui-sm text-destructive' }, L.failed + ': ' + errText(quickPromptRes)));
+          return;
+        }
+        const qp = quickPromptRes.config || { trigger: '%', prompts: [] };
+        let saveTimer = null;
+        let pendingCfg = {};
+        const persist = (partial) => {
+          Object.assign(pendingCfg, partial);
+          clearTimeout(saveTimer);
+          saveTimer = setTimeout(async () => {
+            const body = pendingCfg;
+            pendingCfg = {};
+            const res = await rpc('/quick-prompt', { method: 'POST', body: { config: body } });
+            if (res.ok && res.config) {
+              quickPromptRes.config = res.config;
+              showToast(L.qpSaved, 'success');
+              // 通知输入框弹窗立即按新配置刷新
+              window.dispatchEvent(new CustomEvent('zcodepro:config-changed'));
+            } else {
+              showToast(L.failed + ': ' + errText(res), 'error');
+            }
+          }, 400);
+        };
+        const triggerInput = h('input', {
+          type: 'text', value: qp.trigger || '%', maxlength: '1',
+          class: 'h-7 w-16 rounded-lg border border-border bg-input px-2 text-center text-ui-xs text-foreground outline-none',
+        });
+        triggerInput.addEventListener('change', () => {
+          const v = triggerInput.value.trim();
+          if (v.length === 1) {
+            persist({ trigger: v });
+          } else {
+            showToast(L.qpTriggerInvalid, 'error');
+            triggerInput.value = (quickPromptRes.config && quickPromptRes.config.trigger) || '%';
+          }
+        });
+        const rows = (qp.prompts || []).map((p, i) => {
+          const nameIn = h('input', {
+            type: 'text', value: p.name || '', placeholder: L.qpName, maxlength: '120',
+            class: 'h-7 min-w-0 flex-1 rounded-lg border border-border bg-input px-2 text-ui-xs text-foreground outline-none',
+          });
+          nameIn.addEventListener('change', () => {
+            qp.prompts[i].name = nameIn.value.trim();
+            persist({ prompts: qp.prompts });
+          });
+          const contentIn = h('textarea', {
+            placeholder: L.qpContent, rows: '2', maxlength: '4000',
+            class: 'w-full resize-y rounded-lg border border-border bg-input px-2 py-1 text-ui-xs text-foreground outline-none',
+          });
+          contentIn.value = p.content || '';
+          contentIn.addEventListener('change', () => {
+            qp.prompts[i].content = contentIn.value;
+            persist({ prompts: qp.prompts });
+          });
+          return h('div', { class: 'mt-2 rounded-xl border border-border p-2' },
+            h('div', { class: 'flex items-center gap-2' },
+              h('span', { class: 'w-6 shrink-0 text-center text-ui-xs text-foreground-subtle' }, String(i + 1)),
+              nameIn,
+              btnSmall(L.qpMoveUp, () => {
+                if (i === 0) return;
+                qp.prompts.splice(i - 1, 0, qp.prompts.splice(i, 1)[0]);
+                persist({ prompts: qp.prompts });
+                renderQuickPrompt();
+              }, 'shrink-0'),
+              btnSmall(L.qpMoveDown, () => {
+                if (i >= qp.prompts.length - 1) return;
+                qp.prompts.splice(i + 1, 0, qp.prompts.splice(i, 1)[0]);
+                persist({ prompts: qp.prompts });
+                renderQuickPrompt();
+              }, 'shrink-0'),
+              btnSmall(L.qpDelete, () => {
+                qp.prompts.splice(i, 1);
+                persist({ prompts: qp.prompts });
+                renderQuickPrompt();
+              }, 'shrink-0'),
+            ),
+            h('div', { class: 'mt-2' }, contentIn),
+          );
+        });
+        paneQuickPrompt.replaceChildren(
+          settingRow(L.featureQuickPrompt, L.qpDesc, (config.features || {}).quickPrompt !== false, async () => {
+            const next = !((config.features || {}).quickPrompt !== false);
+            if (await setFeature('quickPrompt', next)) {
+              config.features = config.features || {};
+              config.features.quickPrompt = next;
+              renderQuickPrompt();
+            }
+          }),
+          h('div', { class: 'mt-3 flex items-center gap-2' },
+            h('span', { class: 'text-ui-sm font-medium' }, L.qpTrigger),
+            triggerInput,
+            h('span', { class: 'text-ui-xs text-foreground-subtle' }, L.qpTriggerHint),
+          ),
+          ...rows,
+          h('div', { class: 'mt-2 flex items-center justify-end' },
+            btnSmall('+ ' + L.qpAdd, () => {
+              qp.prompts.push({ id: 'q' + Date.now().toString(36), name: '', content: '', description: '' });
+              persist({ prompts: qp.prompts });
+              renderQuickPrompt();
+            })),
+        );
+      };
+      renderQuickPrompt();
       renderTranslate();
       renderVision();
 
