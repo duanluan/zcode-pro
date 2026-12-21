@@ -717,6 +717,26 @@ export async function run(argv) {
     }
   }
 
+  // 开发重载（普通模式）的启动器侧动作：helper 侧 /dev/reload 经 state 回调进来
+  //（helper 热替换后新实例拿到的还是这些闭包）。整页刷新让新注册的注入脚本在新
+  // 文档里跑起来，与换代守卫的刷新效果相同，只是不换启动器进程、不碰转发器
+  async function reloadAppPages() {
+    if (!conn || conn.closed) return;
+    const deadline = Date.now() + 20_000;
+    for (const [, sessionId] of injectedTargets) {
+      if (Date.now() > deadline) break;
+      try {
+        // 与 refreshInjectScripts 同款可注入判定：注入后导航去外部页面的不刷
+        const href = await conn.send('Runtime.evaluate', { expression: 'location.href', returnByValue: true, silent: true }, sessionId);
+        if (!isInjectableAppPage(String((href && href.result && href.result.value) || ''), installDir)) continue;
+        await conn.send('Page.reload', {}, sessionId);
+      } catch { /* 页面已关闭/会话失效：忽略 */ }
+    }
+  }
+  state.refreshInjectScripts = () => refreshInjectScripts();
+  state.requestHelperSwap = () => maybeSwapHelper();
+  state.reloadAppPages = () => reloadAppPages();
+
   // 普通用户没有“调试”标签页，注入包也不会在运行中变化，热刷新只在开发模式开启。
   const devActive = (() => {
     if (process.env.ZCODEPRO_DEV === '1') return true;

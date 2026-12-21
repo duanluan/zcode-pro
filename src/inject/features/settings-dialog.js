@@ -3419,21 +3419,53 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
         h('p', { class: 'mt-2 text-ui-xs/relaxed text-foreground-subtle' }, L.syncHint),
       );
 
-      // “调试”：重载按钮。重载 = 构建 → 换新启动器进程（新 helper 代码与新注入
-      // 脚本）→ 各 ZCode 窗口检测到换代自动整页刷新重新注入；ZCode 本体与所有
-      // 会话不受影响，不用重启 ZCode。标签页本身只在开发模式生效时显示（环境
-      // 变量 ZCODEPRO_DEV=1 或配置文件 devMode），不放开关——关掉开关标签页就
-      // 消失，再也点不回来，没意义
-      const devReloadBtn = btnSmall(L.devReload, () => { void runDevReload(); }, 'shrink-0', 'primary');
-      const runDevReload = async () => {
-        devReloadBtn.disabled = true;
-        devReloadBtn.textContent = L.devReloading;
-        // 旧进程应答后即退出，fetch 可能中断，成败都进入下面的兜底刷新
-        try { await rpc('/dev/reload', { method: 'POST', body: {} }); } catch { /* ignore */ }
-        // 兜底：正常情况下新启动器注入时本页会自动刷新；2 秒没动静（交接失败）
-        // 就自己刷新，宁可多刷一次也不能停在旧代码 + 失效 token 上
-        setTimeout(() => { try { location.reload(); } catch { /* ignore */ } }, 2000);
+      // “调试”：重载按钮。普通重载 = 构建 → 重新注册注入脚本 + 热替换助手服务 →
+      // 各 ZCode 窗口整页刷新加载新脚本；转发器留在原进程继续跑，正在传输的模型
+      // 请求不中断。完全重载 = 构建 → 换新启动器进程（连转发器一起换）→ 窗口检测
+      // 到换代自动整页刷新重新注入；正在传输的模型请求会被掐断。两者都不重启
+      // ZCode，已打开的会话不受影响。标签页本身只在开发模式生效时显示（环境变量
+      // ZCODEPRO_DEV=1 或配置文件 devMode），不放开关——关掉开关标签页就消失，
+      // 再也点不回来，没意义
+      const devReloadNote = h('div', { class: 'mt-2 text-ui-xs/relaxed text-amber-500' });
+      const setDevButtons = (busy) => {
+        devReloadBtn.disabled = busy;
+        devReloadFullBtn.disabled = busy;
+        devReloadBtn.textContent = busy ? L.devReloading : L.devReload;
+        devReloadFullBtn.textContent = busy ? L.devReloadFulling : L.devReloadFull;
       };
+      const runDevReload = async (mode) => {
+        setDevButtons(true);
+        devReloadNote.textContent = '';
+        const r = await rpc('/dev/reload', { method: 'POST', body: { mode } }).catch(() => null);
+        if (mode === 'full') {
+          // 旧进程应答后即退出，fetch 可能中断，成败都进入下面的兜底刷新
+          // 兜底：正常情况下新启动器注入时本页会自动刷新；2 秒没动静（交接失败）
+          // 就自己刷新，宁可多刷一次也不能停在旧代码 + 失效 token 上
+          setTimeout(() => { try { location.reload(); } catch { /* ignore */ } }, 2000);
+          return;
+        }
+        if (!r || !r.ok) {
+          setDevButtons(false);
+          devReloadNote.textContent = L.failed + ': ' + errText(r || {});
+          return;
+        }
+        const stale = r.stale || {};
+        if (stale.launcher || stale.forwarder) {
+          // 有普通重载换不到的代码：这轮不自动刷新页面（刷新提示就没了），
+          // 说清改了什么、该点哪个，等用户自己点完全重载
+          setDevButtons(false);
+          devReloadNote.textContent = [
+            stale.launcher ? L.devReloadStaleLauncher : '',
+            stale.forwarder ? L.devReloadStaleForwarder : '',
+            r.built ? L.devReloadStalePages : '',
+          ].filter(Boolean).join(' ');
+          return;
+        }
+        // 正常情况启动器随后就整页刷新本页；3 秒没动静（回调缺失等）自己刷
+        setTimeout(() => { try { location.reload(); } catch { /* ignore */ } }, 3000);
+      };
+      const devReloadBtn = btnSmall(L.devReload, () => { void runDevReload('keep'); }, 'shrink-0', 'primary');
+      const devReloadFullBtn = btnSmall(L.devReloadFull, () => { void runDevReload('full'); }, 'shrink-0');
       // 开发者工具开关：官方侧栏面板（Token 调试/网络状态）由官方自己读 localStorage 的
       // zcode:developer-tools:enabled / zcode:token-debug:enabled（每秒轮询，值为
       // 0/false/off/no 算关）。默认关闭，打开与否完全由用户决定
@@ -3512,12 +3544,18 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
           // 输入框旁边那个“模拟失败”按钮显不显示。调试用：点一下让下一次模型请求返回错误，
           // 走真实的回合失败来验证自动继续
           simFailToggleRow(),
-          // 重载放在最后一行
+          // 重载两行放在最后：普通重载在前（默认），完全重载在后
           h('div', { class: 'flex items-center justify-between gap-2 px-2 py-1.5' },
             h('div', { class: 'min-w-0' },
               h('div', { class: 'text-ui-sm font-medium text-foreground' }, L.devReload),
               h('div', { class: 'mt-0.5 text-ui-xs/relaxed text-foreground-subtle' }, L.devReloadDesc)),
-            devReloadBtn)),
+            devReloadBtn),
+          h('div', { class: 'flex items-center justify-between gap-2 px-2 py-1.5' },
+            h('div', { class: 'min-w-0' },
+              h('div', { class: 'text-ui-sm font-medium text-foreground' }, L.devReloadFull),
+              h('div', { class: 'mt-0.5 text-ui-xs/relaxed text-foreground-subtle' }, L.devReloadFullDesc)),
+            devReloadFullBtn)),
+        devReloadNote,
       );
 
       // “视觉代理”：编辑 ~/.zcode/zcode-vision.json（zcode-vision 插件与 /vision-* 命令共用同一文件）。

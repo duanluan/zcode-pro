@@ -810,6 +810,17 @@ function readBody(req, limitBytes = 1 << 20) {
   });
 }
 
+// 若干文件的改动签名（mtime+size 双键）：开发重载用它判断“跑着的代码”跟磁盘上
+// 的是不是同一份。与 hot-swap.mjs 的 dirStamp 同款做法，读不到给空串
+function filesStamp(paths) {
+  try {
+    return paths.map((p) => {
+      const st = statSync(p);
+      return `${p}:${st.mtimeMs}:${st.size}`;
+    }).join('\n');
+  } catch { return ''; }
+}
+
 // 软件代理（设置弹窗“代理”标签页）：helper 发起的网络访问（zcode CLI→git、pip、
 // WebDAV 同步）按用途（proxyScopes）走这里。activeProxyUrl 只存手填代理；没填时
 // 按需读 Windows 系统代理（带短缓存，Clash 开关后能自动跟上）。
@@ -3004,6 +3015,16 @@ export function startHelper({ port, token, dataRoot, state, agentsFile = default
   activeProxyScopes = { ...bootConfig.proxyScopes };
   activeHeadroomProxy = String(bootConfig.headroomProxy || '').trim();
   activePromptInjection = mergePromptInjection(bootConfig.promptInjection);
+
+  // 开发重载用的“跑着的代码”基线签名：进程第一次启动那一刻的启动器两文件与转发器
+  // 代码。/dev/reload 的普通重载拿当前签名跟它比，变了就在响应里提示“换不到”
+  //（启动器两文件要换进程才生效；转发器单例跨热替换共享，实例代码也不换）。
+  // ??= 只记第一次：热替换后新实例再跑 startHelper 时不覆盖基线
+  if (state && typeof state === 'object') {
+    const hostDir = dirname(fileURLToPath(import.meta.url));
+    state.launcherFilesStamp ??= filesStamp([join(hostDir, 'main.mjs'), join(hostDir, 'hot-swap.mjs')]);
+    state.proxyCodeStamp ??= filesStamp([join(hostDir, 'provider-proxy.mjs')]);
+  }
 
   // 卡死看门狗的扫描状态（findStuckTasks 用）：每个日志文件读到哪、到目前为止攒下的结论。
   // 放在 startHelper 的作用域里——findStuckTasks 定义在请求处理中，每次请求都会重新创建
@@ -5434,11 +5455,16 @@ export function startHelper({ port, token, dataRoot, state, agentsFile = default
         return;
       }
       // —— 开发模式重载（设置弹窗“调试”标签页）：不重启 ZCode 换新代码 ——
+      // 两种模式：普通重载（默认）不换启动器进程——注入脚本重新注册后整页刷新各
+      // 窗口、助手服务热替换，转发器留在本进程继续跑，正在传输的模型请求不中断；
+      // 完全重载换新启动器进程（连转发器一起换），会掐断正在传输的模型请求
       if (req.method === 'POST' && url.pathname === '/dev/reload') {
         if (loadConfig(configFile).devMode !== true && process.env.ZCODEPRO_DEV !== '1') {
           json(res, 404, { ok: false, error: 'not found' });
           return;
         }
+        const body = await readBody(req).catch(() => ({}));
+        const mode = body && body.mode === 'full' ? 'full' : 'keep';
         // 源码目录（有 package.json 与 esbuild）先构建，安装副本没有构建环境则跳过
         let built = false;
         const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -5455,25 +5481,51 @@ export function startHelper({ port, token, dataRoot, state, agentsFile = default
             built = !b.error && b.status === 0;
           } catch { /* 构建失败也继续交接（可能只改了 host 端代码） */ }
         }
-        json(res, 200, { ok: true, built });
-        // 先应答再交接：拉起新的启动器进程（同一入口与参数，读新构建的 inject.js
-        // 与新 host 代码），本进程随后退出。页面刷新由注入脚本的换代守卫触发
-        // （见 src/inject/index.js）；新进程的 helper 端口占用靠监听重试等待
-        setTimeout(() => {
-          try {
-            const child = spawn(process.execPath, process.argv.slice(1), {
-              detached: true, stdio: 'ignore', windowsHide: true, env: process.env,
-            });
-            child.unref();
-          } catch { /* 拉不起来就只能等下次手动重启 */ }
+        // 普通重载换不到的两样，变了就在响应里点名，别让人以为改了没生效。
+        // 基线签名缺失（无 state 的测试调用）不提示，宁可不说也不错报
+        const hostDir = dirname(fileURLToPath(import.meta.url));
+        const stale = {};
+        const launcherBase = state?.launcherFilesStamp;
+        const proxyBase = state?.proxyCodeStamp;
+        if (launcherBase && filesStamp([join(hostDir, 'main.mjs'), join(hostDir, 'hot-swap.mjs')]) !== launcherBase) stale.launcher = true;
+        if (proxyBase && filesStamp([join(hostDir, 'provider-proxy.mjs')]) !== proxyBase) stale.forwarder = true;
+        json(res, 200, { ok: true, built, mode, stale });
+        if (mode === 'full') {
+          // 先应答再交接：拉起新的启动器进程（同一入口与参数，读新构建的 inject.js
+          // 与新 host 代码），本进程随后退出。页面刷新由注入脚本的换代守卫触发
+          // （见 src/inject/index.js）；新进程的 helper 端口占用靠监听重试等待
           setTimeout(() => {
-            // 转发器随本进程死掉：先清 chainTarget / 还原链端口 baseUrl，
-            // 否则交接窗口（新进程启动 + 4 秒后才对齐）里链上请求全部 502，
-            // 新进程起不来就一直断到下一次会话启动钩子
-            try { shutdownProxyChainRouting({ dataRoot, configFile }); } catch { /* 尽力而为 */ }
-            try { dispose(); } catch { /* ignore */ } // 收掉残留 ffmpeg 子进程，防孤儿与新实例抢写缓存
-            process.exit(0);
-          }, 250);
+            try {
+              const child = spawn(process.execPath, process.argv.slice(1), {
+                detached: true, stdio: 'ignore', windowsHide: true, env: process.env,
+              });
+              child.unref();
+            } catch { /* 拉不起来就只能等下次手动重启 */ }
+            setTimeout(() => {
+              // 转发器随本进程死掉：先清 chainTarget / 还原链端口 baseUrl，
+              // 否则交接窗口（新进程启动 + 4 秒后才对齐）里链上请求全部 502，
+              // 新进程起不来就一直断到下一次会话启动钩子
+              try { shutdownProxyChainRouting({ dataRoot, configFile }); } catch { /* 尽力而为 */ }
+              try { dispose(); } catch { /* ignore */ } // 收掉残留 ffmpeg 子进程，防孤儿与新实例抢写缓存
+              process.exit(0);
+            }, 250);
+          }, 150);
+          return;
+        }
+        // 普通重载：不换进程，什么都不掐。三步都挂 state 回调（见 main.mjs）：
+        // 重新注册注入脚本（构建产物变了就换各窗口的新文档脚本）→ 热替换助手服务
+        //（src/host 改动本来每 3 秒自动换，这里立即触发一次）→ 整页刷新让新脚本
+        // 跑起来。转发器是跨热替换共享的单例，全程不碰，在传输中的请求照常传完
+        setTimeout(() => {
+          (async () => {
+            try { await state?.refreshInjectScripts?.(); } catch { /* 下一轮自动重试 */ }
+            try { await state?.requestHelperSwap?.(); } catch { /* 换失败保留旧服务，日志里有原因 */ }
+            // 启动器/转发器代码有改动时先别自动刷新页面：刷新后提示就看不到了，
+            // 等用户看到提示、点了完全重载再动
+            if (!stale.launcher && !stale.forwarder) {
+              try { await state?.reloadAppPages?.(); } catch { /* 个别页面刷新失败不影响其余 */ }
+            }
+          })();
         }, 150);
         return;
       }
