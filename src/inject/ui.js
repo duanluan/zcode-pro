@@ -372,13 +372,12 @@ const contentClass = 'w-full sm:max-w-md rounded-2xl border-none bg-popover/98 p
 // dismissOnOutside: 点弹窗外部是否关闭（默认 true）。为 false 时遮罩不再拦截鼠标，
 // 可以直接操作弹窗后面的会话（滚动/选中），弹窗只通过关闭按钮或 Esc 关闭。
 // draggable: 允许按住标题栏拖动弹窗。posKey: 记住拖动位置（localStorage）。
-// resizable: 允许拖左右两边改变宽度（高度始终随内容自适应，避免各标签页
-//   内容多少不同时留大片空白）。sizeKey: 记住宽度（localStorage，与位置分开存）。
+// resizable: 允许拖四边与四角改变宽高。sizeKey: 记住宽高（localStorage，与位置分开存）。
 // 弹窗栈：同时打开多层弹窗（如“切换文件夹”上叠二次确认）时，
 // Esc 只关最上层，避免一次 Esc 把两层一起关掉
 let dialogStack = [];
 
-export function openDialog({ title, description, onMount, onClose, width = 'sm:max-w-md', overlay = 'dim', draggable = false, posKey = '', resizable = false, minWidth = 320, sizeKey = '', dismissOnOutside = true, bodyClass = '', closable = false }) {
+export function openDialog({ title, description, onMount, onClose, width = 'sm:max-w-md', overlay = 'dim', draggable = false, posKey = '', resizable = false, minWidth = 320, minHeight = 240, sizeKey = '', dismissOnOutside = true, bodyClass = '', closable = false }) {
   const L = t();
   const prevActive = document.activeElement;
   let cleanupDrag = null;
@@ -404,7 +403,7 @@ export function openDialog({ title, description, onMount, onClose, width = 'sm:m
     role: 'dialog',
     'aria-modal': 'true',
     class: contentClass.replace('sm:max-w-md', width) + ' zcodepro-card',
-    style: 'margin-top:12vh;max-height:calc(88vh - 3rem);overflow-y:auto;',
+    style: 'margin-top:12vh;max-height:calc(88vh - 3rem);',
   });
   const overlayEl = h('div', {
     'data-overlay': overlay,
@@ -442,64 +441,67 @@ export function openDialog({ title, description, onMount, onClose, width = 'sm:m
   content.append(body);
   let restorePos = null;
   let cleanupResize = null;
+  let ox = 0, oy = 0;
+  let dragging = false;
+  let resizing = false;
+  const applyPos = () => {
+    content.style.transform = (ox || oy) ? `translate(${ox}px, ${oy}px)` : '';
+  };
+  // 应用自绘标题栏高度：标题栏带 -webkit-app-region:drag，是合成层区域、
+  // 在所有页面内容之上——卡片钻到它下面后拖动把手和关闭按钮就再也点不到。
+  // 实测 3.16.2 起宿主样式表不再编译 platform-linux-desktop:top-12，遮罩
+  // 让位旧机制失效，因此运行时实测标题栏（结果短缓存，视图切换后能跟上）
+  let tbCache = { at: 0, h: 0 };
+  const titleBarHeight = () => {
+    if (Date.now() - tbCache.at < 2000) return tbCache.h;
+    let h = 0;
+    try {
+      for (const el of document.querySelectorAll('[class*="app-region"], [style*="app-region"], header')) {
+        const st = getComputedStyle(el);
+        if ((st.webkitAppRegion || st.appRegion) !== 'drag') continue;
+        const r = el.getBoundingClientRect();
+        if (r.top <= 2 && r.height > 8 && r.height < 120) h = Math.max(h, r.bottom);
+      }
+    } catch { /* ignore */ }
+    tbCache = { at: Date.now(), h };
+    return h;
+  };
+  // 卡片未平移时的矩形（当前矩形扣除平移量）。平移边界按卡片实际边缘不出
+  // 窗体算（旧算法按遮罩内居中对称取值：顶部能钻进标题栏、底部也够不到边）
+  const baseRect = () => {
+    const r = content.getBoundingClientRect();
+    return { left: r.left - ox, top: r.top - oy, right: r.right - ox, bottom: r.bottom - oy };
+  };
+  // 单轴夹取：范围倒挂（卡片比可用空间还宽/高）时取中点，保证两边均可见
+  const clampAxis = (v, lo, hi) => (lo > hi ? (lo + hi) / 2 : Math.min(hi, Math.max(lo, v)));
+  const clampPos = (x, y) => {
+    const M = 8; // 距窗体边缘的留白
+    const b = baseRect();
+    return [
+      clampAxis(x, M - b.left, (window.innerWidth - M) - b.right),
+      clampAxis(y, (titleBarHeight() + M) - b.top, (window.innerHeight - M) - b.bottom),
+    ];
+  };
+  // 内容异步加载变高、窗口尺寸变化都会改变可拖范围，随时把当前位置收回边界内
+  const reclamp = () => {
+    if (dragging || resizing) return;
+    [ox, oy] = clampPos(ox, oy);
+    applyPos();
+  };
+  const savePos = () => {
+    if (!posKey) return;
+    try {
+      const r = content.getBoundingClientRect();
+      localStorage.setItem('zcodepro-dialog-pos:' + posKey, JSON.stringify({
+        x: Math.round(ox), y: Math.round(oy),
+        left: Math.round(r.left), top: Math.round(r.top),
+      }));
+    } catch { /* ignore */ }
+  };
   if (draggable) {
     titleEl.style.cursor = 'move';
     titleEl.style.userSelect = 'none';
-    let dragging = false, sx = 0, sy = 0, ox = 0, oy = 0;
-    // 应用自绘标题栏高度：标题栏带 -webkit-app-region:drag，是合成层区域、
-    // 在所有页面内容之上——卡片钻到它下面后拖动把手和关闭按钮就再也点不到。
-    // 实测 3.16.2 起宿主样式表不再编译 platform-linux-desktop:top-12，遮罩
-    // 让位旧机制失效，因此运行时实测标题栏（结果短缓存，视图切换后能跟上）
-    let tbCache = { at: 0, h: 0 };
-    const titleBarHeight = () => {
-      if (Date.now() - tbCache.at < 2000) return tbCache.h;
-      let h = 0;
-      try {
-        for (const el of document.querySelectorAll('[class*="app-region"], [style*="app-region"], header')) {
-          const st = getComputedStyle(el);
-          if ((st.webkitAppRegion || st.appRegion) !== 'drag') continue;
-          const r = el.getBoundingClientRect();
-          if (r.top <= 2 && r.height > 8 && r.height < 120) h = Math.max(h, r.bottom);
-        }
-      } catch { /* ignore */ }
-      tbCache = { at: Date.now(), h };
-      return h;
-    };
-    // 卡片未平移时的矩形（当前矩形扣除平移量）。平移边界按卡片实际边缘不出
-    // 窗体算（旧算法按遮罩内居中对称取值：顶部能钻进标题栏、底部也够不到边）
-    const baseRect = () => {
-      const r = content.getBoundingClientRect();
-      return { left: r.left - ox, top: r.top - oy, right: r.right - ox, bottom: r.bottom - oy };
-    };
-    // 单轴夹取：范围倒挂（卡片比可用空间还宽/高）时取中点，保证两边均可见
-    const clampAxis = (v, lo, hi) => (lo > hi ? (lo + hi) / 2 : Math.min(hi, Math.max(lo, v)));
-    const clampPos = (x, y) => {
-      const M = 8; // 距窗体边缘的留白
-      const b = baseRect();
-      return [
-        clampAxis(x, M - b.left, (window.innerWidth - M) - b.right),
-        clampAxis(y, (titleBarHeight() + M) - b.top, (window.innerHeight - M) - b.bottom),
-      ];
-    };
-    const applyPos = () => {
-      content.style.transform = (ox || oy) ? `translate(${ox}px, ${oy}px)` : '';
-    };
-    // 内容异步加载变高、窗口尺寸变化都会改变可拖范围，随时把当前位置收回边界内
-    const reclamp = () => {
-      if (dragging) return;
-      [ox, oy] = clampPos(ox, oy);
-      applyPos();
-    };
-    const restore = () => {
-      if (!posKey) return;
-      try {
-        const saved = JSON.parse(localStorage.getItem('zcodepro-dialog-pos:' + posKey) || 'null');
-        if (saved && Number.isFinite(saved.x) && Number.isFinite(saved.y)) {
-          [ox, oy] = clampPos(saved.x, saved.y);
-          applyPos();
-        }
-      } catch { /* ignore */ }
-    };
+    let sx = 0, sy = 0;
     const onDown = (e) => {
       if (e.button !== 0) return;
       dragging = true;
@@ -514,9 +516,7 @@ export function openDialog({ title, description, onMount, onClose, width = 'sm:m
     const onUp = () => {
       if (!dragging) return;
       dragging = false;
-      if (posKey) {
-        try { localStorage.setItem('zcodepro-dialog-pos:' + posKey, JSON.stringify({ x: ox, y: oy })); } catch { /* ignore */ }
-      }
+      savePos();
     };
     titleEl.addEventListener('mousedown', onDown);
     document.addEventListener('mousemove', onMove);
@@ -531,59 +531,108 @@ export function openDialog({ title, description, onMount, onClose, width = 'sm:m
       posObserver.disconnect();
       window.removeEventListener('resize', reclamp);
     };
-    restorePos = restore;
+    restorePos = () => {
+      if (!posKey) return;
+      try {
+        const saved = JSON.parse(localStorage.getItem('zcodepro-dialog-pos:' + posKey) || 'null');
+        if (!saved) return;
+        if (Number.isFinite(saved.left) && Number.isFinite(saved.top)) {
+          // 保存过绝对位置：按当前尺寸算回相对居中位置的偏移
+          const b = baseRect();
+          [ox, oy] = clampPos(saved.left - b.left, saved.top - b.top);
+        } else if (Number.isFinite(saved.x) && Number.isFinite(saved.y)) {
+          [ox, oy] = clampPos(saved.x, saved.y);
+        }
+        applyPos();
+      } catch { /* ignore */ }
+    };
   }
-  // 缩放：四边与四角各一条透明热区，拖动改尺寸，松开写 localStorage。
-  // 与起始尺寸一起记下，下次打开在恢复位置之前先应用尺寸
-  // 只支持改宽度：高度保持内容自适应（各标签页内容多少差别大，固定高度会
-  // 留下大片空白）。左右两条透明热区，拖动改宽度，松开写 localStorage 记住
+  // 缩放：四边与四角各一条透明热区，拖动改宽高，松开写 localStorage。
+  // 与起始尺寸一起记下，下次打开在恢复位置之前先应用尺寸。
+  // 位置用 transform 偏移保存：拖左边/上边时同步调整偏移，视觉上那一条边跟着鼠标走。
   if (resizable) {
     const MIN_W = minWidth;
+    const MIN_H = minHeight;
+    let activeResizeCleanup = null;
     const edges = [
-      ['w', 'left:0;top:10px;bottom:10px;width:6px;cursor:ew-resize'],
-      ['e', 'right:0;top:10px;bottom:10px;width:6px;cursor:ew-resize'],
+      ['n', 'top:0;left:8px;right:8px;height:5px;cursor:ns-resize'],
+      ['s', 'bottom:0;left:8px;right:8px;height:5px;cursor:ns-resize'],
+      ['w', 'left:0;top:8px;bottom:8px;width:5px;cursor:ew-resize'],
+      ['e', 'right:0;top:8px;bottom:8px;width:5px;cursor:ew-resize'],
+      ['nw', 'left:0;top:0;width:12px;height:12px;cursor:nwse-resize'],
+      ['ne', 'right:0;top:0;width:12px;height:12px;cursor:nesw-resize'],
+      ['sw', 'left:0;bottom:0;width:12px;height:12px;cursor:nesw-resize'],
+      ['se', 'right:0;bottom:0;width:12px;height:12px;cursor:nwse-resize'],
     ];
-    // 宽度以整卡当前宽度为起点；拖左边时同步平移 margin-left，右边界不动
-    const baseMarginLeft = () => parseFloat(getComputedStyle(content).marginLeft) || 0;
     const edgeEls = edges.map(([dir, css]) => {
       const el = h('div', { class: 'zcodepro-dialog-edge', 'data-dir': dir, 'aria-hidden': 'true', style: css });
       el.addEventListener('mousedown', (e) => {
         if (e.button !== 0) return;
         e.preventDefault();
         e.stopPropagation();
+        resizing = true;
         const r = content.getBoundingClientRect();
-        const sx = e.clientX;
-        const sw = r.width;
-        const sl = r.left;
+        const startX = e.clientX;
+        const startY = e.clientY;
+        const startW = r.width;
+        const startH = r.height;
+        const startLeft = r.left;
+        const startTop = r.top;
+        const startRight = r.right;
+        const startBottom = r.bottom;
+        const startOx = ox;
+        const startOy = oy;
+        const hasN = dir.includes('n');
+        const hasS = dir.includes('s');
         const hasW = dir.includes('w');
-        const ml0 = baseMarginLeft();
-        let w = sw;
+        const hasE = dir.includes('e');
+        const topLimit = titleBarHeight() + 8;
+        let w = startW;
+        let h = startH;
         const onMove = (ev) => {
-          const dx = ev.clientX - sx;
+          const dx = ev.clientX - startX;
+          const dy = ev.clientY - startY;
+          let newW = startW;
+          let newH = startH;
+          let newLeft = startLeft;
+          let newTop = startTop;
+          if (hasE) newW = Math.max(MIN_W, Math.min(startW + dx, window.innerWidth - startLeft - 8));
           if (hasW) {
-            // 拖左边：宽度反向变化，左边界跟鼠标走，右边界不动
-            const clamped = Math.max(dx, MIN_W - sw);     // 不让宽度小于下限
-            const newLeft = Math.max(8, sl + clamped);
-            w = sw + (sl - newLeft);                      // 左边界左移则变宽
-            w = Math.max(MIN_W, Math.min(w, window.innerWidth - newLeft - 8));
-            const shift = newLeft - sl;
-            content.style.marginLeft = (ml0 + shift) + 'px';
-          } else {
-            // 拖右边：左边界不动，宽度跟鼠标走。卡片在 flex 遮罩里居中，
-            // 宽度变化会让左右两边各动一半；用 margin-left 抵消宽度变化，
-            // 左边界才能不动
-            w = Math.max(MIN_W, Math.min(sw + dx, window.innerWidth - sl - 8));
-            content.style.marginLeft = (ml0 + (w - sw)) + 'px';
+            newLeft = Math.max(8, Math.min(startLeft + dx, startRight - MIN_W));
+            newW = startRight - newLeft;
           }
+          if (hasS) newH = Math.max(MIN_H, Math.min(startH + dy, window.innerHeight - startTop - 8));
+          if (hasN) {
+            newTop = Math.max(topLimit, Math.min(startTop + dy, startBottom - MIN_H));
+            newH = startBottom - newTop;
+          }
+          // 宽度变化时居中基准左右各移一半，用偏移把目标边钉在原处
+          if (hasE) ox = startOx + (newW - startW) / 2;
+          if (hasW) ox = startOx + (newLeft - startLeft) - (startW - newW) / 2;
+          // 高度变化时顶部基准不动（align-items: flex-start），只有拖上边才移动偏移
+          if (hasN) oy = startOy + (newTop - startTop);
+          if (hasS) oy = startOy;
+          w = newW;
+          h = newH;
           content.style.width = w + 'px';
           content.style.maxWidth = 'none';
+          content.style.height = h + 'px';
+          content.style.maxHeight = 'none';
+          applyPos();
         };
         const onUp = () => {
+          resizing = false;
           document.removeEventListener('mousemove', onMove);
           document.removeEventListener('mouseup', onUp);
+          activeResizeCleanup = null;
           if (sizeKey) {
-            try { localStorage.setItem('zcodepro-dialog-size:' + sizeKey, JSON.stringify({ w: Math.round(w) })); } catch { /* ignore */ }
+            try { localStorage.setItem('zcodepro-dialog-size:' + sizeKey, JSON.stringify({ w: Math.round(w), h: Math.round(h) })); } catch { /* ignore */ }
           }
+          savePos();
+        };
+        activeResizeCleanup = () => {
+          document.removeEventListener('mousemove', onMove);
+          document.removeEventListener('mouseup', onUp);
         };
         document.addEventListener('mousemove', onMove);
         document.addEventListener('mouseup', onUp);
@@ -592,7 +641,7 @@ export function openDialog({ title, description, onMount, onClose, width = 'sm:m
     });
     content.style.position = 'relative';
     content.append(...edgeEls);
-    // 恢复上次宽度（只存宽度；高度始终由内容决定）
+    // 恢复上次宽高；旧数据只有宽度时高度仍按内容/调用方决定
     if (sizeKey) {
       try {
         const saved = JSON.parse(localStorage.getItem('zcodepro-dialog-size:' + sizeKey) || 'null');
@@ -600,10 +649,14 @@ export function openDialog({ title, description, onMount, onClose, width = 'sm:m
           content.style.width = Math.max(MIN_W, Math.min(saved.w, window.innerWidth - 16)) + 'px';
           content.style.maxWidth = 'none';
         }
+        if (saved && Number.isFinite(saved.h)) {
+          content.style.height = Math.max(MIN_H, Math.min(saved.h, window.innerHeight - 16)) + 'px';
+          content.style.maxHeight = 'none';
+        }
       } catch { /* ignore */ }
     }
     cleanupResize = () => {
-      // 热区跟着 content 一起被移除，无需单独摘监听
+      if (activeResizeCleanup) activeResizeCleanup();
     };
   }
   document.addEventListener('keydown', onKey, true);

@@ -212,6 +212,7 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
     // 与翻译面板一致：四边/四角可拖动改尺寸，尺寸单独记住（不影响已存的拖动位置）
     resizable: true,
     minWidth: 520,
+    minHeight: 360,
     sizeKey: 'settings',
     dismissOnOutside: false,
     onClose: () => {
