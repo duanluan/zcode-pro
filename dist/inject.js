@@ -70,7 +70,7 @@
         // 接在 injectChainHint 后面的三种状态，句读包含在文案里，拼起来是一句完整的话
         injectChainStatus: "\uFF0C\u5DF2\u751F\u6548 {active}/{providers} \u4E2A\u4F9B\u5E94\u5546",
         injectChainNone: "\uFF0C\u6CA1\u6709\u5DF2\u542F\u7528\u7684\u4F9B\u5E94\u5546",
-        proxyDesc: "\u4E3A ZCode Pro \u672C\u5730\u52A9\u624B\u53D1\u8D77\u7684\u7F51\u7EDC\u8BBF\u95EE\u8BBE\u7F6E HTTP \u4EE3\u7406\uFF1A\u63D2\u4EF6\u5E02\u573A\u7684\u66F4\u65B0\u4E0E\u5B89\u88C5\u3001\u63D2\u4EF6\u4F9D\u8D56\u8F6F\u4EF6\u7684\u5B89\u88C5\u4E0E\u5347\u7EA7\u3001WebDAV \u540C\u6B65\u90FD\u53EF\u8D70\u8BE5\u4EE3\u7406\uFF0C\u7528\u4E0B\u65B9\u5F00\u5173\u9009\u62E9\u751F\u6548\u8303\u56F4\u3002\u4E0D\u5F71\u54CD ZCode \u5E94\u7528\u672C\u8EAB\u4E0E\u6A21\u578B\u8BF7\u6C42\u3002",
+        proxyDesc: "\u4E3A ZCode Pro \u672C\u5730\u52A9\u624B\u53D1\u8D77\u7684\u7F51\u7EDC\u8BBF\u95EE\u8BBE\u7F6E HTTP \u4EE3\u7406\uFF1A\u63D2\u4EF6\u5E02\u573A\u7684\u66F4\u65B0\u4E0E\u5B89\u88C5\u3001\u63D2\u4EF6\u4F9D\u8D56\u8F6F\u4EF6\u7684\u5B89\u88C5\u4E0E\u5347\u7EA7\u3001WebDAV \u540C\u6B65\u3001\u684C\u9762\u5BA0\u7269\u5E02\u573A\u90FD\u53EF\u8D70\u8BE5\u4EE3\u7406\uFF0C\u7528\u4E0B\u65B9\u5F00\u5173\u9009\u62E9\u751F\u6548\u8303\u56F4\u3002\u4E0D\u5F71\u54CD ZCode \u5E94\u7528\u672C\u8EAB\u4E0E\u6A21\u578B\u8BF7\u6C42\u3002",
         proxyPlaceholder: "http://127.0.0.1:7890",
         proxySave: "\u4FDD\u5B58",
         proxySaved: "\u4EE3\u7406\u8BBE\u7F6E\u5DF2\u4FDD\u5B58",
@@ -86,6 +86,8 @@
         proxyScopeDepsDesc: "headroom \u4E0E rtk \u7684\u5B89\u88C5\u3001\u68C0\u67E5\u66F4\u65B0\u4E0E\u5347\u7EA7\uFF08pip \u4E0E GitHub \u4E0B\u8F7D\uFF09\u8D70\u4EE3\u7406\u3002",
         proxyScopeSync: "\u540C\u6B65",
         proxyScopeSyncDesc: "WebDAV \u4E0A\u4F20\u4E0E\u4E0B\u8F7D\u8D70\u4EE3\u7406\u3002",
+        proxyScopePetMarket: "\u684C\u9762\u5BA0\u7269\u5E02\u573A",
+        proxyScopePetMarketDesc: "\u5BA0\u7269\u5E02\u573A\uFF08codex-pets.net\u3001petdex.dev\uFF09\u7684\u641C\u7D22\u3001\u6D77\u62A5\u56FE\u4E0E\u4E0B\u8F7D\u8D70\u4EE3\u7406\u3002",
         proxySubSoftware: "\u8F6F\u4EF6\u4EE3\u7406",
         proxySubVendor: "\u4F9B\u5E94\u5546\u4EE3\u7406\u94FE",
         proxyVendorDesc: "\u6309\u4F9B\u5E94\u5546\u5355\u72EC\u8BBE\u7F6E\uFF1A\u6253\u5F00\u540E\u8BE5\u4F9B\u5E94\u5546\u7684\u6A21\u578B\u8BF7\u6C42\u5148\u5230\u672C\u673A\u8F6C\u53D1\u7AEF\u53E3\uFF0C\u518D\u6309\u5361\u7247\u91CC\u7684\u4EE3\u7406\u94FE\u9010\u7EA7\u53D1\u51FA\uFF1B\u5173\u95ED\u65F6\u4FDD\u6301\u539F\u5730\u5740\u76F4\u8FDE\u3002\u4E0D\u6539 ZCode \u5168\u5C40\u4EE3\u7406\uFF0C\u4E5F\u4E0D\u5F71\u54CD\u5176\u4ED6\u4F9B\u5E94\u5546\u3002",
@@ -274,10 +276,16 @@
         syncVerDeleteDesc: "\u5C06\u5220\u9664\u4E91\u7AEF\u7684\u8FD9\u4EFD\u5907\u4EFD\uFF0C\u4E0D\u53EF\u6062\u590D\uFF1A",
         syncVerDeleted: "\u5DF2\u5220\u9664\u4E91\u7AEF\u5907\u4EFD",
         syncVerSaved: "\u5DF2\u4FDD\u5B58\u5230",
-        devModeDesc: "\u5F00\u53D1\u8C03\u8BD5\u7528\uFF1A\u6539\u5B8C zcode-pro \u4EE3\u7801\u540E\u4E0D\u5FC5\u91CD\u542F ZCode\uFF0C\u70B9\u201C\u91CD\u8F7D ZCode Pro\u201D\u5373\u53EF\u52A0\u8F7D\u65B0\u4EE3\u7801\u3002\u6D41\u7A0B\u4E3A\u81EA\u52A8\u6784\u5EFA\uFF08\u9700\u5728\u6E90\u7801\u76EE\u5F55\u8FD0\u884C\uFF09\u2192 \u4EE5\u65B0\u8FDB\u7A0B\u91CD\u542F ZCode Pro\uFF08\u672C\u5730\u52A9\u624B\u4E0E\u6CE8\u5165\u811A\u672C\u90FD\u6362\u65B0\uFF09\u2192 \u6240\u6709 ZCode \u7A97\u53E3\u81EA\u52A8\u5237\u65B0\u5E76\u91CD\u65B0\u6CE8\u5165\uFF1BZCode \u672C\u4F53\u4E0E\u5DF2\u6253\u5F00\u7684\u4F1A\u8BDD\u4E0D\u53D7\u5F71\u54CD\u3002",
+        devModeDesc: "\u5F00\u53D1\u8C03\u8BD5\u7528\uFF1A\u6539\u5B8C zcode-pro \u4EE3\u7801\u540E\u4E0D\u5FC5\u91CD\u542F ZCode\uFF0C\u70B9\u201C\u91CD\u8F7D\u201D\u5373\u53EF\u52A0\u8F7D\u65B0\u4EE3\u7801\uFF08\u81EA\u52A8\u6784\u5EFA\u9700\u5728\u6E90\u7801\u76EE\u5F55\u8FD0\u884C\uFF09\u3002\u666E\u901A\u91CD\u8F7D\u53EA\u6362\u52A9\u624B\u670D\u52A1\u4E0E\u9875\u9762\u811A\u672C\uFF0C\u8F6C\u53D1\u5668\u4E0D\u6362\uFF0C\u6B63\u5728\u4F20\u8F93\u7684\u6A21\u578B\u8BF7\u6C42\u4E0D\u4E2D\u65AD\uFF1B\u6539\u4E86\u542F\u52A8\u5668\uFF08main.mjs\u3001hot-swap.mjs\uFF09\u6216\u8F6C\u53D1\u5668\u4EE3\u7801\uFF08provider-proxy.mjs\uFF09\u65F6\u70B9\u201C\u5B8C\u5168\u91CD\u8F7D\u201D\uFF0C\u8FDE\u8F6C\u53D1\u5668\u4E00\u8D77\u6362\uFF0C\u4F1A\u6390\u65AD\u6B63\u5728\u4F20\u8F93\u7684\u6A21\u578B\u8BF7\u6C42\u3002ZCode \u672C\u4F53\u4E0E\u5DF2\u6253\u5F00\u7684\u4F1A\u8BDD\u90FD\u4E0D\u53D7\u5F71\u54CD\u3002",
         devReload: "\u91CD\u8F7D",
         devReloading: "\u91CD\u8F7D\u4E2D\u2026",
-        devReloadDesc: "\u70B9\u51FB\u540E\u7EA6 2-3 \u79D2\u5185\u6240\u6709 ZCode \u7A97\u53E3\u81EA\u52A8\u5237\u65B0\u4E00\u6B21\u5E76\u52A0\u8F7D\u65B0\u811A\u672C\u3002",
+        devReloadDesc: "\u6362\u52A9\u624B\u670D\u52A1\u4E0E\u9875\u9762\u811A\u672C\uFF0C\u4E0D\u6362\u8F6C\u53D1\u5668\uFF0C\u6B63\u5728\u8DD1\u7684\u8BF7\u6C42\u4E0D\u4F1A\u4E2D\u65AD\u3002\u7EA6 2-3 \u79D2\u5185\u5404 ZCode \u7A97\u53E3\u81EA\u52A8\u5237\u65B0\u4E00\u6B21\u5E76\u52A0\u8F7D\u65B0\u811A\u672C\u3002",
+        devReloadFull: "\u5B8C\u5168\u91CD\u8F7D",
+        devReloadFulling: "\u5B8C\u5168\u91CD\u8F7D\u4E2D\u2026",
+        devReloadFullDesc: "\u8FDE\u8F6C\u53D1\u5668\u4E00\u8D77\u6362\uFF0C\u6539\u4E86\u542F\u52A8\u5668\u6216\u8F6C\u53D1\u5668\u4EE3\u7801\u65F6\u7528\u3002\u6B63\u5728\u4F20\u8F93\u7684\u6A21\u578B\u8BF7\u6C42\u4F1A\u88AB\u6390\u65AD\uFF0C\u6311\u7A7A\u95F2\u65F6\u70B9\u3002",
+        devReloadStaleLauncher: "\u542F\u52A8\u5668\u6587\u4EF6\uFF08main.mjs\u3001hot-swap.mjs\uFF09\u6709\u6539\u52A8\uFF0C\u666E\u901A\u91CD\u8F7D\u6362\u4E0D\u5230\u5B83\u4EEC\uFF0C\u8BF7\u70B9\u201C\u5B8C\u5168\u91CD\u8F7D\u201D\u3002",
+        devReloadStaleForwarder: "\u8F6C\u53D1\u5668\u4EE3\u7801\uFF08provider-proxy.mjs\uFF09\u6709\u6539\u52A8\uFF0C\u666E\u901A\u91CD\u8F7D\u4E0D\u6362\u8F6C\u53D1\u5668\uFF0C\u8BF7\u70B9\u201C\u5B8C\u5168\u91CD\u8F7D\u201D\u3002",
+        devReloadStalePages: "\u6CE8\u5165\u811A\u672C\u5DF2\u6784\u5EFA\uFF0C\u9875\u9762\u624B\u52A8\u5237\u65B0\u540E\u751F\u6548\u3002",
         devSimFailToggle: "\u663E\u793A\u201C\u6A21\u62DF\u5931\u8D25\u201D\u6309\u94AE",
         devSimFailToggleDesc: "\u5728\u8F93\u5165\u6846\u65C1\u8FB9\u663E\u793A\u4E00\u4E2A\u6309\u94AE\uFF0C\u70B9\u4E00\u4E0B\u8BA9\u4E0B\u4E00\u6B21\u6A21\u578B\u8BF7\u6C42\u8FD4\u56DE\u9519\u8BEF\uFF0C\u8D70\u771F\u5B9E\u7684\u56DE\u5408\u5931\u8D25\u6765\u9A8C\u8BC1\u81EA\u52A8\u7EE7\u7EED\u3002\u53EA\u5728\u8C03\u8BD5\u6A21\u5F0F\u53EF\u89C1",
         devToolsSwitch: "\u5F00\u53D1\u8005\u5DE5\u5177",
@@ -487,6 +495,25 @@
         themeBgDeletedActive: "\u5F53\u524D\u58C1\u7EB8\u5DF2\u5220\u9664\uFF0C\u5DF2\u81EA\u52A8\u505C\u7528\u58C1\u7EB8",
         tableCopyBtn: "\u590D\u5236\u8868\u683C",
         tableCopied: "\u8868\u683C\u5DF2\u590D\u5236",
+        tableImageBtn: "\u590D\u5236\u8868\u683C\u56FE\u7247\uFF08\u5148\u62D6\u9009\u8868\u683C\u6587\u5B57\u53EF\u53EA\u590D\u5236\u9009\u4E2D\u884C\uFF09",
+        tableImageBtnSelected: "\u590D\u5236\u9009\u4E2D\u5185\u5BB9\u7684\u8868\u683C\u56FE\u7247",
+        tableImageCopied: "\u8868\u683C\u56FE\u7247\u5DF2\u590D\u5236",
+        tableImageFailed: "\u590D\u5236\u56FE\u7247\u5931\u8D25",
+        tableImageNoRows: "\u6CA1\u6709\u53EF\u590D\u5236\u7684\u884C",
+        tableImageOptions: "\u56FE\u7247\u6837\u5F0F\u4E0E\u7559\u767D",
+        tableImageStyleLabel: "\u6837\u5F0F",
+        tableImageStylePlain: "\u7B80\u6D01\u767D\u5E95",
+        tableImageStyleGrid: "\u5B8C\u6574\u7F51\u683C\u7EBF",
+        tableImageStyleStriped: "\u6591\u9A6C\u7EB9",
+        tableImageStyleStripedGrid: "\u6591\u9A6C\u7EB9\uFF08\u5B8C\u6574\u7F51\u683C\u7EBF\uFF09",
+        tableImageStyleTransparentDark: "\u900F\u660E\uFF08\u6DF1\u8272\u5B57\uFF09",
+        tableImageStyleTransparentLight: "\u900F\u660E\uFF08\u6D45\u8272\u5B57\uFF09",
+        tableImageIncludeHeader: "\u5305\u542B\u8868\u5934",
+        tableImagePaddingLabel: "\u7559\u767D",
+        tableImagePadNone: "\u65E0\uFF080\uFF09",
+        tableImagePadDefault: "\u9ED8\u8BA4\uFF088px\uFF09",
+        tableImagePadLoose: "\u5BBD\u677E\uFF0816px\uFF09",
+        tableImagePadCustom: "\u81EA\u5B9A\u4E49\u2026",
         sbItemCtx: "\u4E0A\u4E0B\u6587\u5360\u7528",
         sbItemTokRate: "\u6700\u8FD1\u8F93\u51FA tokens/s",
         sbTokRateStreaming: "\u6D41\u5F0F\u751F\u6210\u4E2D\uFF0C\u6309\u6587\u672C\u589E\u957F\u4F30\u7B97\uFF08\u7EA6 2 \u5B57\u7B26/token\uFF09",
@@ -557,6 +584,8 @@
         featureComposerProvider: "\u6A21\u578B\u540D\u663E\u793A\u4F9B\u5E94\u5546",
         featureImageCopyDesc: "\u53F3\u952E\u4F1A\u8BDD\u4E2D\u7684\u56FE\u7247\u6216\u70B9\u51FB\u653E\u5927\u7684\u9884\u89C8\u56FE\uFF0C\u53EF\u5C06\u56FE\u7247\u590D\u5236\u5230\u526A\u8D34\u677F\u3002",
         featureTableCopyDesc: "\u8868\u683C\u5DE5\u5177\u6761\u65B0\u589E\u590D\u5236\u8868\u683C\uFF0C\u7C98\u8D34\u8FDB Excel / \u5BCC\u6587\u672C\u7F16\u8F91\u5668\u5373\u4E3A\u5E72\u51C0\u8868\u683C\u3002",
+        featureTableImage: "\u590D\u5236\u8868\u683C\u56FE\u7247",
+        featureTableImageDesc: "\u56DE\u7B54\u8868\u683C\u5DE5\u5177\u6761\u65B0\u589E\u201C\u590D\u5236\u56FE\u7247\u201D\uFF1A\u62D6\u9009\u8868\u683C\u6587\u5B57\u540E\u70B9\u51FB\u53EA\u590D\u5236\u9009\u4E2D\u884C\uFF0C\u672A\u62D6\u9009\u590D\u5236\u6574\u5F20\u8868\uFF1B\u6309\u6240\u9009\u6837\u5F0F\u753B\u6210 PNG \u5199\u5165\u526A\u8D34\u677F\u3002",
         featureTranslate: "\u5212\u8BCD\u7FFB\u8BD1",
         featureTranslateDesc: "\u6309\u4F4F Ctrl \u62D6\u9009\u6587\u5B57\uFF0C\u5728\u9009\u533A\u65C1\u5F39\u51FA\u7FFB\u8BD1\u6D6E\u7A97\uFF1B\u901A\u9053\u3001\u601D\u8003\u7B49\u7EA7\u4E0E\u63D0\u793A\u8BCD\u5728\u9762\u677F\u4E0A\u5207\u6362",
         tabTranslate: "\u5212\u8BCD\u7FFB\u8BD1",
@@ -634,13 +663,26 @@
         translateGetKey: "\u83B7\u53D6\u5BC6\u94A5",
         translateMtCredsDesc: "\u53EA\u5728\u672C\u5730 ~/.zcode/zcode-translate.json \u91CC\u4FDD\u5B58\uFF1B\u4E0D\u586B\u7684\u901A\u9053\u5728\u4E0B\u62C9\u4E2D\u6807\u6CE8\u201C\u672A\u914D\u7F6E\u201D",
         translateTest: "\u6D4B\u8BD5\u5F53\u524D\u901A\u9053",
+        featureQuickPrompt: "\u5FEB\u6377\u63D0\u793A\u8BCD",
+        tabQuickPrompt: "\u5FEB\u6377\u63D0\u793A\u8BCD",
+        qpDesc: "\u9884\u8BBE\u597D\u5E38\u7528\u63D0\u95EE\uFF0C\u5728\u8F93\u5165\u6846\u6572\u89E6\u53D1\u7B26\u5F39\u51FA\u5217\u8868\u9009\u62E9\uFF0C\u6B63\u6587\u63D2\u5230\u5149\u6807\u5904\u518D\u53D1\u9001\u3002",
+        qpTrigger: "\u89E6\u53D1\u7B26",
+        qpTriggerHint: "\u5355\u4E2A\u7B26\u53F7\uFF0C\u524D\u9762\u662F\u5F00\u5934\u6216\u7A7A\u683C\u65F6\u624D\u89E6\u53D1\uFF0850% \u8FD9\u7C7B\u5199\u6CD5\u4E0D\u4F1A\u8BEF\u89E6\uFF09",
+        qpTriggerInvalid: "\u89E6\u53D1\u7B26\u9700\u4E3A\u5355\u4E2A\u7B26\u53F7",
+        qpName: "\u540D\u79F0\uFF08\u53EF\u9009\uFF09",
+        qpContent: "\u63D0\u793A\u8BCD\u6B63\u6587\uFF08\u63D2\u5165\u8F93\u5165\u6846\u7684\u5185\u5BB9\uFF09",
+        qpAdd: "\u65B0\u589E\u63D0\u793A\u8BCD",
+        qpMoveUp: "\u4E0A\u79FB",
+        qpMoveDown: "\u4E0B\u79FB",
+        qpDelete: "\u5220\u9664",
+        qpSaved: "\u5DF2\u4FDD\u5B58",
+        qpPanelEmpty: "\u6CA1\u6709\u5339\u914D\u7684\u63D0\u793A\u8BCD",
+        qpPanelNoPrompts: "\u8FD8\u6CA1\u6709\u63D0\u793A\u8BCD\uFF0C\u5230 \u8BBE\u7F6E \u2192 \u884C\u4E3A \u2192 \u5FEB\u6377\u63D0\u793A\u8BCD \u91CC\u6DFB\u52A0",
         featureSessionLink: "\u4F1A\u8BDD ID \u663E\u793A\u4E3A\u4EFB\u52A1\u540D\u94FE\u63A5",
         featureSessionLinkDesc: "\u63D0\u95EE\u4E0E\u56DE\u7B54\u91CC\u7684\u4F1A\u8BDD ID\uFF08sess_ / session_ \u5F00\u5934\uFF09\u663E\u793A\u4E3A\u4EFB\u52A1\u540D\uFF0C\u70B9\u51FB\u5207\u6362\u5230\u8BE5\u4F1A\u8BDD\uFF0C\u60AC\u505C\u53EF\u770B\u539F\u59CB ID\u3002",
         featureComposerProviderDesc: "\u6A21\u578B\u540D\u524D\u663E\u793A\u4F9B\u5E94\u5546\u540D\uFF08\u5982 BigModel-Max1 / glm-5.3\uFF09\uFF0C\u533A\u5206\u540C\u540D\u6A21\u578B\u3002",
         featureComposerEditModel: "\u7F16\u8F91\u65F6\u4FDD\u6301\u5F53\u524D\u6A21\u578B",
         featureComposerEditModelDesc: "\u70B9\u7F16\u8F91\u4E0A\u4E00\u6761\u6D88\u606F\u65F6\uFF0C\u4FDD\u6301\u4F60\u70B9\u7F16\u8F91\u524D\u9009\u7684\u6A21\u578B\uFF0C\u4E0D\u4F1A\u6362\u6210\u8FD9\u6761\u6D88\u606F\u5F53\u65F6\u7528\u7684\u6A21\u578B\uFF1B\u8FDB\u5165\u7F16\u8F91\u540E\u4ECD\u7136\u53EF\u4EE5\u518D\u6362\uFF0C\u91CD\u8DD1\u7528\u6700\u7EC8\u9009\u7684\u6A21\u578B\u3002",
-        featureSessionImport: "\u5BFC\u5165\u4F1A\u8BDD",
-        featureSessionImportDesc: "\u5728\u8BBE\u7F6E\u5F39\u7A97\u91CC\u628A Codex\u3001Claude Code\u3001dsh\u3001pi \u7684\u5386\u53F2\u4F1A\u8BDD\u5BFC\u5165\u6210 ZCode \u4EFB\u52A1\u3002",
         featureModelListFetch: "\u83B7\u53D6\u4F9B\u5E94\u5546\u6A21\u578B",
         featureModelListFetchDesc: "\u5728\u5B98\u65B9 \u8BBE\u7F6E \u2192 \u6A21\u578B\u8BBE\u7F6E \u7684\u201C\u6DFB\u52A0\u6A21\u578B / \u7F16\u8F91\u6A21\u578B\u914D\u7F6E\u201D\u5F39\u7A97\u91CC\uFF0C\u201C\u6A21\u578B ID\u201D\u65C1\u591A\u4E00\u4E2A\u201C\u83B7\u53D6\u4F9B\u5E94\u5546\u6A21\u578B\u201D\u6309\u94AE\uFF1A\u70B9\u5F00\u662F\u5E26\u641C\u7D22\u7684\u4E0B\u62C9\uFF0C\u9009\u4E2D\u5373\u586B\u5165\u6A21\u578B ID\u3002\u652F\u6301 OpenAI Chat Completions\u3001OpenAI Responses\u3001Anthropic Messages \u4E09\u79CD API \u683C\u5F0F\u3002",
         pmFetch: "\u83B7\u53D6\u4F9B\u5E94\u5546\u6A21\u578B",
@@ -999,6 +1041,123 @@
         peUsingCustom: "\u73B0\u5728\u7528\u7684\u662F\u4F60\u81EA\u5DF1\u4FDD\u5B58\u7684\u63D0\u793A\u8BCD",
         peLoadFailed: "\u63D0\u793A\u8BCD\u589E\u5F3A\u8BBE\u7F6E\u8BFB\u53D6\u5931\u8D25",
         failed: "\u64CD\u4F5C\u5931\u8D25",
+        tabPet: "\u684C\u9762\u5BA0\u7269",
+        petDesc: "\u5728\u684C\u9762\u4E0A\u663E\u793A\u4E00\u53EA\u5C0F\u5BA0\u7269\uFF0C\u7528\u52A8\u4F5C\u8868\u793A\u5168\u90E8\u4F1A\u8BDD\u7684\u5408\u5E76\u72B6\u6001\u3002",
+        petEnabled: "\u542F\u7528\u684C\u9762\u5BA0\u7269",
+        petEnabledDesc: "\u9996\u6B21\u542F\u7528\u9700\u8981\u4E0B\u8F7D Electron \u8FD0\u884C\u73AF\u5883\uFF08\u7EA6 100MB\uFF09\uFF0C\u4E0B\u8F7D\u5B8C\u6210\u540E\u684C\u9762\u4E0A\u4F1A\u51FA\u73B0\u5BA0\u7269\u7A97\u53E3\u3002",
+        petAlwaysOnTop: "\u59CB\u7EC8\u7F6E\u9876",
+        petAlwaysOnTopDesc: "\u5BA0\u7269\u7A97\u53E3\u6D6E\u5728\u5176\u4ED6\u7A97\u53E3\u4E4B\u4E0A\u3002",
+        petPatrol: "\u7A7A\u95F2\u5DE1\u6E38",
+        petPatrolDesc: "\u5168\u90E8\u4F1A\u8BDD\u7A7A\u95F2\u65F6\uFF0C\u5BA0\u7269\u6CBF\u5C4F\u5E55\u5E95\u90E8\u6765\u56DE\u8D70\u52A8\u3002",
+        petPatrolPause: "\u5DE1\u6E38\u505C\u987F\u65F6\u957F",
+        petPatrolPauseDesc: "\u5DE1\u6E38\u78B0\u5230\u5C4F\u5E55\u8FB9\u7F18\u6216\u7A7A\u95F2\u540E\uFF0C\u5728\u539F\u5730\u505C\u4E0B\u7684\u65F6\u957F\u3002",
+        petMinutes: "{n} \u5206\u949F",
+        petNoticeDuration: "\u6C14\u6CE1\u65F6\u957F",
+        petTimingBubbleDesc: "\u8FD9\u6761\u6C14\u6CE1\u663E\u793A\u7684\u65F6\u95F4\u3002",
+        petMore: "\u66F4\u591A",
+        petActionPick: "\u52A8\u4F5C",
+        petActAll: "\u5168\u90E8\u52A8\u4F5C",
+        petActToolFailed: "\u5DE5\u5177\u5931\u8D25",
+        petActReview: "\u5B8C\u6210\u590D\u6838",
+        petActPatrol: "\u5DE1\u6E38\u8D70\u52A8",
+        petActLook: "\u5DE6\u53F3\u5F20\u671B",
+        petActNoticeDone: "\u5B8C\u6210\u63D0\u9192\u6C14\u6CE1",
+        petActNoticeFail: "\u5931\u8D25\u63D0\u9192\u6C14\u6CE1",
+        petActNoticeUsage: "\u4ECA\u65E5\u7528\u91CF\u6C14\u6CE1",
+        petTimingSpeed: "\u901F\u5EA6",
+        petTimingSpeedDesc: "\u8FD9\u4E2A\u52A8\u4F5C\u64AD\u653E\u7684\u5FEB\u6162\uFF0C1 \u500D\u662F\u9ED8\u8BA4\u901F\u5EA6\u3002",
+        petTimingPause: "\u505C\u987F\u65F6\u957F",
+        petTimingPauseDesc: "\u8FD9\u4E2A\u52A8\u4F5C\u64AD\u5230\u6700\u540E\u4E00\u5E27\u540E\u539F\u5730\u505C\u7740\u7684\u65F6\u95F4\uFF0C0 \u79D2\u5C31\u662F\u8FDE\u7EED\u5FAA\u73AF\u3002",
+        petTimingStay: "\u505C\u7559\u65F6\u957F",
+        petTimingStayDesc: "\u8FD9\u4E2A\u77ED\u52A8\u4F5C\u6216\u8FC7\u573A\u5728\u5C4F\u5E55\u4E0A\u505C\u7559\u7684\u65F6\u95F4\uFF0C\u5230\u70B9\u5C31\u6362\u56DE\u539F\u6765\u7684\u72B6\u6001\u3002",
+        petTimingMixed: "\u5404\u4E0D\u76F8\u540C",
+        petTimingAllDesc: "\u6539\u8FD9\u91CC\u7684\u67D0\u4E00\u9879\uFF0C\u6BCF\u4E2A\u52A8\u4F5C\u7684\u8FD9\u4E00\u9879\u90FD\u4F1A\u6539\u6210\u8FD9\u4E2A\u503C\uFF0C\u5355\u72EC\u8BBE\u8FC7\u7684\u4E5F\u4F1A\u88AB\u6539\u6389\u3002",
+        petActToolFailedHint: "\u901F\u5EA6\u548C\u505C\u987F\u8DDF\u201C\u5931\u8D25\u201D\u5171\u7528\uFF0C\u8FD9\u91CC\u53EA\u7BA1\u5DE5\u5177\u5931\u8D25\u65F6\u505C\u7559\u591A\u4E45\u3002",
+        petActWavingHint: "\u5355\u51FB\u5BA0\u7269\u65F6\u7684\u6325\u624B\u56FA\u5B9A\u64AD\u4E24\u8F6E\uFF0C\u4E0D\u6309\u8FD9\u91CC\u7684\u65F6\u95F4\u3002",
+        petActJumpingHint: "\u53CC\u51FB\u5BA0\u7269\u65F6\u7684\u8DF3\u8DC3\u56FA\u5B9A\u64AD\u4E24\u8F6E\uFF0C\u4E0D\u6309\u8FD9\u91CC\u7684\u65F6\u95F4\u3002",
+        petActWaitingHint: "\u6743\u9650\u786E\u8BA4\u3001\u56DE\u7B54\u95EE\u9898\u671F\u95F4\u4F1A\u4E00\u76F4\u64AD\u7B49\u5F85\u52A8\u4F5C\uFF0C\u76F4\u5230\u4F60\u5904\u7406\uFF1B\u8FD9\u91CC\u7684\u65F6\u95F4\u53EA\u7BA1\u6BCF\u6B21\u63D0\u4EA4\u63D0\u793A\u8BCD\u540E\u90A3\u4E00\u4E0B\u7B49\u5F85\u52A8\u4F5C\u3002",
+        petSeconds: "{n} \u79D2",
+        petTimes: "{n} \u500D",
+        petSize: "\u5BA0\u7269\u5927\u5C0F",
+        petSizeDesc: "\u5BA0\u7269\u5728\u5C4F\u5E55\u4E0A\u7684\u663E\u793A\u6BD4\u4F8B\u3002",
+        petChoose: "\u9009\u62E9\u5BA0\u7269",
+        petChooseDesc: "\u5217\u51FA\u5185\u7F6E\u5BA0\u7269\u548C\u4ECE petdex \u5B89\u88C5\u7684\u5BA0\u7269\uFF1B\u6253\u5F00\u672C\u9875\u65F6\u4F1A\u91CD\u65B0\u626B\u63CF\u672C\u673A\u5BA0\u7269\u5305\u3002",
+        petPreview: "\u52A8\u753B\u9884\u89C8",
+        petPreviewDesc: "\u53EA\u5728\u8BBE\u7F6E\u5F39\u7A97\u6253\u5F00\u671F\u95F4\u751F\u6548\uFF0C\u5173\u95ED\u5F39\u7A97\u540E\u6062\u590D\u6B63\u5E38\u72B6\u6001\u3002",
+        petPreviewAuto: "\u81EA\u52A8\uFF08\u805A\u5408\u72B6\u6001\uFF09",
+        petModeIdle: "\u7A7A\u95F2",
+        petModeRunning: "\u8FD0\u884C\u4E2D",
+        petModeWaiting: "\u7B49\u5F85\u786E\u8BA4",
+        petModeFailed: "\u5931\u8D25",
+        petModeReview: "\u590D\u6838",
+        petModeWaving: "\u6325\u624B",
+        petModeJumping: "\u8DF3\u8DC3",
+        petModeRunningLeft: "\u5411\u5DE6\u8DD1",
+        petModeRunningRight: "\u5411\u53F3\u8DD1",
+        petNotifyDone: "\u5B8C\u6210\u901A\u77E5",
+        petNotifyDoneDesc: "\u4EFB\u52A1\u6B63\u5E38\u5B8C\u6210\u65F6\u64AD\u653E\u590D\u6838\u52A8\u4F5C\u5E76\u5F39\u51FA\u6C14\u6CE1\u3002",
+        petNotifyFail: "\u5931\u8D25\u901A\u77E5",
+        petNotifyFailDesc: "\u4EFB\u52A1\u51FA\u9519\u65F6\u64AD\u653E\u5931\u8D25\u52A8\u4F5C\u5E76\u5F39\u51FA\u6C14\u6CE1\uFF1B\u624B\u52A8\u505C\u6B62\u4E0D\u7B97\u5931\u8D25\u3002",
+        petTests: "\u6D4B\u8BD5\u901A\u77E5",
+        petTestDesc: "\u7528\u201C\u6D4B\u8BD5\u4EFB\u52A1\u201D\u6A21\u62DF\u4E00\u6B21\u5B8C\u6210\u6216\u5931\u8D25\uFF1A\u64AD\u653E\u590D\u6838\u6216\u5931\u8D25\u52A8\u4F5C\u5E76\u5F39\u51FA\u6C14\u6CE1\u3002",
+        petTestFailed: "\u6D4B\u8BD5\u5931\u8D25\u901A\u77E5",
+        petTestDone: "\u6D4B\u8BD5\u5B8C\u6210\u901A\u77E5",
+        petPetdexHint: "\u66F4\u591A\u5BA0\u7269\uFF1A\u5728\u7EC8\u7AEF\u8FD0\u884C npx petdex install <\u540D\u5B57> \u5B89\u88C5\uFF0C\u7136\u540E\u91CD\u65B0\u6253\u5F00\u672C\u9875\uFF1B\u5BA0\u7269\u76EE\u5F55\u4E3A ~/.petdex/pets \u548C ~/.codex/pets\u3002",
+        petDownloading: "\u6B63\u5728\u4E0B\u8F7D Electron {version}\u2026 {percent}%",
+        petDownloadingUnknown: "\u6B63\u5728\u4E0B\u8F7D Electron {version}\u2026 {mb} MB",
+        petExtracting: "\u6B63\u5728\u89E3\u538B Electron\u2026 {percent}%",
+        petStarting: "\u6B63\u5728\u542F\u52A8\u5BA0\u7269\u7A97\u53E3\u2026",
+        petDownloadFailed: "\u684C\u9762\u5BA0\u7269\u542F\u52A8\u5931\u8D25\uFF1A{error}",
+        petNotRunning: "\u684C\u9762\u5BA0\u7269\u672A\u5728\u8FD0\u884C",
+        petToolEvents: "\u5DE5\u5177\u7EA7\u53CD\u9988",
+        petToolEventsDesc: "\u901A\u8FC7 ZCode hook \u663E\u793A\u5B50\u4EE3\u7406\u6D3E\u51FA\u3001\u6743\u9650\u786E\u8BA4\u3001\u5DE5\u5177\u5931\u8D25\u3001\u601D\u8003\u4E2D\u3001\u65B0\u4F1A\u8BDD\u7B49\u7EC6\u7C92\u5EA6\u52A8\u4F5C\uFF1B\u5173\u95ED\u540E\u53EA\u4FDD\u7559\u4EFB\u52A1\u7EA7\u72B6\u6001\u3002",
+        petHooksOffHint: "ZCode \u7684\u94A9\u5B50\u603B\u5F00\u5173\u662F\u5173\u7684\uFF08~/.zcode/cli/config.json \u91CC hooks.enabled \u4E0D\u662F true\uFF09\uFF0C\u5DE5\u5177\u7EA7\u52A8\u4F5C\u4E0D\u4F1A\u89E6\u53D1\u3002",
+        petUsageHint: "\u5355\u51FB\u5BA0\u7269\uFF1A\u6325\u624B\u5E76\u663E\u793A\u4ECA\u65E5\u7528\u91CF\uFF1B\u53CC\u51FB\uFF1A\u8DF3\u8DC3\u3002",
+        petMyPets: "\u6211\u7684\u5BA0\u7269",
+        petMarket: "\u5BA0\u7269\u5E02\u573A",
+        petUse: "\u4F7F\u7528",
+        petDelete: "\u5220\u9664",
+        petBuiltinTag: "\u5185\u7F6E",
+        petInstalledTag: "\u5DF2\u5B89\u88C5",
+        petImport: "\u5BFC\u5165\u5BA0\u7269",
+        petImportHint: "\u652F\u6301 PNG/WebP \u7CBE\u7075\u56FE\uFF08\u5BBD 1536\uFF0C\u9AD8\u4E3A 208 \u7684\u6574\u6570\u500D\uFF09\u6216\u5BA0\u7269\u5305 zip",
+        petSearchPlaceholder: "\u641C\u7D22\u5BA0\u7269\u540D\u79F0",
+        petSearch: "\u641C\u7D22",
+        petKindAll: "\u5168\u90E8",
+        petKindPerson: "\u4EBA\u7269",
+        petKindAnimal: "\u52A8\u7269",
+        petKindCreature: "\u751F\u7269",
+        petKindObject: "\u7269\u54C1",
+        petSortLabel: "\u6392\u5E8F",
+        petSortNewest: "\u6700\u65B0",
+        petSortLiked: "\u6700\u591A\u70B9\u8D5E",
+        petSortViewed: "\u6700\u591A\u6D4F\u89C8",
+        petSortDiscussed: "\u6700\u591A\u8BA8\u8BBA",
+        petSortRandom: "\u968F\u673A",
+        petSortName: "\u540D\u79F0",
+        petSourceLabel: "\u6765\u6E90",
+        petKindCharacter: "\u89D2\u8272",
+        petAuthor: "\u4F5C\u8005\uFF1A{name}",
+        petMarketViews: "{n} \u6B21\u6D4F\u89C8",
+        petMarketLikes: "{n} \u4E2A\u8D5E",
+        petMarketUploaded: "{date} \u4E0A\u4F20",
+        petMarketShuffle: "\u6362\u4E00\u6279",
+        petMarketEmpty: "\u6CA1\u6709\u627E\u5230\u5339\u914D\u7684\u5BA0\u7269",
+        petMarketLoading: "\u6B63\u5728\u641C\u7D22\u2026",
+        petDownload: "\u4E0B\u8F7D",
+        petDownloadingShort: "\u4E0B\u8F7D\u4E2D\u2026",
+        petDeleteConfirm: "\u786E\u5B9A\u5220\u9664\u201C{name}\u201D\u5417\uFF1F",
+        petDeleteBuiltin: "\u5185\u7F6E\u5BA0\u7269\u4E0D\u80FD\u5220\u9664",
+        petDeleteInUse: "\u6B63\u5728\u4F7F\u7528\u7684\u5BA0\u7269\u4E0D\u80FD\u5220\u9664\uFF0C\u8BF7\u5148\u5173\u95ED\u684C\u9762\u5BA0\u7269\u6216\u5207\u6362\u5BA0\u7269",
+        petNoPets: "\u8FD8\u6CA1\u6709\u5BA0\u7269\uFF0C\u8BF7\u4ECE\u5E02\u573A\u4E0B\u8F7D\u6216\u5BFC\u5165",
+        petMarketProxy: "\u5E02\u573A\u4EE3\u7406",
+        petProxyTest: "\u6D4B\u8BD5\u8FDE\u63A5",
+        petProxySaved: "\u5E02\u573A\u4EE3\u7406\u5DF2\u4FDD\u5B58",
+        petProxyConnected: "\u8FDE\u63A5\u6B63\u5E38\uFF08{ms}ms\uFF09",
+        petProxyFailed: "\u8FDE\u63A5\u5931\u8D25\uFF1A{error}",
+        petMarketDownloaded: "\u5DF2\u4E0B\u8F7D\u201C{name}\u201D",
+        petImportSuccess: "\u5DF2\u5BFC\u5165\u201C{name}\u201D",
+        petDeleted: "\u5DF2\u5220\u9664\u5BA0\u7269",
         retryHint: "\u8BF7\u91CD\u8BD5"
       };
       zh_default = zh;
@@ -1065,7 +1224,7 @@
         injectSubagents: "Also inject into subagents",
         injectChainStatus: ", active on {active} of {providers} providers",
         injectChainNone: ", no enabled providers yet",
-        proxyDesc: "Set an HTTP proxy for network access made by the local helper: plugin marketplace updates and installs, plugin dependency installs and upgrades, and WebDAV sync can all use it \u2014 pick the scopes with the toggles below. Does not affect the ZCode app itself or model requests.",
+        proxyDesc: "Set an HTTP proxy for network access made by the local helper: plugin marketplace updates and installs, plugin dependency installs and upgrades, WebDAV sync and the desktop pet market can all use it \u2014 pick the scopes with the toggles below. Does not affect the ZCode app itself or model requests.",
         proxyPlaceholder: "http://127.0.0.1:7890",
         proxySave: "Save",
         proxySaved: "Proxy settings saved.",
@@ -1081,6 +1240,8 @@
         proxyScopeDepsDesc: "headroom and rtk installs, update checks and upgrades (pip and GitHub downloads) go through the proxy.",
         proxyScopeSync: "Sync",
         proxyScopeSyncDesc: "WebDAV upload and download go through the proxy.",
+        proxyScopePetMarket: "Desktop pet market",
+        proxyScopePetMarketDesc: "Search, posters and downloads of the pet market (codex-pets.net, petdex.dev) go through the proxy.",
         proxySubSoftware: "Software proxy",
         proxySubVendor: "Provider proxy chains",
         proxyVendorDesc: "Per provider: when on, that provider's model requests hit a local forward port and then leave through the proxy chain shown on its card; when off, its address stays as-is. Does not change ZCode's global proxy or affect other providers.",
@@ -1266,12 +1427,18 @@
         syncVerDeleteDesc: "This backup will be deleted from the server and cannot be recovered: ",
         syncVerDeleted: "Backup deleted from the server.",
         syncVerSaved: "Saved to",
-        devModeDesc: 'For development: after changing zcode-pro code, click "Reload ZCode Pro" instead of restarting ZCode. It builds automatically (when running from the source repo), restarts the ZCode Pro launcher process (fresh helper and injected script), and every ZCode window refreshes and re-injects. The ZCode app itself and all sessions stay untouched.',
+        devModeDesc: 'For development: after changing zcode-pro code, click "Reload" to load the new code without restarting ZCode (auto-build requires running from the source repo). A plain reload swaps the helper service and page scripts only \u2014 the forwarder keeps running, so in-flight model requests are never interrupted. After changing launcher files (main.mjs, hot-swap.mjs) or forwarder code (provider-proxy.mjs), click "Full reload" instead: it replaces the forwarder too and cuts in-flight model requests. Neither touches the ZCode app or open sessions.',
         devReload: "Reload",
         devToolsSwitch: "Developer tools",
         devToolsSwitchDesc: 'The official "Developer tools" side pane (Token debug / Network status), off by default. The change goes to the flag the official app polls every second.',
         devReloading: "Reloading\u2026",
-        devReloadDesc: "Every ZCode window refreshes automatically within 2-3 seconds to load the new script.",
+        devReloadDesc: "Swaps the helper service and page scripts, not the forwarder \u2014 running requests are never cut. Every ZCode window refreshes within 2-3 seconds to load the new script.",
+        devReloadFull: "Full reload",
+        devReloadFulling: "Fully reloading\u2026",
+        devReloadFullDesc: "Replaces the forwarder too (needed after changing launcher or forwarder code). Cuts in-flight model requests, so use it when nothing is running.",
+        devReloadStaleLauncher: 'Launcher files (main.mjs, hot-swap.mjs) changed; a plain reload cannot swap them \u2014 click "Full reload".',
+        devReloadStaleForwarder: 'Forwarder code (provider-proxy.mjs) changed; a plain reload keeps the old forwarder \u2014 click "Full reload".',
+        devReloadStalePages: "Inject script built; refresh the page manually to run it.",
         devSimFailToggle: 'Show the "simulate failure" button',
         devSimFailToggleDesc: "Shows a button next to the input that makes the next model request fail, so you can verify auto-continue against a real turn failure. Only visible in debug mode.",
         thinkingRowGapName: "Thinking paragraph spacing",
@@ -1478,6 +1645,25 @@
         themeBgDeletedActive: "Active wallpaper was deleted; wallpaper disabled",
         tableCopyBtn: "Copy table",
         tableCopied: "Table copied",
+        tableImageBtn: "Copy table image (drag-select table text first to copy only the selected rows)",
+        tableImageBtnSelected: "Copy selected rows as table image",
+        tableImageCopied: "Table image copied",
+        tableImageFailed: "Copy image failed",
+        tableImageNoRows: "No rows to copy",
+        tableImageOptions: "Image style and padding",
+        tableImageStyleLabel: "Style",
+        tableImageStylePlain: "Clean white",
+        tableImageStyleGrid: "Full grid",
+        tableImageStyleStriped: "Striped",
+        tableImageStyleStripedGrid: "Striped (full grid)",
+        tableImageStyleTransparentDark: "Transparent (dark text)",
+        tableImageStyleTransparentLight: "Transparent (light text)",
+        tableImageIncludeHeader: "Include header",
+        tableImagePaddingLabel: "Padding",
+        tableImagePadNone: "None (0)",
+        tableImagePadDefault: "Default (8px)",
+        tableImagePadLoose: "Loose (16px)",
+        tableImagePadCustom: "Custom\u2026",
         sbItemCtx: "Context usage",
         sbItemTokRate: "Recent output tokens/s",
         sbTokRateStreaming: "streaming; estimated from text growth (~2 chars/token)",
@@ -1548,6 +1734,8 @@
         featureComposerProvider: "Provider in model name",
         featureImageCopyDesc: "Right-click an image in chat or the enlarged preview to copy it to the clipboard.",
         featureTableCopyDesc: "Copy-table button on the table toolbar; pastes into Excel / editors as a clean table.",
+        featureTableImage: "Copy table image",
+        featureTableImageDesc: "Copy-image button on the answer table toolbar: drag-select table text first to copy only the selected rows, or click with no selection for the whole table; renders a PNG in the chosen style to the clipboard.",
         featureTranslate: "Selection translate",
         featureTranslateDesc: "Hold Ctrl and drag-select text to translate it in a popup next to the selection; channel, thinking level and prompt switch on the panel",
         tabTranslate: "Selection translate",
@@ -1625,13 +1813,26 @@
         translateGetKey: "Get key",
         translateMtCredsDesc: 'Stored only in the local ~/.zcode/zcode-translate.json; services without keys are marked "not configured" in the dropdown',
         translateTest: "Test current channel",
+        featureQuickPrompt: "Quick prompt",
+        tabQuickPrompt: "Quick prompt",
+        qpDesc: "Save your common prompts, press the trigger symbol in the input box to pick one, and the text is inserted at the cursor.",
+        qpTrigger: "Trigger symbol",
+        qpTriggerHint: "A single symbol, triggered only at the start of input or after a space (so 50% never misfires)",
+        qpTriggerInvalid: "The trigger must be a single symbol",
+        qpName: "Name (optional)",
+        qpContent: "Prompt text (inserted into the input box)",
+        qpAdd: "Add prompt",
+        qpMoveUp: "Move up",
+        qpMoveDown: "Move down",
+        qpDelete: "Delete",
+        qpSaved: "Saved",
+        qpPanelEmpty: "No matching prompts",
+        qpPanelNoPrompts: "No prompts yet \u2014 add some in Settings \u2192 Behavior \u2192 Quick prompt",
         featureSessionLink: "Session ID links",
         featureSessionLinkDesc: "Shows session IDs (sess_ / session_) in chat as task names; click to switch to that session, hover for the raw ID.",
         featureComposerProviderDesc: "Shows the provider before the model name (e.g. BigModel-Max1 / glm-5.3).",
         featureComposerEditModel: "Keep current model when editing",
         featureComposerEditModelDesc: "Keeps the model you selected before clicking edit instead of switching to the model the message was sent with. You can still change it in the editor; the rerun uses the final selection.",
-        featureSessionImport: "Session import",
-        featureSessionImportDesc: "Import sessions from Codex, Claude Code, dsh and pi as ZCode tasks from the settings dialog.",
         featureModelListFetch: "Fetch provider models",
         featureModelListFetchDesc: "Adds a \u201CFetch provider models\u201D button next to \u201CModel ID\u201D in the official Settings \u2192 Model Settings \u201CAdd model / Edit model config\u201D dialog. It opens a searchable dropdown; picking an entry fills in the model ID. Supports the OpenAI Chat Completions, OpenAI Responses and Anthropic Messages API formats.",
         pmFetch: "Fetch provider models",
@@ -1985,6 +2186,123 @@
         peUsingCustom: "Currently using your own saved prompt",
         peLoadFailed: "Failed to load the prompt enhancement settings",
         failed: "Operation failed",
+        tabPet: "Desktop pet",
+        petDesc: "Show a small pet on the desktop that acts out the combined state of all sessions.",
+        petEnabled: "Enable desktop pet",
+        petEnabledDesc: "The first enable downloads the Electron runtime (about 100 MB). The pet window appears on the desktop when the download finishes.",
+        petAlwaysOnTop: "Always on top",
+        petAlwaysOnTopDesc: "Keeps the pet window above other windows.",
+        petPatrol: "Idle patrol",
+        petPatrolDesc: "When all sessions are idle, the pet walks back and forth along the bottom of the screen.",
+        petPatrolPause: "Patrol pause",
+        petPatrolPauseDesc: "How long the pet stays still after reaching a screen edge or becoming idle.",
+        petMinutes: "{n} min",
+        petNoticeDuration: "Bubble duration",
+        petTimingBubbleDesc: "How long this bubble stays visible.",
+        petMore: "More",
+        petActionPick: "Action",
+        petActAll: "All actions",
+        petActToolFailed: "Tool failure",
+        petActReview: "Completion review",
+        petActPatrol: "Patrol walking",
+        petActLook: "Looking around",
+        petActNoticeDone: "Completion bubble",
+        petActNoticeFail: "Failure bubble",
+        petActNoticeUsage: "Today's usage bubble",
+        petTimingSpeed: "Speed",
+        petTimingSpeedDesc: "How fast this action plays. 1x is the default speed.",
+        petTimingPause: "Pause",
+        petTimingPauseDesc: "How long the pet stands still after the last frame of this action. 0 s loops continuously.",
+        petTimingStay: "Duration",
+        petTimingStayDesc: "How long this short action or transition stays on screen before returning to the previous state.",
+        petTimingMixed: "Varies",
+        petTimingAllDesc: "Changing an item here sets it for every action, including ones you customized.",
+        petActToolFailedHint: "Speed and pause are shared with \u201CFailed\u201D; this only sets how long the tool-failure animation stays.",
+        petActWavingHint: "Waving when you click the pet always plays two rounds and ignores this duration.",
+        petActJumpingHint: "Jumping when you double-click the pet always plays two rounds and ignores this duration.",
+        petActWaitingHint: "While a permission prompt or question is pending, the waiting action loops until you respond; this only sets the brief waiting action after each prompt you submit.",
+        petSeconds: "{n} s",
+        petTimes: "{n}x",
+        petSize: "Pet size",
+        petSizeDesc: "Display scale of the pet on screen.",
+        petChoose: "Choose pet",
+        petChooseDesc: "Lists the built-in pet and pets installed from petdex. This page rescans local pet packs when opened.",
+        petPreview: "Animation preview",
+        petPreviewDesc: "Only takes effect while this settings dialog is open; closing it returns to the normal state.",
+        petPreviewAuto: "Auto (combined state)",
+        petModeIdle: "Idle",
+        petModeRunning: "Running",
+        petModeWaiting: "Waiting for confirmation",
+        petModeFailed: "Failed",
+        petModeReview: "Review",
+        petModeWaving: "Waving",
+        petModeJumping: "Jumping",
+        petModeRunningLeft: "Running left",
+        petModeRunningRight: "Running right",
+        petNotifyDone: "Completion notice",
+        petNotifyDoneDesc: "When a task completes successfully, play the review animation and show a bubble.",
+        petNotifyFail: "Failure notice",
+        petNotifyFailDesc: "When a task fails, play the failure animation and show a bubble. Manual stops do not count as failures.",
+        petTests: "Test notices",
+        petTestDesc: "Simulate a completion or failure with \u201CTest task\u201D: play the review or failure animation and show a bubble.",
+        petTestFailed: "Test failure notice",
+        petTestDone: "Test completion notice",
+        petPetdexHint: "More pets: run npx petdex install <name> in a terminal, then reopen this page. Pet folders are ~/.petdex/pets and ~/.codex/pets.",
+        petDownloading: "Downloading Electron {version}\u2026 {percent}%",
+        petDownloadingUnknown: "Downloading Electron {version}\u2026 {mb} MB",
+        petExtracting: "Extracting Electron\u2026 {percent}%",
+        petStarting: "Starting pet window\u2026",
+        petDownloadFailed: "Desktop pet failed to start: {error}",
+        petNotRunning: "Desktop pet is not running",
+        petToolEvents: "Tool-level feedback",
+        petToolEventsDesc: "Show fine-grained actions for subagent dispatch, permission requests, tool failures, thinking and new sessions via ZCode hooks. Off keeps task-level state only.",
+        petHooksOffHint: "ZCode hooks master switch is off (hooks.enabled is not true in ~/.zcode/cli/config.json), so tool-level actions will not fire.",
+        petUsageHint: "Click: wave and show today's usage. Double-click: jump.",
+        petMyPets: "My pets",
+        petMarket: "Pet market",
+        petUse: "Use",
+        petDelete: "Delete",
+        petBuiltinTag: "Built-in",
+        petInstalledTag: "Installed",
+        petImport: "Import pet",
+        petImportHint: "Supports PNG/WebP spritesheets (width 1536, height a multiple of 208) or a pet pack zip",
+        petSearchPlaceholder: "Search pets",
+        petSearch: "Search",
+        petKindAll: "All",
+        petKindPerson: "Person",
+        petKindAnimal: "Animal",
+        petKindCreature: "Creature",
+        petKindObject: "Object",
+        petSortLabel: "Sort",
+        petSortNewest: "Newest",
+        petSortLiked: "Most liked",
+        petSortViewed: "Most viewed",
+        petSortDiscussed: "Most discussed",
+        petSortRandom: "Random",
+        petSortName: "Name",
+        petSourceLabel: "Source",
+        petKindCharacter: "Character",
+        petAuthor: "by {name}",
+        petMarketViews: "{n} views",
+        petMarketLikes: "{n} likes",
+        petMarketUploaded: "uploaded {date}",
+        petMarketShuffle: "Show another batch",
+        petMarketEmpty: "No matching pets",
+        petMarketLoading: "Searching\u2026",
+        petDownload: "Download",
+        petDownloadingShort: "Downloading\u2026",
+        petDeleteConfirm: "Delete \u201C{name}\u201D?",
+        petDeleteBuiltin: "Built-in pets cannot be deleted",
+        petDeleteInUse: "The pet in use cannot be deleted. Turn off the desktop pet or switch pets first.",
+        petNoPets: "No pets yet. Download one from the market or import one.",
+        petMarketProxy: "Market proxy",
+        petProxyTest: "Test connection",
+        petProxySaved: "Market proxy saved",
+        petProxyConnected: "Connected ({ms}ms)",
+        petProxyFailed: "Connection failed: {error}",
+        petMarketDownloaded: "Downloaded \u201C{name}\u201D",
+        petImportSuccess: "Imported \u201C{name}\u201D",
+        petDeleted: "Pet deleted",
         retryHint: "Please retry"
       };
       enErrors = {
@@ -2021,6 +2339,8 @@
         "vision-test": "Vision test failed",
         "translate-invalid": "Invalid translation settings",
         "translate-write": "Failed to write zcode-translate.json",
+        "quick-prompt-invalid": "Invalid quick prompt settings",
+        "quick-prompt-write": "Failed to write zcode-quick-prompts.json",
         "translate-too-long": "Selected text is too long",
         "translate-conn": "Translation channel unavailable: reselect provider/model on the panel",
         "translate-llm": "LLM translation request failed",
@@ -2118,7 +2438,17 @@
         "pm-timeout": "The provider did not respond within 15 s",
         "pm-network": "Could not reach the provider",
         "pm-http": "The provider returned an HTTP error",
-        "pm-not-list": "The provider did not return a model list"
+        "pm-not-list": "The provider did not return a model list",
+        "invalid-kind": "kind must be done or failed",
+        "invalid-preview": "invalid preview mode",
+        "pet-not-running": "desktop pet is not running",
+        "pet-market-failed": "Pet market request failed",
+        "pet-import-failed": "Failed to import pet",
+        "pet-delete-failed": "Failed to delete pet",
+        "pet-delete-in-use": "The pet in use cannot be deleted",
+        "pet-not-found": "Pet not found",
+        "pet-thumbnail-failed": "Failed to load the pet thumbnail",
+        "invalid-thumbnail": "Invalid thumbnail"
       };
       en_default = en;
     }
@@ -2184,7 +2514,7 @@
         "injectSubagents": "\u30B5\u30D6\u30A8\u30FC\u30B8\u30A7\u30F3\u30C8\u306B\u3082\u6CE8\u5165",
         "injectChainStatus": "\u3001{providers} \u4EF6\u4E2D {active} \u4EF6\u306B\u53CD\u6620\u4E2D",
         "injectChainNone": "\u3001\u6709\u52B9\u306A\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u304C\u306A\u3044",
-        "proxyDesc": "ZCode Pro \u306E\u30ED\u30FC\u30AB\u30EB\u30D8\u30EB\u30D1\u30FC\u304C\u884C\u3046\u30CD\u30C3\u30C8\u30EF\u30FC\u30AF\u30A2\u30AF\u30BB\u30B9\u306B HTTP \u30D7\u30ED\u30AD\u30B7\u3092\u8A2D\u5B9A\u3057\u307E\u3059\u3002\u30D7\u30E9\u30B0\u30A4\u30F3\u30DE\u30FC\u30B1\u30C3\u30C8\u306E\u66F4\u65B0\u3068\u30A4\u30F3\u30B9\u30C8\u30FC\u30EB\u3001\u30D7\u30E9\u30B0\u30A4\u30F3\u4F9D\u5B58\u30BD\u30D5\u30C8\u306E\u30A4\u30F3\u30B9\u30C8\u30FC\u30EB\u3068\u30A2\u30C3\u30D7\u30B0\u30EC\u30FC\u30C9\u3001WebDAV \u540C\u671F\u3067\u3053\u306E\u30D7\u30ED\u30AD\u30B7\u3092\u5229\u7528\u3067\u304D\u307E\u3059\u3002\u9069\u7528\u7BC4\u56F2\u306F\u4E0B\u306E\u30B9\u30A4\u30C3\u30C1\u3067\u9078\u629E\u3057\u307E\u3059\u3002ZCode \u30A2\u30D7\u30EA\u672C\u4F53\u3068\u30E2\u30C7\u30EB\u3078\u306E\u30EA\u30AF\u30A8\u30B9\u30C8\u306B\u306F\u5F71\u97FF\u3057\u307E\u305B\u3093\u3002",
+        "proxyDesc": "ZCode Pro \u306E\u30ED\u30FC\u30AB\u30EB\u30D8\u30EB\u30D1\u30FC\u304C\u884C\u3046\u30CD\u30C3\u30C8\u30EF\u30FC\u30AF\u30A2\u30AF\u30BB\u30B9\u306B HTTP \u30D7\u30ED\u30AD\u30B7\u3092\u8A2D\u5B9A\u3057\u307E\u3059\u3002\u30D7\u30E9\u30B0\u30A4\u30F3\u30DE\u30FC\u30B1\u30C3\u30C8\u306E\u66F4\u65B0\u3068\u30A4\u30F3\u30B9\u30C8\u30FC\u30EB\u3001\u30D7\u30E9\u30B0\u30A4\u30F3\u4F9D\u5B58\u30BD\u30D5\u30C8\u306E\u30A4\u30F3\u30B9\u30C8\u30FC\u30EB\u3068\u30A2\u30C3\u30D7\u30B0\u30EC\u30FC\u30C9\u3001WebDAV \u540C\u671F\u3001\u30C7\u30B9\u30AF\u30C8\u30C3\u30D7\u30DA\u30C3\u30C8\u5E02\u5834\u3067\u3053\u306E\u30D7\u30ED\u30AD\u30B7\u3092\u5229\u7528\u3067\u304D\u307E\u3059\u3002\u9069\u7528\u7BC4\u56F2\u306F\u4E0B\u306E\u30B9\u30A4\u30C3\u30C1\u3067\u9078\u629E\u3057\u307E\u3059\u3002ZCode \u30A2\u30D7\u30EA\u672C\u4F53\u3068\u30E2\u30C7\u30EB\u3078\u306E\u30EA\u30AF\u30A8\u30B9\u30C8\u306B\u306F\u5F71\u97FF\u3057\u307E\u305B\u3093\u3002",
         "proxyPlaceholder": "http://127.0.0.1:7890",
         "proxySave": "\u4FDD\u5B58",
         "proxySaved": "\u30D7\u30ED\u30AD\u30B7\u8A2D\u5B9A\u3092\u4FDD\u5B58\u3057\u307E\u3057\u305F",
@@ -2200,6 +2530,8 @@
         "proxyScopeDepsDesc": "headroom \u3068 rtk \u306E\u30A4\u30F3\u30B9\u30C8\u30FC\u30EB\u3001\u30A2\u30C3\u30D7\u30C7\u30FC\u30C8\u78BA\u8A8D\u3001\u30A2\u30C3\u30D7\u30B0\u30EC\u30FC\u30C9\uFF08pip \u3068 GitHub \u304B\u3089\u306E\u30C0\u30A6\u30F3\u30ED\u30FC\u30C9\uFF09\u304C\u30D7\u30ED\u30AD\u30B7\u7D4C\u7531\u306B\u306A\u308A\u307E\u3059\u3002",
         "proxyScopeSync": "\u540C\u671F",
         "proxyScopeSyncDesc": "WebDAV \u306E\u30A2\u30C3\u30D7\u30ED\u30FC\u30C9\u3068\u30C0\u30A6\u30F3\u30ED\u30FC\u30C9\u304C\u30D7\u30ED\u30AD\u30B7\u7D4C\u7531\u306B\u306A\u308A\u307E\u3059\u3002",
+        "proxyScopePetMarket": "\u30C7\u30B9\u30AF\u30C8\u30C3\u30D7\u30DA\u30C3\u30C8\u5E02\u5834",
+        "proxyScopePetMarketDesc": "\u30DA\u30C3\u30C8\u5E02\u5834\uFF08codex-pets.net\u3001petdex.dev\uFF09\u306E\u691C\u7D22\u3001\u30DD\u30B9\u30BF\u30FC\u753B\u50CF\u3001\u30C0\u30A6\u30F3\u30ED\u30FC\u30C9\u304C\u30D7\u30ED\u30AD\u30B7\u7D4C\u7531\u306B\u306A\u308A\u307E\u3059\u3002",
         "proxySubSoftware": "\u30BD\u30D5\u30C8\u30A6\u30A7\u30A2\u30D7\u30ED\u30AD\u30B7",
         "proxySubVendor": "\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u306E\u30D7\u30ED\u30AD\u30B7\u30C1\u30A7\u30FC\u30F3",
         "proxyVendorDesc": "\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u3054\u3068\u306B\u8A2D\u5B9A\u3057\u307E\u3059\u3002\u30AA\u30F3\u306B\u3059\u308B\u3068\u3001\u305D\u306E\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u3078\u306E\u30E2\u30C7\u30EB\u30EA\u30AF\u30A8\u30B9\u30C8\u306F\u307E\u305A\u30ED\u30FC\u30AB\u30EB\u306E\u8EE2\u9001\u30DD\u30FC\u30C8\u306B\u5C4A\u304D\u3001\u6307\u5B9A\u3057\u305F\u30D7\u30ED\u30AD\u30B7\u7D4C\u7531\u3067\u9001\u4FE1\u3055\u308C\u307E\u3059\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F\u5143\u306E\u30A2\u30C9\u30EC\u30B9\u306E\u307E\u307E\u76F4\u63A5\u63A5\u7D9A\u3057\u307E\u3059\u3002ZCode \u306E\u30B0\u30ED\u30FC\u30D0\u30EB\u30D7\u30ED\u30AD\u30B7\u306F\u5909\u66F4\u305B\u305A\u3001\u4ED6\u306E\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u306B\u3082\u5F71\u97FF\u3057\u307E\u305B\u3093\u3002\u30D7\u30ED\u30AD\u30B7\u30A2\u30C9\u30EC\u30B9\u3092\u7A7A\u6B04\u306B\u3059\u308B\u3068\u30B0\u30ED\u30FC\u30D0\u30EB\u30D7\u30ED\u30AD\u30B7\u306B\u5F93\u3044\u307E\u3059\u3002",
@@ -2385,10 +2717,16 @@
         "syncVerDeleteDesc": "\u3053\u306E\u30D0\u30C3\u30AF\u30A2\u30C3\u30D7\u3092\u30AF\u30E9\u30A6\u30C9\u304B\u3089\u524A\u9664\u3057\u307E\u3059\u3002\u5143\u306B\u623B\u305B\u307E\u305B\u3093\uFF1A",
         "syncVerDeleted": "\u30AF\u30E9\u30A6\u30C9\u306E\u30D0\u30C3\u30AF\u30A2\u30C3\u30D7\u3092\u524A\u9664\u3057\u307E\u3057\u305F",
         "syncVerSaved": "\u4FDD\u5B58\u5148\uFF1A",
-        "devModeDesc": "\u958B\u767A\u30FB\u30C7\u30D0\u30C3\u30B0\u7528\uFF1Azcode-pro \u306E\u30B3\u30FC\u30C9\u3092\u5909\u66F4\u3057\u305F\u5F8C\u3001ZCode \u3092\u518D\u8D77\u52D5\u305B\u305A\u306B\u300CZCode Pro \u3092\u518D\u8AAD\u307F\u8FBC\u307F\u300D\u3092\u30AF\u30EA\u30C3\u30AF\u3059\u308B\u3060\u3051\u3067\u65B0\u3057\u3044\u30B3\u30FC\u30C9\u3092\u8AAD\u307F\u8FBC\u3081\u307E\u3059\u3002\u81EA\u52D5\u30D3\u30EB\u30C9\uFF08\u30BD\u30FC\u30B9\u30C7\u30A3\u30EC\u30AF\u30C8\u30EA\u3067\u306E\u5B9F\u884C\u304C\u5FC5\u8981\uFF09\u2192 \u65B0\u3057\u3044\u30D7\u30ED\u30BB\u30B9\u3067 ZCode Pro \u3092\u518D\u8D77\u52D5\uFF08\u30ED\u30FC\u30AB\u30EB\u30D8\u30EB\u30D1\u30FC\u3068\u6CE8\u5165\u30B9\u30AF\u30EA\u30D7\u30C8\u304C\u65B0\u3057\u304F\u306A\u308A\u307E\u3059\uFF09\u2192 \u3059\u3079\u3066\u306E ZCode \u30A6\u30A3\u30F3\u30C9\u30A6\u304C\u81EA\u52D5\u3067\u66F4\u65B0\u3055\u308C\u518D\u6CE8\u5165\u3055\u308C\u307E\u3059\u3002ZCode \u672C\u4F53\u3068\u958B\u3044\u3066\u3044\u308B\u30BB\u30C3\u30B7\u30E7\u30F3\u306B\u306F\u5F71\u97FF\u3057\u307E\u305B\u3093\u3002",
+        "devModeDesc": "\u958B\u767A\u30FB\u30C7\u30D0\u30C3\u30B0\u7528\uFF1Azcode-pro \u306E\u30B3\u30FC\u30C9\u3092\u5909\u66F4\u3057\u305F\u5F8C\u3001ZCode \u3092\u518D\u8D77\u52D5\u305B\u305A\u306B\u300C\u30EA\u30ED\u30FC\u30C9\u300D\u3092\u30AF\u30EA\u30C3\u30AF\u3059\u308B\u3060\u3051\u3067\u65B0\u3057\u3044\u30B3\u30FC\u30C9\u3092\u8AAD\u307F\u8FBC\u3081\u307E\u3059\uFF08\u81EA\u52D5\u30D3\u30EB\u30C9\u306F\u30BD\u30FC\u30B9\u30C7\u30A3\u30EC\u30AF\u30C8\u30EA\u3067\u306E\u5B9F\u884C\u304C\u5FC5\u8981\uFF09\u3002\u901A\u5E38\u306E\u30EA\u30ED\u30FC\u30C9\u306F\u30D8\u30EB\u30D1\u30FC\u30B5\u30FC\u30D3\u30B9\u3068\u30DA\u30FC\u30B8\u30B9\u30AF\u30EA\u30D7\u30C8\u3060\u3051\u3092\u5165\u308C\u66FF\u3048\u3001\u30D5\u30A9\u30EF\u30FC\u30C0\u30FC\u306F\u305D\u306E\u307E\u307E\u52D5\u304D\u7D9A\u3051\u308B\u305F\u3081\u3001\u8EE2\u9001\u4E2D\u306E\u30E2\u30C7\u30EB\u30EA\u30AF\u30A8\u30B9\u30C8\u306F\u4E2D\u65AD\u3055\u308C\u307E\u305B\u3093\u3002\u30E9\u30F3\u30C1\u30E3\u30FC\uFF08main.mjs\u3001hot-swap.mjs\uFF09\u3084\u30D5\u30A9\u30EF\u30FC\u30C0\u30FC\u306E\u30B3\u30FC\u30C9\uFF08provider-proxy.mjs\uFF09\u3092\u5909\u66F4\u3057\u305F\u3068\u304D\u306F\u300C\u5B8C\u5168\u30EA\u30ED\u30FC\u30C9\u300D\u3092\u4F7F\u3063\u3066\u304F\u3060\u3055\u3044\u3002\u30D5\u30A9\u30EF\u30FC\u30C0\u30FC\u3082\u5165\u308C\u66FF\u308F\u308B\u305F\u3081\u3001\u8EE2\u9001\u4E2D\u306E\u30E2\u30C7\u30EB\u30EA\u30AF\u30A8\u30B9\u30C8\u306F\u5207\u65AD\u3055\u308C\u307E\u3059\u3002ZCode \u672C\u4F53\u3068\u958B\u3044\u3066\u3044\u308B\u30BB\u30C3\u30B7\u30E7\u30F3\u306B\u306F\u5F71\u97FF\u3057\u307E\u305B\u3093\u3002",
         "devReload": "Reload",
         "devReloading": "\u518D\u8AAD\u307F\u8FBC\u307F\u4E2D\u2026",
-        "devReloadDesc": "\u30AF\u30EA\u30C3\u30AF\u3059\u308B\u3068\u7D04 2\u301C3 \u79D2\u4EE5\u5185\u306B\u3059\u3079\u3066\u306E ZCode \u30A6\u30A3\u30F3\u30C9\u30A6\u304C\u81EA\u52D5\u3067\u66F4\u65B0\u3055\u308C\u3001\u65B0\u3057\u3044\u30B9\u30AF\u30EA\u30D7\u30C8\u3092\u8AAD\u307F\u8FBC\u307F\u307E\u3059\u3002",
+        "devReloadDesc": "\u30D8\u30EB\u30D1\u30FC\u30B5\u30FC\u30D3\u30B9\u3068\u30DA\u30FC\u30B8\u30B9\u30AF\u30EA\u30D7\u30C8\u3092\u5165\u308C\u66FF\u3048\u307E\u3059\u3002\u30D5\u30A9\u30EF\u30FC\u30C0\u30FC\u306F\u305D\u306E\u307E\u307E\u306A\u306E\u3067\u3001\u5B9F\u884C\u4E2D\u306E\u30EA\u30AF\u30A8\u30B9\u30C8\u306F\u4E2D\u65AD\u3055\u308C\u307E\u305B\u3093\u30022\u301C3 \u79D2\u4EE5\u5185\u306B\u3059\u3079\u3066\u306E ZCode \u30A6\u30A3\u30F3\u30C9\u30A6\u304C\u81EA\u52D5\u3067\u66F4\u65B0\u3055\u308C\u3001\u65B0\u3057\u3044\u30B9\u30AF\u30EA\u30D7\u30C8\u3092\u8AAD\u307F\u8FBC\u307F\u307E\u3059\u3002",
+        "devReloadFull": "\u5B8C\u5168\u30EA\u30ED\u30FC\u30C9",
+        "devReloadFulling": "\u5B8C\u5168\u30EA\u30ED\u30FC\u30C9\u4E2D\u2026",
+        "devReloadFullDesc": "\u30D5\u30A9\u30EF\u30FC\u30C0\u30FC\u3082\u542B\u3081\u3066\u5165\u308C\u66FF\u3048\u307E\u3059\uFF08\u30E9\u30F3\u30C1\u30E3\u30FC\u304B\u30D5\u30A9\u30EF\u30FC\u30C0\u30FC\u306E\u30B3\u30FC\u30C9\u3092\u5909\u66F4\u3057\u305F\u3068\u304D\u306B\uFF09\u3002\u8EE2\u9001\u4E2D\u306E\u30E2\u30C7\u30EB\u30EA\u30AF\u30A8\u30B9\u30C8\u306F\u5207\u65AD\u3055\u308C\u308B\u306E\u3067\u3001\u5B9F\u884C\u4E2D\u306E\u30EA\u30AF\u30A8\u30B9\u30C8\u304C\u306A\u3044\u3068\u304D\u306B\u4F7F\u3063\u3066\u304F\u3060\u3055\u3044\u3002",
+        "devReloadStaleLauncher": "\u30E9\u30F3\u30C1\u30E3\u30FC\u30D5\u30A1\u30A4\u30EB\uFF08main.mjs\u3001hot-swap.mjs\uFF09\u304C\u5909\u66F4\u3055\u308C\u3066\u3044\u307E\u3059\u3002\u901A\u5E38\u306E\u30EA\u30ED\u30FC\u30C9\u3067\u306F\u5165\u308C\u66FF\u308F\u3089\u306A\u3044\u306E\u3067\u300C\u5B8C\u5168\u30EA\u30ED\u30FC\u30C9\u300D\u3092\u62BC\u3057\u3066\u304F\u3060\u3055\u3044\u3002",
+        "devReloadStaleForwarder": "\u30D5\u30A9\u30EF\u30FC\u30C0\u30FC\u306E\u30B3\u30FC\u30C9\uFF08provider-proxy.mjs\uFF09\u304C\u5909\u66F4\u3055\u308C\u3066\u3044\u307E\u3059\u3002\u901A\u5E38\u306E\u30EA\u30ED\u30FC\u30C9\u306F\u30D5\u30A9\u30EF\u30FC\u30C0\u30FC\u3092\u5165\u308C\u66FF\u3048\u306A\u3044\u306E\u3067\u300C\u5B8C\u5168\u30EA\u30ED\u30FC\u30C9\u300D\u3092\u62BC\u3057\u3066\u304F\u3060\u3055\u3044\u3002",
+        "devReloadStalePages": "\u6CE8\u5165\u30B9\u30AF\u30EA\u30D7\u30C8\u306F\u30D3\u30EB\u30C9\u6E08\u307F\u3067\u3059\u3002\u30DA\u30FC\u30B8\u3092\u624B\u52D5\u3067\u30EA\u30ED\u30FC\u30C9\u3059\u308B\u3068\u53CD\u6620\u3055\u308C\u307E\u3059\u3002",
         "devSimFailToggle": 'Show the "simulate failure" button',
         "devSimFailToggleDesc": "Shows a button next to the input that makes the next model request fail, so you can verify auto-continue against a real turn failure. Only visible in debug mode.",
         "devToolsSwitch": "\u958B\u767A\u8005\u30C4\u30FC\u30EB",
@@ -2597,6 +2935,25 @@
         "themeBgDeletedActive": "\u73FE\u5728\u306E\u58C1\u7D19\u304C\u524A\u9664\u3055\u308C\u305F\u305F\u3081\u3001\u58C1\u7D19\u3092\u81EA\u52D5\u7684\u306B\u7121\u52B9\u306B\u3057\u307E\u3057\u305F",
         "tableCopyBtn": "\u8868\u3092\u30B3\u30D4\u30FC",
         "tableCopied": "\u8868\u3092\u30B3\u30D4\u30FC\u3057\u307E\u3057\u305F",
+        "tableImageBtn": "\u8868\u306E\u753B\u50CF\u3092\u30B3\u30D4\u30FC\uFF08\u5148\u306B\u8868\u306E\u6587\u5B57\u3092\u30C9\u30E9\u30C3\u30B0\u9078\u629E\u3059\u308B\u3068\u9078\u629E\u884C\u306E\u307F\u30B3\u30D4\u30FC\uFF09",
+        "tableImageBtnSelected": "\u9078\u629E\u5185\u5BB9\u306E\u8868\u753B\u50CF\u3092\u30B3\u30D4\u30FC",
+        "tableImageCopied": "\u8868\u306E\u753B\u50CF\u3092\u30B3\u30D4\u30FC\u3057\u307E\u3057\u305F",
+        "tableImageFailed": "\u753B\u50CF\u306E\u30B3\u30D4\u30FC\u306B\u5931\u6557\u3057\u307E\u3057\u305F",
+        "tableImageNoRows": "\u30B3\u30D4\u30FC\u3067\u304D\u308B\u884C\u304C\u3042\u308A\u307E\u305B\u3093",
+        "tableImageOptions": "\u753B\u50CF\u306E\u30B9\u30BF\u30A4\u30EB\u3068\u4F59\u767D",
+        "tableImageStyleLabel": "\u30B9\u30BF\u30A4\u30EB",
+        "tableImageStylePlain": "\u30AF\u30EA\u30FC\u30F3\u767D",
+        "tableImageStyleGrid": "\u5B8C\u5168\u30B0\u30EA\u30C3\u30C9",
+        "tableImageStyleStriped": "\u7E1E\u6A21\u69D8",
+        "tableImageStyleStripedGrid": "\u7E1E\u6A21\u69D8\uFF08\u5B8C\u5168\u30B0\u30EA\u30C3\u30C9\uFF09",
+        "tableImageStyleTransparentDark": "\u900F\u660E\uFF08\u6FC3\u8272\u6587\u5B57\uFF09",
+        "tableImageStyleTransparentLight": "\u900F\u660E\uFF08\u6DE1\u8272\u6587\u5B57\uFF09",
+        "tableImageIncludeHeader": "\u30D8\u30C3\u30C0\u30FC\u3092\u542B\u3081\u308B",
+        "tableImagePaddingLabel": "\u4F59\u767D",
+        "tableImagePadNone": "\u306A\u3057\uFF080\uFF09",
+        "tableImagePadDefault": "\u30C7\u30D5\u30A9\u30EB\u30C8\uFF088px\uFF09",
+        "tableImagePadLoose": "\u3086\u3063\u305F\u308A\uFF0816px\uFF09",
+        "tableImagePadCustom": "\u30AB\u30B9\u30BF\u30E0\u2026",
         "sbItemCtx": "\u30B3\u30F3\u30C6\u30AD\u30B9\u30C8\u4F7F\u7528\u91CF",
         "sbItemTokRate": "\u76F4\u8FD1\u306E\u51FA\u529B tokens/s",
         "sbTokRateStreaming": "\u30B9\u30C8\u30EA\u30FC\u30DF\u30F3\u30B0\u4E2D\u3002\u30C6\u30AD\u30B9\u30C8\u306E\u5897\u52A0\u304B\u3089\u63A8\u5B9A\uFF08\u7D04 2 \u6587\u5B57/token\uFF09",
@@ -2667,6 +3024,8 @@
         "featureComposerProvider": "\u30E2\u30C7\u30EB\u540D\u306B\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u3092\u8868\u793A",
         "featureImageCopyDesc": "\u30BB\u30C3\u30B7\u30E7\u30F3\u5185\u306E\u753B\u50CF\u3092\u53F3\u30AF\u30EA\u30C3\u30AF\u3059\u308B\u304B\u3001\u62E1\u5927\u30D7\u30EC\u30D3\u30E5\u30FC\u3092\u30AF\u30EA\u30C3\u30AF\u3059\u308B\u3068\u3001\u753B\u50CF\u3092\u30AF\u30EA\u30C3\u30D7\u30DC\u30FC\u30C9\u306B\u30B3\u30D4\u30FC\u3067\u304D\u307E\u3059\u3002",
         "featureTableCopyDesc": "\u8868\u306E\u30C4\u30FC\u30EB\u30D0\u30FC\u306B\u300C\u8868\u3092\u30B3\u30D4\u30FC\u300D\u3092\u8FFD\u52A0\u3057\u307E\u3057\u305F\u3002Excel \u3084\u30EA\u30C3\u30C1\u30C6\u30AD\u30B9\u30C8\u30A8\u30C7\u30A3\u30BF\u30FC\u306B\u8CBC\u308A\u4ED8\u3051\u308B\u3068\u3001\u304D\u308C\u3044\u306A\u8868\u306B\u306A\u308A\u307E\u3059\u3002",
+        "featureTableImage": "\u8868\u306E\u753B\u50CF\u3092\u30B3\u30D4\u30FC",
+        "featureTableImageDesc": "\u56DE\u7B54\u306E\u8868\u30C4\u30FC\u30EB\u30D0\u30FC\u306B\u300C\u753B\u50CF\u3092\u30B3\u30D4\u30FC\u300D\u3092\u8FFD\u52A0\u3002\u8868\u306E\u6587\u5B57\u3092\u30C9\u30E9\u30C3\u30B0\u9078\u629E\u3057\u3066\u304B\u3089\u30AF\u30EA\u30C3\u30AF\u3059\u308B\u3068\u9078\u629E\u884C\u306E\u307F\u3001\u9078\u629E\u306A\u3057\u3067\u30AF\u30EA\u30C3\u30AF\u3059\u308B\u3068\u8868\u5168\u4F53\u3092\u3001\u9078\u3093\u3060\u30B9\u30BF\u30A4\u30EB\u306E PNG \u306B\u3057\u3066\u30AF\u30EA\u30C3\u30D7\u30DC\u30FC\u30C9\u3078\u66F8\u304D\u8FBC\u307F\u307E\u3059\u3002",
         "featureTranslate": "\u30C6\u30AD\u30B9\u30C8\u9078\u629E\u7FFB\u8A33",
         "featureTranslateDesc": "Ctrl \u3092\u62BC\u3057\u306A\u304C\u3089\u30C9\u30E9\u30C3\u30B0\u3057\u3066\u9078\u629E\u3057\u305F\u30C6\u30AD\u30B9\u30C8\u3092\u9078\u629E\u7BC4\u56F2\u306E\u6A2A\u306E\u30D5\u30ED\u30FC\u30C6\u30A3\u30F3\u30B0\u30D1\u30CD\u30EB\u3067\u7FFB\u8A33\u3057\u307E\u3059\u3002\u30C1\u30E3\u30F3\u30CD\u30EB\u30FB\u601D\u8003\u30EC\u30D9\u30EB\u30FB\u30D7\u30ED\u30F3\u30D7\u30C8\u306F\u30D1\u30CD\u30EB\u3067\u5207\u308A\u66FF\u3048",
         "tabTranslate": "\u30C6\u30AD\u30B9\u30C8\u9078\u629E\u7FFB\u8A33",
@@ -2744,13 +3103,26 @@
         "translateGetKey": "\u30AD\u30FC\u3092\u53D6\u5F97",
         "translateMtCredsDesc": "\u30ED\u30FC\u30AB\u30EB\u306E ~/.zcode/zcode-translate.json \u306B\u306E\u307F\u4FDD\u5B58\u3055\u308C\u307E\u3059\u3002\u672A\u8A2D\u5B9A\u306E\u30B5\u30FC\u30D3\u30B9\u306F\u30C9\u30ED\u30C3\u30D7\u30C0\u30A6\u30F3\u3067\u672A\u8A2D\u5B9A\u3068\u8868\u793A\u3055\u308C\u307E\u3059",
         "translateTest": "\u73FE\u5728\u306E\u30C1\u30E3\u30F3\u30CD\u30EB\u3092\u30C6\u30B9\u30C8",
+        "featureQuickPrompt": "\u30AF\u30A4\u30C3\u30AF\u30D7\u30ED\u30F3\u30D7\u30C8",
+        "tabQuickPrompt": "\u30AF\u30A4\u30C3\u30AF\u30D7\u30ED\u30F3\u30D7\u30C8",
+        "qpDesc": "\u3088\u304F\u4F7F\u3046\u8CEA\u554F\u3092\u4FDD\u5B58\u3057\u3001\u5165\u529B\u6B04\u3067\u30C8\u30EA\u30AC\u30FC\u8A18\u53F7\u3092\u6253\u3064\u3068\u4E00\u89A7\u304C\u958B\u304D\u3001\u9078\u3093\u3060\u672C\u6587\u304C\u30AB\u30FC\u30BD\u30EB\u4F4D\u7F6E\u306B\u633F\u5165\u3055\u308C\u307E\u3059\u3002",
+        "qpTrigger": "\u30C8\u30EA\u30AC\u30FC\u8A18\u53F7",
+        "qpTriggerHint": "\u5358\u4E00\u306E\u8A18\u53F7\u3002\u5165\u529B\u306E\u5148\u982D\u307E\u305F\u306F\u7A7A\u767D\u306E\u5F8C\u3067\u306E\u307F\u53CD\u5FDC\u3057\u307E\u3059\uFF0850% \u306E\u3088\u3046\u306A\u66F8\u304D\u65B9\u306F\u8AA4\u52D5\u4F5C\u3057\u307E\u305B\u3093\uFF09",
+        "qpTriggerInvalid": "\u30C8\u30EA\u30AC\u30FC\u306F\u5358\u4E00\u306E\u8A18\u53F7\u306B\u3057\u3066\u304F\u3060\u3055\u3044",
+        "qpName": "\u540D\u524D\uFF08\u4EFB\u610F\uFF09",
+        "qpContent": "\u30D7\u30ED\u30F3\u30D7\u30C8\u672C\u6587\uFF08\u5165\u529B\u6B04\u306B\u633F\u5165\u3055\u308C\u307E\u3059\uFF09",
+        "qpAdd": "\u30D7\u30ED\u30F3\u30D7\u30C8\u3092\u8FFD\u52A0",
+        "qpMoveUp": "\u4E0A\u3078",
+        "qpMoveDown": "\u4E0B\u3078",
+        "qpDelete": "\u524A\u9664",
+        "qpSaved": "\u4FDD\u5B58\u3057\u307E\u3057\u305F",
+        "qpPanelEmpty": "\u4E00\u81F4\u3059\u308B\u30D7\u30ED\u30F3\u30D7\u30C8\u304C\u3042\u308A\u307E\u305B\u3093",
+        "qpPanelNoPrompts": "\u30D7\u30ED\u30F3\u30D7\u30C8\u304C\u307E\u3060\u3042\u308A\u307E\u305B\u3093\u3002\u8A2D\u5B9A \u2192 \u52D5\u4F5C \u2192 \u30AF\u30A4\u30C3\u30AF\u30D7\u30ED\u30F3\u30D7\u30C8 \u3067\u8FFD\u52A0\u3057\u3066\u304F\u3060\u3055\u3044",
         "featureSessionLink": "\u30BB\u30C3\u30B7\u30E7\u30F3 ID \u3092\u30BF\u30B9\u30AF\u540D\u30EA\u30F3\u30AF\u3068\u3057\u3066\u8868\u793A",
         "featureSessionLinkDesc": "\u8CEA\u554F\u3068\u56DE\u7B54\u5185\u306E\u30BB\u30C3\u30B7\u30E7\u30F3 ID\uFF08sess_ / session_ \u3067\u59CB\u307E\u308B\u3082\u306E\uFF09\u3092\u30BF\u30B9\u30AF\u540D\u3068\u3057\u3066\u8868\u793A\u3057\u307E\u3059\u3002\u30AF\u30EA\u30C3\u30AF\u3067\u305D\u306E\u30BB\u30C3\u30B7\u30E7\u30F3\u306B\u5207\u308A\u66FF\u308F\u308A\u3001\u30AB\u30FC\u30BD\u30EB\u3092\u5408\u308F\u305B\u308B\u3068\u5143\u306E ID \u3092\u78BA\u8A8D\u3067\u304D\u307E\u3059\u3002",
         "featureComposerProviderDesc": "\u30E2\u30C7\u30EB\u540D\u306E\u524D\u306B\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u540D\u3092\u8868\u793A\u3057\u307E\u3059\uFF08\u4F8B\uFF1ABigModel-Max1 / glm-5.3\uFF09\u3002\u540C\u540D\u30E2\u30C7\u30EB\u3092\u898B\u5206\u3051\u3089\u308C\u307E\u3059\u3002",
         "featureComposerEditModel": "\u7DE8\u96C6\u6642\u306B\u73FE\u5728\u306E\u30E2\u30C7\u30EB\u3092\u7DAD\u6301",
         "featureComposerEditModelDesc": "\u524D\u306E\u30E1\u30C3\u30BB\u30FC\u30B8\u3092\u7DE8\u96C6\u3059\u308B\u3068\u304D\u306B\u3001\u7DE8\u96C6\u3092\u30AF\u30EA\u30C3\u30AF\u3059\u308B\u524D\u306B\u9078\u3093\u3067\u3044\u305F\u30E2\u30C7\u30EB\u3092\u7DAD\u6301\u3057\u3001\u305D\u306E\u30E1\u30C3\u30BB\u30FC\u30B8\u3067\u4F7F\u308F\u308C\u305F\u30E2\u30C7\u30EB\u306B\u306F\u5207\u308A\u66FF\u308F\u308A\u307E\u305B\u3093\u3002\u7DE8\u96C6\u753B\u9762\u3067\u3082\u5909\u66F4\u3067\u304D\u3001\u518D\u5B9F\u884C\u306B\u306F\u6700\u7D42\u7684\u306B\u9078\u3093\u3060\u30E2\u30C7\u30EB\u304C\u4F7F\u308F\u308C\u307E\u3059\u3002",
-        "featureSessionImport": "\u30BB\u30C3\u30B7\u30E7\u30F3\u306E\u30A4\u30F3\u30DD\u30FC\u30C8",
-        "featureSessionImportDesc": "\u8A2D\u5B9A\u30C0\u30A4\u30A2\u30ED\u30B0\u3067 Codex\u3001Claude Code\u3001dsh\u3001pi \u306E\u904E\u53BB\u306E\u30BB\u30C3\u30B7\u30E7\u30F3\u3092 ZCode \u306E\u30BF\u30B9\u30AF\u3068\u3057\u3066\u30A4\u30F3\u30DD\u30FC\u30C8\u3057\u307E\u3059\u3002",
         "featureModelListFetch": "\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u306E\u30E2\u30C7\u30EB\u3092\u53D6\u5F97",
         "featureModelListFetchDesc": "\u516C\u5F0F\u306E \u8A2D\u5B9A \u2192 \u30E2\u30C7\u30EB\u8A2D\u5B9A \u306B\u3042\u308B\u201C\u30E2\u30C7\u30EB\u3092\u8FFD\u52A0 / \u30E2\u30C7\u30EB\u8A2D\u5B9A\u3092\u7DE8\u96C6\u201D\u30C0\u30A4\u30A2\u30ED\u30B0\u3067\u3001\u201C\u30E2\u30C7\u30EB ID\u201D\u306E\u6A2A\u306B\u201C\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u306E\u30E2\u30C7\u30EB\u3092\u53D6\u5F97\u201D\u30DC\u30BF\u30F3\u3092\u8FFD\u52A0\u3057\u307E\u3059\u3002\u30AF\u30EA\u30C3\u30AF\u3059\u308B\u3068\u691C\u7D22\u4ED8\u304D\u30C9\u30ED\u30C3\u30D7\u30C0\u30A6\u30F3\u304C\u958B\u304D\u3001\u9078\u629E\u3057\u305F\u9805\u76EE\u304C\u30E2\u30C7\u30EB ID \u306B\u5165\u308A\u307E\u3059\u3002OpenAI Chat Completions\u3001OpenAI Responses\u3001Anthropic Messages \u306E 3 \u7A2E\u985E\u306E API \u5F62\u5F0F\u306B\u5BFE\u5FDC\u3057\u307E\u3059\u3002",
         "pmFetch": "\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u306E\u30E2\u30C7\u30EB\u3092\u53D6\u5F97",
@@ -3104,12 +3476,131 @@
         "peUsingCustom": "\u73FE\u5728\u306F\u81EA\u5206\u3067\u4FDD\u5B58\u3057\u305F\u30D7\u30ED\u30F3\u30D7\u30C8\u3092\u4F7F\u7528\u3057\u3066\u3044\u307E\u3059",
         "peLoadFailed": "\u30D7\u30ED\u30F3\u30D7\u30C8\u5F37\u5316\u306E\u8A2D\u5B9A\u3092\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093\u3067\u3057\u305F",
         "failed": "\u64CD\u4F5C\u306B\u5931\u6557\u3057\u307E\u3057\u305F",
+        tabPet: "\u30C7\u30B9\u30AF\u30C8\u30C3\u30D7\u30DA\u30C3\u30C8",
+        petDesc: "\u30C7\u30B9\u30AF\u30C8\u30C3\u30D7\u306B\u5C0F\u3055\u306A\u30DA\u30C3\u30C8\u3092\u8868\u793A\u3057\u3001\u3059\u3079\u3066\u306E\u30BB\u30C3\u30B7\u30E7\u30F3\u306E\u72B6\u614B\u3092\u52D5\u4F5C\u3067\u793A\u3057\u307E\u3059\u3002",
+        petEnabled: "\u30C7\u30B9\u30AF\u30C8\u30C3\u30D7\u30DA\u30C3\u30C8\u3092\u6709\u52B9\u306B\u3059\u308B",
+        petEnabledDesc: "\u521D\u56DE\u6709\u52B9\u5316\u6642\u306B Electron \u5B9F\u884C\u74B0\u5883\uFF08\u7D04 100MB\uFF09\u3092\u30C0\u30A6\u30F3\u30ED\u30FC\u30C9\u3057\u307E\u3059\u3002\u5B8C\u4E86\u3059\u308B\u3068\u30C7\u30B9\u30AF\u30C8\u30C3\u30D7\u306B\u30DA\u30C3\u30C8\u30A6\u30A3\u30F3\u30C9\u30A6\u304C\u8868\u793A\u3055\u308C\u307E\u3059\u3002",
+        petAlwaysOnTop: "\u5E38\u306B\u6700\u524D\u9762",
+        petAlwaysOnTopDesc: "\u30DA\u30C3\u30C8\u30A6\u30A3\u30F3\u30C9\u30A6\u3092\u4ED6\u306E\u30A6\u30A3\u30F3\u30C9\u30A6\u306E\u4E0A\u306B\u8868\u793A\u3057\u307E\u3059\u3002",
+        petPatrol: "\u30A2\u30A4\u30C9\u30EB\u6642\u306B\u6563\u6B69",
+        petPatrolDesc: "\u3059\u3079\u3066\u306E\u30BB\u30C3\u30B7\u30E7\u30F3\u304C\u30A2\u30A4\u30C9\u30EB\u306E\u3068\u304D\u3001\u753B\u9762\u4E0B\u7AEF\u3092\u5DE6\u53F3\u306B\u6B69\u304D\u307E\u3059\u3002",
+        petPatrolPause: "\u6563\u6B69\u306E\u4E00\u6642\u505C\u6B62\u6642\u9593",
+        petPatrolPauseDesc: "\u753B\u9762\u7AEF\u306B\u7740\u3044\u305F\u3068\u304D\u3001\u307E\u305F\u306F\u30A2\u30A4\u30C9\u30EB\u306B\u306A\u3063\u305F\u3068\u304D\u306B\u305D\u306E\u5834\u3067\u6B62\u307E\u308B\u6642\u9593\u3067\u3059\u3002",
+        petMinutes: "{n} \u5206",
+        petNoticeDuration: "\u30D0\u30D6\u30EB\u306E\u9577\u3055",
+        petTimingBubbleDesc: "\u3053\u306E\u30D0\u30D6\u30EB\u304C\u8868\u793A\u3055\u308C\u308B\u6642\u9593\u3067\u3059\u3002",
+        petMore: "\u305D\u306E\u4ED6",
+        petActionPick: "\u52D5\u304D",
+        petActAll: "\u3059\u3079\u3066\u306E\u52D5\u304D",
+        petActToolFailed: "\u30C4\u30FC\u30EB\u5931\u6557",
+        petActReview: "\u5B8C\u4E86\u30EC\u30D3\u30E5\u30FC",
+        petActPatrol: "\u5DE1\u56DE\u6B69\u884C",
+        petActLook: "\u898B\u56DE\u3057",
+        petActNoticeDone: "\u5B8C\u4E86\u30D0\u30D6\u30EB",
+        petActNoticeFail: "\u5931\u6557\u30D0\u30D6\u30EB",
+        petActNoticeUsage: "\u672C\u65E5\u306E\u4F7F\u7528\u91CF\u30D0\u30D6\u30EB",
+        petTimingSpeed: "\u901F\u3055",
+        petTimingSpeedDesc: "\u3053\u306E\u52D5\u304D\u306E\u518D\u751F\u306E\u901F\u3055\u3067\u3059\u30021 \u500D\u304C\u65E2\u5B9A\u306E\u901F\u3055\u3067\u3059\u3002",
+        petTimingPause: "\u505C\u6B62\u6642\u9593",
+        petTimingPauseDesc: "\u3053\u306E\u52D5\u304D\u306E\u6700\u5F8C\u306E\u30D5\u30EC\u30FC\u30E0\u306E\u5F8C\u306B\u305D\u306E\u5834\u3067\u6B62\u307E\u3063\u3066\u3044\u308B\u6642\u9593\u3067\u3059\u30020 \u79D2\u306A\u3089\u9023\u7D9A\u3067\u30EB\u30FC\u30D7\u3057\u307E\u3059\u3002",
+        petTimingStay: "\u8868\u793A\u6642\u9593",
+        petTimingStayDesc: "\u3053\u306E\u77ED\u3044\u52D5\u304D\u3084\u5207\u308A\u66FF\u3048\u304C\u753B\u9762\u306B\u8868\u793A\u3055\u308C\u308B\u6642\u9593\u3067\u3059\u3002\u6642\u9593\u304C\u6765\u308B\u3068\u5143\u306E\u72B6\u614B\u306B\u623B\u308A\u307E\u3059\u3002",
+        petTimingMixed: "\u305D\u308C\u305E\u308C\u9055\u3046",
+        petTimingAllDesc: "\u3053\u3053\u3067\u9805\u76EE\u3092\u5909\u3048\u308B\u3068\u3001\u500B\u5225\u306B\u8A2D\u5B9A\u3057\u305F\u3082\u306E\u3082\u542B\u3081\u3066\u3059\u3079\u3066\u306E\u52D5\u304D\u306B\u540C\u3058\u5024\u304C\u5165\u308A\u307E\u3059\u3002",
+        petActToolFailedHint: "\u901F\u3055\u3068\u505C\u6B62\u6642\u9593\u306F\u201C\u5931\u6557\u201D\u3068\u5171\u901A\u3067\u3059\u3002\u3053\u3053\u3067\u306F\u30C4\u30FC\u30EB\u5931\u6557\u306E\u8868\u793A\u6642\u9593\u3060\u3051\u3092\u8A2D\u5B9A\u3057\u307E\u3059\u3002",
+        petActWavingHint: "\u30DA\u30C3\u30C8\u3092\u30AF\u30EA\u30C3\u30AF\u3057\u305F\u3068\u304D\u306E\u624B\u632F\u308A\u306F\u5E38\u306B 2 \u5468\u5206\u518D\u751F\u3055\u308C\u3001\u3053\u306E\u6642\u9593\u306B\u306F\u5F93\u3044\u307E\u305B\u3093\u3002",
+        petActJumpingHint: "\u30DA\u30C3\u30C8\u3092\u30C0\u30D6\u30EB\u30AF\u30EA\u30C3\u30AF\u3057\u305F\u3068\u304D\u306E\u30B8\u30E3\u30F3\u30D7\u306F\u5E38\u306B 2 \u5468\u5206\u518D\u751F\u3055\u308C\u3001\u3053\u306E\u6642\u9593\u306B\u306F\u5F93\u3044\u307E\u305B\u3093\u3002",
+        petActWaitingHint: "\u6A29\u9650\u306E\u78BA\u8A8D\u3084\u8CEA\u554F\u3078\u306E\u56DE\u7B54\u5F85\u3061\u306E\u9593\u306F\u3001\u5BFE\u5FDC\u3059\u308B\u307E\u3067\u5F85\u6A5F\u306E\u52D5\u304D\u304C\u305A\u3063\u3068\u518D\u751F\u3055\u308C\u307E\u3059\u3002\u3053\u306E\u6642\u9593\u306F\u30D7\u30ED\u30F3\u30D7\u30C8\u3092\u9001\u4FE1\u3057\u305F\u76F4\u5F8C\u306E\u77ED\u3044\u5F85\u6A5F\u306E\u52D5\u304D\u3060\u3051\u306B\u9069\u7528\u3055\u308C\u307E\u3059\u3002",
+        petSeconds: "{n} \u79D2",
+        petTimes: "{n} \u500D",
+        petSize: "\u30DA\u30C3\u30C8\u306E\u5927\u304D\u3055",
+        petSizeDesc: "\u753B\u9762\u4E0A\u3067\u306E\u30DA\u30C3\u30C8\u306E\u8868\u793A\u500D\u7387\u3067\u3059\u3002",
+        petChoose: "\u30DA\u30C3\u30C8\u3092\u9078\u629E",
+        petChooseDesc: "\u7D44\u307F\u8FBC\u307F\u306E\u30DA\u30C3\u30C8\u3068 petdex \u304B\u3089\u30A4\u30F3\u30B9\u30C8\u30FC\u30EB\u3057\u305F\u30DA\u30C3\u30C8\u3092\u8868\u793A\u3057\u307E\u3059\u3002\u3053\u306E\u30DA\u30FC\u30B8\u3092\u958B\u304F\u3068\u30ED\u30FC\u30AB\u30EB\u306E\u30DA\u30C3\u30C8\u30D1\u30C3\u30AF\u3092\u518D\u30B9\u30AD\u30E3\u30F3\u3057\u307E\u3059\u3002",
+        petPreview: "\u30A2\u30CB\u30E1\u30FC\u30B7\u30E7\u30F3\u306E\u30D7\u30EC\u30D3\u30E5\u30FC",
+        petPreviewDesc: "\u3053\u306E\u8A2D\u5B9A\u30C0\u30A4\u30A2\u30ED\u30B0\u3092\u958B\u3044\u3066\u3044\u308B\u9593\u3060\u3051\u6709\u52B9\u3067\u3059\u3002\u9589\u3058\u308B\u3068\u901A\u5E38\u306E\u72B6\u614B\u306B\u623B\u308A\u307E\u3059\u3002",
+        petPreviewAuto: "\u81EA\u52D5\uFF08\u96C6\u7D04\u72B6\u614B\uFF09",
+        petModeIdle: "\u30A2\u30A4\u30C9\u30EB",
+        petModeRunning: "\u5B9F\u884C\u4E2D",
+        petModeWaiting: "\u78BA\u8A8D\u5F85\u3061",
+        petModeFailed: "\u5931\u6557",
+        petModeReview: "\u30EC\u30D3\u30E5\u30FC",
+        petModeWaving: "\u624B\u3092\u632F\u308B",
+        petModeJumping: "\u30B8\u30E3\u30F3\u30D7",
+        petModeRunningLeft: "\u5DE6\u3078\u8D70\u308B",
+        petModeRunningRight: "\u53F3\u3078\u8D70\u308B",
+        petNotifyDone: "\u5B8C\u4E86\u901A\u77E5",
+        petNotifyDoneDesc: "\u30BF\u30B9\u30AF\u304C\u6B63\u5E38\u306B\u5B8C\u4E86\u3057\u305F\u3068\u304D\u3001\u30EC\u30D3\u30E5\u30FC\u306E\u52D5\u304D\u3092\u518D\u751F\u3057\u3001\u30D0\u30D6\u30EB\u3092\u8868\u793A\u3057\u307E\u3059\u3002",
+        petNotifyFail: "\u5931\u6557\u901A\u77E5",
+        petNotifyFailDesc: "\u30BF\u30B9\u30AF\u304C\u5931\u6557\u3057\u305F\u3068\u304D\u3001\u5931\u6557\u306E\u52D5\u304D\u3092\u518D\u751F\u3057\u3001\u30D0\u30D6\u30EB\u3092\u8868\u793A\u3057\u307E\u3059\u3002\u624B\u52D5\u505C\u6B62\u306F\u5931\u6557\u306B\u542B\u307F\u307E\u305B\u3093\u3002",
+        petTests: "\u901A\u77E5\u30C6\u30B9\u30C8",
+        petTestDesc: "\u300C\u30C6\u30B9\u30C8\u30BF\u30B9\u30AF\u300D\u3067\u5B8C\u4E86\u307E\u305F\u306F\u5931\u6557\u3092\u518D\u73FE\u3057\u3001\u30EC\u30D3\u30E5\u30FC\u307E\u305F\u306F\u5931\u6557\u306E\u52D5\u304D\u3068\u30D0\u30D6\u30EB\u3092\u8868\u793A\u3057\u307E\u3059\u3002",
+        petTestFailed: "\u5931\u6557\u901A\u77E5\u3092\u30C6\u30B9\u30C8",
+        petTestDone: "\u5B8C\u4E86\u901A\u77E5\u3092\u30C6\u30B9\u30C8",
+        petPetdexHint: "\u305D\u306E\u4ED6\u306E\u30DA\u30C3\u30C8\uFF1A\u30BF\u30FC\u30DF\u30CA\u30EB\u3067 npx petdex install <\u540D\u524D> \u3092\u5B9F\u884C\u3057\u3066\u30A4\u30F3\u30B9\u30C8\u30FC\u30EB\u3057\u3001\u3053\u306E\u30DA\u30FC\u30B8\u3092\u958B\u304D\u76F4\u3057\u3066\u304F\u3060\u3055\u3044\u3002\u30DA\u30C3\u30C8\u306E\u30D5\u30A9\u30EB\u30C0\u30FC\u306F ~/.petdex/pets \u3068 ~/.codex/pets \u3067\u3059\u3002",
+        petDownloading: "Electron {version} \u3092\u30C0\u30A6\u30F3\u30ED\u30FC\u30C9\u4E2D\u2026 {percent}%",
+        petDownloadingUnknown: "Electron {version} \u3092\u30C0\u30A6\u30F3\u30ED\u30FC\u30C9\u4E2D\u2026 {mb} MB",
+        petExtracting: "Electron \u3092\u5C55\u958B\u4E2D\u2026 {percent}%",
+        petStarting: "\u30DA\u30C3\u30C8\u30A6\u30A3\u30F3\u30C9\u30A6\u3092\u8D77\u52D5\u4E2D\u2026",
+        petDownloadFailed: "\u30C7\u30B9\u30AF\u30C8\u30C3\u30D7\u30DA\u30C3\u30C8\u306E\u8D77\u52D5\u306B\u5931\u6557\u3057\u307E\u3057\u305F\uFF1A{error}",
+        petNotRunning: "\u30C7\u30B9\u30AF\u30C8\u30C3\u30D7\u30DA\u30C3\u30C8\u306F\u5B9F\u884C\u3055\u308C\u3066\u3044\u307E\u305B\u3093",
+        petToolEvents: "\u30C4\u30FC\u30EB\u5358\u4F4D\u306E\u30D5\u30A3\u30FC\u30C9\u30D0\u30C3\u30AF",
+        petToolEventsDesc: "ZCode hook \u3067\u30B5\u30D6\u30A8\u30FC\u30B8\u30A7\u30F3\u30C8\u8D77\u52D5\u30FB\u6A29\u9650\u78BA\u8A8D\u30FB\u30C4\u30FC\u30EB\u5931\u6557\u30FB\u601D\u8003\u4E2D\u30FB\u65B0\u898F\u30BB\u30C3\u30B7\u30E7\u30F3\u306A\u3069\u306E\u7D30\u304B\u3044\u52D5\u4F5C\u3092\u8868\u793A\u3057\u307E\u3059\u3002\u30AA\u30D5\u306B\u3059\u308B\u3068\u30BF\u30B9\u30AF\u5358\u4F4D\u306E\u72B6\u614B\u3060\u3051\u306B\u306A\u308A\u307E\u3059\u3002",
+        petHooksOffHint: "ZCode \u306E\u30D5\u30C3\u30AF\u5168\u4F53\u30B9\u30A4\u30C3\u30C1\u304C\u30AA\u30D5\u3067\u3059\uFF08~/.zcode/cli/config.json \u306E hooks.enabled \u304C true \u3067\u306F\u3042\u308A\u307E\u305B\u3093\uFF09\u3002\u30C4\u30FC\u30EB\u5358\u4F4D\u306E\u52D5\u4F5C\u306F\u767A\u751F\u3057\u307E\u305B\u3093\u3002",
+        petUsageHint: "\u30AF\u30EA\u30C3\u30AF\uFF1A\u624B\u3092\u632F\u3063\u3066\u4ECA\u65E5\u306E\u4F7F\u7528\u91CF\u3092\u8868\u793A\u3002\u30C0\u30D6\u30EB\u30AF\u30EA\u30C3\u30AF\uFF1A\u30B8\u30E3\u30F3\u30D7\u3002",
+        petMyPets: "\u30DE\u30A4\u30DA\u30C3\u30C8",
+        petMarket: "\u30DA\u30C3\u30C8\u5E02\u5834",
+        petUse: "\u4F7F\u7528",
+        petDelete: "\u524A\u9664",
+        petBuiltinTag: "\u5185\u8535",
+        petInstalledTag: "\u30A4\u30F3\u30B9\u30C8\u30FC\u30EB\u6E08\u307F",
+        petImport: "\u30DA\u30C3\u30C8\u3092\u30A4\u30F3\u30DD\u30FC\u30C8",
+        petImportHint: "PNG/WebP \u30B9\u30D7\u30E9\u30A4\u30C8\uFF08\u5E45 1536\u3001\u9AD8\u3055\u306F 208 \u306E\u500D\u6570\uFF09\u307E\u305F\u306F\u30DA\u30C3\u30C8\u30D1\u30C3\u30AF\u306E zip \u306B\u5BFE\u5FDC",
+        petSearchPlaceholder: "\u30DA\u30C3\u30C8\u540D\u3092\u691C\u7D22",
+        petSearch: "\u691C\u7D22",
+        petKindAll: "\u3059\u3079\u3066",
+        petKindPerson: "\u4EBA\u7269",
+        petKindAnimal: "\u52D5\u7269",
+        petKindCreature: "\u751F\u304D\u7269",
+        petKindObject: "\u7269\u4F53",
+        petSortLabel: "\u4E26\u3073\u9806",
+        petSortNewest: "\u65B0\u7740\u9806",
+        petSortLiked: "\u3044\u3044\u306D\u6570\u9806",
+        petSortViewed: "\u95B2\u89A7\u6570\u9806",
+        petSortDiscussed: "\u30B3\u30E1\u30F3\u30C8\u6570\u9806",
+        petSortRandom: "\u30E9\u30F3\u30C0\u30E0",
+        petSortName: "\u540D\u524D\u9806",
+        petSourceLabel: "\u5165\u624B\u5143",
+        petKindCharacter: "\u30AD\u30E3\u30E9\u30AF\u30BF\u30FC",
+        petAuthor: "\u4F5C\u6210\u8005: {name}",
+        petMarketViews: "{n} \u56DE\u95B2\u89A7",
+        petMarketLikes: "\u3044\u3044\u306D {n} \u4EF6",
+        petMarketUploaded: "{date} \u306B\u30A2\u30C3\u30D7\u30ED\u30FC\u30C9",
+        petMarketShuffle: "\u5225\u306E\u30DA\u30C3\u30C8\u3092\u8868\u793A",
+        petMarketEmpty: "\u4E00\u81F4\u3059\u308B\u30DA\u30C3\u30C8\u304C\u3042\u308A\u307E\u305B\u3093",
+        petMarketLoading: "\u691C\u7D22\u4E2D\u2026",
+        petDownload: "\u30C0\u30A6\u30F3\u30ED\u30FC\u30C9",
+        petDownloadingShort: "\u30C0\u30A6\u30F3\u30ED\u30FC\u30C9\u4E2D\u2026",
+        petDeleteConfirm: "\u300C{name}\u300D\u3092\u524A\u9664\u3057\u307E\u3059\u304B\uFF1F",
+        petDeleteBuiltin: "\u5185\u8535\u30DA\u30C3\u30C8\u306F\u524A\u9664\u3067\u304D\u307E\u305B\u3093",
+        petDeleteInUse: "\u4F7F\u7528\u4E2D\u306E\u30DA\u30C3\u30C8\u306F\u524A\u9664\u3067\u304D\u307E\u305B\u3093\u3002\u5148\u306B\u30C7\u30B9\u30AF\u30C8\u30C3\u30D7\u30DA\u30C3\u30C8\u3092\u30AA\u30D5\u306B\u3059\u308B\u304B\u3001\u5225\u306E\u30DA\u30C3\u30C8\u306B\u5207\u308A\u66FF\u3048\u3066\u304F\u3060\u3055\u3044\u3002",
+        petNoPets: "\u30DA\u30C3\u30C8\u304C\u307E\u3060\u3042\u308A\u307E\u305B\u3093\u3002\u5E02\u5834\u304B\u3089\u30C0\u30A6\u30F3\u30ED\u30FC\u30C9\u3059\u308B\u304B\u30A4\u30F3\u30DD\u30FC\u30C8\u3057\u3066\u304F\u3060\u3055\u3044\u3002",
+        petMarketProxy: "\u5E02\u5834\u30D7\u30ED\u30AD\u30B7",
+        petProxyTest: "\u63A5\u7D9A\u30C6\u30B9\u30C8",
+        petProxySaved: "\u5E02\u5834\u30D7\u30ED\u30AD\u30B7\u3092\u4FDD\u5B58\u3057\u307E\u3057\u305F",
+        petProxyConnected: "\u63A5\u7D9A\u6B63\u5E38\uFF08{ms}ms\uFF09",
+        petProxyFailed: "\u63A5\u7D9A\u5931\u6557\uFF1A{error}",
+        petMarketDownloaded: "\u300C{name}\u300D\u3092\u30C0\u30A6\u30F3\u30ED\u30FC\u30C9\u3057\u307E\u3057\u305F",
+        petImportSuccess: "\u300C{name}\u300D\u3092\u30A4\u30F3\u30DD\u30FC\u30C8\u3057\u307E\u3057\u305F",
+        petDeleted: "\u30DA\u30C3\u30C8\u3092\u524A\u9664\u3057\u307E\u3057\u305F",
         "retryHint": "\u3082\u3046\u4E00\u5EA6\u304A\u8A66\u3057\u304F\u3060\u3055\u3044"
       };
       jaErrors = {
         "invalid-path": "\u30D7\u30ED\u30B8\u30A7\u30AF\u30C8\u306E\u30D1\u30B9\u304C\u7121\u52B9\u3067\u3059",
         "translate-invalid": "\u7FFB\u8A33\u8A2D\u5B9A\u304C\u7121\u52B9\u3067\u3059",
         "translate-write": "zcode-translate.json \u306E\u66F8\u304D\u8FBC\u307F\u306B\u5931\u6557\u3057\u307E\u3057\u305F",
+        "quick-prompt-invalid": "\u30AF\u30A4\u30C3\u30AF\u30D7\u30ED\u30F3\u30D7\u30C8\u306E\u8A2D\u5B9A\u304C\u4E0D\u6B63\u3067\u3059",
+        "quick-prompt-write": "zcode-quick-prompts.json \u306E\u66F8\u304D\u8FBC\u307F\u306B\u5931\u6557\u3057\u307E\u3057\u305F",
         "translate-too-long": "\u9078\u629E\u3057\u305F\u30C6\u30AD\u30B9\u30C8\u304C\u9577\u3059\u304E\u307E\u3059",
         "translate-conn": "\u7FFB\u8A33\u30C1\u30E3\u30F3\u30CD\u30EB\u3092\u5229\u7528\u3067\u304D\u307E\u305B\u3093\u3002\u30D1\u30CD\u30EB\u3067\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\uFF0F\u30E2\u30C7\u30EB\u3092\u9078\u3073\u76F4\u3057\u3066\u304F\u3060\u3055\u3044",
         "translate-llm": "LLM \u7FFB\u8A33\u30EA\u30AF\u30A8\u30B9\u30C8\u306B\u5931\u6557\u3057\u307E\u3057\u305F",
@@ -3231,7 +3722,17 @@
         "pm-timeout": "15 \u79D2\u4EE5\u5185\u306B\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u304C\u5FDC\u7B54\u3057\u307E\u305B\u3093\u3067\u3057\u305F",
         "pm-network": "\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u306B\u63A5\u7D9A\u3067\u304D\u307E\u305B\u3093",
         "pm-http": "\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u304C HTTP \u30A8\u30E9\u30FC\u3092\u8FD4\u3057\u307E\u3057\u305F",
-        "pm-not-list": "\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u304C\u8FD4\u3057\u305F\u306E\u306F\u30E2\u30C7\u30EB\u4E00\u89A7\u3067\u306F\u3042\u308A\u307E\u305B\u3093"
+        "pm-not-list": "\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u304C\u8FD4\u3057\u305F\u306E\u306F\u30E2\u30C7\u30EB\u4E00\u89A7\u3067\u306F\u3042\u308A\u307E\u305B\u3093",
+        "invalid-kind": "kind \u306F done \u307E\u305F\u306F failed \u3067\u3042\u308B\u5FC5\u8981\u304C\u3042\u308A\u307E\u3059",
+        "invalid-preview": "\u7121\u52B9\u306A\u30D7\u30EC\u30D3\u30E5\u30FC\u30E2\u30FC\u30C9\u3067\u3059",
+        "pet-not-running": "\u30C7\u30B9\u30AF\u30C8\u30C3\u30D7\u30DA\u30C3\u30C8\u304C\u8D77\u52D5\u3057\u3066\u3044\u307E\u305B\u3093",
+        "pet-market-failed": "\u30DA\u30C3\u30C8\u5E02\u5834\u306E\u30EA\u30AF\u30A8\u30B9\u30C8\u306B\u5931\u6557\u3057\u307E\u3057\u305F",
+        "pet-import-failed": "\u30DA\u30C3\u30C8\u306E\u30A4\u30F3\u30DD\u30FC\u30C8\u306B\u5931\u6557\u3057\u307E\u3057\u305F",
+        "pet-delete-failed": "\u30DA\u30C3\u30C8\u306E\u524A\u9664\u306B\u5931\u6557\u3057\u307E\u3057\u305F",
+        "pet-delete-in-use": "\u4F7F\u7528\u4E2D\u306E\u30DA\u30C3\u30C8\u306F\u524A\u9664\u3067\u304D\u307E\u305B\u3093",
+        "pet-not-found": "\u30DA\u30C3\u30C8\u304C\u898B\u3064\u304B\u308A\u307E\u305B\u3093",
+        "pet-thumbnail-failed": "\u30DA\u30C3\u30C8\u306E\u30B5\u30E0\u30CD\u30A4\u30EB\u3092\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093\u3067\u3057\u305F",
+        "invalid-thumbnail": "\u30B5\u30E0\u30CD\u30A4\u30EB\u304C\u6B63\u3057\u304F\u3042\u308A\u307E\u305B\u3093"
       };
       ja_default = ja;
     }
@@ -3297,7 +3798,7 @@
         "injectSubagents": "\uD558\uC704 \uC5D0\uC774\uC804\uD2B8\uC5D0\uB3C4 \uC8FC\uC785",
         "injectChainStatus": ", \uC0AC\uC6A9 \uC911\uC778 \uACF5\uAE09\uC790 {providers}\uAC1C \uC911 {active}\uAC1C\uC5D0 \uC801\uC6A9 \uC911",
         "injectChainNone": ", \uC0AC\uC6A9 \uC911\uC778 \uACF5\uAE09\uC790\uAC00 \uC5C6\uC74C",
-        "proxyDesc": "ZCode Pro \uB85C\uCEEC \uB3C4\uC6B0\uBBF8\uAC00 \uC218\uD589\uD558\uB294 \uB124\uD2B8\uC6CC\uD06C \uC561\uC138\uC2A4\uC5D0 HTTP \uD504\uB85D\uC2DC\uB97C \uC124\uC815\uD569\uB2C8\uB2E4. \uD50C\uB7EC\uADF8\uC778 \uB9C8\uCF13 \uC5C5\uB370\uC774\uD2B8\uC640 \uC124\uCE58, \uD50C\uB7EC\uADF8\uC778 \uC885\uC18D \uC18C\uD504\uD2B8\uC6E8\uC5B4 \uC124\uCE58\uC640 \uC5C5\uADF8\uB808\uC774\uB4DC, WebDAV \uB3D9\uAE30\uD654\uC5D0 \uC774 \uD504\uB85D\uC2DC\uB97C \uC0AC\uC6A9\uD560 \uC218 \uC788\uC73C\uBA70 \uC801\uC6A9 \uBC94\uC704\uB294 \uC544\uB798 \uC2A4\uC704\uCE58\uB85C \uC120\uD0DD\uD569\uB2C8\uB2E4. ZCode \uC571 \uC790\uCCB4\uC640 \uBAA8\uB378 \uC694\uCCAD\uC5D0\uB294 \uC601\uD5A5\uC744 \uC8FC\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.",
+        "proxyDesc": "ZCode Pro \uB85C\uCEEC \uB3C4\uC6B0\uBBF8\uAC00 \uC218\uD589\uD558\uB294 \uB124\uD2B8\uC6CC\uD06C \uC561\uC138\uC2A4\uC5D0 HTTP \uD504\uB85D\uC2DC\uB97C \uC124\uC815\uD569\uB2C8\uB2E4. \uD50C\uB7EC\uADF8\uC778 \uB9C8\uCF13 \uC5C5\uB370\uC774\uD2B8\uC640 \uC124\uCE58, \uD50C\uB7EC\uADF8\uC778 \uC885\uC18D \uC18C\uD504\uD2B8\uC6E8\uC5B4 \uC124\uCE58\uC640 \uC5C5\uADF8\uB808\uC774\uB4DC, WebDAV \uB3D9\uAE30\uD654, \uB370\uC2A4\uD06C\uD1B1 \uD3AB \uB9C8\uCF13\uC5D0 \uC774 \uD504\uB85D\uC2DC\uB97C \uC0AC\uC6A9\uD560 \uC218 \uC788\uC73C\uBA70 \uC801\uC6A9 \uBC94\uC704\uB294 \uC544\uB798 \uC2A4\uC704\uCE58\uB85C \uC120\uD0DD\uD569\uB2C8\uB2E4. ZCode \uC571 \uC790\uCCB4\uC640 \uBAA8\uB378 \uC694\uCCAD\uC5D0\uB294 \uC601\uD5A5\uC744 \uC8FC\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.",
         "proxyPlaceholder": "http://127.0.0.1:7890",
         "proxySave": "\uC800\uC7A5",
         "proxySaved": "\uD504\uB85D\uC2DC \uC124\uC815\uC744 \uC800\uC7A5\uD588\uC2B5\uB2C8\uB2E4",
@@ -3313,6 +3814,8 @@
         "proxyScopeDepsDesc": "headroom\uACFC rtk\uC758 \uC124\uCE58, \uC5C5\uB370\uC774\uD2B8 \uD655\uC778 \uBC0F \uC5C5\uADF8\uB808\uC774\uB4DC(pip \uBC0F GitHub \uB2E4\uC6B4\uB85C\uB4DC)\uAC00 \uD504\uB85D\uC2DC\uB97C \uAC70\uCE69\uB2C8\uB2E4.",
         "proxyScopeSync": "\uB3D9\uAE30\uD654",
         "proxyScopeSyncDesc": "WebDAV \uC5C5\uB85C\uB4DC\uC640 \uB2E4\uC6B4\uB85C\uB4DC\uAC00 \uD504\uB85D\uC2DC\uB97C \uAC70\uCE69\uB2C8\uB2E4.",
+        "proxyScopePetMarket": "\uB370\uC2A4\uD06C\uD1B1 \uD3AB \uB9C8\uCF13",
+        "proxyScopePetMarketDesc": "\uD3AB \uB9C8\uCF13(codex-pets.net, petdex.dev)\uC758 \uAC80\uC0C9, \uD3EC\uC2A4\uD130 \uC774\uBBF8\uC9C0, \uB2E4\uC6B4\uB85C\uB4DC\uAC00 \uD504\uB85D\uC2DC\uB97C \uAC70\uCE69\uB2C8\uB2E4.",
         "proxySubSoftware": "\uC18C\uD504\uD2B8\uC6E8\uC5B4 \uD504\uB85D\uC2DC",
         "proxySubVendor": "\uACF5\uAE09\uC790 \uD504\uB85D\uC2DC \uCCB4\uC778",
         "proxyVendorDesc": "\uACF5\uAE09\uC790\uBCC4\uB85C \uC124\uC815\uD569\uB2C8\uB2E4. \uCF1C\uBA74 \uD574\uB2F9 \uACF5\uAE09\uC790\uC758 \uBAA8\uB378 \uC694\uCCAD\uC774 \uBA3C\uC800 \uB85C\uCEEC \uC804\uB2EC \uD3EC\uD2B8\uC5D0 \uB3C4\uCC29\uD55C \uB4A4 \uC9C0\uC815\uD55C \uD504\uB85D\uC2DC\uB97C \uAC70\uCCD0 \uB098\uAC11\uB2C8\uB2E4. \uB044\uBA74 \uC6D0\uB798 \uC8FC\uC18C \uADF8\uB300\uB85C \uC9C1\uC811 \uC5F0\uACB0\uD569\uB2C8\uB2E4. ZCode \uC804\uC5ED \uD504\uB85D\uC2DC\uB294 \uBC14\uAFB8\uC9C0 \uC54A\uC73C\uBA70 \uB2E4\uB978 \uACF5\uAE09\uC790\uC5D0\uB3C4 \uC601\uD5A5\uC744 \uC8FC\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4. \uD504\uB85D\uC2DC \uC8FC\uC18C\uB97C \uBE44\uC6B0\uBA74 \uC804\uC5ED \uD504\uB85D\uC2DC\uB97C \uB530\uB985\uB2C8\uB2E4.",
@@ -3498,10 +4001,16 @@
         "syncVerDeleteDesc": "\uC774 \uBC31\uC5C5\uC744 \uD074\uB77C\uC6B0\uB4DC\uC5D0\uC11C \uC0AD\uC81C\uD569\uB2C8\uB2E4. \uBCF5\uAD6C\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4: ",
         "syncVerDeleted": "\uD074\uB77C\uC6B0\uB4DC \uBC31\uC5C5\uC744 \uC0AD\uC81C\uD588\uC2B5\uB2C8\uB2E4",
         "syncVerSaved": "\uC800\uC7A5 \uC704\uCE58: ",
-        "devModeDesc": '\uAC1C\uBC1C \uBC0F \uB514\uBC84\uAE45\uC6A9: zcode-pro \uCF54\uB4DC\uB97C \uC218\uC815\uD55C \uD6C4 ZCode\uB97C \uC7AC\uC2DC\uC791\uD558\uC9C0 \uC54A\uACE0 "ZCode Pro \uB2E4\uC2DC \uB85C\uB4DC"\uB97C \uD074\uB9AD\uD558\uBA74 \uC0C8 \uCF54\uB4DC\uB97C \uBD88\uB7EC\uC62C \uC218 \uC788\uC2B5\uB2C8\uB2E4. \uC790\uB3D9 \uBE4C\uB4DC(\uC18C\uC2A4 \uB514\uB809\uD130\uB9AC\uC5D0\uC11C \uC2E4\uD589 \uD544\uC694) \u2192 \uC0C8 \uD504\uB85C\uC138\uC2A4\uB85C ZCode Pro \uC7AC\uC2DC\uC791(\uB85C\uCEEC \uB3C4\uC6B0\uBBF8\uC640 \uC8FC\uC785 \uC2A4\uD06C\uB9BD\uD2B8 \uBAA8\uB450 \uC0C8\uB85C \uAC31\uC2E0) \u2192 \uBAA8\uB4E0 ZCode \uCC3D\uC774 \uC790\uB3D9\uC73C\uB85C \uC0C8\uB85C\uACE0\uCE68\uB418\uACE0 \uB2E4\uC2DC \uC8FC\uC785\uB429\uB2C8\uB2E4. ZCode \uBCF8\uCCB4\uC640 \uC5F4\uB824 \uC788\uB294 \uC138\uC158\uC740 \uC601\uD5A5\uC744 \uBC1B\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.',
+        "devModeDesc": '\uAC1C\uBC1C \uBC0F \uB514\uBC84\uAE45\uC6A9: zcode-pro \uCF54\uB4DC\uB97C \uC218\uC815\uD55C \uD6C4 ZCode\uB97C \uC7AC\uC2DC\uC791\uD558\uC9C0 \uC54A\uACE0 "\uB2E4\uC2DC \uB85C\uB4DC"\uB97C \uD074\uB9AD\uD558\uBA74 \uC0C8 \uCF54\uB4DC\uB97C \uBD88\uB7EC\uC635\uB2C8\uB2E4(\uC790\uB3D9 \uBE4C\uB4DC\uB294 \uC18C\uC2A4 \uB514\uB809\uD130\uB9AC\uC5D0\uC11C \uC2E4\uD589 \uD544\uC694). \uC77C\uBC18 \uB2E4\uC2DC \uB85C\uB4DC\uB294 \uB3C4\uC6B0\uBBF8 \uC11C\uBE44\uC2A4\uC640 \uD398\uC774\uC9C0 \uC2A4\uD06C\uB9BD\uD2B8\uB9CC \uAD50\uCCB4\uD558\uACE0 \uD3EC\uC6CC\uB354\uB294 \uADF8\uB300\uB85C \uB450\uBBC0\uB85C, \uC804\uC1A1 \uC911\uC778 \uBAA8\uB378 \uC694\uCCAD\uC774 \uB04A\uAE30\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4. \uB7F0\uCC98(main.mjs, hot-swap.mjs)\uB098 \uD3EC\uC6CC\uB354 \uCF54\uB4DC(provider-proxy.mjs)\uB97C \uBCC0\uACBD\uD55C \uACBD\uC6B0 "\uC644\uC804 \uB2E4\uC2DC \uB85C\uB4DC"\uB97C \uC0AC\uC6A9\uD558\uC138\uC694. \uD3EC\uC6CC\uB354\uAE4C\uC9C0 \uAD50\uCCB4\uB418\uBBC0\uB85C \uC804\uC1A1 \uC911\uC778 \uBAA8\uB378 \uC694\uCCAD\uC774 \uB04A\uC5B4\uC9D1\uB2C8\uB2E4. ZCode \uBCF8\uCCB4\uC640 \uC5F4\uB824 \uC788\uB294 \uC138\uC158\uC740 \uC601\uD5A5\uC744 \uBC1B\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.',
         "devReload": "Reload",
         "devReloading": "\uB2E4\uC2DC \uB85C\uB4DC \uC911\u2026",
-        "devReloadDesc": "\uD074\uB9AD\uD558\uBA74 \uC57D 2~3\uCD08 \uC774\uB0B4\uC5D0 \uBAA8\uB4E0 ZCode \uCC3D\uC774 \uC790\uB3D9\uC73C\uB85C \uC0C8\uB85C\uACE0\uCE68\uB418\uC5B4 \uC0C8 \uC2A4\uD06C\uB9BD\uD2B8\uB97C \uBD88\uB7EC\uC635\uB2C8\uB2E4.",
+        "devReloadDesc": "\uB3C4\uC6B0\uBBF8 \uC11C\uBE44\uC2A4\uC640 \uD398\uC774\uC9C0 \uC2A4\uD06C\uB9BD\uD2B8\uB97C \uAD50\uCCB4\uD569\uB2C8\uB2E4. \uD3EC\uC6CC\uB354\uB294 \uADF8\uB300\uB85C\uC774\uBBC0\uB85C \uC2E4\uD589 \uC911\uC778 \uC694\uCCAD\uC740 \uB04A\uAE30\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4. 2~3\uCD08 \uC774\uB0B4\uC5D0 \uBAA8\uB4E0 ZCode \uCC3D\uC774 \uC790\uB3D9 \uC0C8\uB85C\uACE0\uCE68\uB418\uC5B4 \uC0C8 \uC2A4\uD06C\uB9BD\uD2B8\uB97C \uBD88\uB7EC\uC635\uB2C8\uB2E4.",
+        "devReloadFull": "\uC644\uC804 \uB2E4\uC2DC \uB85C\uB4DC",
+        "devReloadFulling": "\uC644\uC804 \uB2E4\uC2DC \uB85C\uB4DC \uC911\u2026",
+        "devReloadFullDesc": "\uD3EC\uC6CC\uB354\uAE4C\uC9C0 \uAD50\uCCB4\uD569\uB2C8\uB2E4(\uB7F0\uCC98\uB098 \uD3EC\uC6CC\uB354 \uCF54\uB4DC\uB97C \uBCC0\uACBD\uD55C \uACBD\uC6B0 \uC0AC\uC6A9). \uC804\uC1A1 \uC911\uC778 \uBAA8\uB378 \uC694\uCCAD\uC774 \uB04A\uC5B4\uC9C0\uBBC0\uB85C \uC2E4\uD589 \uC911\uC778 \uC694\uCCAD\uC774 \uC5C6\uC744 \uB54C \uC0AC\uC6A9\uD558\uC138\uC694.",
+        "devReloadStaleLauncher": '\uB7F0\uCC98 \uD30C\uC77C(main.mjs, hot-swap.mjs)\uC774 \uBCC0\uACBD\uB418\uC5B4 \uC77C\uBC18 \uB2E4\uC2DC \uB85C\uB4DC\uB85C\uB294 \uAD50\uCCB4\uB418\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4. "\uC644\uC804 \uB2E4\uC2DC \uB85C\uB4DC"\uB97C \uB20C\uB7EC \uC8FC\uC138\uC694.',
+        "devReloadStaleForwarder": '\uD3EC\uC6CC\uB354 \uCF54\uB4DC(provider-proxy.mjs)\uAC00 \uBCC0\uACBD\uB418\uC5B4 \uC77C\uBC18 \uB2E4\uC2DC \uB85C\uB4DC\uB85C\uB294 \uAD50\uCCB4\uB418\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4. "\uC644\uC804 \uB2E4\uC2DC \uB85C\uB4DC"\uB97C \uB20C\uB7EC \uC8FC\uC138\uC694.',
+        "devReloadStalePages": "\uC8FC\uC785 \uC2A4\uD06C\uB9BD\uD2B8\uAC00 \uBE4C\uB4DC\uB418\uC5C8\uC2B5\uB2C8\uB2E4. \uD398\uC774\uC9C0\uB97C \uC218\uB3D9\uC73C\uB85C \uC0C8\uB85C\uACE0\uCE68\uD558\uBA74 \uC801\uC6A9\uB429\uB2C8\uB2E4.",
         "devSimFailToggle": 'Show the "simulate failure" button',
         "devSimFailToggleDesc": "Shows a button next to the input that makes the next model request fail, so you can verify auto-continue against a real turn failure. Only visible in debug mode.",
         "devToolsSwitch": "\uAC1C\uBC1C\uC790 \uB3C4\uAD6C",
@@ -3710,6 +4219,25 @@
         "themeBgDeletedActive": "\uD604\uC7AC \uBC30\uACBD\uD654\uBA74\uC774 \uC0AD\uC81C\uB418\uC5B4 \uBC30\uACBD\uD654\uBA74\uC744 \uC790\uB3D9\uC73C\uB85C \uAED0\uC2B5\uB2C8\uB2E4",
         "tableCopyBtn": "\uD45C \uBCF5\uC0AC",
         "tableCopied": "\uD45C\uB97C \uBCF5\uC0AC\uD588\uC2B5\uB2C8\uB2E4",
+        "tableImageBtn": "\uD45C \uC774\uBBF8\uC9C0 \uBCF5\uC0AC (\uBA3C\uC800 \uD45C \uAE00\uC744 \uB4DC\uB798\uADF8\uD574 \uC120\uD0DD\uD558\uBA74 \uC120\uD0DD\uD55C \uD589\uB9CC \uBCF5\uC0AC)",
+        "tableImageBtnSelected": "\uC120\uD0DD\uD55C \uB0B4\uC6A9\uC758 \uD45C \uC774\uBBF8\uC9C0 \uBCF5\uC0AC",
+        "tableImageCopied": "\uD45C \uC774\uBBF8\uC9C0\uB97C \uBCF5\uC0AC\uD588\uC2B5\uB2C8\uB2E4",
+        "tableImageFailed": "\uC774\uBBF8\uC9C0 \uBCF5\uC0AC \uC2E4\uD328",
+        "tableImageNoRows": "\uBCF5\uC0AC\uD560 \uD589\uC774 \uC5C6\uC2B5\uB2C8\uB2E4",
+        "tableImageOptions": "\uC774\uBBF8\uC9C0 \uC2A4\uD0C0\uC77C \uBC0F \uC5EC\uBC31",
+        "tableImageStyleLabel": "\uC2A4\uD0C0\uC77C",
+        "tableImageStylePlain": "\uAE54\uB054\uD55C \uD770\uC0C9",
+        "tableImageStyleGrid": "\uC804\uCCB4 \uACA9\uC790",
+        "tableImageStyleStriped": "\uC904\uBB34\uB2AC",
+        "tableImageStyleStripedGrid": "\uC904\uBB34\uB2AC(\uC804\uCCB4 \uACA9\uC790)",
+        "tableImageStyleTransparentDark": "\uD22C\uBA85(\uC5B4\uB450\uC6B4 \uAE00\uC790)",
+        "tableImageStyleTransparentLight": "\uD22C\uBA85(\uBC1D\uC740 \uAE00\uC790)",
+        "tableImageIncludeHeader": "\uD5E4\uB354 \uD3EC\uD568",
+        "tableImagePaddingLabel": "\uC5EC\uBC31",
+        "tableImagePadNone": "\uC5C6\uC74C(0)",
+        "tableImagePadDefault": "\uAE30\uBCF8(8px)",
+        "tableImagePadLoose": "\uC5EC\uC720(16px)",
+        "tableImagePadCustom": "\uC0AC\uC6A9\uC790 \uC9C0\uC815\u2026",
         "sbItemCtx": "\uCEE8\uD14D\uC2A4\uD2B8 \uC0AC\uC6A9\uB7C9",
         "sbItemTokRate": "\uCD5C\uADFC \uCD9C\uB825 tokens/s",
         "sbTokRateStreaming": "\uC2A4\uD2B8\uB9AC\uBC0D \uC911\uC774\uBA70 \uD14D\uC2A4\uD2B8 \uC99D\uAC00\uB7C9\uC73C\uB85C \uCD94\uC815\uD569\uB2C8\uB2E4(\uC57D 2\uC790/token)",
@@ -3780,6 +4308,8 @@
         "featureComposerProvider": "\uBAA8\uB378 \uC774\uB984\uC5D0 \uACF5\uAE09\uC790 \uD45C\uC2DC",
         "featureImageCopyDesc": "\uC138\uC158\uC758 \uC774\uBBF8\uC9C0\uB97C \uC624\uB978\uCABD \uD074\uB9AD\uD558\uAC70\uB098 \uD655\uB300 \uBBF8\uB9AC\uBCF4\uAE30\uB97C \uD074\uB9AD\uD558\uBA74 \uC774\uBBF8\uC9C0\uB97C \uD074\uB9BD\uBCF4\uB4DC\uC5D0 \uBCF5\uC0AC\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4.",
         "featureTableCopyDesc": "\uD45C \uB3C4\uAD6C \uBAA8\uC74C\uC5D0 \uD45C \uBCF5\uC0AC\uB97C \uCD94\uAC00\uD588\uC2B5\uB2C8\uB2E4. Excel\uC774\uB098 \uC11C\uC2DD \uC788\uB294 \uD14D\uC2A4\uD2B8 \uD3B8\uC9D1\uAE30\uC5D0 \uBD99\uC5EC\uB123\uC73C\uBA74 \uAE54\uB054\uD55C \uD45C\uAC00 \uB429\uB2C8\uB2E4.",
+        "featureTableImage": "\uD45C \uC774\uBBF8\uC9C0 \uBCF5\uC0AC",
+        "featureTableImageDesc": "\uB2F5\uBCC0 \uD45C \uB3C4\uAD6C \uBAA8\uC74C\uC5D0 \uC774\uBBF8\uC9C0 \uBCF5\uC0AC \uBC84\uD2BC\uC744 \uCD94\uAC00\uD569\uB2C8\uB2E4. \uD45C \uAE00\uC744 \uB4DC\uB798\uADF8\uD574 \uC120\uD0DD\uD55C \uB4A4 \uB204\uB974\uBA74 \uC120\uD0DD\uD55C \uD589\uB9CC, \uC120\uD0DD \uC5C6\uC774 \uB204\uB974\uBA74 \uD45C \uC804\uCCB4\uB97C \uC120\uD0DD\uD55C \uC2A4\uD0C0\uC77C\uC758 PNG\uB85C \uB9CC\uB4E4\uC5B4 \uD074\uB9BD\uBCF4\uB4DC\uC5D0 \uC501\uB2C8\uB2E4.",
         "featureTranslate": "\uB4DC\uB798\uADF8 \uBC88\uC5ED",
         "featureTranslateDesc": "Ctrl \uC744 \uB204\uB978 \uCC44 \uB4DC\uB798\uADF8\uD574 \uC120\uD0DD\uD55C \uD14D\uC2A4\uD2B8\uB97C \uC120\uD0DD \uC601\uC5ED \uC606 \uD50C\uB85C\uD305 \uD328\uB110\uC5D0\uC11C \uBC88\uC5ED\uD569\uB2C8\uB2E4. \uCC44\uB110\xB7\uCD94\uB860 \uB808\uBCA8\xB7\uD504\uB86C\uD504\uD2B8\uB294 \uD328\uB110\uC5D0\uC11C \uC804\uD658",
         "tabTranslate": "\uB4DC\uB798\uADF8 \uBC88\uC5ED",
@@ -3857,13 +4387,26 @@
         "translateGetKey": "\uD0A4 \uC5BB\uAE30",
         "translateMtCredsDesc": "\uB85C\uCEEC ~/.zcode/zcode-translate.json \uC5D0\uB9CC \uC800\uC7A5\uB429\uB2C8\uB2E4. \uD0A4\uAC00 \uC5C6\uB294 \uC11C\uBE44\uC2A4\uB294 \uB4DC\uB86D\uB2E4\uC6B4\uC5D0 \uBBF8\uC124\uC815\uC73C\uB85C \uD45C\uC2DC\uB429\uB2C8\uB2E4",
         "translateTest": "\uD604\uC7AC \uCC44\uB110 \uD14C\uC2A4\uD2B8",
+        "featureQuickPrompt": "\uBE60\uB978 \uD504\uB86C\uD504\uD2B8",
+        "tabQuickPrompt": "\uBE60\uB978 \uD504\uB86C\uD504\uD2B8",
+        "qpDesc": "\uC790\uC8FC \uC4F0\uB294 \uC9C8\uBB38\uC744 \uC800\uC7A5\uD574 \uB450\uACE0 \uC785\uB825\uCC3D\uC5D0\uC11C \uD2B8\uB9AC\uAC70 \uAE30\uD638\uB97C \uB204\uB974\uBA74 \uBAA9\uB85D\uC774 \uC5F4\uB9AC\uACE0, \uACE0\uB978 \uBCF8\uBB38\uC774 \uCEE4\uC11C \uC704\uCE58\uC5D0 \uC0BD\uC785\uB429\uB2C8\uB2E4.",
+        "qpTrigger": "\uD2B8\uB9AC\uAC70 \uAE30\uD638",
+        "qpTriggerHint": "\uB2E8\uC77C \uAE30\uD638. \uC785\uB825 \uC2DC\uC791 \uB610\uB294 \uACF5\uBC31 \uB4A4\uC5D0\uC11C\uB9CC \uBC18\uC751\uD569\uB2C8\uB2E4(50% \uAC19\uC740 \uD45C\uAE30\uB294 \uC624\uC791\uB3D9\uD558\uC9C0 \uC54A\uC74C)",
+        "qpTriggerInvalid": "\uD2B8\uB9AC\uAC70\uB294 \uB2E8\uC77C \uAE30\uD638\uC5EC\uC57C \uD569\uB2C8\uB2E4",
+        "qpName": "\uC774\uB984(\uC120\uD0DD)",
+        "qpContent": "\uD504\uB86C\uD504\uD2B8 \uBCF8\uBB38(\uC785\uB825\uCC3D\uC5D0 \uC0BD\uC785\uB428)",
+        "qpAdd": "\uD504\uB86C\uD504\uD2B8 \uCD94\uAC00",
+        "qpMoveUp": "\uC704\uB85C",
+        "qpMoveDown": "\uC544\uB798\uB85C",
+        "qpDelete": "\uC0AD\uC81C",
+        "qpSaved": "\uC800\uC7A5\uB428",
+        "qpPanelEmpty": "\uC77C\uCE58\uD558\uB294 \uD504\uB86C\uD504\uD2B8\uAC00 \uC5C6\uC2B5\uB2C8\uB2E4",
+        "qpPanelNoPrompts": "\uC544\uC9C1 \uD504\uB86C\uD504\uD2B8\uAC00 \uC5C6\uC2B5\uB2C8\uB2E4. \uC124\uC815 \u2192 \uB3D9\uC791 \u2192 \uBE60\uB978 \uD504\uB86C\uD504\uD2B8\uC5D0\uC11C \uCD94\uAC00\uD558\uC138\uC694",
         "featureSessionLink": "\uC138\uC158 ID\uB97C \uC791\uC5C5 \uC774\uB984 \uB9C1\uD06C\uB85C \uD45C\uC2DC",
         "featureSessionLinkDesc": "\uC9C8\uBB38\uACFC \uB2F5\uBCC0\uC758 \uC138\uC158 ID(sess_ / session_\uB85C \uC2DC\uC791)\uB97C \uC791\uC5C5 \uC774\uB984\uC73C\uB85C \uD45C\uC2DC\uD569\uB2C8\uB2E4. \uD074\uB9AD\uD558\uBA74 \uD574\uB2F9 \uC138\uC158\uC73C\uB85C \uC804\uD658\uB418\uACE0, \uB9C8\uC6B0\uC2A4\uB97C \uC62C\uB9AC\uBA74 \uC6D0\uB798 ID\uB97C \uBCFC \uC218 \uC788\uC2B5\uB2C8\uB2E4.",
         "featureComposerProviderDesc": "\uBAA8\uB378 \uC774\uB984 \uC55E\uC5D0 \uACF5\uAE09\uC790 \uC774\uB984\uC744 \uD45C\uC2DC\uD569\uB2C8\uB2E4(\uC608: BigModel-Max1 / glm-5.3). \uAC19\uC740 \uC774\uB984\uC758 \uBAA8\uB378\uC744 \uAD6C\uBD84\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4.",
         "featureComposerEditModel": "\uD3B8\uC9D1 \uC2DC \uD604\uC7AC \uBAA8\uB378 \uC720\uC9C0",
         "featureComposerEditModelDesc": "\uC774\uC804 \uBA54\uC2DC\uC9C0\uB97C \uD3B8\uC9D1\uD560 \uB54C \uD3B8\uC9D1\uC744 \uD074\uB9AD\uD558\uAE30 \uC804\uC5D0 \uC120\uD0DD\uD55C \uBAA8\uB378\uC744 \uC720\uC9C0\uD558\uBA70, \uD574\uB2F9 \uBA54\uC2DC\uC9C0\uC5D0 \uC4F0\uC778 \uBAA8\uB378\uB85C \uBC14\uB00C\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4. \uD3B8\uC9D1 \uD654\uBA74\uC5D0\uC11C \uB2E4\uC2DC \uBC14\uAFC0 \uC218 \uC788\uACE0, \uC7AC\uC2E4\uD589\uC5D0\uB294 \uCD5C\uC885 \uC120\uD0DD\uD55C \uBAA8\uB378\uC774 \uC0AC\uC6A9\uB429\uB2C8\uB2E4.",
-        "featureSessionImport": "\uC138\uC158 \uAC00\uC838\uC624\uAE30",
-        "featureSessionImportDesc": "\uC124\uC815 \uB300\uD654\uC0C1\uC790\uC5D0\uC11C Codex, Claude Code, dsh, pi\uC758 \uC774\uC804 \uC138\uC158\uC744 ZCode \uC791\uC5C5\uC73C\uB85C \uAC00\uC838\uC635\uB2C8\uB2E4.",
         "featureModelListFetch": "\uACF5\uAE09\uC790 \uBAA8\uB378 \uAC00\uC838\uC624\uAE30",
         "featureModelListFetchDesc": "\uACF5\uC2DD \uC124\uC815 \u2192 \uBAA8\uB378 \uC124\uC815\uC758 \u201C\uBAA8\uB378 \uCD94\uAC00 / \uBAA8\uB378 \uC124\uC815 \uD3B8\uC9D1\u201D \uB300\uD654\uC0C1\uC790\uC5D0\uC11C \u201C\uBAA8\uB378 ID\u201D \uC606\uC5D0 \u201C\uACF5\uAE09\uC790 \uBAA8\uB378 \uAC00\uC838\uC624\uAE30\u201D \uBC84\uD2BC\uC744 \uCD94\uAC00\uD569\uB2C8\uB2E4. \uB204\uB974\uBA74 \uAC80\uC0C9 \uAC00\uB2A5\uD55C \uB4DC\uB86D\uB2E4\uC6B4\uC774 \uC5F4\uB9AC\uACE0, \uD56D\uBAA9\uC744 \uC120\uD0DD\uD558\uBA74 \uBAA8\uB378 ID\uAC00 \uCC44\uC6CC\uC9D1\uB2C8\uB2E4. OpenAI Chat Completions, OpenAI Responses, Anthropic Messages \uC138 \uAC00\uC9C0 API \uD615\uC2DD\uC744 \uC9C0\uC6D0\uD569\uB2C8\uB2E4.",
         "pmFetch": "\uACF5\uAE09\uC790 \uBAA8\uB378 \uAC00\uC838\uC624\uAE30",
@@ -4217,12 +4760,131 @@
         "peUsingCustom": "\uC9C0\uAE08\uC740 \uC9C1\uC811 \uC800\uC7A5\uD55C \uD504\uB86C\uD504\uD2B8\uB97C \uC0AC\uC6A9\uD558\uACE0 \uC788\uC2B5\uB2C8\uB2E4",
         "peLoadFailed": "\uD504\uB86C\uD504\uD2B8 \uAC15\uD654 \uC124\uC815\uC744 \uBD88\uB7EC\uC624\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4",
         "failed": "\uC791\uC5C5 \uC2E4\uD328",
+        tabPet: "\uB370\uC2A4\uD06C\uD1B1 \uD3AB",
+        petDesc: "\uB370\uC2A4\uD06C\uD1B1\uC5D0 \uC791\uC740 \uD3AB\uC744 \uD45C\uC2DC\uD558\uACE0 \uBAA8\uB4E0 \uC138\uC158\uC758 \uC0C1\uD0DC\uB97C \uB3D9\uC791\uC73C\uB85C \uBCF4\uC5EC \uC90D\uB2C8\uB2E4.",
+        petEnabled: "\uB370\uC2A4\uD06C\uD1B1 \uD3AB \uC0AC\uC6A9",
+        petEnabledDesc: "\uCC98\uC74C \uC0AC\uC6A9\uD560 \uB54C Electron \uC2E4\uD589 \uD658\uACBD(\uC57D 100MB)\uC744 \uB2E4\uC6B4\uB85C\uB4DC\uD569\uB2C8\uB2E4. \uB2E4\uC6B4\uB85C\uB4DC\uAC00 \uB05D\uB098\uBA74 \uB370\uC2A4\uD06C\uD1B1\uC5D0 \uD3AB \uCC3D\uC774 \uD45C\uC2DC\uB429\uB2C8\uB2E4.",
+        petAlwaysOnTop: "\uD56D\uC0C1 \uC704\uC5D0 \uD45C\uC2DC",
+        petAlwaysOnTopDesc: "\uD3AB \uCC3D\uC744 \uB2E4\uB978 \uCC3D \uC704\uC5D0 \uD45C\uC2DC\uD569\uB2C8\uB2E4.",
+        petPatrol: "\uC720\uD734 \uC2DC \uC0B0\uCC45",
+        petPatrolDesc: "\uBAA8\uB4E0 \uC138\uC158\uC774 \uC720\uD734 \uC0C1\uD0DC\uC77C \uB54C \uD654\uBA74 \uD558\uB2E8\uC744 \uC88C\uC6B0\uB85C \uAC78\uC5B4 \uB2E4\uB2D9\uB2C8\uB2E4.",
+        petPatrolPause: "\uC0B0\uCC45 \uBA48\uCDA4 \uC2DC\uAC04",
+        petPatrolPauseDesc: "\uD654\uBA74 \uAC00\uC7A5\uC790\uB9AC\uC5D0 \uB2FF\uAC70\uB098 \uC720\uD734 \uC0C1\uD0DC\uAC00 \uB418\uC5C8\uC744 \uB54C \uC81C\uC790\uB9AC\uC5D0\uC11C \uBA48\uCD94\uB294 \uC2DC\uAC04\uC785\uB2C8\uB2E4.",
+        petMinutes: "{n}\uBD84",
+        petNoticeDuration: "\uB9D0\uD48D\uC120 \uC2DC\uAC04",
+        petTimingBubbleDesc: "\uC774 \uB9D0\uD48D\uC120\uC774 \uD45C\uC2DC\uB418\uB294 \uC2DC\uAC04\uC785\uB2C8\uB2E4.",
+        petMore: "\uB354 \uBCF4\uAE30",
+        petActionPick: "\uB3D9\uC791",
+        petActAll: "\uBAA8\uB4E0 \uB3D9\uC791",
+        petActToolFailed: "\uB3C4\uAD6C \uC2E4\uD328",
+        petActReview: "\uC644\uB8CC \uAC80\uD1A0",
+        petActPatrol: "\uC21C\uCC30 \uAC77\uAE30",
+        petActLook: "\uC88C\uC6B0 \uB458\uB7EC\uBCF4\uAE30",
+        petActNoticeDone: "\uC644\uB8CC \uB9D0\uD48D\uC120",
+        petActNoticeFail: "\uC2E4\uD328 \uB9D0\uD48D\uC120",
+        petActNoticeUsage: "\uC624\uB298 \uC0AC\uC6A9\uB7C9 \uB9D0\uD48D\uC120",
+        petTimingSpeed: "\uC18D\uB3C4",
+        petTimingSpeedDesc: "\uC774 \uB3D9\uC791\uC774 \uC7AC\uC0DD\uB418\uB294 \uC18D\uB3C4\uC785\uB2C8\uB2E4. 1\uBC30\uAC00 \uAE30\uBCF8 \uC18D\uB3C4\uC785\uB2C8\uB2E4.",
+        petTimingPause: "\uBA48\uCDA4 \uC2DC\uAC04",
+        petTimingPauseDesc: "\uC774 \uB3D9\uC791\uC758 \uB9C8\uC9C0\uB9C9 \uD504\uB808\uC784 \uB4A4\uC5D0 \uC81C\uC790\uB9AC\uC5D0 \uBA48\uCDB0 \uC788\uB294 \uC2DC\uAC04\uC785\uB2C8\uB2E4. 0\uCD08\uBA74 \uBA48\uCD94\uC9C0 \uC54A\uACE0 \uACC4\uC18D \uBC18\uBCF5\uD569\uB2C8\uB2E4.",
+        petTimingStay: "\uD45C\uC2DC \uC2DC\uAC04",
+        petTimingStayDesc: "\uC774 \uC9E7\uC740 \uB3D9\uC791\uC774\uB098 \uC804\uD658\uC774 \uD654\uBA74\uC5D0 \uD45C\uC2DC\uB418\uB294 \uC2DC\uAC04\uC785\uB2C8\uB2E4. \uC2DC\uAC04\uC774 \uC9C0\uB098\uBA74 \uC6D0\uB798 \uC0C1\uD0DC\uB85C \uB3CC\uC544\uAC11\uB2C8\uB2E4.",
+        petTimingMixed: "\uC81C\uAC01\uAC01",
+        petTimingAllDesc: "\uC5EC\uAE30\uC11C \uD56D\uBAA9\uC744 \uBC14\uAFB8\uBA74 \uB530\uB85C \uC124\uC815\uD55C \uAC83\uAE4C\uC9C0 \uBAA8\uB4E0 \uB3D9\uC791\uC5D0 \uAC19\uC740 \uAC12\uC774 \uC801\uC6A9\uB429\uB2C8\uB2E4.",
+        petActToolFailedHint: "\uC18D\uB3C4\uC640 \uBA48\uCDA4 \uC2DC\uAC04\uC740 \u201C\uC2E4\uD328\u201D\uC640 \uACF5\uC720\uB429\uB2C8\uB2E4. \uC5EC\uAE30\uC11C\uB294 \uB3C4\uAD6C \uC2E4\uD328 \uB3D9\uC791\uC758 \uD45C\uC2DC \uC2DC\uAC04\uB9CC \uC124\uC815\uD569\uB2C8\uB2E4.",
+        petActWavingHint: "\uD3AB\uC744 \uD074\uB9AD\uD560 \uB54C\uC758 \uC190 \uD754\uB4E4\uAE30\uB294 \uD56D\uC0C1 \uB450 \uBC88 \uBC18\uBCF5\uB418\uBA70 \uC774 \uC2DC\uAC04\uC744 \uB530\uB974\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.",
+        petActJumpingHint: "\uD3AB\uC744 \uB450 \uBC88 \uD074\uB9AD\uD560 \uB54C\uC758 \uC810\uD504\uB294 \uD56D\uC0C1 \uB450 \uBC88 \uBC18\uBCF5\uB418\uBA70 \uC774 \uC2DC\uAC04\uC744 \uB530\uB974\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.",
+        petActWaitingHint: "\uAD8C\uD55C \uD655\uC778\uC774\uB098 \uC9C8\uBB38\uC744 \uAE30\uB2E4\uB9AC\uB294 \uB3D9\uC548\uC5D0\uB294 \uC751\uB2F5\uD560 \uB54C\uAE4C\uC9C0 \uB300\uAE30 \uB3D9\uC791\uC774 \uACC4\uC18D \uC7AC\uC0DD\uB429\uB2C8\uB2E4. \uC774 \uC2DC\uAC04\uC740 \uD504\uB86C\uD504\uD2B8\uB97C \uBCF4\uB0BC \uB54C\uB9C8\uB2E4 \uC7A0\uAE50 \uB098\uC624\uB294 \uB300\uAE30 \uB3D9\uC791\uC5D0\uB9CC \uC801\uC6A9\uB429\uB2C8\uB2E4.",
+        petSeconds: "{n}\uCD08",
+        petTimes: "{n}\uBC30",
+        petSize: "\uD3AB \uD06C\uAE30",
+        petSizeDesc: "\uD654\uBA74\uC5D0\uC11C \uD3AB\uC774 \uD45C\uC2DC\uB418\uB294 \uBE44\uC728\uC785\uB2C8\uB2E4.",
+        petChoose: "\uD3AB \uC120\uD0DD",
+        petChooseDesc: "\uAE30\uBCF8 \uD3AB\uACFC petdex\uC5D0\uC11C \uC124\uCE58\uD55C \uD3AB\uC744 \uBCF4\uC5EC \uC90D\uB2C8\uB2E4. \uC774 \uD398\uC774\uC9C0\uB97C \uC5F4 \uB54C \uB85C\uCEEC \uD3AB \uD329\uC744 \uB2E4\uC2DC \uAC80\uC0AC\uD569\uB2C8\uB2E4.",
+        petPreview: "\uC560\uB2C8\uBA54\uC774\uC158 \uBBF8\uB9AC \uBCF4\uAE30",
+        petPreviewDesc: "\uC124\uC815 \uCC3D\uC744 \uC5F4\uC5B4 \uB454 \uB3D9\uC548\uC5D0\uB9CC \uC801\uC6A9\uB418\uBA70, \uCC3D\uC744 \uB2EB\uC73C\uBA74 \uC6D0\uB798 \uC0C1\uD0DC\uB85C \uB3CC\uC544\uAC11\uB2C8\uB2E4.",
+        petPreviewAuto: "\uC790\uB3D9(\uC9D1\uACC4 \uC0C1\uD0DC)",
+        petModeIdle: "\uC720\uD734",
+        petModeRunning: "\uC2E4\uD589 \uC911",
+        petModeWaiting: "\uD655\uC778 \uB300\uAE30",
+        petModeFailed: "\uC2E4\uD328",
+        petModeReview: "\uAC80\uD1A0",
+        petModeWaving: "\uC190 \uD754\uB4E4\uAE30",
+        petModeJumping: "\uC810\uD504",
+        petModeRunningLeft: "\uC67C\uCABD\uC73C\uB85C \uB2EC\uB9AC\uAE30",
+        petModeRunningRight: "\uC624\uB978\uCABD\uC73C\uB85C \uB2EC\uB9AC\uAE30",
+        petNotifyDone: "\uC644\uB8CC \uC54C\uB9BC",
+        petNotifyDoneDesc: "\uC791\uC5C5\uC774 \uC815\uC0C1 \uC644\uB8CC\uB418\uBA74 \uAC80\uD1A0 \uB3D9\uC791\uC744 \uC7AC\uC0DD\uD558\uACE0 \uB9D0\uD48D\uC120\uC744 \uD45C\uC2DC\uD569\uB2C8\uB2E4.",
+        petNotifyFail: "\uC2E4\uD328 \uC54C\uB9BC",
+        petNotifyFailDesc: "\uC791\uC5C5\uC774 \uC2E4\uD328\uD558\uBA74 \uC2E4\uD328 \uB3D9\uC791\uC744 \uC7AC\uC0DD\uD558\uACE0 \uB9D0\uD48D\uC120\uC744 \uD45C\uC2DC\uD569\uB2C8\uB2E4. \uC218\uB3D9 \uC911\uC9C0\uB294 \uC2E4\uD328\uB85C \uBCF4\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.",
+        petTests: "\uC54C\uB9BC \uD14C\uC2A4\uD2B8",
+        petTestDesc: "\u201C\uD14C\uC2A4\uD2B8 \uC791\uC5C5\u201D\uC73C\uB85C \uC644\uB8CC\uB098 \uC2E4\uD328\uB97C \uC7AC\uD604\uD574 \uAC80\uD1A0 \uB610\uB294 \uC2E4\uD328 \uB3D9\uC791\uACFC \uB9D0\uD48D\uC120\uC744 \uD45C\uC2DC\uD569\uB2C8\uB2E4.",
+        petTestFailed: "\uC2E4\uD328 \uC54C\uB9BC \uD14C\uC2A4\uD2B8",
+        petTestDone: "\uC644\uB8CC \uC54C\uB9BC \uD14C\uC2A4\uD2B8",
+        petPetdexHint: "\uB354 \uB9CE\uC740 \uD3AB: \uD130\uBBF8\uB110\uC5D0\uC11C npx petdex install <\uC774\uB984>\uC744 \uC2E4\uD589\uD574 \uC124\uCE58\uD55C \uB4A4 \uC774 \uD398\uC774\uC9C0\uB97C \uB2E4\uC2DC \uC5EC\uC138\uC694. \uD3AB \uD3F4\uB354\uB294 ~/.petdex/pets\uC640 ~/.codex/pets\uC785\uB2C8\uB2E4.",
+        petDownloading: "Electron {version} \uB2E4\uC6B4\uB85C\uB4DC \uC911\u2026 {percent}%",
+        petDownloadingUnknown: "Electron {version} \uB2E4\uC6B4\uB85C\uB4DC \uC911\u2026 {mb} MB",
+        petExtracting: "Electron \uC555\uCD95 \uD574\uC81C \uC911\u2026 {percent}%",
+        petStarting: "\uD3AB \uCC3D \uC2DC\uC791 \uC911\u2026",
+        petDownloadFailed: "\uB370\uC2A4\uD06C\uD1B1 \uD3AB \uC2DC\uC791 \uC2E4\uD328: {error}",
+        petNotRunning: "\uB370\uC2A4\uD06C\uD1B1 \uD3AB\uC774 \uC2E4\uD589 \uC911\uC774 \uC544\uB2D9\uB2C8\uB2E4",
+        petToolEvents: "\uB3C4\uAD6C \uC218\uC900 \uD53C\uB4DC\uBC31",
+        petToolEventsDesc: "ZCode hook\uC73C\uB85C \uC11C\uBE0C\uC5D0\uC774\uC804\uD2B8 \uC704\uC784, \uAD8C\uD55C \uD655\uC778, \uB3C4\uAD6C \uC2E4\uD328, \uC0DD\uAC01 \uC911, \uC0C8 \uC138\uC158 \uB4F1 \uC138\uBD80 \uB3D9\uC791\uC744 \uD45C\uC2DC\uD569\uB2C8\uB2E4. \uB044\uBA74 \uC791\uC5C5 \uC218\uC900 \uC0C1\uD0DC\uB9CC \uB0A8\uC2B5\uB2C8\uB2E4.",
+        petHooksOffHint: "ZCode \uD6C5 \uB9C8\uC2A4\uD130 \uC2A4\uC704\uCE58\uAC00 \uAEBC\uC838 \uC788\uC2B5\uB2C8\uB2E4(~/.zcode/cli/config.json\uC758 hooks.enabled\uAC00 true\uAC00 \uC544\uB2D8). \uB3C4\uAD6C \uC218\uC900 \uB3D9\uC791\uC774 \uC2E4\uD589\uB418\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.",
+        petUsageHint: "\uD074\uB9AD: \uC190 \uD754\uB4E4\uAE30\uC640 \uC624\uB298 \uC0AC\uC6A9\uB7C9 \uD45C\uC2DC. \uB354\uBE14\uD074\uB9AD: \uC810\uD504.",
+        petMyPets: "\uB0B4 \uD3AB",
+        petMarket: "\uD3AB \uB9C8\uCF13",
+        petUse: "\uC0AC\uC6A9",
+        petDelete: "\uC0AD\uC81C",
+        petBuiltinTag: "\uB0B4\uC7A5",
+        petInstalledTag: "\uC124\uCE58\uB428",
+        petImport: "\uD3AB \uAC00\uC838\uC624\uAE30",
+        petImportHint: "PNG/WebP \uC2A4\uD504\uB77C\uC774\uD2B8(\uB108\uBE44 1536, \uB192\uC774\uB294 208\uC758 \uBC30\uC218) \uB610\uB294 \uD3AB \uD329 zip \uC9C0\uC6D0",
+        petSearchPlaceholder: "\uD3AB \uC774\uB984 \uAC80\uC0C9",
+        petSearch: "\uAC80\uC0C9",
+        petKindAll: "\uC804\uCCB4",
+        petKindPerson: "\uC778\uBB3C",
+        petKindAnimal: "\uB3D9\uBB3C",
+        petKindCreature: "\uC0DD\uBB3C",
+        petKindObject: "\uC0AC\uBB3C",
+        petSortLabel: "\uC815\uB82C",
+        petSortNewest: "\uCD5C\uC2E0\uC21C",
+        petSortLiked: "\uC88B\uC544\uC694\uC21C",
+        petSortViewed: "\uC870\uD68C\uC218\uC21C",
+        petSortDiscussed: "\uB313\uAE00\uC21C",
+        petSortRandom: "\uBB34\uC791\uC704",
+        petSortName: "\uC774\uB984\uC21C",
+        petSourceLabel: "\uCD9C\uCC98",
+        petKindCharacter: "\uCE90\uB9AD\uD130",
+        petAuthor: "\uC81C\uC791\uC790: {name}",
+        petMarketViews: "\uC870\uD68C {n}\uD68C",
+        petMarketLikes: "\uC88B\uC544\uC694 {n}\uAC1C",
+        petMarketUploaded: "{date} \uC5C5\uB85C\uB4DC",
+        petMarketShuffle: "\uB2E4\uB978 \uD3AB \uBCF4\uAE30",
+        petMarketEmpty: "\uC77C\uCE58\uD558\uB294 \uD3AB\uC774 \uC5C6\uC2B5\uB2C8\uB2E4",
+        petMarketLoading: "\uAC80\uC0C9 \uC911\u2026",
+        petDownload: "\uB2E4\uC6B4\uB85C\uB4DC",
+        petDownloadingShort: "\uB2E4\uC6B4\uB85C\uB4DC \uC911\u2026",
+        petDeleteConfirm: "\u201C{name}\u201D\uC744(\uB97C) \uC0AD\uC81C\uD560\uAE4C\uC694?",
+        petDeleteBuiltin: "\uB0B4\uC7A5 \uD3AB\uC740 \uC0AD\uC81C\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4",
+        petDeleteInUse: "\uC0AC\uC6A9 \uC911\uC778 \uD3AB\uC740 \uC0AD\uC81C\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4. \uBA3C\uC800 \uB370\uC2A4\uD06C\uD1B1 \uD3AB\uC744 \uB044\uAC70\uB098 \uB2E4\uB978 \uD3AB\uC73C\uB85C \uC804\uD658\uD558\uC138\uC694.",
+        petNoPets: "\uC544\uC9C1 \uD3AB\uC774 \uC5C6\uC2B5\uB2C8\uB2E4. \uB9C8\uCF13\uC5D0\uC11C \uB2E4\uC6B4\uB85C\uB4DC\uD558\uAC70\uB098 \uAC00\uC838\uC624\uC138\uC694.",
+        petMarketProxy: "\uB9C8\uCF13 \uD504\uB85D\uC2DC",
+        petProxyTest: "\uC5F0\uACB0 \uD14C\uC2A4\uD2B8",
+        petProxySaved: "\uB9C8\uCF13 \uD504\uB85D\uC2DC \uC800\uC7A5\uB428",
+        petProxyConnected: "\uC5F0\uACB0 \uC815\uC0C1({ms}ms)",
+        petProxyFailed: "\uC5F0\uACB0 \uC2E4\uD328: {error}",
+        petMarketDownloaded: "\u201C{name}\u201D \uB2E4\uC6B4\uB85C\uB4DC\uB428",
+        petImportSuccess: "\u201C{name}\u201D \uAC00\uC838\uC624\uAE30 \uC644\uB8CC",
+        petDeleted: "\uD3AB \uC0AD\uC81C\uB428",
         "retryHint": "\uB2E4\uC2DC \uC2DC\uB3C4\uD558\uC138\uC694"
       };
       koErrors = {
         "invalid-path": "\uD504\uB85C\uC81D\uD2B8 \uACBD\uB85C\uAC00 \uC62C\uBC14\uB974\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4",
         "translate-invalid": "\uBC88\uC5ED \uC124\uC815\uC774 \uC798\uBABB\uB418\uC5C8\uC2B5\uB2C8\uB2E4",
         "translate-write": "zcode-translate.json \uC4F0\uAE30\uC5D0 \uC2E4\uD328\uD588\uC2B5\uB2C8\uB2E4",
+        "quick-prompt-invalid": "\uBE60\uB978 \uD504\uB86C\uD504\uD2B8 \uC124\uC815\uC774 \uC798\uBABB\uB418\uC5C8\uC2B5\uB2C8\uB2E4",
+        "quick-prompt-write": "zcode-quick-prompts.json \uC4F0\uAE30\uC5D0 \uC2E4\uD328\uD588\uC2B5\uB2C8\uB2E4",
         "translate-too-long": "\uC120\uD0DD\uD55C \uD14D\uC2A4\uD2B8\uAC00 \uB108\uBB34 \uAE41\uB2C8\uB2E4",
         "translate-conn": "\uBC88\uC5ED \uCC44\uB110\uC744 \uC0AC\uC6A9\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4. \uD328\uB110\uC5D0\uC11C \uACF5\uAE09\uC790/\uBAA8\uB378\uC744 \uB2E4\uC2DC \uC120\uD0DD\uD558\uC138\uC694",
         "translate-llm": "LLM \uBC88\uC5ED \uC694\uCCAD\uC5D0 \uC2E4\uD328\uD588\uC2B5\uB2C8\uB2E4",
@@ -4344,7 +5006,17 @@
         "pm-timeout": "15\uCD08 \uC548\uC5D0 \uACF5\uAE09\uC790\uAC00 \uC751\uB2F5\uD558\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4",
         "pm-network": "\uACF5\uAE09\uC790\uC5D0 \uC5F0\uACB0\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4",
         "pm-http": "\uACF5\uAE09\uC790\uAC00 HTTP \uC624\uB958\uB97C \uBC18\uD658\uD588\uC2B5\uB2C8\uB2E4",
-        "pm-not-list": "\uACF5\uAE09\uC790\uAC00 \uBAA8\uB378 \uBAA9\uB85D\uC774 \uC544\uB2CC \uC751\uB2F5\uC744 \uBC18\uD658\uD588\uC2B5\uB2C8\uB2E4"
+        "pm-not-list": "\uACF5\uAE09\uC790\uAC00 \uBAA8\uB378 \uBAA9\uB85D\uC774 \uC544\uB2CC \uC751\uB2F5\uC744 \uBC18\uD658\uD588\uC2B5\uB2C8\uB2E4",
+        "invalid-kind": "kind\uB294 done \uB610\uB294 failed\uC5EC\uC57C \uD569\uB2C8\uB2E4",
+        "invalid-preview": "\uC798\uBABB\uB41C \uBBF8\uB9AC \uBCF4\uAE30 \uBAA8\uB4DC\uC785\uB2C8\uB2E4",
+        "pet-not-running": "\uB370\uC2A4\uD06C\uD1B1 \uD3AB\uC774 \uC2E4\uD589 \uC911\uC774 \uC544\uB2D9\uB2C8\uB2E4",
+        "pet-market-failed": "\uD3AB \uB9C8\uCF13 \uC694\uCCAD \uC2E4\uD328",
+        "pet-import-failed": "\uD3AB \uAC00\uC838\uC624\uAE30 \uC2E4\uD328",
+        "pet-delete-failed": "\uD3AB \uC0AD\uC81C \uC2E4\uD328",
+        "pet-delete-in-use": "\uC0AC\uC6A9 \uC911\uC778 \uD3AB\uC740 \uC0AD\uC81C\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4",
+        "pet-not-found": "\uD3AB\uC744 \uCC3E\uC744 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4",
+        "pet-thumbnail-failed": "\uD3AB \uC12C\uB124\uC77C\uC744 \uBD88\uB7EC\uC624\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4",
+        "invalid-thumbnail": "\uC12C\uB124\uC77C\uC774 \uC62C\uBC14\uB974\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4"
       };
       ko_default = ko;
     }
@@ -4410,7 +5082,7 @@
         "injectSubagents": "\u0412\u043D\u0435\u0434\u0440\u044F\u0442\u044C \u0438 \u0432 \u0441\u0443\u0431\u0430\u0433\u0435\u043D\u0442\u043E\u0432",
         "injectChainStatus": ", \u0434\u0435\u0439\u0441\u0442\u0432\u0443\u0435\u0442 \u0434\u043B\u044F {active} \u0438\u0437 {providers} \u043F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440\u043E\u0432",
         "injectChainNone": ", \u043D\u0435\u0442 \u0430\u043A\u0442\u0438\u0432\u043D\u044B\u0445 \u043F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440\u043E\u0432",
-        "proxyDesc": "\u0417\u0430\u0434\u0430\u0439\u0442\u0435 HTTP-\u043F\u0440\u043E\u043A\u0441\u0438 \u0434\u043B\u044F \u0441\u0435\u0442\u0435\u0432\u044B\u0445 \u0437\u0430\u043F\u0440\u043E\u0441\u043E\u0432 \u043B\u043E\u043A\u0430\u043B\u044C\u043D\u043E\u0433\u043E \u043F\u043E\u043C\u043E\u0449\u043D\u0438\u043A\u0430 ZCode Pro: \u043E\u0431\u043D\u043E\u0432\u043B\u0435\u043D\u0438\u0435 \u0438 \u0443\u0441\u0442\u0430\u043D\u043E\u0432\u043A\u0430 \u0438\u0437 \u043C\u0430\u0433\u0430\u0437\u0438\u043D\u0430 \u043F\u043B\u0430\u0433\u0438\u043D\u043E\u0432, \u0443\u0441\u0442\u0430\u043D\u043E\u0432\u043A\u0430 \u0438 \u043E\u0431\u043D\u043E\u0432\u043B\u0435\u043D\u0438\u0435 \u0437\u0430\u0432\u0438\u0441\u0438\u043C\u043E\u0441\u0442\u0435\u0439 \u043F\u043B\u0430\u0433\u0438\u043D\u043E\u0432, \u0441\u0438\u043D\u0445\u0440\u043E\u043D\u0438\u0437\u0430\u0446\u0438\u044F WebDAV \u043C\u043E\u0433\u0443\u0442 \u0438\u0441\u043F\u043E\u043B\u044C\u0437\u043E\u0432\u0430\u0442\u044C \u044D\u0442\u043E\u0442 \u043F\u0440\u043E\u043A\u0441\u0438; \u043E\u0431\u043B\u0430\u0441\u0442\u0438 \u043F\u0440\u0438\u043C\u0435\u043D\u0435\u043D\u0438\u044F \u0432\u044B\u0431\u0438\u0440\u0430\u044E\u0442\u0441\u044F \u043F\u0435\u0440\u0435\u043A\u043B\u044E\u0447\u0430\u0442\u0435\u043B\u044F\u043C\u0438 \u043D\u0438\u0436\u0435. \u041D\u0435 \u0432\u043B\u0438\u044F\u0435\u0442 \u043D\u0430 \u0441\u0430\u043C\u043E \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u0435 ZCode \u0438 \u043D\u0430 \u0437\u0430\u043F\u0440\u043E\u0441\u044B \u043A \u043C\u043E\u0434\u0435\u043B\u044F\u043C.",
+        "proxyDesc": "\u0417\u0430\u0434\u0430\u0439\u0442\u0435 HTTP-\u043F\u0440\u043E\u043A\u0441\u0438 \u0434\u043B\u044F \u0441\u0435\u0442\u0435\u0432\u044B\u0445 \u0437\u0430\u043F\u0440\u043E\u0441\u043E\u0432 \u043B\u043E\u043A\u0430\u043B\u044C\u043D\u043E\u0433\u043E \u043F\u043E\u043C\u043E\u0449\u043D\u0438\u043A\u0430 ZCode Pro: \u043E\u0431\u043D\u043E\u0432\u043B\u0435\u043D\u0438\u0435 \u0438 \u0443\u0441\u0442\u0430\u043D\u043E\u0432\u043A\u0430 \u0438\u0437 \u043C\u0430\u0433\u0430\u0437\u0438\u043D\u0430 \u043F\u043B\u0430\u0433\u0438\u043D\u043E\u0432, \u0443\u0441\u0442\u0430\u043D\u043E\u0432\u043A\u0430 \u0438 \u043E\u0431\u043D\u043E\u0432\u043B\u0435\u043D\u0438\u0435 \u0437\u0430\u0432\u0438\u0441\u0438\u043C\u043E\u0441\u0442\u0435\u0439 \u043F\u043B\u0430\u0433\u0438\u043D\u043E\u0432, \u0441\u0438\u043D\u0445\u0440\u043E\u043D\u0438\u0437\u0430\u0446\u0438\u044F WebDAV \u0438 \u0440\u044B\u043D\u043E\u043A \u043D\u0430\u0441\u0442\u043E\u043B\u044C\u043D\u044B\u0445 \u043F\u0438\u0442\u043E\u043C\u0446\u0435\u0432 \u043C\u043E\u0433\u0443\u0442 \u0438\u0441\u043F\u043E\u043B\u044C\u0437\u043E\u0432\u0430\u0442\u044C \u044D\u0442\u043E\u0442 \u043F\u0440\u043E\u043A\u0441\u0438; \u043E\u0431\u043B\u0430\u0441\u0442\u0438 \u043F\u0440\u0438\u043C\u0435\u043D\u0435\u043D\u0438\u044F \u0432\u044B\u0431\u0438\u0440\u0430\u044E\u0442\u0441\u044F \u043F\u0435\u0440\u0435\u043A\u043B\u044E\u0447\u0430\u0442\u0435\u043B\u044F\u043C\u0438 \u043D\u0438\u0436\u0435. \u041D\u0435 \u0432\u043B\u0438\u044F\u0435\u0442 \u043D\u0430 \u0441\u0430\u043C\u043E \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u0435 ZCode \u0438 \u043D\u0430 \u0437\u0430\u043F\u0440\u043E\u0441\u044B \u043A \u043C\u043E\u0434\u0435\u043B\u044F\u043C.",
         "proxyPlaceholder": "http://127.0.0.1:7890",
         "proxySave": "\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C",
         "proxySaved": "\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u043F\u0440\u043E\u043A\u0441\u0438 \u0441\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u044B",
@@ -4426,6 +5098,8 @@
         "proxyScopeDepsDesc": "\u0423\u0441\u0442\u0430\u043D\u043E\u0432\u043A\u0430, \u043F\u0440\u043E\u0432\u0435\u0440\u043A\u0430 \u043E\u0431\u043D\u043E\u0432\u043B\u0435\u043D\u0438\u0439 \u0438 \u043E\u0431\u043D\u043E\u0432\u043B\u0435\u043D\u0438\u0435 headroom \u0438 rtk (\u0437\u0430\u0433\u0440\u0443\u0437\u043A\u0430 \u0447\u0435\u0440\u0435\u0437 pip \u0438 GitHub) \u0438\u0434\u0443\u0442 \u0447\u0435\u0440\u0435\u0437 \u043F\u0440\u043E\u043A\u0441\u0438.",
         "proxyScopeSync": "\u0421\u0438\u043D\u0445\u0440\u043E\u043D\u0438\u0437\u0430\u0446\u0438\u044F",
         "proxyScopeSyncDesc": "\u0417\u0430\u0433\u0440\u0443\u0437\u043A\u0430 \u0438 \u0441\u043A\u0430\u0447\u0438\u0432\u0430\u043D\u0438\u0435 WebDAV \u0438\u0434\u0443\u0442 \u0447\u0435\u0440\u0435\u0437 \u043F\u0440\u043E\u043A\u0441\u0438.",
+        "proxyScopePetMarket": "\u0420\u044B\u043D\u043E\u043A \u043D\u0430\u0441\u0442\u043E\u043B\u044C\u043D\u044B\u0445 \u043F\u0438\u0442\u043E\u043C\u0446\u0435\u0432",
+        "proxyScopePetMarketDesc": "\u041F\u043E\u0438\u0441\u043A, \u043F\u043E\u0441\u0442\u0435\u0440\u044B \u0438 \u0437\u0430\u0433\u0440\u0443\u0437\u043A\u0438 \u0440\u044B\u043D\u043A\u0430 \u043F\u0438\u0442\u043E\u043C\u0446\u0435\u0432 (codex-pets.net, petdex.dev) \u0438\u0434\u0443\u0442 \u0447\u0435\u0440\u0435\u0437 \u043F\u0440\u043E\u043A\u0441\u0438.",
         "proxySubSoftware": "\u041F\u0440\u043E\u043A\u0441\u0438 \u041F\u041E",
         "proxySubVendor": "\u0426\u0435\u043F\u043E\u0447\u043A\u0438 \u043F\u0440\u043E\u043A\u0441\u0438 \u043F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440\u043E\u0432",
         "proxyVendorDesc": "\u041D\u0430\u0441\u0442\u0440\u0430\u0438\u0432\u0430\u0435\u0442\u0441\u044F \u0434\u043B\u044F \u043A\u0430\u0436\u0434\u043E\u0433\u043E \u043F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440\u0430. \u041F\u0440\u0438 \u0432\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u0438 \u0437\u0430\u043F\u0440\u043E\u0441\u044B \u043A \u043C\u043E\u0434\u0435\u043B\u044F\u043C \u044D\u0442\u043E\u0433\u043E \u043F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440\u0430 \u0441\u043D\u0430\u0447\u0430\u043B\u0430 \u043F\u0440\u0438\u0445\u043E\u0434\u044F\u0442 \u043D\u0430 \u043B\u043E\u043A\u0430\u043B\u044C\u043D\u044B\u0439 \u043F\u043E\u0440\u0442 \u043F\u0435\u0440\u0435\u0441\u044B\u043B\u043A\u0438 \u0438 \u0443\u0445\u043E\u0434\u044F\u0442 \u0447\u0435\u0440\u0435\u0437 \u0443\u043A\u0430\u0437\u0430\u043D\u043D\u044B\u0439 \u043F\u0440\u043E\u043A\u0441\u0438; \u043F\u0440\u0438 \u0432\u044B\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u0438 \u0430\u0434\u0440\u0435\u0441 \u043E\u0441\u0442\u0430\u0451\u0442\u0441\u044F \u043F\u0440\u0435\u0436\u043D\u0438\u043C \u0438 \u0441\u043E\u0435\u0434\u0438\u043D\u0435\u043D\u0438\u0435 \u043F\u0440\u044F\u043C\u043E\u0435. \u0413\u043B\u043E\u0431\u0430\u043B\u044C\u043D\u044B\u0439 \u043F\u0440\u043E\u043A\u0441\u0438 ZCode \u043D\u0435 \u043C\u0435\u043D\u044F\u0435\u0442\u0441\u044F, \u0434\u0440\u0443\u0433\u0438\u0435 \u043F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440\u044B \u043D\u0435 \u0437\u0430\u0442\u0440\u0430\u0433\u0438\u0432\u0430\u044E\u0442\u0441\u044F. \u041F\u0443\u0441\u0442\u043E\u0439 \u0430\u0434\u0440\u0435\u0441 \u043F\u0440\u043E\u043A\u0441\u0438 = \u0441\u043B\u0435\u0434\u043E\u0432\u0430\u0442\u044C \u0433\u043B\u043E\u0431\u0430\u043B\u044C\u043D\u043E\u043C\u0443 \u043F\u0440\u043E\u043A\u0441\u0438.",
@@ -4611,10 +5285,16 @@
         "syncVerDeleteDesc": "\u042D\u0442\u0430 \u0440\u0435\u0437\u0435\u0440\u0432\u043D\u0430\u044F \u043A\u043E\u043F\u0438\u044F \u0431\u0443\u0434\u0435\u0442 \u0443\u0434\u0430\u043B\u0435\u043D\u0430 \u0441 \u0441\u0435\u0440\u0432\u0435\u0440\u0430 \u0431\u0435\u0437 \u0432\u043E\u0437\u043C\u043E\u0436\u043D\u043E\u0441\u0442\u0438 \u0432\u043E\u0441\u0441\u0442\u0430\u043D\u043E\u0432\u043B\u0435\u043D\u0438\u044F: ",
         "syncVerDeleted": "\u0420\u0435\u0437\u0435\u0440\u0432\u043D\u0430\u044F \u043A\u043E\u043F\u0438\u044F \u0443\u0434\u0430\u043B\u0435\u043D\u0430 \u0441 \u0441\u0435\u0440\u0432\u0435\u0440\u0430",
         "syncVerSaved": "\u0421\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u043E \u0432 ",
-        "devModeDesc": "\u0414\u043B\u044F \u0440\u0430\u0437\u0440\u0430\u0431\u043E\u0442\u043A\u0438: \u043F\u043E\u0441\u043B\u0435 \u0438\u0437\u043C\u0435\u043D\u0435\u043D\u0438\u044F \u043A\u043E\u0434\u0430 zcode-pro \u043D\u0435 \u043D\u0443\u0436\u043D\u043E \u043F\u0435\u0440\u0435\u0437\u0430\u043F\u0443\u0441\u043A\u0430\u0442\u044C ZCode \u2014 \u043D\u0430\u0436\u043C\u0438\u0442\u0435 \xAB\u041F\u0435\u0440\u0435\u0437\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044C ZCode Pro\xBB, \u0447\u0442\u043E\u0431\u044B \u0437\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044C \u043D\u043E\u0432\u044B\u0439 \u043A\u043E\u0434. \u041F\u0440\u043E\u0446\u0435\u0441\u0441: \u0430\u0432\u0442\u043E\u043C\u0430\u0442\u0438\u0447\u0435\u0441\u043A\u0430\u044F \u0441\u0431\u043E\u0440\u043A\u0430 (\u0442\u0440\u0435\u0431\u0443\u0435\u0442\u0441\u044F \u0437\u0430\u043F\u0443\u0441\u043A \u0438\u0437 \u043A\u0430\u0442\u0430\u043B\u043E\u0433\u0430 \u0438\u0441\u0445\u043E\u0434\u043D\u0438\u043A\u043E\u0432) \u2192 \u043F\u0435\u0440\u0435\u0437\u0430\u043F\u0443\u0441\u043A ZCode Pro \u0432 \u043D\u043E\u0432\u043E\u043C \u043F\u0440\u043E\u0446\u0435\u0441\u0441\u0435 (\u043E\u0431\u043D\u043E\u0432\u043B\u044F\u044E\u0442\u0441\u044F \u043B\u043E\u043A\u0430\u043B\u044C\u043D\u044B\u0439 \u043F\u043E\u043C\u043E\u0449\u043D\u0438\u043A \u0438 \u0432\u043D\u0435\u0434\u0440\u044F\u0435\u043C\u044B\u0439 \u0441\u043A\u0440\u0438\u043F\u0442) \u2192 \u0432\u0441\u0435 \u043E\u043A\u043D\u0430 ZCode \u0430\u0432\u0442\u043E\u043C\u0430\u0442\u0438\u0447\u0435\u0441\u043A\u0438 \u043E\u0431\u043D\u043E\u0432\u043B\u044F\u044E\u0442\u0441\u044F, \u0438 \u0441\u043A\u0440\u0438\u043F\u0442 \u0432\u043D\u0435\u0434\u0440\u044F\u0435\u0442\u0441\u044F \u0432 \u043D\u0438\u0445 \u0437\u0430\u043D\u043E\u0432\u043E; \u0441\u0430\u043C ZCode \u0438 \u043E\u0442\u043A\u0440\u044B\u0442\u044B\u0435 \u0441\u0435\u0441\u0441\u0438\u0438 \u043D\u0435 \u0437\u0430\u0442\u0440\u0430\u0433\u0438\u0432\u0430\u044E\u0442\u0441\u044F.",
+        "devModeDesc": "\u0414\u043B\u044F \u0440\u0430\u0437\u0440\u0430\u0431\u043E\u0442\u043A\u0438: \u043F\u043E\u0441\u043B\u0435 \u0438\u0437\u043C\u0435\u043D\u0435\u043D\u0438\u044F \u043A\u043E\u0434\u0430 zcode-pro \u043D\u0430\u0436\u043C\u0438\u0442\u0435 \xAB\u041F\u0435\u0440\u0435\u0437\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044C\xBB, \u0447\u0442\u043E\u0431\u044B \u0437\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044C \u043D\u043E\u0432\u044B\u0439 \u043A\u043E\u0434 \u0431\u0435\u0437 \u043F\u0435\u0440\u0435\u0437\u0430\u043F\u0443\u0441\u043A\u0430 ZCode (\u0430\u0432\u0442\u043E\u0441\u0431\u043E\u0440\u043A\u0430 \u0442\u0440\u0435\u0431\u0443\u0435\u0442 \u0437\u0430\u043F\u0443\u0441\u043A\u0430 \u0438\u0437 \u043A\u0430\u0442\u0430\u043B\u043E\u0433\u0430 \u0438\u0441\u0445\u043E\u0434\u043D\u0438\u043A\u043E\u0432). \u041E\u0431\u044B\u0447\u043D\u0430\u044F \u043F\u0435\u0440\u0435\u0437\u0430\u0433\u0440\u0443\u0437\u043A\u0430 \u0437\u0430\u043C\u0435\u043D\u044F\u0435\u0442 \u0442\u043E\u043B\u044C\u043A\u043E \u0441\u043B\u0443\u0436\u0431\u0443 \u043F\u043E\u043C\u043E\u0449\u043D\u0438\u043A\u0430 \u0438 \u0441\u043A\u0440\u0438\u043F\u0442\u044B \u0441\u0442\u0440\u0430\u043D\u0438\u0446 \u2014 \u0444\u043E\u0440\u0432\u0430\u0440\u0434\u0435\u0440 \u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0430\u0435\u0442 \u0440\u0430\u0431\u043E\u0442\u0430\u0442\u044C, \u043F\u043E\u044D\u0442\u043E\u043C\u0443 \u043F\u0435\u0440\u0435\u0434\u0430\u0432\u0430\u0435\u043C\u044B\u0435 \u0437\u0430\u043F\u0440\u043E\u0441\u044B \u043A \u043C\u043E\u0434\u0435\u043B\u0438 \u043D\u0435 \u043F\u0440\u0435\u0440\u044B\u0432\u0430\u044E\u0442\u0441\u044F. \u0415\u0441\u043B\u0438 \u043C\u0435\u043D\u044F\u043B\u0438\u0441\u044C \u0444\u0430\u0439\u043B\u044B \u043B\u0430\u0443\u043D\u0447\u0435\u0440\u0430 (main.mjs, hot-swap.mjs) \u0438\u043B\u0438 \u043A\u043E\u0434 \u0444\u043E\u0440\u0432\u0430\u0440\u0434\u0435\u0440\u0430 (provider-proxy.mjs), \u043D\u0430\u0436\u043C\u0438\u0442\u0435 \xAB\u041F\u043E\u043B\u043D\u0430\u044F \u043F\u0435\u0440\u0435\u0437\u0430\u0433\u0440\u0443\u0437\u043A\u0430\xBB: \u043E\u043D\u0430 \u0437\u0430\u043C\u0435\u043D\u0438\u0442 \u0438 \u0444\u043E\u0440\u0432\u0430\u0440\u0434\u0435\u0440 \u0438 \u043F\u0440\u0435\u0440\u0432\u0451\u0442 \u043F\u0435\u0440\u0435\u0434\u0430\u0432\u0430\u0435\u043C\u044B\u0435 \u0437\u0430\u043F\u0440\u043E\u0441\u044B \u043A \u043C\u043E\u0434\u0435\u043B\u0438. \u0421\u0430\u043C ZCode \u0438 \u043E\u0442\u043A\u0440\u044B\u0442\u044B\u0435 \u0441\u0435\u0441\u0441\u0438\u0438 \u043D\u0435 \u0437\u0430\u0442\u0440\u0430\u0433\u0438\u0432\u0430\u044E\u0442\u0441\u044F.",
         "devReload": "Reload",
         "devReloading": "\u041F\u0435\u0440\u0435\u0437\u0430\u0433\u0440\u0443\u0437\u043A\u0430\u2026",
-        "devReloadDesc": "\u041F\u043E\u0441\u043B\u0435 \u043D\u0430\u0436\u0430\u0442\u0438\u044F \u0432\u0441\u0435 \u043E\u043A\u043D\u0430 ZCode \u0430\u0432\u0442\u043E\u043C\u0430\u0442\u0438\u0447\u0435\u0441\u043A\u0438 \u043E\u0431\u043D\u043E\u0432\u044F\u0442\u0441\u044F \u0432 \u0442\u0435\u0447\u0435\u043D\u0438\u0435 2-3 \u0441\u0435\u043A\u0443\u043D\u0434 \u0438 \u0437\u0430\u0433\u0440\u0443\u0437\u044F\u0442 \u043D\u043E\u0432\u044B\u0439 \u0441\u043A\u0440\u0438\u043F\u0442.",
+        "devReloadDesc": "\u0417\u0430\u043C\u0435\u043D\u044F\u0435\u0442 \u0441\u043B\u0443\u0436\u0431\u0443 \u043F\u043E\u043C\u043E\u0449\u043D\u0438\u043A\u0430 \u0438 \u0441\u043A\u0440\u0438\u043F\u0442\u044B \u0441\u0442\u0440\u0430\u043D\u0438\u0446, \u043D\u043E \u043D\u0435 \u0444\u043E\u0440\u0432\u0430\u0440\u0434\u0435\u0440 \u2014 \u0440\u0430\u0431\u043E\u0442\u0430\u044E\u0449\u0438\u0435 \u0437\u0430\u043F\u0440\u043E\u0441\u044B \u043D\u0435 \u043F\u0440\u0435\u0440\u044B\u0432\u0430\u044E\u0442\u0441\u044F. \u0412\u0441\u0435 \u043E\u043A\u043D\u0430 ZCode \u0430\u0432\u0442\u043E\u043C\u0430\u0442\u0438\u0447\u0435\u0441\u043A\u0438 \u043E\u0431\u043D\u043E\u0432\u044F\u0442\u0441\u044F \u0432 \u0442\u0435\u0447\u0435\u043D\u0438\u0435 2-3 \u0441\u0435\u043A\u0443\u043D\u0434 \u0438 \u0437\u0430\u0433\u0440\u0443\u0437\u044F\u0442 \u043D\u043E\u0432\u044B\u0439 \u0441\u043A\u0440\u0438\u043F\u0442.",
+        "devReloadFull": "\u041F\u043E\u043B\u043D\u0430\u044F \u043F\u0435\u0440\u0435\u0437\u0430\u0433\u0440\u0443\u0437\u043A\u0430",
+        "devReloadFulling": "\u041F\u043E\u043B\u043D\u0430\u044F \u043F\u0435\u0440\u0435\u0437\u0430\u0433\u0440\u0443\u0437\u043A\u0430\u2026",
+        "devReloadFullDesc": "\u0417\u0430\u043C\u0435\u043D\u044F\u0435\u0442 \u0438 \u0444\u043E\u0440\u0432\u0430\u0440\u0434\u0435\u0440 (\u043D\u0443\u0436\u043D\u043E \u043F\u043E\u0441\u043B\u0435 \u0438\u0437\u043C\u0435\u043D\u0435\u043D\u0438\u044F \u043A\u043E\u0434\u0430 \u043B\u0430\u0443\u043D\u0447\u0435\u0440\u0430 \u0438\u043B\u0438 \u0444\u043E\u0440\u0432\u0430\u0440\u0434\u0435\u0440\u0430). \u041F\u0440\u0435\u0440\u044B\u0432\u0430\u0435\u0442 \u043F\u0435\u0440\u0435\u0434\u0430\u0432\u0430\u0435\u043C\u044B\u0435 \u0437\u0430\u043F\u0440\u043E\u0441\u044B \u043A \u043C\u043E\u0434\u0435\u043B\u0438 \u2014 \u0438\u0441\u043F\u043E\u043B\u044C\u0437\u0443\u0439\u0442\u0435, \u043A\u043E\u0433\u0434\u0430 \u043D\u0438\u0447\u0435\u0433\u043E \u043D\u0435 \u0432\u044B\u043F\u043E\u043B\u043D\u044F\u0435\u0442\u0441\u044F.",
+        "devReloadStaleLauncher": "\u0424\u0430\u0439\u043B\u044B \u043B\u0430\u0443\u043D\u0447\u0435\u0440\u0430 (main.mjs, hot-swap.mjs) \u0438\u0437\u043C\u0435\u043D\u0438\u043B\u0438\u0441\u044C; \u043E\u0431\u044B\u0447\u043D\u0430\u044F \u043F\u0435\u0440\u0435\u0437\u0430\u0433\u0440\u0443\u0437\u043A\u0430 \u0438\u0445 \u043D\u0435 \u0437\u0430\u043C\u0435\u043D\u044F\u0435\u0442 \u2014 \u043D\u0430\u0436\u043C\u0438\u0442\u0435 \xAB\u041F\u043E\u043B\u043D\u0430\u044F \u043F\u0435\u0440\u0435\u0437\u0430\u0433\u0440\u0443\u0437\u043A\u0430\xBB.",
+        "devReloadStaleForwarder": "\u041A\u043E\u0434 \u0444\u043E\u0440\u0432\u0430\u0440\u0434\u0435\u0440\u0430 (provider-proxy.mjs) \u0438\u0437\u043C\u0435\u043D\u0438\u043B\u0441\u044F; \u043E\u0431\u044B\u0447\u043D\u0430\u044F \u043F\u0435\u0440\u0435\u0437\u0430\u0433\u0440\u0443\u0437\u043A\u0430 \u043E\u0441\u0442\u0430\u0432\u043B\u044F\u0435\u0442 \u0441\u0442\u0430\u0440\u044B\u0439 \u0444\u043E\u0440\u0432\u0430\u0440\u0434\u0435\u0440 \u2014 \u043D\u0430\u0436\u043C\u0438\u0442\u0435 \xAB\u041F\u043E\u043B\u043D\u0430\u044F \u043F\u0435\u0440\u0435\u0437\u0430\u0433\u0440\u0443\u0437\u043A\u0430\xBB.",
+        "devReloadStalePages": "\u0421\u043A\u0440\u0438\u043F\u0442 \u0432\u043D\u0435\u0434\u0440\u0435\u043D\u0438\u044F \u0441\u043E\u0431\u0440\u0430\u043D; \u043E\u0431\u043D\u043E\u0432\u0438\u0442\u0435 \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u0443 \u0432\u0440\u0443\u0447\u043D\u0443\u044E, \u0447\u0442\u043E\u0431\u044B \u043E\u043D \u0437\u0430\u043F\u0443\u0441\u0442\u0438\u043B\u0441\u044F.",
         "devSimFailToggle": 'Show the "simulate failure" button',
         "devSimFailToggleDesc": "Shows a button next to the input that makes the next model request fail, so you can verify auto-continue against a real turn failure. Only visible in debug mode.",
         "devToolsSwitch": "\u0418\u043D\u0441\u0442\u0440\u0443\u043C\u0435\u043D\u0442\u044B \u0440\u0430\u0437\u0440\u0430\u0431\u043E\u0442\u0447\u0438\u043A\u0430",
@@ -4823,6 +5503,25 @@
         "themeBgDeletedActive": "\u0422\u0435\u043A\u0443\u0449\u0438\u0435 \u043E\u0431\u043E\u0438 \u0443\u0434\u0430\u043B\u0435\u043D\u044B; \u043F\u043E\u043A\u0430\u0437 \u043E\u0431\u043E\u0435\u0432 \u0430\u0432\u0442\u043E\u043C\u0430\u0442\u0438\u0447\u0435\u0441\u043A\u0438 \u043E\u0442\u043A\u043B\u044E\u0447\u0451\u043D.",
         "tableCopyBtn": "\u041A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u0442\u0430\u0431\u043B\u0438\u0446\u0443",
         "tableCopied": "\u0422\u0430\u0431\u043B\u0438\u0446\u0430 \u0441\u043A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u043D\u0430",
+        "tableImageBtn": "\u041A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u0438\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u0435 \u0442\u0430\u0431\u043B\u0438\u0446\u044B (\u0441\u043D\u0430\u0447\u0430\u043B\u0430 \u0432\u044B\u0434\u0435\u043B\u0438\u0442\u0435 \u0442\u0435\u043A\u0441\u0442 \u0432 \u0442\u0430\u0431\u043B\u0438\u0446\u0435, \u0447\u0442\u043E\u0431\u044B \u0441\u043A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u0442\u043E\u043B\u044C\u043A\u043E \u0432\u044B\u0431\u0440\u0430\u043D\u043D\u044B\u0435 \u0441\u0442\u0440\u043E\u043A\u0438)",
+        "tableImageBtnSelected": "\u041A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u0438\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u0435 \u0432\u044B\u0431\u0440\u0430\u043D\u043D\u044B\u0445 \u0441\u0442\u0440\u043E\u043A",
+        "tableImageCopied": "\u0418\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u0435 \u0442\u0430\u0431\u043B\u0438\u0446\u044B \u0441\u043A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u043D\u043E",
+        "tableImageFailed": "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0441\u043A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u0438\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u0435",
+        "tableImageNoRows": "\u041D\u0435\u0442 \u0441\u0442\u0440\u043E\u043A \u0434\u043B\u044F \u043A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u043D\u0438\u044F",
+        "tableImageOptions": "\u0421\u0442\u0438\u043B\u044C \u0438 \u043E\u0442\u0441\u0442\u0443\u043F\u044B \u0438\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u044F",
+        "tableImageStyleLabel": "\u0421\u0442\u0438\u043B\u044C",
+        "tableImageStylePlain": "\u0427\u0438\u0441\u0442\u044B\u0439 \u0431\u0435\u043B\u044B\u0439",
+        "tableImageStyleGrid": "\u041F\u043E\u043B\u043D\u0430\u044F \u0441\u0435\u0442\u043A\u0430",
+        "tableImageStyleStriped": "\u041F\u043E\u043B\u043E\u0441\u0430\u0442\u044B\u0439",
+        "tableImageStyleStripedGrid": "\u041F\u043E\u043B\u043E\u0441\u0430\u0442\u044B\u0439 (\u043F\u043E\u043B\u043D\u0430\u044F \u0441\u0435\u0442\u043A\u0430)",
+        "tableImageStyleTransparentDark": "\u041F\u0440\u043E\u0437\u0440\u0430\u0447\u043D\u044B\u0439 (\u0442\u0451\u043C\u043D\u044B\u0439 \u0442\u0435\u043A\u0441\u0442)",
+        "tableImageStyleTransparentLight": "\u041F\u0440\u043E\u0437\u0440\u0430\u0447\u043D\u044B\u0439 (\u0441\u0432\u0435\u0442\u043B\u044B\u0439 \u0442\u0435\u043A\u0441\u0442)",
+        "tableImageIncludeHeader": "\u0412\u043A\u043B\u044E\u0447\u0430\u044F \u0437\u0430\u0433\u043E\u043B\u043E\u0432\u043E\u043A",
+        "tableImagePaddingLabel": "\u041E\u0442\u0441\u0442\u0443\u043F\u044B",
+        "tableImagePadNone": "\u041D\u0435\u0442 (0)",
+        "tableImagePadDefault": "\u041F\u043E \u0443\u043C\u043E\u043B\u0447\u0430\u043D\u0438\u044E (8px)",
+        "tableImagePadLoose": "\u0421\u0432\u043E\u0431\u043E\u0434\u043D\u044B\u0435 (16px)",
+        "tableImagePadCustom": "\u0421\u0432\u043E\u0438\u2026",
         "sbItemCtx": "\u0417\u0430\u043D\u044F\u0442\u043E\u0441\u0442\u044C \u043A\u043E\u043D\u0442\u0435\u043A\u0441\u0442\u0430",
         "sbItemTokRate": "\u0421\u043A\u043E\u0440\u043E\u0441\u0442\u044C \u0432\u044B\u0432\u043E\u0434\u0430, tokens/s",
         "sbTokRateStreaming": "\u043F\u043E\u0442\u043E\u043A\u043E\u0432\u0430\u044F \u0433\u0435\u043D\u0435\u0440\u0430\u0446\u0438\u044F; \u043E\u0446\u0435\u043D\u043A\u0430 \u043F\u043E \u043F\u0440\u0438\u0440\u043E\u0441\u0442\u0443 \u0442\u0435\u043A\u0441\u0442\u0430 (~2 \u0441\u0438\u043C\u0432\u043E\u043B\u0430/token)",
@@ -4893,6 +5592,8 @@
         "featureComposerProvider": "\u041F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440 \u0432 \u043D\u0430\u0437\u0432\u0430\u043D\u0438\u0438 \u043C\u043E\u0434\u0435\u043B\u0438",
         "featureImageCopyDesc": "\u0429\u0451\u043B\u043A\u043D\u0438\u0442\u0435 \u0438\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u0435 \u0432 \u0441\u0435\u0441\u0441\u0438\u0438 \u043F\u0440\u0430\u0432\u043E\u0439 \u043A\u043D\u043E\u043F\u043A\u043E\u0439 \u0438\u043B\u0438 \u043D\u0430\u0436\u043C\u0438\u0442\u0435 \u043D\u0430 \u0443\u0432\u0435\u043B\u0438\u0447\u0435\u043D\u043D\u043E\u0435 \u0438\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u0435, \u0447\u0442\u043E\u0431\u044B \u0441\u043A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u0435\u0433\u043E \u0432 \u0431\u0443\u0444\u0435\u0440 \u043E\u0431\u043C\u0435\u043D\u0430.",
         "featureTableCopyDesc": "\u041D\u0430 \u043F\u0430\u043D\u0435\u043B\u044C \u0438\u043D\u0441\u0442\u0440\u0443\u043C\u0435\u043D\u0442\u043E\u0432 \u0442\u0430\u0431\u043B\u0438\u0446\u044B \u0434\u043E\u0431\u0430\u0432\u043B\u0435\u043D\u0430 \u043A\u043D\u043E\u043F\u043A\u0430 \xAB\u041A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u0442\u0430\u0431\u043B\u0438\u0446\u0443\xBB; \u043F\u0440\u0438 \u0432\u0441\u0442\u0430\u0432\u043A\u0435 \u0432 Excel \u0438\u043B\u0438 \u0440\u0435\u0434\u0430\u043A\u0442\u043E\u0440 \u0441 \u0444\u043E\u0440\u043C\u0430\u0442\u0438\u0440\u043E\u0432\u0430\u043D\u0438\u0435\u043C \u043F\u043E\u043B\u0443\u0447\u0430\u0435\u0442\u0441\u044F \u0447\u0438\u0441\u0442\u0430\u044F \u0442\u0430\u0431\u043B\u0438\u0446\u0430.",
+        "featureTableImage": "\u041A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u0438\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u0435 \u0442\u0430\u0431\u043B\u0438\u0446\u044B",
+        "featureTableImageDesc": "\u041A\u043D\u043E\u043F\u043A\u0430 \xAB\u041A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u0438\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u0435\xBB \u043D\u0430 \u043F\u0430\u043D\u0435\u043B\u0438 \u0442\u0430\u0431\u043B\u0438\u0446\u044B \u0432 \u043E\u0442\u0432\u0435\u0442\u0435: \u0432\u044B\u0434\u0435\u043B\u0438\u0442\u0435 \u0442\u0435\u043A\u0441\u0442 \u0432 \u0442\u0430\u0431\u043B\u0438\u0446\u0435 \u0438 \u043D\u0430\u0436\u043C\u0438\u0442\u0435 \u2014 \u0441\u043A\u043E\u043F\u0438\u0440\u0443\u044E\u0442\u0441\u044F \u0442\u043E\u043B\u044C\u043A\u043E \u0432\u044B\u0431\u0440\u0430\u043D\u043D\u044B\u0435 \u0441\u0442\u0440\u043E\u043A\u0438; \u0431\u0435\u0437 \u0432\u044B\u0434\u0435\u043B\u0435\u043D\u0438\u044F \u2014 \u0432\u0441\u044F \u0442\u0430\u0431\u043B\u0438\u0446\u0430; \u0440\u0435\u0437\u0443\u043B\u044C\u0442\u0430\u0442 \u2014 PNG \u0432\u044B\u0431\u0440\u0430\u043D\u043D\u043E\u0433\u043E \u0441\u0442\u0438\u043B\u044F \u0432 \u0431\u0443\u0444\u0435\u0440\u0435 \u043E\u0431\u043C\u0435\u043D\u0430.",
         "featureTranslate": "\u041F\u0435\u0440\u0435\u0432\u043E\u0434 \u0432\u044B\u0434\u0435\u043B\u0435\u043D\u043D\u043E\u0433\u043E",
         "featureTranslateDesc": "\u0412\u044B\u0434\u0435\u043B\u0438\u0442\u0435 \u0442\u0435\u043A\u0441\u0442 \u0441 \u0437\u0430\u0436\u0430\u0442\u044B\u043C Ctrl \u2014 \u043F\u0435\u0440\u0435\u0432\u043E\u0434 \u043F\u043E\u044F\u0432\u0438\u0442\u0441\u044F \u0432\u043E \u0432\u0441\u043F\u043B\u044B\u0432\u0430\u044E\u0449\u0435\u0439 \u043F\u0430\u043D\u0435\u043B\u0438 \u0440\u044F\u0434\u043E\u043C \u0441 \u0432\u044B\u0434\u0435\u043B\u0435\u043D\u0438\u0435\u043C; \u043A\u0430\u043D\u0430\u043B, \u0443\u0440\u043E\u0432\u0435\u043D\u044C \u0440\u0430\u0437\u043C\u044B\u0448\u043B\u0435\u043D\u0438\u0439 \u0438 \u043F\u0440\u043E\u043C\u043F\u0442 \u043F\u0435\u0440\u0435\u043A\u043B\u044E\u0447\u0430\u044E\u0442\u0441\u044F \u0432 \u043F\u0430\u043D\u0435\u043B\u0438",
         "tabTranslate": "\u041F\u0435\u0440\u0435\u0432\u043E\u0434 \u0432\u044B\u0434\u0435\u043B\u0435\u043D\u043D\u043E\u0433\u043E",
@@ -4970,13 +5671,26 @@
         "translateGetKey": "\u041F\u043E\u043B\u0443\u0447\u0438\u0442\u044C \u043A\u043B\u044E\u0447",
         "translateMtCredsDesc": "\u0425\u0440\u0430\u043D\u044F\u0442\u0441\u044F \u0442\u043E\u043B\u044C\u043A\u043E \u0432 \u043B\u043E\u043A\u0430\u043B\u044C\u043D\u043E\u043C ~/.zcode/zcode-translate.json; \u0441\u0435\u0440\u0432\u0438\u0441\u044B \u0431\u0435\u0437 \u043A\u043B\u044E\u0447\u0435\u0439 \u043F\u043E\u043C\u0435\u0447\u0435\u043D\u044B \u043A\u0430\u043A \u043D\u0435 \u043D\u0430\u0441\u0442\u0440\u043E\u0435\u043D\u043D\u044B\u0435 \u0432 \u0432\u044B\u043F\u0430\u0434\u0430\u044E\u0449\u0435\u043C \u0441\u043F\u0438\u0441\u043A\u0435",
         "translateTest": "\u041F\u0440\u043E\u0432\u0435\u0440\u0438\u0442\u044C \u0442\u0435\u043A\u0443\u0449\u0438\u0439 \u043A\u0430\u043D\u0430\u043B",
+        "featureQuickPrompt": "\u0411\u044B\u0441\u0442\u0440\u044B\u0435 \u043F\u043E\u0434\u0441\u043A\u0430\u0437\u043A\u0438",
+        "tabQuickPrompt": "\u0411\u044B\u0441\u0442\u0440\u044B\u0435 \u043F\u043E\u0434\u0441\u043A\u0430\u0437\u043A\u0438",
+        "qpDesc": "\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u0435 \u0447\u0430\u0441\u0442\u043E \u0438\u0441\u043F\u043E\u043B\u044C\u0437\u0443\u0435\u043C\u044B\u0435 \u0437\u0430\u043F\u0440\u043E\u0441\u044B: \u0432\u0432\u0435\u0434\u0438\u0442\u0435 \u0441\u0438\u043C\u0432\u043E\u043B-\u0442\u0440\u0438\u0433\u0433\u0435\u0440 \u0432 \u043F\u043E\u043B\u0435 \u0432\u0432\u043E\u0434\u0430, \u0432\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0438\u0437 \u0441\u043F\u0438\u0441\u043A\u0430 \u2014 \u0442\u0435\u043A\u0441\u0442 \u0432\u0441\u0442\u0430\u0432\u0438\u0442\u0441\u044F \u0432 \u043F\u043E\u0437\u0438\u0446\u0438\u044E \u043A\u0443\u0440\u0441\u043E\u0440\u0430.",
+        "qpTrigger": "\u0421\u0438\u043C\u0432\u043E\u043B-\u0442\u0440\u0438\u0433\u0433\u0435\u0440",
+        "qpTriggerHint": "\u041E\u0434\u0438\u043D \u0441\u0438\u043C\u0432\u043E\u043B, \u0441\u0440\u0430\u0431\u0430\u0442\u044B\u0432\u0430\u0435\u0442 \u0442\u043E\u043B\u044C\u043A\u043E \u0432 \u043D\u0430\u0447\u0430\u043B\u0435 \u0432\u0432\u043E\u0434\u0430 \u0438\u043B\u0438 \u043F\u043E\u0441\u043B\u0435 \u043F\u0440\u043E\u0431\u0435\u043B\u0430 (50% \u043D\u0435 \u0441\u0440\u0430\u0431\u043E\u0442\u0430\u0435\u0442)",
+        "qpTriggerInvalid": "\u0422\u0440\u0438\u0433\u0433\u0435\u0440 \u0434\u043E\u043B\u0436\u0435\u043D \u0431\u044B\u0442\u044C \u043E\u0434\u043D\u0438\u043C \u0441\u0438\u043C\u0432\u043E\u043B\u043E\u043C",
+        "qpName": "\u041D\u0430\u0437\u0432\u0430\u043D\u0438\u0435 (\u043D\u0435\u043E\u0431\u044F\u0437\u0430\u0442\u0435\u043B\u044C\u043D\u043E)",
+        "qpContent": "\u0422\u0435\u043A\u0441\u0442 \u043F\u043E\u0434\u0441\u043A\u0430\u0437\u043A\u0438 (\u0432\u0441\u0442\u0430\u0432\u043B\u044F\u0435\u0442\u0441\u044F \u0432 \u043F\u043E\u043B\u0435 \u0432\u0432\u043E\u0434\u0430)",
+        "qpAdd": "\u0414\u043E\u0431\u0430\u0432\u0438\u0442\u044C \u043F\u043E\u0434\u0441\u043A\u0430\u0437\u043A\u0443",
+        "qpMoveUp": "\u0412\u0432\u0435\u0440\u0445",
+        "qpMoveDown": "\u0412\u043D\u0438\u0437",
+        "qpDelete": "\u0423\u0434\u0430\u043B\u0438\u0442\u044C",
+        "qpSaved": "\u0421\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u043E",
+        "qpPanelEmpty": "\u041D\u0435\u0442 \u043F\u043E\u0434\u0445\u043E\u0434\u044F\u0449\u0438\u0445 \u043F\u043E\u0434\u0441\u043A\u0430\u0437\u043E\u043A",
+        "qpPanelNoPrompts": "\u041F\u043E\u0434\u0441\u043A\u0430\u0437\u043E\u043A \u043F\u043E\u043A\u0430 \u043D\u0435\u0442 \u2014 \u0434\u043E\u0431\u0430\u0432\u044C\u0442\u0435 \u0438\u0445 \u0432 \u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u2192 \u041F\u043E\u0432\u0435\u0434\u0435\u043D\u0438\u0435 \u2192 \u0411\u044B\u0441\u0442\u0440\u044B\u0435 \u043F\u043E\u0434\u0441\u043A\u0430\u0437\u043A\u0438",
         "featureSessionLink": "ID \u0441\u0435\u0441\u0441\u0438\u0439 \u0432 \u0432\u0438\u0434\u0435 \u0441\u0441\u044B\u043B\u043E\u043A \u0441 \u043D\u0430\u0437\u0432\u0430\u043D\u0438\u0435\u043C \u0437\u0430\u0434\u0430\u0447\u0438",
         "featureSessionLinkDesc": "ID \u0441\u0435\u0441\u0441\u0438\u0439 \u0432 \u0432\u043E\u043F\u0440\u043E\u0441\u0430\u0445 \u0438 \u043E\u0442\u0432\u0435\u0442\u0430\u0445 (\u043D\u0430\u0447\u0438\u043D\u0430\u044E\u0449\u0438\u0435\u0441\u044F \u0441 sess_ / session_) \u043E\u0442\u043E\u0431\u0440\u0430\u0436\u0430\u044E\u0442\u0441\u044F \u043A\u0430\u043A \u043D\u0430\u0437\u0432\u0430\u043D\u0438\u044F \u0437\u0430\u0434\u0430\u0447; \u043D\u0430\u0436\u043C\u0438\u0442\u0435, \u0447\u0442\u043E\u0431\u044B \u043F\u0435\u0440\u0435\u0439\u0442\u0438 \u043A \u0441\u0435\u0441\u0441\u0438\u0438, \u043D\u0430\u0432\u0435\u0434\u0438\u0442\u0435 \u2014 \u043F\u043E\u043A\u0430\u0436\u0435\u0442\u0441\u044F \u0438\u0441\u0445\u043E\u0434\u043D\u044B\u0439 ID.",
         "featureComposerProviderDesc": "\u041F\u043E\u043A\u0430\u0437\u044B\u0432\u0430\u0435\u0442 \u043F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440\u0430 \u043F\u0435\u0440\u0435\u0434 \u043D\u0430\u0437\u0432\u0430\u043D\u0438\u0435\u043C \u043C\u043E\u0434\u0435\u043B\u0438 (\u043D\u0430\u043F\u0440\u0438\u043C\u0435\u0440, BigModel-Max1 / glm-5.3), \u0447\u0442\u043E\u0431\u044B \u0440\u0430\u0437\u043B\u0438\u0447\u0430\u0442\u044C \u043E\u0434\u043D\u043E\u0438\u043C\u0451\u043D\u043D\u044B\u0435 \u043C\u043E\u0434\u0435\u043B\u0438.",
         "featureComposerEditModel": "\u0421\u043E\u0445\u0440\u0430\u043D\u044F\u0442\u044C \u0442\u0435\u043A\u0443\u0449\u0443\u044E \u043C\u043E\u0434\u0435\u043B\u044C \u043F\u0440\u0438 \u0440\u0435\u0434\u0430\u043A\u0442\u0438\u0440\u043E\u0432\u0430\u043D\u0438\u0438",
         "featureComposerEditModelDesc": "\u041F\u0440\u0438 \u0440\u0435\u0434\u0430\u043A\u0442\u0438\u0440\u043E\u0432\u0430\u043D\u0438\u0438 \u043F\u0440\u0435\u0434\u044B\u0434\u0443\u0449\u0435\u0433\u043E \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044F \u043E\u0441\u0442\u0430\u0451\u0442\u0441\u044F \u0432\u044B\u0431\u0440\u0430\u043D\u043D\u0430\u044F \u043F\u0435\u0440\u0435\u0434 \u043D\u0430\u0436\u0430\u0442\u0438\u0435\u043C \xAB\u0418\u0437\u043C\u0435\u043D\u0438\u0442\u044C\xBB \u043C\u043E\u0434\u0435\u043B\u044C, \u0430 \u043D\u0435 \u0442\u0430, \u0441 \u043A\u043E\u0442\u043E\u0440\u043E\u0439 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0435 \u0431\u044B\u043B\u043E \u043E\u0442\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u043E. \u0412 \u0440\u0435\u0434\u0430\u043A\u0442\u043E\u0440\u0435 \u043C\u043E\u0434\u0435\u043B\u044C \u043C\u043E\u0436\u043D\u043E \u0441\u043C\u0435\u043D\u0438\u0442\u044C; \u043F\u043E\u0432\u0442\u043E\u0440\u043D\u044B\u0439 \u0437\u0430\u043F\u0443\u0441\u043A \u0438\u0441\u043F\u043E\u043B\u044C\u0437\u0443\u0435\u0442 \u0438\u0442\u043E\u0433\u043E\u0432\u044B\u0439 \u0432\u044B\u0431\u043E\u0440.",
-        "featureSessionImport": "\u0418\u043C\u043F\u043E\u0440\u0442 \u0441\u0435\u0441\u0441\u0438\u0439",
-        "featureSessionImportDesc": "\u0412 \u043E\u043A\u043D\u0435 \u043D\u0430\u0441\u0442\u0440\u043E\u0435\u043A \u043C\u043E\u0436\u043D\u043E \u0438\u043C\u043F\u043E\u0440\u0442\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u043F\u0440\u043E\u0448\u043B\u044B\u0435 \u0441\u0435\u0441\u0441\u0438\u0438 Codex, Claude Code, dsh \u0438 pi \u043A\u0430\u043A \u0437\u0430\u0434\u0430\u0447\u0438 ZCode.",
         "featureModelListFetch": "\u041F\u043E\u043B\u0443\u0447\u0438\u0442\u044C \u043C\u043E\u0434\u0435\u043B\u0438 \u043F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440\u0430",
         "featureModelListFetchDesc": "\u0412 \u0441\u0438\u0441\u0442\u0435\u043C\u043D\u043E\u043C \u0434\u0438\u0430\u043B\u043E\u0433\u0435 \xAB\u0414\u043E\u0431\u0430\u0432\u0438\u0442\u044C \u043C\u043E\u0434\u0435\u043B\u044C / \u0418\u0437\u043C\u0435\u043D\u0438\u0442\u044C \u043A\u043E\u043D\u0444\u0438\u0433\u0443\u0440\u0430\u0446\u0438\u044E \u043C\u043E\u0434\u0435\u043B\u0438\xBB (\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u2192 \u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u043C\u043E\u0434\u0435\u043B\u0435\u0439) \u0440\u044F\u0434\u043E\u043C \u0441 \u043F\u043E\u043B\u0435\u043C \xABID \u043C\u043E\u0434\u0435\u043B\u0438\xBB \u043F\u043E\u044F\u0432\u043B\u044F\u0435\u0442\u0441\u044F \u043A\u043D\u043E\u043F\u043A\u0430 \xAB\u041F\u043E\u043B\u0443\u0447\u0438\u0442\u044C \u043C\u043E\u0434\u0435\u043B\u0438 \u043F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440\u0430\xBB: \u043E\u043D\u0430 \u043E\u0442\u043A\u0440\u044B\u0432\u0430\u0435\u0442 \u0432\u044B\u043F\u0430\u0434\u0430\u044E\u0449\u0438\u0439 \u0441\u043F\u0438\u0441\u043E\u043A \u0441 \u043F\u043E\u0438\u0441\u043A\u043E\u043C, \u0432\u044B\u0431\u043E\u0440 \u043F\u0443\u043D\u043A\u0442\u0430 \u043F\u043E\u0434\u0441\u0442\u0430\u0432\u043B\u044F\u0435\u0442 ID \u043C\u043E\u0434\u0435\u043B\u0438. \u041F\u043E\u0434\u0434\u0435\u0440\u0436\u0438\u0432\u0430\u044E\u0442\u0441\u044F \u0444\u043E\u0440\u043C\u0430\u0442\u044B API OpenAI Chat Completions, OpenAI Responses \u0438 Anthropic Messages.",
         "pmFetch": "\u041F\u043E\u043B\u0443\u0447\u0438\u0442\u044C \u043C\u043E\u0434\u0435\u043B\u0438 \u043F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440\u0430",
@@ -5330,12 +6044,131 @@
         "peUsingCustom": "\u0421\u0435\u0439\u0447\u0430\u0441 \u0438\u0441\u043F\u043E\u043B\u044C\u0437\u0443\u0435\u0442\u0441\u044F \u0441\u043E\u0445\u0440\u0430\u043D\u0451\u043D\u043D\u044B\u0439 \u0432\u0430\u043C\u0438 \u043F\u0440\u043E\u043C\u043F\u0442",
         "peLoadFailed": "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0437\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044C \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u0443\u0441\u0438\u043B\u0435\u043D\u0438\u044F \u043F\u0440\u043E\u043C\u043F\u0442\u0430",
         "failed": "\u041E\u043F\u0435\u0440\u0430\u0446\u0438\u044F \u043D\u0435 \u0432\u044B\u043F\u043E\u043B\u043D\u0435\u043D\u0430",
+        tabPet: "\u041D\u0430\u0441\u0442\u043E\u043B\u044C\u043D\u044B\u0439 \u043F\u0438\u0442\u043E\u043C\u0435\u0446",
+        petDesc: "\u041F\u043E\u043A\u0430\u0437\u044B\u0432\u0430\u0435\u0442 \u043D\u0430 \u0440\u0430\u0431\u043E\u0447\u0435\u043C \u0441\u0442\u043E\u043B\u0435 \u043C\u0430\u043B\u0435\u043D\u044C\u043A\u043E\u0433\u043E \u043F\u0438\u0442\u043E\u043C\u0446\u0430, \u043A\u043E\u0442\u043E\u0440\u044B\u0439 \u0434\u0432\u0438\u0436\u0435\u043D\u0438\u044F\u043C\u0438 \u043E\u0442\u0440\u0430\u0436\u0430\u0435\u0442 \u043E\u0431\u0449\u0435\u0435 \u0441\u043E\u0441\u0442\u043E\u044F\u043D\u0438\u0435 \u0432\u0441\u0435\u0445 \u0441\u0435\u0441\u0441\u0438\u0439.",
+        petEnabled: "\u0412\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u043D\u0430\u0441\u0442\u043E\u043B\u044C\u043D\u043E\u0433\u043E \u043F\u0438\u0442\u043E\u043C\u0446\u0430",
+        petEnabledDesc: "\u041F\u0440\u0438 \u043F\u0435\u0440\u0432\u043E\u043C \u0432\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u0438 \u0441\u043A\u0430\u0447\u0438\u0432\u0430\u0435\u0442\u0441\u044F \u0441\u0440\u0435\u0434\u0430 Electron (\u043E\u043A\u043E\u043B\u043E 100 \u041C\u0411). \u041F\u043E\u0441\u043B\u0435 \u0437\u0430\u0433\u0440\u0443\u0437\u043A\u0438 \u043D\u0430 \u0440\u0430\u0431\u043E\u0447\u0435\u043C \u0441\u0442\u043E\u043B\u0435 \u043F\u043E\u044F\u0432\u0438\u0442\u0441\u044F \u043E\u043A\u043D\u043E \u043F\u0438\u0442\u043E\u043C\u0446\u0430.",
+        petAlwaysOnTop: "\u0412\u0441\u0435\u0433\u0434\u0430 \u043F\u043E\u0432\u0435\u0440\u0445 \u043E\u043A\u043E\u043D",
+        petAlwaysOnTopDesc: "\u041E\u043A\u043D\u043E \u043F\u0438\u0442\u043E\u043C\u0446\u0430 \u043E\u0441\u0442\u0430\u0451\u0442\u0441\u044F \u043F\u043E\u0432\u0435\u0440\u0445 \u043E\u0441\u0442\u0430\u043B\u044C\u043D\u044B\u0445 \u043E\u043A\u043E\u043D.",
+        petPatrol: "\u041F\u0440\u043E\u0433\u0443\u043B\u043A\u0430 \u0432 \u043F\u0440\u043E\u0441\u0442\u043E\u0435",
+        petPatrolDesc: "\u041A\u043E\u0433\u0434\u0430 \u0432\u0441\u0435 \u0441\u0435\u0441\u0441\u0438\u0438 \u043F\u0440\u043E\u0441\u0442\u0430\u0438\u0432\u0430\u044E\u0442, \u043F\u0438\u0442\u043E\u043C\u0435\u0446 \u0445\u043E\u0434\u0438\u0442 \u0432\u0434\u043E\u043B\u044C \u043D\u0438\u0436\u043D\u0435\u0433\u043E \u043A\u0440\u0430\u044F \u044D\u043A\u0440\u0430\u043D\u0430.",
+        petPatrolPause: "\u041F\u0430\u0443\u0437\u0430 \u043F\u0440\u043E\u0433\u0443\u043B\u043A\u0438",
+        petPatrolPauseDesc: "\u0421\u043A\u043E\u043B\u044C\u043A\u043E \u043F\u0438\u0442\u043E\u043C\u0435\u0446 \u0441\u0442\u043E\u0438\u0442 \u043D\u0430 \u043C\u0435\u0441\u0442\u0435, \u0434\u043E\u0439\u0434\u044F \u0434\u043E \u043A\u0440\u0430\u044F \u044D\u043A\u0440\u0430\u043D\u0430 \u0438\u043B\u0438 \u043F\u0435\u0440\u0435\u0439\u0434\u044F \u0432 \u043F\u0440\u043E\u0441\u0442\u043E\u0439.",
+        petMinutes: "{n} \u043C\u0438\u043D",
+        petNoticeDuration: "\u0414\u043B\u0438\u0442\u0435\u043B\u044C\u043D\u043E\u0441\u0442\u044C \u043E\u0431\u043B\u0430\u0447\u043A\u0430",
+        petTimingBubbleDesc: "\u0421\u043A\u043E\u043B\u044C\u043A\u043E \u043F\u043E\u043A\u0430\u0437\u044B\u0432\u0430\u0435\u0442\u0441\u044F \u044D\u0442\u043E \u043E\u0431\u043B\u0430\u0447\u043A\u043E.",
+        petMore: "\u0415\u0449\u0451",
+        petActionPick: "\u0414\u0435\u0439\u0441\u0442\u0432\u0438\u0435",
+        petActAll: "\u0412\u0441\u0435 \u0434\u0435\u0439\u0441\u0442\u0432\u0438\u044F",
+        petActToolFailed: "\u041E\u0448\u0438\u0431\u043A\u0430 \u0438\u043D\u0441\u0442\u0440\u0443\u043C\u0435\u043D\u0442\u0430",
+        petActReview: "\u041F\u0440\u043E\u0432\u0435\u0440\u043A\u0430 \u0437\u0430\u0432\u0435\u0440\u0448\u0435\u043D\u0438\u044F",
+        petActPatrol: "\u041F\u0430\u0442\u0440\u0443\u043B\u0438\u0440\u043E\u0432\u0430\u043D\u0438\u0435",
+        petActLook: "\u041E\u0441\u043C\u0430\u0442\u0440\u0438\u0432\u0430\u043D\u0438\u0435",
+        petActNoticeDone: "\u041E\u0431\u043B\u0430\u0447\u043A\u043E \u0437\u0430\u0432\u0435\u0440\u0448\u0435\u043D\u0438\u044F",
+        petActNoticeFail: "\u041E\u0431\u043B\u0430\u0447\u043A\u043E \u043E\u0448\u0438\u0431\u043A\u0438",
+        petActNoticeUsage: "\u041E\u0431\u043B\u0430\u0447\u043A\u043E \u0440\u0430\u0441\u0445\u043E\u0434\u0430 \u0437\u0430 \u0441\u0435\u0433\u043E\u0434\u043D\u044F",
+        petTimingSpeed: "\u0421\u043A\u043E\u0440\u043E\u0441\u0442\u044C",
+        petTimingSpeedDesc: "\u041A\u0430\u043A \u0431\u044B\u0441\u0442\u0440\u043E \u0438\u0433\u0440\u0430\u0435\u0442\u0441\u044F \u044D\u0442\u043E \u0434\u0435\u0439\u0441\u0442\u0432\u0438\u0435. 1x \u2014 \u0441\u043A\u043E\u0440\u043E\u0441\u0442\u044C \u043F\u043E \u0443\u043C\u043E\u043B\u0447\u0430\u043D\u0438\u044E.",
+        petTimingPause: "\u041F\u0430\u0443\u0437\u0430",
+        petTimingPauseDesc: "\u0421\u043A\u043E\u043B\u044C\u043A\u043E \u043F\u0438\u0442\u043E\u043C\u0435\u0446 \u0441\u0442\u043E\u0438\u0442 \u043D\u0430 \u043C\u0435\u0441\u0442\u0435 \u043F\u043E\u0441\u043B\u0435 \u043F\u043E\u0441\u043B\u0435\u0434\u043D\u0435\u0433\u043E \u043A\u0430\u0434\u0440\u0430 \u044D\u0442\u043E\u0433\u043E \u0434\u0435\u0439\u0441\u0442\u0432\u0438\u044F. 0 \u0441 \u2014 \u043A\u0440\u0443\u0442\u0438\u0442\u0441\u044F \u0431\u0435\u0437 \u043E\u0441\u0442\u0430\u043D\u043E\u0432\u043A\u0438.",
+        petTimingStay: "\u0414\u043B\u0438\u0442\u0435\u043B\u044C\u043D\u043E\u0441\u0442\u044C",
+        petTimingStayDesc: "\u0421\u043A\u043E\u043B\u044C\u043A\u043E \u044D\u0442\u043E \u043A\u043E\u0440\u043E\u0442\u043A\u043E\u0435 \u0434\u0435\u0439\u0441\u0442\u0432\u0438\u0435 \u0438\u043B\u0438 \u043F\u0435\u0440\u0435\u0445\u043E\u0434 \u043E\u0441\u0442\u0430\u0451\u0442\u0441\u044F \u043D\u0430 \u044D\u043A\u0440\u0430\u043D\u0435, \u043F\u0440\u0435\u0436\u0434\u0435 \u0447\u0435\u043C \u0432\u0435\u0440\u043D\u0443\u0442\u044C\u0441\u044F \u0432 \u043F\u0440\u0435\u0436\u043D\u0435\u0435 \u0441\u043E\u0441\u0442\u043E\u044F\u043D\u0438\u0435.",
+        petTimingMixed: "\u0420\u0430\u0437\u043D\u044B\u0435",
+        petTimingAllDesc: "\u0418\u0437\u043C\u0435\u043D\u0435\u043D\u0438\u0435 \u043F\u0443\u043D\u043A\u0442\u0430 \u0437\u0434\u0435\u0441\u044C \u043F\u0440\u0438\u043C\u0435\u043D\u044F\u0435\u0442 \u044D\u0442\u043E \u0437\u043D\u0430\u0447\u0435\u043D\u0438\u0435 \u043A\u043E \u0432\u0441\u0435\u043C \u0434\u0435\u0439\u0441\u0442\u0432\u0438\u044F\u043C, \u0432\u043A\u043B\u044E\u0447\u0430\u044F \u043D\u0430\u0441\u0442\u0440\u043E\u0435\u043D\u043D\u044B\u0435 \u043E\u0442\u0434\u0435\u043B\u044C\u043D\u043E.",
+        petActToolFailedHint: "\u0421\u043A\u043E\u0440\u043E\u0441\u0442\u044C \u0438 \u043F\u0430\u0443\u0437\u0430 \u043E\u0431\u0449\u0438\u0435 \u0441 \xAB\u041D\u0435\u0443\u0434\u0430\u0447\u0430\xBB; \u0437\u0434\u0435\u0441\u044C \u0437\u0430\u0434\u0430\u0451\u0442\u0441\u044F \u0442\u043E\u043B\u044C\u043A\u043E \u0434\u043B\u0438\u0442\u0435\u043B\u044C\u043D\u043E\u0441\u0442\u044C \u0430\u043D\u0438\u043C\u0430\u0446\u0438\u0438 \u043E\u0448\u0438\u0431\u043A\u0438 \u0438\u043D\u0441\u0442\u0440\u0443\u043C\u0435\u043D\u0442\u0430.",
+        petActWavingHint: "\u0412\u0437\u043C\u0430\u0445 \u043F\u0440\u0438 \u043A\u043B\u0438\u043A\u0435 \u043D\u0430 \u043F\u0438\u0442\u043E\u043C\u0446\u0430 \u0432\u0441\u0435\u0433\u0434\u0430 \u0438\u0433\u0440\u0430\u0435\u0442\u0441\u044F \u0434\u0432\u0430 \u043A\u0440\u0443\u0433\u0430 \u0438 \u043D\u0435 \u0437\u0430\u0432\u0438\u0441\u0438\u0442 \u043E\u0442 \u044D\u0442\u043E\u0433\u043E \u0432\u0440\u0435\u043C\u0435\u043D\u0438.",
+        petActJumpingHint: "\u041F\u0440\u044B\u0436\u043E\u043A \u043F\u0440\u0438 \u0434\u0432\u043E\u0439\u043D\u043E\u043C \u043A\u043B\u0438\u043A\u0435 \u043D\u0430 \u043F\u0438\u0442\u043E\u043C\u0446\u0430 \u0432\u0441\u0435\u0433\u0434\u0430 \u0438\u0433\u0440\u0430\u0435\u0442\u0441\u044F \u0434\u0432\u0430 \u043A\u0440\u0443\u0433\u0430 \u0438 \u043D\u0435 \u0437\u0430\u0432\u0438\u0441\u0438\u0442 \u043E\u0442 \u044D\u0442\u043E\u0433\u043E \u0432\u0440\u0435\u043C\u0435\u043D\u0438.",
+        petActWaitingHint: "\u041F\u043E\u043A\u0430 \u0436\u0434\u0451\u0442 \u043F\u043E\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0435\u043D\u0438\u0435 \u0438\u043B\u0438 \u043E\u0442\u0432\u0435\u0442 \u043D\u0430 \u0432\u043E\u043F\u0440\u043E\u0441, \u0434\u0435\u0439\u0441\u0442\u0432\u0438\u0435 \u043E\u0436\u0438\u0434\u0430\u043D\u0438\u044F \u043A\u0440\u0443\u0442\u0438\u0442\u0441\u044F \u0434\u043E \u0432\u0430\u0448\u0435\u0433\u043E \u043E\u0442\u0432\u0435\u0442\u0430; \u0437\u0434\u0435\u0441\u044C \u0437\u0430\u0434\u0430\u0451\u0442\u0441\u044F \u0442\u043E\u043B\u044C\u043A\u043E \u043A\u043E\u0440\u043E\u0442\u043A\u043E\u0435 \u043E\u0436\u0438\u0434\u0430\u043D\u0438\u0435 \u043F\u043E\u0441\u043B\u0435 \u043A\u0430\u0436\u0434\u043E\u0439 \u043E\u0442\u043F\u0440\u0430\u0432\u043A\u0438 \u0437\u0430\u043F\u0440\u043E\u0441\u0430.",
+        petSeconds: "{n} \u0441",
+        petTimes: "{n}x",
+        petSize: "\u0420\u0430\u0437\u043C\u0435\u0440 \u043F\u0438\u0442\u043E\u043C\u0446\u0430",
+        petSizeDesc: "\u041C\u0430\u0441\u0448\u0442\u0430\u0431 \u043E\u0442\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u044F \u043F\u0438\u0442\u043E\u043C\u0446\u0430 \u043D\u0430 \u044D\u043A\u0440\u0430\u043D\u0435.",
+        petChoose: "\u0412\u044B\u0431\u0440\u0430\u0442\u044C \u043F\u0438\u0442\u043E\u043C\u0446\u0430",
+        petChooseDesc: "\u041F\u043E\u043A\u0430\u0437\u044B\u0432\u0430\u0435\u0442 \u0432\u0441\u0442\u0440\u043E\u0435\u043D\u043D\u043E\u0433\u043E \u043F\u0438\u0442\u043E\u043C\u0446\u0430 \u0438 \u043F\u0438\u0442\u043E\u043C\u0446\u0435\u0432, \u0443\u0441\u0442\u0430\u043D\u043E\u0432\u043B\u0435\u043D\u043D\u044B\u0445 \u0447\u0435\u0440\u0435\u0437 petdex. \u041F\u0440\u0438 \u043E\u0442\u043A\u0440\u044B\u0442\u0438\u0438 \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u044B \u043B\u043E\u043A\u0430\u043B\u044C\u043D\u044B\u0435 \u043D\u0430\u0431\u043E\u0440\u044B \u0441\u043A\u0430\u043D\u0438\u0440\u0443\u044E\u0442\u0441\u044F \u0437\u0430\u043D\u043E\u0432\u043E.",
+        petPreview: "\u041F\u0440\u0435\u0434\u043F\u0440\u043E\u0441\u043C\u043E\u0442\u0440 \u0430\u043D\u0438\u043C\u0430\u0446\u0438\u0438",
+        petPreviewDesc: "\u0414\u0435\u0439\u0441\u0442\u0432\u0443\u0435\u0442 \u0442\u043E\u043B\u044C\u043A\u043E \u043F\u043E\u043A\u0430 \u043E\u0442\u043A\u0440\u044B\u0442\u043E \u043E\u043A\u043D\u043E \u043D\u0430\u0441\u0442\u0440\u043E\u0435\u043A; \u043F\u043E\u0441\u043B\u0435 \u0437\u0430\u043A\u0440\u044B\u0442\u0438\u044F \u0432\u043E\u0437\u0432\u0440\u0430\u0449\u0430\u0435\u0442\u0441\u044F \u043E\u0431\u044B\u0447\u043D\u043E\u0435 \u0441\u043E\u0441\u0442\u043E\u044F\u043D\u0438\u0435.",
+        petPreviewAuto: "\u0410\u0432\u0442\u043E (\u043E\u0431\u0449\u0435\u0435 \u0441\u043E\u0441\u0442\u043E\u044F\u043D\u0438\u0435)",
+        petModeIdle: "\u041F\u0440\u043E\u0441\u0442\u043E\u0439",
+        petModeRunning: "\u0412\u044B\u043F\u043E\u043B\u043D\u044F\u0435\u0442\u0441\u044F",
+        petModeWaiting: "\u0416\u0434\u0451\u0442 \u043F\u043E\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0435\u043D\u0438\u044F",
+        petModeFailed: "\u041E\u0448\u0438\u0431\u043A\u0430",
+        petModeReview: "\u041F\u0440\u043E\u0432\u0435\u0440\u043A\u0430",
+        petModeWaving: "\u041C\u0430\u0448\u0435\u0442",
+        petModeJumping: "\u041F\u0440\u044B\u0433\u0430\u0435\u0442",
+        petModeRunningLeft: "\u0411\u0435\u0436\u0438\u0442 \u0432\u043B\u0435\u0432\u043E",
+        petModeRunningRight: "\u0411\u0435\u0436\u0438\u0442 \u0432\u043F\u0440\u0430\u0432\u043E",
+        petNotifyDone: "\u0423\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u0435 \u043E \u0437\u0430\u0432\u0435\u0440\u0448\u0435\u043D\u0438\u0438",
+        petNotifyDoneDesc: "\u041F\u0440\u0438 \u0443\u0441\u043F\u0435\u0448\u043D\u043E\u043C \u0437\u0430\u0432\u0435\u0440\u0448\u0435\u043D\u0438\u0438 \u0437\u0430\u0434\u0430\u0447\u0438 \u043F\u0440\u043E\u0438\u0433\u0440\u044B\u0432\u0430\u0435\u0442\u0441\u044F \u0430\u043D\u0438\u043C\u0430\u0446\u0438\u044F \u043F\u0440\u043E\u0432\u0435\u0440\u043A\u0438 \u0438 \u043F\u043E\u044F\u0432\u043B\u044F\u0435\u0442\u0441\u044F \u043E\u0431\u043B\u0430\u0447\u043A\u043E.",
+        petNotifyFail: "\u0423\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u0435 \u043E\u0431 \u043E\u0448\u0438\u0431\u043A\u0435",
+        petNotifyFailDesc: "\u041F\u0440\u0438 \u043E\u0448\u0438\u0431\u043A\u0435 \u0437\u0430\u0434\u0430\u0447\u0438 \u043F\u0440\u043E\u0438\u0433\u0440\u044B\u0432\u0430\u0435\u0442\u0441\u044F \u0430\u043D\u0438\u043C\u0430\u0446\u0438\u044F \u043E\u0448\u0438\u0431\u043A\u0438 \u0438 \u043F\u043E\u044F\u0432\u043B\u044F\u0435\u0442\u0441\u044F \u043E\u0431\u043B\u0430\u0447\u043A\u043E. \u0420\u0443\u0447\u043D\u0430\u044F \u043E\u0441\u0442\u0430\u043D\u043E\u0432\u043A\u0430 \u043D\u0435 \u0441\u0447\u0438\u0442\u0430\u0435\u0442\u0441\u044F \u043E\u0448\u0438\u0431\u043A\u043E\u0439.",
+        petTests: "\u041F\u0440\u043E\u0432\u0435\u0440\u043A\u0430 \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u0439",
+        petTestDesc: "\u0418\u043C\u0438\u0442\u0438\u0440\u0443\u0435\u0442 \u0437\u0430\u0432\u0435\u0440\u0448\u0435\u043D\u0438\u0435 \u0438\u043B\u0438 \u043E\u0448\u0438\u0431\u043A\u0443 \u0441 \u043F\u043E\u043C\u043E\u0449\u044C\u044E \xAB\u0422\u0435\u0441\u0442\u043E\u0432\u0430\u044F \u0437\u0430\u0434\u0430\u0447\u0430\xBB: \u0430\u043D\u0438\u043C\u0430\u0446\u0438\u044F \u043F\u0440\u043E\u0432\u0435\u0440\u043A\u0438 \u0438\u043B\u0438 \u043E\u0448\u0438\u0431\u043A\u0438 \u0438 \u043E\u0431\u043B\u0430\u0447\u043A\u043E.",
+        petTestFailed: "\u041F\u0440\u043E\u0432\u0435\u0440\u0438\u0442\u044C \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u0435 \u043E\u0431 \u043E\u0448\u0438\u0431\u043A\u0435",
+        petTestDone: "\u041F\u0440\u043E\u0432\u0435\u0440\u0438\u0442\u044C \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u0435 \u043E \u0437\u0430\u0432\u0435\u0440\u0448\u0435\u043D\u0438\u0438",
+        petPetdexHint: "\u0411\u043E\u043B\u044C\u0448\u0435 \u043F\u0438\u0442\u043E\u043C\u0446\u0435\u0432: \u0432\u044B\u043F\u043E\u043B\u043D\u0438\u0442\u0435 \u0432 \u0442\u0435\u0440\u043C\u0438\u043D\u0430\u043B\u0435 npx petdex install <\u0438\u043C\u044F>, \u0437\u0430\u0442\u0435\u043C \u043E\u0442\u043A\u0440\u043E\u0439\u0442\u0435 \u044D\u0442\u0443 \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u0443 \u0437\u0430\u043D\u043E\u0432\u043E. \u041F\u0430\u043F\u043A\u0438 \u043F\u0438\u0442\u043E\u043C\u0446\u0435\u0432: ~/.petdex/pets \u0438 ~/.codex/pets.",
+        petDownloading: "\u0421\u043A\u0430\u0447\u0438\u0432\u0430\u043D\u0438\u0435 Electron {version}\u2026 {percent}%",
+        petDownloadingUnknown: "\u0421\u043A\u0430\u0447\u0438\u0432\u0430\u043D\u0438\u0435 Electron {version}\u2026 {mb} \u041C\u0411",
+        petExtracting: "\u0420\u0430\u0441\u043F\u0430\u043A\u043E\u0432\u043A\u0430 Electron\u2026 {percent}%",
+        petStarting: "\u0417\u0430\u043F\u0443\u0441\u043A \u043E\u043A\u043D\u0430 \u043F\u0438\u0442\u043E\u043C\u0446\u0430\u2026",
+        petDownloadFailed: "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0437\u0430\u043F\u0443\u0441\u0442\u0438\u0442\u044C \u043D\u0430\u0441\u0442\u043E\u043B\u044C\u043D\u043E\u0433\u043E \u043F\u0438\u0442\u043E\u043C\u0446\u0430: {error}",
+        petNotRunning: "\u041D\u0430\u0441\u0442\u043E\u043B\u044C\u043D\u044B\u0439 \u043F\u0438\u0442\u043E\u043C\u0435\u0446 \u043D\u0435 \u0437\u0430\u043F\u0443\u0449\u0435\u043D",
+        petToolEvents: "\u0420\u0435\u0430\u043A\u0446\u0438\u0438 \u043D\u0430 \u0438\u043D\u0441\u0442\u0440\u0443\u043C\u0435\u043D\u0442\u044B",
+        petToolEventsDesc: "\u041F\u043E\u043A\u0430\u0437\u044B\u0432\u0430\u0442\u044C \u0447\u0435\u0440\u0435\u0437 \u0445\u0443\u043A\u0438 ZCode \u0434\u0435\u0439\u0441\u0442\u0432\u0438\u044F \u0434\u043B\u044F \u0437\u0430\u043F\u0443\u0441\u043A\u0430 \u0441\u0443\u0431\u0430\u0433\u0435\u043D\u0442\u043E\u0432, \u0437\u0430\u043F\u0440\u043E\u0441\u043E\u0432 \u0440\u0430\u0437\u0440\u0435\u0448\u0435\u043D\u0438\u0439, \u043E\u0448\u0438\u0431\u043E\u043A \u0438\u043D\u0441\u0442\u0440\u0443\u043C\u0435\u043D\u0442\u043E\u0432, \u0440\u0430\u0437\u043C\u044B\u0448\u043B\u0435\u043D\u0438\u044F \u0438 \u043D\u043E\u0432\u044B\u0445 \u0441\u0435\u0441\u0441\u0438\u0439. \u041F\u0440\u0438 \u0432\u044B\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u0438 \u043E\u0441\u0442\u0430\u0451\u0442\u0441\u044F \u0442\u043E\u043B\u044C\u043A\u043E \u0441\u043E\u0441\u0442\u043E\u044F\u043D\u0438\u0435 \u0437\u0430\u0434\u0430\u0447\u0438.",
+        petHooksOffHint: "\u041E\u0431\u0449\u0438\u0439 \u043F\u0435\u0440\u0435\u043A\u043B\u044E\u0447\u0430\u0442\u0435\u043B\u044C \u0445\u0443\u043A\u043E\u0432 ZCode \u0432\u044B\u043A\u043B\u044E\u0447\u0435\u043D (hooks.enabled \u043D\u0435 true \u0432 ~/.zcode/cli/config.json), \u043F\u043E\u044D\u0442\u043E\u043C\u0443 \u0440\u0435\u0430\u043A\u0446\u0438\u0438 \u043D\u0430 \u0438\u043D\u0441\u0442\u0440\u0443\u043C\u0435\u043D\u0442\u044B \u043D\u0435 \u0441\u0440\u0430\u0431\u043E\u0442\u0430\u044E\u0442.",
+        petUsageHint: "\u041A\u043B\u0438\u043A: \u043F\u043E\u043C\u0430\u0445\u0430\u0442\u044C \u0438 \u043F\u043E\u043A\u0430\u0437\u0430\u0442\u044C \u0440\u0430\u0441\u0445\u043E\u0434 \u0437\u0430 \u0441\u0435\u0433\u043E\u0434\u043D\u044F. \u0414\u0432\u043E\u0439\u043D\u043E\u0439 \u043A\u043B\u0438\u043A: \u043F\u0440\u044B\u0436\u043E\u043A.",
+        petMyPets: "\u041C\u043E\u0438 \u043F\u0438\u0442\u043E\u043C\u0446\u044B",
+        petMarket: "\u0420\u044B\u043D\u043E\u043A \u043F\u0438\u0442\u043E\u043C\u0446\u0435\u0432",
+        petUse: "\u0418\u0441\u043F\u043E\u043B\u044C\u0437\u043E\u0432\u0430\u0442\u044C",
+        petDelete: "\u0423\u0434\u0430\u043B\u0438\u0442\u044C",
+        petBuiltinTag: "\u0412\u0441\u0442\u0440\u043E\u0435\u043D\u043D\u044B\u0439",
+        petInstalledTag: "\u0423\u0441\u0442\u0430\u043D\u043E\u0432\u043B\u0435\u043D",
+        petImport: "\u0418\u043C\u043F\u043E\u0440\u0442 \u043F\u0438\u0442\u043E\u043C\u0446\u0430",
+        petImportHint: "\u041F\u043E\u0434\u0434\u0435\u0440\u0436\u0438\u0432\u0430\u044E\u0442\u0441\u044F PNG/WebP-\u0441\u043F\u0440\u0430\u0439\u0442\u044B (\u0448\u0438\u0440\u0438\u043D\u0430 1536, \u0432\u044B\u0441\u043E\u0442\u0430 \u043A\u0440\u0430\u0442\u043D\u0430 208) \u0438\u043B\u0438 zip-\u0430\u0440\u0445\u0438\u0432 \u043F\u0438\u0442\u043E\u043C\u0446\u0430",
+        petSearchPlaceholder: "\u041F\u043E\u0438\u0441\u043A \u043F\u0438\u0442\u043E\u043C\u0446\u0435\u0432",
+        petSearch: "\u041F\u043E\u0438\u0441\u043A",
+        petKindAll: "\u0412\u0441\u0435",
+        petKindPerson: "\u041F\u0435\u0440\u0441\u043E\u043D\u0430\u0436",
+        petKindAnimal: "\u0416\u0438\u0432\u043E\u0442\u043D\u043E\u0435",
+        petKindCreature: "\u0421\u0443\u0449\u0435\u0441\u0442\u0432\u043E",
+        petKindObject: "\u041E\u0431\u044A\u0435\u043A\u0442",
+        petSortLabel: "\u0421\u043E\u0440\u0442\u0438\u0440\u043E\u0432\u043A\u0430",
+        petSortNewest: "\u041D\u043E\u0432\u044B\u0435",
+        petSortLiked: "\u041F\u043E \u043B\u0430\u0439\u043A\u0430\u043C",
+        petSortViewed: "\u041F\u043E \u043F\u0440\u043E\u0441\u043C\u043E\u0442\u0440\u0430\u043C",
+        petSortDiscussed: "\u041F\u043E \u043E\u0431\u0441\u0443\u0436\u0434\u0435\u043D\u0438\u044F\u043C",
+        petSortRandom: "\u0421\u043B\u0443\u0447\u0430\u0439\u043D\u044B\u0435",
+        petSortName: "\u041F\u043E \u043D\u0430\u0437\u0432\u0430\u043D\u0438\u044E",
+        petSourceLabel: "\u0418\u0441\u0442\u043E\u0447\u043D\u0438\u043A",
+        petKindCharacter: "\u041F\u0435\u0440\u0441\u043E\u043D\u0430\u0436",
+        petAuthor: "\u0410\u0432\u0442\u043E\u0440: {name}",
+        petMarketViews: "\u041F\u0440\u043E\u0441\u043C\u043E\u0442\u0440\u044B: {n}",
+        petMarketLikes: "\u041B\u0430\u0439\u043A\u0438: {n}",
+        petMarketUploaded: "\u0417\u0430\u0433\u0440\u0443\u0436\u0435\u043D\u043E {date}",
+        petMarketShuffle: "\u041F\u043E\u043A\u0430\u0437\u0430\u0442\u044C \u0434\u0440\u0443\u0433\u0438\u0445",
+        petMarketEmpty: "\u041F\u043E\u0434\u0445\u043E\u0434\u044F\u0449\u0438\u0445 \u043F\u0438\u0442\u043E\u043C\u0446\u0435\u0432 \u043D\u0435\u0442",
+        petMarketLoading: "\u041F\u043E\u0438\u0441\u043A\u2026",
+        petDownload: "\u0421\u043A\u0430\u0447\u0430\u0442\u044C",
+        petDownloadingShort: "\u0417\u0430\u0433\u0440\u0443\u0437\u043A\u0430\u2026",
+        petDeleteConfirm: "\u0423\u0434\u0430\u043B\u0438\u0442\u044C \xAB{name}\xBB?",
+        petDeleteBuiltin: "\u0412\u0441\u0442\u0440\u043E\u0435\u043D\u043D\u043E\u0433\u043E \u043F\u0438\u0442\u043E\u043C\u0446\u0430 \u0443\u0434\u0430\u043B\u0438\u0442\u044C \u043D\u0435\u043B\u044C\u0437\u044F",
+        petDeleteInUse: "\u041D\u0435\u043B\u044C\u0437\u044F \u0443\u0434\u0430\u043B\u0438\u0442\u044C \u043F\u0438\u0442\u043E\u043C\u0446\u0430, \u043A\u043E\u0442\u043E\u0440\u044B\u0439 \u0438\u0441\u043F\u043E\u043B\u044C\u0437\u0443\u0435\u0442\u0441\u044F. \u0421\u043D\u0430\u0447\u0430\u043B\u0430 \u0432\u044B\u043A\u043B\u044E\u0447\u0438\u0442\u0435 \u043D\u0430\u0441\u0442\u043E\u043B\u044C\u043D\u043E\u0433\u043E \u043F\u0438\u0442\u043E\u043C\u0446\u0430 \u0438\u043B\u0438 \u0432\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0434\u0440\u0443\u0433\u043E\u0433\u043E.",
+        petNoPets: "\u041F\u0438\u0442\u043E\u043C\u0446\u0435\u0432 \u043F\u043E\u043A\u0430 \u043D\u0435\u0442. \u0421\u043A\u0430\u0447\u0430\u0439\u0442\u0435 \u0441 \u0440\u044B\u043D\u043A\u0430 \u0438\u043B\u0438 \u0438\u043C\u043F\u043E\u0440\u0442\u0438\u0440\u0443\u0439\u0442\u0435.",
+        petMarketProxy: "\u041F\u0440\u043E\u043A\u0441\u0438 \u0440\u044B\u043D\u043A\u0430",
+        petProxyTest: "\u041F\u0440\u043E\u0432\u0435\u0440\u0438\u0442\u044C \u0441\u043E\u0435\u0434\u0438\u043D\u0435\u043D\u0438\u0435",
+        petProxySaved: "\u041F\u0440\u043E\u043A\u0441\u0438 \u0440\u044B\u043D\u043A\u0430 \u0441\u043E\u0445\u0440\u0430\u043D\u0451\u043D",
+        petProxyConnected: "\u0421\u043E\u0435\u0434\u0438\u043D\u0435\u043D\u0438\u0435 \u0435\u0441\u0442\u044C ({ms}ms)",
+        petProxyFailed: "\u041E\u0448\u0438\u0431\u043A\u0430 \u0441\u043E\u0435\u0434\u0438\u043D\u0435\u043D\u0438\u044F: {error}",
+        petMarketDownloaded: "\xAB{name}\xBB \u0441\u043A\u0430\u0447\u0430\u043D",
+        petImportSuccess: "\xAB{name}\xBB \u0438\u043C\u043F\u043E\u0440\u0442\u0438\u0440\u043E\u0432\u0430\u043D",
+        petDeleted: "\u041F\u0438\u0442\u043E\u043C\u0435\u0446 \u0443\u0434\u0430\u043B\u0451\u043D",
         "retryHint": "\u041F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u0435 \u043F\u043E\u043F\u044B\u0442\u043A\u0443"
       };
       ruErrors = {
         "invalid-path": "\u041D\u0435\u0434\u043E\u043F\u0443\u0441\u0442\u0438\u043C\u044B\u0439 \u043F\u0443\u0442\u044C \u043A \u043F\u0440\u043E\u0435\u043A\u0442\u0443",
         "translate-invalid": "\u041D\u0435\u0434\u043E\u043F\u0443\u0441\u0442\u0438\u043C\u044B\u0435 \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u043F\u0435\u0440\u0435\u0432\u043E\u0434\u0430",
         "translate-write": "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0437\u0430\u043F\u0438\u0441\u0430\u0442\u044C zcode-translate.json",
+        "quick-prompt-invalid": "\u041D\u0435\u0432\u0435\u0440\u043D\u044B\u0435 \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u0431\u044B\u0441\u0442\u0440\u044B\u0445 \u043F\u043E\u0434\u0441\u043A\u0430\u0437\u043E\u043A",
+        "quick-prompt-write": "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0437\u0430\u043F\u0438\u0441\u0430\u0442\u044C zcode-quick-prompts.json",
         "translate-too-long": "\u0412\u044B\u0434\u0435\u043B\u0435\u043D\u043D\u044B\u0439 \u0442\u0435\u043A\u0441\u0442 \u0441\u043B\u0438\u0448\u043A\u043E\u043C \u0434\u043B\u0438\u043D\u043D\u044B\u0439",
         "translate-conn": "\u041A\u0430\u043D\u0430\u043B \u043F\u0435\u0440\u0435\u0432\u043E\u0434\u0430 \u043D\u0435\u0434\u043E\u0441\u0442\u0443\u043F\u0435\u043D: \u0432\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u043F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440\u0430/\u043C\u043E\u0434\u0435\u043B\u044C \u0437\u0430\u043D\u043E\u0432\u043E \u043D\u0430 \u043F\u0430\u043D\u0435\u043B\u0438",
         "translate-llm": "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0432\u044B\u043F\u043E\u043B\u043D\u0438\u0442\u044C LLM-\u043F\u0435\u0440\u0435\u0432\u043E\u0434",
@@ -5457,7 +6290,17 @@
         "pm-timeout": "\u041F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440 \u043D\u0435 \u043E\u0442\u0432\u0435\u0442\u0438\u043B \u0437\u0430 15 \u0441",
         "pm-network": "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0438\u0442\u044C\u0441\u044F \u043A \u043F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440\u0443",
         "pm-http": "\u041F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440 \u0432\u0435\u0440\u043D\u0443\u043B \u043E\u0448\u0438\u0431\u043A\u0443 HTTP",
-        "pm-not-list": "\u041F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440 \u0432\u0435\u0440\u043D\u0443\u043B \u043D\u0435 \u0441\u043F\u0438\u0441\u043E\u043A \u043C\u043E\u0434\u0435\u043B\u0435\u0439"
+        "pm-not-list": "\u041F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440 \u0432\u0435\u0440\u043D\u0443\u043B \u043D\u0435 \u0441\u043F\u0438\u0441\u043E\u043A \u043C\u043E\u0434\u0435\u043B\u0435\u0439",
+        "invalid-kind": "kind \u0434\u043E\u043B\u0436\u0435\u043D \u0431\u044B\u0442\u044C done \u0438\u043B\u0438 failed",
+        "invalid-preview": "\u043D\u0435\u0432\u0435\u0440\u043D\u044B\u0439 \u0440\u0435\u0436\u0438\u043C \u043F\u0440\u0435\u0434\u043F\u0440\u043E\u0441\u043C\u043E\u0442\u0440\u0430",
+        "pet-not-running": "\u043D\u0430\u0441\u0442\u043E\u043B\u044C\u043D\u044B\u0439 \u043F\u0438\u0442\u043E\u043C\u0435\u0446 \u043D\u0435 \u0437\u0430\u043F\u0443\u0449\u0435\u043D",
+        "pet-market-failed": "\u041E\u0448\u0438\u0431\u043A\u0430 \u0437\u0430\u043F\u0440\u043E\u0441\u0430 \u043A \u0440\u044B\u043D\u043A\u0443 \u043F\u0438\u0442\u043E\u043C\u0446\u0435\u0432",
+        "pet-import-failed": "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0438\u043C\u043F\u043E\u0440\u0442\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u043F\u0438\u0442\u043E\u043C\u0446\u0430",
+        "pet-delete-failed": "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0443\u0434\u0430\u043B\u0438\u0442\u044C \u043F\u0438\u0442\u043E\u043C\u0446\u0430",
+        "pet-delete-in-use": "\u041D\u0435\u043B\u044C\u0437\u044F \u0443\u0434\u0430\u043B\u0438\u0442\u044C \u0438\u0441\u043F\u043E\u043B\u044C\u0437\u0443\u0435\u043C\u043E\u0433\u043E \u043F\u0438\u0442\u043E\u043C\u0446\u0430",
+        "pet-not-found": "\u041F\u0438\u0442\u043E\u043C\u0435\u0446 \u043D\u0435 \u043D\u0430\u0439\u0434\u0435\u043D",
+        "pet-thumbnail-failed": "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0437\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044C \u043C\u0438\u043D\u0438\u0430\u0442\u044E\u0440\u0443 \u043F\u0438\u0442\u043E\u043C\u0446\u0430",
+        "invalid-thumbnail": "\u041D\u0435\u0434\u043E\u043F\u0443\u0441\u0442\u0438\u043C\u0430\u044F \u043C\u0438\u043D\u0438\u0430\u0442\u044E\u0440\u0430"
       };
       ru_default = ru;
     }
@@ -5523,7 +6366,7 @@
         "injectSubagents": "Inyectar tambi\xE9n en los subagentes",
         "injectChainStatus": ", activa en {active} de {providers} proveedores",
         "injectChainNone": ", a\xFAn no hay proveedores habilitados",
-        "proxyDesc": "Configura un proxy HTTP para el acceso a red del ayudante local: las actualizaciones e instalaciones del mercado de plugins, la instalaci\xF3n y actualizaci\xF3n de dependencias de plugins y la sincronizaci\xF3n WebDAV pueden usarlo; elige el alcance con los interruptores de abajo. No afecta a la aplicaci\xF3n ZCode ni a las peticiones del modelo.",
+        "proxyDesc": "Configura un proxy HTTP para el acceso a red del ayudante local: las actualizaciones e instalaciones del mercado de plugins, la instalaci\xF3n y actualizaci\xF3n de dependencias de plugins la sincronizaci\xF3n WebDAV y el mercado de mascotas de escritorio pueden usarlo; elige el alcance con los interruptores de abajo. No afecta a la aplicaci\xF3n ZCode ni a las peticiones del modelo.",
         "proxyPlaceholder": "http://127.0.0.1:7890",
         "proxySave": "Guardar",
         "proxySaved": "Ajustes de proxy guardados.",
@@ -5539,6 +6382,8 @@
         "proxyScopeDepsDesc": "La instalaci\xF3n, la comprobaci\xF3n de actualizaciones y la actualizaci\xF3n de headroom y rtk (descargas de pip y GitHub) pasan por el proxy.",
         "proxyScopeSync": "Sincronizaci\xF3n",
         "proxyScopeSyncDesc": "La subida y la descarga de WebDAV pasan por el proxy.",
+        "proxyScopePetMarket": "Mercado de mascotas de escritorio",
+        "proxyScopePetMarketDesc": "La b\xFAsqueda, los p\xF3steres y las descargas del mercado de mascotas (codex-pets.net, petdex.dev) pasan por el proxy.",
         "proxySubSoftware": "Proxy de software",
         "proxySubVendor": "Cadenas de proxy de proveedores",
         "proxyVendorDesc": "Por proveedor: al activarlo, las peticiones del modelo de ese proveedor pasan por un puerto de reenv\xEDo local y salen por la cadena de proxy de su tarjeta; al desactivarlo, su direcci\xF3n queda como est\xE1. No cambia el proxy global de ZCode ni afecta a otros proveedores.",
@@ -5724,12 +6569,18 @@
         "syncVerDeleteDesc": "Esta copia de seguridad se eliminar\xE1 del servidor y no se podr\xE1 recuperar: ",
         "syncVerDeleted": "Copia de seguridad eliminada del servidor.",
         "syncVerSaved": "Guardado en",
-        "devModeDesc": "Para desarrollo: tras cambiar el c\xF3digo de zcode-pro, haz clic en \u201CRecargar ZCode Pro\u201D en vez de reiniciar ZCode. Compila autom\xE1ticamente (al ejecutar desde el repositorio de c\xF3digo), reinicia el proceso lanzador de ZCode Pro (ayudante y script inyectado nuevos) y todas las ventanas de ZCode se actualizan y vuelven a inyectar. La aplicaci\xF3n ZCode y las sesiones abiertas no se tocan.",
+        "devModeDesc": 'Para desarrollo: tras cambiar el c\xF3digo de zcode-pro, haz clic en "Recargar" para cargar el c\xF3digo nuevo sin reiniciar ZCode (la compilaci\xF3n autom\xE1tica requiere ejecutar desde el repositorio de c\xF3digo). Una recarga normal solo cambia el servicio auxiliar y los scripts de p\xE1gina: el reenviador sigue funcionando y las peticiones al modelo en curso no se interrumpen. Si cambiaste los archivos del lanzador (main.mjs, hot-swap.mjs) o el c\xF3digo del reenviador (provider-proxy.mjs), usa "Recarga completa": tambi\xE9n reemplaza el reenviador y corta las peticiones al modelo en curso. La aplicaci\xF3n ZCode y las sesiones abiertas no se tocan.',
         "devReload": "Reload",
         "devToolsSwitch": "Herramientas de desarrollo",
         "devToolsSwitchDesc": "El panel lateral oficial \u201CDeveloper tools\u201D (Token debug / Network status), desactivado de forma predeterminada. El cambio se aplica al indicador que la aplicaci\xF3n oficial consulta cada segundo.",
         "devReloading": "Recargando\u2026",
-        "devReloadDesc": "Todas las ventanas de ZCode se actualizan autom\xE1ticamente en 2-3 segundos para cargar el script nuevo.",
+        "devReloadDesc": "Cambia el servicio auxiliar y los scripts de p\xE1gina, pero no el reenviador; las peticiones en curso no se cortan. Cada ventana de ZCode se actualiza en 2-3 segundos para cargar el script nuevo.",
+        "devReloadFull": "Recarga completa",
+        "devReloadFulling": "Recargando por completo\u2026",
+        "devReloadFullDesc": "Reemplaza tambi\xE9n el reenviador (necesario tras cambiar el c\xF3digo del lanzador o del reenviador). Corta las peticiones al modelo en curso; \xFAsalo cuando no haya nada ejecut\xE1ndose.",
+        "devReloadStaleLauncher": 'Los archivos del lanzador (main.mjs, hot-swap.mjs) cambiaron; una recarga normal no los reemplaza \u2014 haz clic en "Recarga completa".',
+        "devReloadStaleForwarder": 'El c\xF3digo del reenviador (provider-proxy.mjs) cambi\xF3; una recarga normal conserva el reenviador antiguo \u2014 haz clic en "Recarga completa".',
+        "devReloadStalePages": "El script inyectado est\xE1 compilado; actualiza la p\xE1gina manualmente para ejecutarlo.",
         "devSimFailToggle": 'Show the "simulate failure" button',
         "devSimFailToggleDesc": "Shows a button next to the input that makes the next model request fail, so you can verify auto-continue against a real turn failure. Only visible in debug mode.",
         "thinkingRowGapName": "Espaciado de p\xE1rrafos del razonamiento",
@@ -5936,6 +6787,25 @@
         "themeBgDeletedActive": "El fondo de pantalla activo fue eliminado; el fondo se ha desactivado",
         "tableCopyBtn": "Copiar tabla",
         "tableCopied": "Tabla copiada",
+        "tableImageBtn": "Copiar imagen de tabla (arrastra para seleccionar texto de la tabla y copiar solo las filas seleccionadas)",
+        "tableImageBtnSelected": "Copiar imagen de las filas seleccionadas",
+        "tableImageCopied": "Imagen de tabla copiada",
+        "tableImageFailed": "Error al copiar la imagen",
+        "tableImageNoRows": "No hay filas que copiar",
+        "tableImageOptions": "Estilo y margen de la imagen",
+        "tableImageStyleLabel": "Estilo",
+        "tableImageStylePlain": "Blanco limpio",
+        "tableImageStyleGrid": "Cuadr\xEDcula completa",
+        "tableImageStyleStriped": "Rayas",
+        "tableImageStyleStripedGrid": "Rayas (cuadr\xEDcula completa)",
+        "tableImageStyleTransparentDark": "Transparente (texto oscuro)",
+        "tableImageStyleTransparentLight": "Transparente (texto claro)",
+        "tableImageIncludeHeader": "Incluir encabezado",
+        "tableImagePaddingLabel": "Margen",
+        "tableImagePadNone": "Ninguno (0)",
+        "tableImagePadDefault": "Predeterminado (8px)",
+        "tableImagePadLoose": "Amplio (16px)",
+        "tableImagePadCustom": "Personalizado\u2026",
         "sbItemCtx": "Uso de contexto",
         "sbItemTokRate": "tokens/s de salida recientes",
         "sbTokRateStreaming": "transmitiendo; estimado por el crecimiento del texto (~2 caracteres/token)",
@@ -6006,6 +6876,8 @@
         "featureComposerProvider": "Proveedor en el nombre del modelo",
         "featureImageCopyDesc": "Haz clic derecho en una imagen de la conversaci\xF3n o en la vista ampliada para copiarla al portapapeles.",
         "featureTableCopyDesc": "Bot\xF3n de copiar tabla en la barra de herramientas de la tabla; al pegarlo en Excel o en editores queda una tabla limpia.",
+        "featureTableImage": "Copiar imagen de tabla",
+        "featureTableImageDesc": "Bot\xF3n de copiar imagen en la barra de tabla de la respuesta: arrastra para seleccionar texto de la tabla y haz clic para copiar solo las filas seleccionadas, o haz clic sin selecci\xF3n para copiar toda la tabla; se dibuja un PNG con el estilo elegido en el portapapeles.",
         "featureTranslate": "Traducci\xF3n por selecci\xF3n",
         "featureTranslateDesc": "Mant\xE9n pulsado Ctrl y arrastra para seleccionar texto y traducirlo en una ventana junto a la selecci\xF3n; el canal, el nivel de razonamiento y el prompt se cambian en el panel",
         "tabTranslate": "Traducci\xF3n por selecci\xF3n",
@@ -6083,13 +6955,26 @@
         "translateGetKey": "Obtener clave",
         "translateMtCredsDesc": "Se guardan solo en local, en ~/.zcode/zcode-translate.json; los servicios sin clave se marcan como \u201Csin configurar\u201D en el desplegable",
         "translateTest": "Probar el canal actual",
+        "featureQuickPrompt": "Prompt r\xE1pido",
+        "tabQuickPrompt": "Prompt r\xE1pido",
+        "qpDesc": "Guarda tus preguntas habituales: pulsa el s\xEDmbolo de disparador en el cuadro de entrada para elegir una, y el texto se inserta en la posici\xF3n del cursor.",
+        "qpTrigger": "S\xEDmbolo de disparador",
+        "qpTriggerHint": "Un solo s\xEDmbolo, solo se activa al inicio del texto o despu\xE9s de un espacio (as\xED 50% no se dispara)",
+        "qpTriggerInvalid": "El disparador debe ser un solo s\xEDmbolo",
+        "qpName": "Nombre (opcional)",
+        "qpContent": "Texto del prompt (se inserta en el cuadro de entrada)",
+        "qpAdd": "A\xF1adir prompt",
+        "qpMoveUp": "Subir",
+        "qpMoveDown": "Bajar",
+        "qpDelete": "Eliminar",
+        "qpSaved": "Guardado",
+        "qpPanelEmpty": "No hay prompts que coincidan",
+        "qpPanelNoPrompts": "A\xFAn no hay prompts: a\xF1\xE1delos en Configuraci\xF3n \u2192 Comportamiento \u2192 Prompt r\xE1pido",
         "featureSessionLink": "Enlaces de ID de sesi\xF3n",
         "featureSessionLinkDesc": "Muestra los IDs de sesi\xF3n (sess_ / session_) en la conversaci\xF3n como nombres de tarea; haz clic para cambiar a esa sesi\xF3n y pasa el cursor para ver el ID original.",
         "featureComposerProviderDesc": "Muestra el proveedor antes del nombre del modelo (p. ej., BigModel-Max1 / glm-5.3).",
         "featureComposerEditModel": "Conservar el modelo actual al editar",
         "featureComposerEditModelDesc": "Conserva el modelo que seleccionaste antes de hacer clic en editar en vez de cambiar al modelo con el que se envi\xF3 el mensaje. Puedes cambiarlo dentro del editor; la reejecuci\xF3n usa la selecci\xF3n final.",
-        "featureSessionImport": "Importaci\xF3n de sesiones",
-        "featureSessionImportDesc": "Importa sesiones de Codex, Claude Code, dsh y pi como tareas de ZCode desde el di\xE1logo de ajustes.",
         "featureModelListFetch": "Obtener modelos del proveedor",
         "featureModelListFetchDesc": "En el di\xE1logo oficial \xABA\xF1adir modelo / Editar configuraci\xF3n del modelo\xBB (Ajustes \u2192 Ajustes de modelos) a\xF1ade un bot\xF3n \xABObtener modelos del proveedor\xBB junto a \xABID del modelo\xBB: abre una lista desplegable con b\xFAsqueda y al elegir una entrada se rellena el ID del modelo. Admite los formatos de API OpenAI Chat Completions, OpenAI Responses y Anthropic Messages.",
         "pmFetch": "Obtener modelos del proveedor",
@@ -6443,6 +7328,123 @@
         "peUsingCustom": "Se est\xE1 usando tu propio prompt guardado",
         "peLoadFailed": "No se pudo cargar la configuraci\xF3n de mejora de prompt",
         "failed": "La operaci\xF3n fall\xF3",
+        tabPet: "Mascota de escritorio",
+        petDesc: "Muestra una mascota peque\xF1a en el escritorio que representa con animaciones el estado combinado de todas las sesiones.",
+        petEnabled: "Activar mascota de escritorio",
+        petEnabledDesc: "La primera vez descarga el entorno Electron (unos 100 MB). Al terminar, la ventana de la mascota aparece en el escritorio.",
+        petAlwaysOnTop: "Siempre encima",
+        petAlwaysOnTopDesc: "Mantiene la ventana de la mascota por encima de las dem\xE1s.",
+        petPatrol: "Paseo en reposo",
+        petPatrolDesc: "Cuando todas las sesiones est\xE1n en reposo, la mascota camina de un lado a otro por la parte inferior de la pantalla.",
+        petPatrolPause: "Pausa del paseo",
+        petPatrolPauseDesc: "Cu\xE1nto tiempo permanece quieta al llegar al borde de la pantalla o quedar en reposo.",
+        petMinutes: "{n} min",
+        petNoticeDuration: "Duraci\xF3n del globo",
+        petTimingBubbleDesc: "Cu\xE1nto tiempo se muestra este globo.",
+        petMore: "M\xE1s",
+        petActionPick: "Acci\xF3n",
+        petActAll: "Todas las acciones",
+        petActToolFailed: "Error de herramienta",
+        petActReview: "Revisi\xF3n al completar",
+        petActPatrol: "Paseo de patrulla",
+        petActLook: "Mirar alrededor",
+        petActNoticeDone: "Globo de finalizaci\xF3n",
+        petActNoticeFail: "Globo de error",
+        petActNoticeUsage: "Globo de uso de hoy",
+        petTimingSpeed: "Velocidad",
+        petTimingSpeedDesc: "La velocidad a la que se reproduce esta acci\xF3n. 1x es la velocidad predeterminada.",
+        petTimingPause: "Pausa",
+        petTimingPauseDesc: "Cu\xE1nto tiempo se queda quieto tras el \xFAltimo fotograma de esta acci\xF3n. 0 s repite sin parar.",
+        petTimingStay: "Duraci\xF3n",
+        petTimingStayDesc: "Cu\xE1nto tiempo permanece en pantalla esta acci\xF3n breve o transici\xF3n antes de volver al estado anterior.",
+        petTimingMixed: "Var\xEDa",
+        petTimingAllDesc: "Cambiar un valor aqu\xED lo aplica a todas las acciones, incluidas las que personalizaste.",
+        petActToolFailedHint: "La velocidad y la pausa se comparten con \xABError\xBB; aqu\xED solo se define cu\xE1nto dura la animaci\xF3n de error de herramienta.",
+        petActWavingHint: "El saludo al hacer clic en la mascota siempre da dos rondas y no usa esta duraci\xF3n.",
+        petActJumpingHint: "El salto al hacer doble clic en la mascota siempre da dos rondas y no usa esta duraci\xF3n.",
+        petActWaitingHint: "Mientras espera un permiso o una respuesta, la acci\xF3n de espera se repite hasta que respondas; esto solo define la espera breve despu\xE9s de enviar cada prompt.",
+        petSeconds: "{n} s",
+        petTimes: "{n}x",
+        petSize: "Tama\xF1o de la mascota",
+        petSizeDesc: "Escala de la mascota en pantalla.",
+        petChoose: "Elegir mascota",
+        petChooseDesc: "Muestra la mascota integrada y las instaladas desde petdex. Esta p\xE1gina vuelve a escanear los paquetes locales al abrirse.",
+        petPreview: "Vista previa de animaci\xF3n",
+        petPreviewDesc: "Solo se aplica mientras este cuadro de ajustes est\xE1 abierto; al cerrarlo vuelve al estado normal.",
+        petPreviewAuto: "Autom\xE1tico (estado combinado)",
+        petModeIdle: "En reposo",
+        petModeRunning: "En ejecuci\xF3n",
+        petModeWaiting: "Esperando confirmaci\xF3n",
+        petModeFailed: "Error",
+        petModeReview: "Revisi\xF3n",
+        petModeWaving: "Saludando",
+        petModeJumping: "Saltando",
+        petModeRunningLeft: "Corriendo a la izquierda",
+        petModeRunningRight: "Corriendo a la derecha",
+        petNotifyDone: "Aviso de finalizaci\xF3n",
+        petNotifyDoneDesc: "Al completarse una tarea, reproduce la animaci\xF3n de revisi\xF3n y muestra un globo.",
+        petNotifyFail: "Aviso de error",
+        petNotifyFailDesc: "Si una tarea falla, reproduce la animaci\xF3n de error y muestra un globo. Detenerla manualmente no cuenta como error.",
+        petTests: "Probar avisos",
+        petTestDesc: "Simula una finalizaci\xF3n o un error con \xABTarea de prueba\xBB: animaci\xF3n de revisi\xF3n o error y un globo.",
+        petTestFailed: "Probar aviso de error",
+        petTestDone: "Probar aviso de finalizaci\xF3n",
+        petPetdexHint: "M\xE1s mascotas: ejecuta en la terminal npx petdex install <nombre> y vuelve a abrir esta p\xE1gina. Las carpetas son ~/.petdex/pets y ~/.codex/pets.",
+        petDownloading: "Descargando Electron {version}\u2026 {percent}%",
+        petDownloadingUnknown: "Descargando Electron {version}\u2026 {mb} MB",
+        petExtracting: "Extrayendo Electron\u2026 {percent}%",
+        petStarting: "Iniciando la ventana de la mascota\u2026",
+        petDownloadFailed: "No se pudo iniciar la mascota de escritorio: {error}",
+        petNotRunning: "La mascota de escritorio no est\xE1 en ejecuci\xF3n",
+        petToolEvents: "Reacci\xF3n por herramienta",
+        petToolEventsDesc: "Muestra con hooks de ZCode acciones para subagentes, permisos, fallos de herramientas, pensamiento y nuevas sesiones. Desactivado solo deja el estado de tarea.",
+        petHooksOffHint: "El interruptor general de hooks de ZCode est\xE1 apagado (hooks.enabled no es true en ~/.zcode/cli/config.json); las reacciones por herramienta no se activar\xE1n.",
+        petUsageHint: "Clic: saludar y mostrar el uso de hoy. Doble clic: saltar.",
+        petMyPets: "Mis mascotas",
+        petMarket: "Mercado de mascotas",
+        petUse: "Usar",
+        petDelete: "Eliminar",
+        petBuiltinTag: "Integrada",
+        petInstalledTag: "Instalada",
+        petImport: "Importar mascota",
+        petImportHint: "Admite sprites PNG/WebP (ancho 1536, alto m\xFAltiplo de 208) o zip de mascota",
+        petSearchPlaceholder: "Buscar mascotas",
+        petSearch: "Buscar",
+        petKindAll: "Todas",
+        petKindPerson: "Persona",
+        petKindAnimal: "Animal",
+        petKindCreature: "Criatura",
+        petKindObject: "Objeto",
+        petSortLabel: "Orden",
+        petSortNewest: "M\xE1s recientes",
+        petSortLiked: "M\xE1s me gusta",
+        petSortViewed: "M\xE1s vistos",
+        petSortDiscussed: "M\xE1s comentados",
+        petSortRandom: "Aleatorio",
+        petSortName: "Por nombre",
+        petSourceLabel: "Origen",
+        petKindCharacter: "Personaje",
+        petAuthor: "Autor: {name}",
+        petMarketViews: "{n} vistas",
+        petMarketLikes: "{n} me gusta",
+        petMarketUploaded: "subido el {date}",
+        petMarketShuffle: "Ver otros",
+        petMarketEmpty: "No hay mascotas coincidentes",
+        petMarketLoading: "Buscando\u2026",
+        petDownload: "Descargar",
+        petDownloadingShort: "Descargando\u2026",
+        petDeleteConfirm: "\xBFEliminar \xAB{name}\xBB?",
+        petDeleteBuiltin: "Las mascotas integradas no se pueden eliminar",
+        petDeleteInUse: "No se puede eliminar la mascota en uso. Desactiva la mascota de escritorio o cambia de mascota primero.",
+        petNoPets: "A\xFAn no hay mascotas. Descarga una del mercado o imp\xF3rtala.",
+        petMarketProxy: "Proxy del mercado",
+        petProxyTest: "Probar conexi\xF3n",
+        petProxySaved: "Proxy del mercado guardado",
+        petProxyConnected: "Conexi\xF3n correcta ({ms}ms)",
+        petProxyFailed: "Error de conexi\xF3n: {error}",
+        petMarketDownloaded: "\xAB{name}\xBB descargada",
+        petImportSuccess: "\xAB{name}\xBB importada",
+        petDeleted: "Mascota eliminada",
         "retryHint": "Reint\xE9ntalo"
       };
       esErrors = {
@@ -6479,6 +7481,8 @@
         "vision-test": "La prueba de visi\xF3n fall\xF3",
         "translate-invalid": "Ajustes de traducci\xF3n no v\xE1lidos",
         "translate-write": "No se pudo escribir zcode-translate.json",
+        "quick-prompt-invalid": "La configuraci\xF3n de prompt r\xE1pido no es v\xE1lida",
+        "quick-prompt-write": "No se pudo escribir zcode-quick-prompts.json",
         "translate-too-long": "El texto seleccionado es demasiado largo",
         "translate-conn": "Canal de traducci\xF3n no disponible: vuelve a elegir proveedor/modelo en el panel",
         "translate-llm": "La petici\xF3n de traducci\xF3n con LLM fall\xF3",
@@ -6570,7 +7574,17 @@
         "pm-timeout": "El proveedor no respondi\xF3 en 15 s",
         "pm-network": "No se pudo conectar con el proveedor",
         "pm-http": "El proveedor devolvi\xF3 un error HTTP",
-        "pm-not-list": "El proveedor no devolvi\xF3 una lista de modelos"
+        "pm-not-list": "El proveedor no devolvi\xF3 una lista de modelos",
+        "invalid-kind": "kind debe ser done o failed",
+        "invalid-preview": "modo de vista previa no v\xE1lido",
+        "pet-not-running": "la mascota de escritorio no est\xE1 en ejecuci\xF3n",
+        "pet-market-failed": "Error en la solicitud al mercado de mascotas",
+        "pet-import-failed": "No se pudo importar la mascota",
+        "pet-delete-failed": "No se pudo eliminar la mascota",
+        "pet-delete-in-use": "No se puede eliminar la mascota en uso",
+        "pet-not-found": "No se encontr\xF3 la mascota",
+        "pet-thumbnail-failed": "No se pudo cargar la miniatura de la mascota",
+        "invalid-thumbnail": "Miniatura no v\xE1lida"
       };
       es_default = es;
     }
@@ -6636,7 +7650,7 @@
         "injectSubagents": "Injetar tamb\xE9m nos subagentes",
         "injectChainStatus": ", ativo em {active} de {providers} provedores",
         "injectChainNone": ", nenhum provedor ativado ainda",
-        "proxyDesc": "Defina um proxy HTTP para os acessos de rede do assistente local: atualiza\xE7\xF5es e instala\xE7\xF5es da loja de plugins, instala\xE7\xE3o e atualiza\xE7\xE3o de depend\xEAncias de plugins e a sincroniza\xE7\xE3o WebDAV podem us\xE1-lo \u2014 escolha o escopo nos interruptores abaixo. N\xE3o afeta o app ZCode nem as requisi\xE7\xF5es de modelo.",
+        "proxyDesc": "Defina um proxy HTTP para os acessos de rede do assistente local: atualiza\xE7\xF5es e instala\xE7\xF5es da loja de plugins, instala\xE7\xE3o e atualiza\xE7\xE3o de depend\xEAncias de plugins a sincroniza\xE7\xE3o WebDAV e o mercado de pets da \xE1rea de trabalho podem us\xE1-lo \u2014 escolha o escopo nos interruptores abaixo. N\xE3o afeta o app ZCode nem as requisi\xE7\xF5es de modelo.",
         "proxyPlaceholder": "http://127.0.0.1:7890",
         "proxySave": "Salvar",
         "proxySaved": "Configura\xE7\xF5es de proxy salvas.",
@@ -6652,6 +7666,8 @@
         "proxyScopeDepsDesc": "Instala\xE7\xF5es, verifica\xE7\xE3o de atualiza\xE7\xF5es e atualiza\xE7\xF5es do headroom e do rtk (downloads via pip e GitHub) passam pelo proxy.",
         "proxyScopeSync": "Sincroniza\xE7\xE3o",
         "proxyScopeSyncDesc": "Envio e download via WebDAV passam pelo proxy.",
+        "proxyScopePetMarket": "Mercado de pets da \xE1rea de trabalho",
+        "proxyScopePetMarketDesc": "A busca, os p\xF4steres e os downloads do mercado de pets (codex-pets.net, petdex.dev) passam pelo proxy.",
         "proxySubSoftware": "Proxy de software",
         "proxySubVendor": "Cadeias de proxies de provedores",
         "proxyVendorDesc": "Por provedor: quando ligado, as requisi\xE7\xF5es de modelo desse provedor passam por uma porta local de encaminhamento e saem pela cadeia de proxies do cart\xE3o; quando desligado, o endere\xE7o fica como est\xE1. N\xE3o altera o proxy global do ZCode nem afeta outros provedores.",
@@ -6837,12 +7853,18 @@
         "syncVerDeleteDesc": "Este backup ser\xE1 exclu\xEDdo do servidor e n\xE3o poder\xE1 ser recuperado: ",
         "syncVerDeleted": "Backup exclu\xEDdo do servidor.",
         "syncVerSaved": "Salvo em",
-        "devModeDesc": "Para desenvolvimento: depois de alterar o c\xF3digo do zcode-pro, clique em \u201CRecarregar ZCode Pro\u201D em vez de reiniciar o ZCode. A compila\xE7\xE3o \xE9 autom\xE1tica (quando executado do reposit\xF3rio de c\xF3digo-fonte), o processo do inicializador do ZCode Pro \xE9 reiniciado (assistente e script injetado novos) e cada janela do ZCode recarrega e reinjeta. O app ZCode e todas as sess\xF5es permanecem intactos.",
+        "devModeDesc": "Para desenvolvimento: depois de alterar o c\xF3digo do zcode-pro, clique em \u201CRecarregar\u201D para carregar o novo c\xF3digo sem reiniciar o ZCode (a compila\xE7\xE3o autom\xE1tica requer executar do reposit\xF3rio de c\xF3digo-fonte). Um recarregamento simples troca apenas o servi\xE7o auxiliar e os scripts da p\xE1gina \u2014 o encaminhador continua rodando e os pedidos ao modelo em andamento n\xE3o s\xE3o interrompidos. Se voc\xEA alterou os arquivos do inicializador (main.mjs, hot-swap.mjs) ou o c\xF3digo do encaminhador (provider-proxy.mjs), use \u201CRecarregamento completo\u201D: ele tamb\xE9m substitui o encaminhador e corta os pedidos em andamento. O app ZCode e as sess\xF5es abertas n\xE3o s\xE3o afetados.",
         "devReload": "Reload",
         "devToolsSwitch": "Ferramentas de desenvolvedor",
         "devToolsSwitchDesc": "O painel lateral oficial \u201CFerramentas de desenvolvedor\u201D (depura\xE7\xE3o de Token / status de rede), desligado por padr\xE3o. A altera\xE7\xE3o vai para a flag que o app oficial consulta a cada segundo.",
         "devReloading": "Recarregando\u2026",
-        "devReloadDesc": "Cada janela do ZCode recarrega automaticamente em 2-3 segundos para carregar o novo script.",
+        "devReloadDesc": "Troca o servi\xE7o auxiliar e os scripts da p\xE1gina, mas n\xE3o o encaminhador \u2014 pedidos em execu\xE7\xE3o n\xE3o s\xE3o cortados. Cada janela do ZCode recarrega em 2-3 segundos para carregar o novo script.",
+        "devReloadFull": "Recarregamento completo",
+        "devReloadFulling": "Recarregando por completo\u2026",
+        "devReloadFullDesc": "Substitui tamb\xE9m o encaminhador (necess\xE1rio ap\xF3s alterar o c\xF3digo do inicializador ou do encaminhador). Corta os pedidos ao modelo em andamento \u2014 use quando nada estiver em execu\xE7\xE3o.",
+        "devReloadStaleLauncher": "Os arquivos do inicializador (main.mjs, hot-swap.mjs) mudaram; um recarregamento simples n\xE3o os substitui \u2014 clique em \u201CRecarregamento completo\u201D.",
+        "devReloadStaleForwarder": "O c\xF3digo do encaminhador (provider-proxy.mjs) mudou; um recarregamento simples mant\xE9m o encaminhador antigo \u2014 clique em \u201CRecarregamento completo\u201D.",
+        "devReloadStalePages": "O script injetado foi compilado; atualize a p\xE1gina manualmente para execut\xE1-lo.",
         "devSimFailToggle": 'Show the "simulate failure" button',
         "devSimFailToggleDesc": "Shows a button next to the input that makes the next model request fail, so you can verify auto-continue against a real turn failure. Only visible in debug mode.",
         "thinkingRowGapName": "Espa\xE7amento de par\xE1grafos do racioc\xEDnio",
@@ -7049,6 +8071,25 @@
         "themeBgDeletedActive": "O papel de parede ativo foi exclu\xEDdo; papel de parede desativado",
         "tableCopyBtn": "Copiar tabela",
         "tableCopied": "Tabela copiada",
+        "tableImageBtn": "Copiar imagem da tabela (arraste para selecionar texto da tabela e copiar s\xF3 as linhas selecionadas)",
+        "tableImageBtnSelected": "Copiar imagem das linhas selecionadas",
+        "tableImageCopied": "Imagem da tabela copiada",
+        "tableImageFailed": "Falha ao copiar imagem",
+        "tableImageNoRows": "Nenhuma linha para copiar",
+        "tableImageOptions": "Estilo e margem da imagem",
+        "tableImageStyleLabel": "Estilo",
+        "tableImageStylePlain": "Branco limpo",
+        "tableImageStyleGrid": "Grade completa",
+        "tableImageStyleStriped": "Listrado",
+        "tableImageStyleStripedGrid": "Listrado (grade completa)",
+        "tableImageStyleTransparentDark": "Transparente (texto escuro)",
+        "tableImageStyleTransparentLight": "Transparente (texto claro)",
+        "tableImageIncludeHeader": "Incluir cabe\xE7alho",
+        "tableImagePaddingLabel": "Margem",
+        "tableImagePadNone": "Nenhuma (0)",
+        "tableImagePadDefault": "Padr\xE3o (8px)",
+        "tableImagePadLoose": "Largo (16px)",
+        "tableImagePadCustom": "Personalizado\u2026",
         "sbItemCtx": "Uso de contexto",
         "sbItemTokRate": "Tokens/s de sa\xEDda recentes",
         "sbTokRateStreaming": "em streaming; estimado pelo crescimento do texto (~2 caracteres/token)",
@@ -7119,6 +8160,8 @@
         "featureComposerProvider": "Provedor no nome do modelo",
         "featureImageCopyDesc": "Clique com o bot\xE3o direito em uma imagem na conversa ou na pr\xE9via ampliada para copi\xE1-la para a \xE1rea de transfer\xEAncia.",
         "featureTableCopyDesc": "Bot\xE3o de copiar tabela na barra da tabela; cola no Excel / editores como uma tabela limpa.",
+        "featureTableImage": "Copiar imagem da tabela",
+        "featureTableImageDesc": "Bot\xE3o de copiar imagem na barra da tabela da resposta: arraste para selecionar texto da tabela e clique para copiar apenas as linhas selecionadas, ou clique sem sele\xE7\xE3o para copiar a tabela inteira; gera um PNG com o estilo escolhido na \xE1rea de transfer\xEAncia.",
         "featureTranslate": "Tradu\xE7\xE3o por sele\xE7\xE3o",
         "featureTranslateDesc": "Segure Ctrl e arraste para selecionar texto e traduzi-lo em um popup ao lado da sele\xE7\xE3o; canal, n\xEDvel de racioc\xEDnio e prompt s\xE3o trocados no painel",
         "tabTranslate": "Tradu\xE7\xE3o por sele\xE7\xE3o",
@@ -7196,13 +8239,26 @@
         "translateGetKey": "Obter chave",
         "translateMtCredsDesc": "Guardadas apenas em ~/.zcode/zcode-translate.json local; servi\xE7os sem chave ficam marcados como \u201Cn\xE3o configurado\u201D na lista",
         "translateTest": "Testar canal atual",
+        "featureQuickPrompt": "Prompt r\xE1pido",
+        "tabQuickPrompt": "Prompt r\xE1pido",
+        "qpDesc": "Salve suas perguntas frequentes: pressione o s\xEDmbolo de gatilho na caixa de entrada para escolher uma, e o texto \xE9 inserido na posi\xE7\xE3o do cursor.",
+        "qpTrigger": "S\xEDmbolo de gatilho",
+        "qpTriggerHint": "Um \xFAnico s\xEDmbolo, ativado s\xF3 no in\xEDcio do texto ou depois de um espa\xE7o (assim 50% n\xE3o dispara)",
+        "qpTriggerInvalid": "O gatilho deve ser um \xFAnico s\xEDmbolo",
+        "qpName": "Nome (opcional)",
+        "qpContent": "Texto do prompt (inserido na caixa de entrada)",
+        "qpAdd": "Adicionar prompt",
+        "qpMoveUp": "Mover para cima",
+        "qpMoveDown": "Mover para baixo",
+        "qpDelete": "Excluir",
+        "qpSaved": "Salvo",
+        "qpPanelEmpty": "Nenhum prompt correspondente",
+        "qpPanelNoPrompts": "Ainda n\xE3o h\xE1 prompts: adicione em Configura\xE7\xF5es \u2192 Comportamento \u2192 Prompt r\xE1pido",
         "featureSessionLink": "Links de ID de sess\xE3o",
         "featureSessionLinkDesc": "Mostra os IDs de sess\xE3o (sess_ / session_) na conversa como nomes de tarefa; clique para mudar para a sess\xE3o, passe o mouse para ver o ID original.",
         "featureComposerProviderDesc": "Mostra o provedor antes do nome do modelo (ex.: BigModel-Max1 / glm-5.3).",
         "featureComposerEditModel": "Manter o modelo atual ao editar",
         "featureComposerEditModelDesc": "Mant\xE9m o modelo que voc\xEA selecionou antes de clicar em editar, em vez de trocar para o modelo com que a mensagem foi enviada. Ainda d\xE1 para trocar dentro do editor; a nova execu\xE7\xE3o usa a sele\xE7\xE3o final.",
-        "featureSessionImport": "Importa\xE7\xE3o de sess\xF5es",
-        "featureSessionImportDesc": "Importa sess\xF5es do Codex, Claude Code, dsh e pi como tarefas do ZCode pela janela de configura\xE7\xF5es.",
         "featureModelListFetch": "Obter modelos do provedor",
         "featureModelListFetchDesc": "No di\xE1logo oficial \u201CAdicionar modelo / Editar configura\xE7\xE3o do modelo\u201D (Configura\xE7\xF5es \u2192 Configura\xE7\xF5es de modelos), adiciona um bot\xE3o \u201CObter modelos do provedor\u201D ao lado de \u201CID do modelo\u201D: abre uma lista suspensa com busca, e escolher um item preenche o ID do modelo. Compat\xEDvel com os formatos de API OpenAI Chat Completions, OpenAI Responses e Anthropic Messages.",
         "pmFetch": "Obter modelos do provedor",
@@ -7556,6 +8612,123 @@
         "peUsingCustom": "Est\xE1 sendo usado o seu pr\xF3prio prompt salvo",
         "peLoadFailed": "Falha ao carregar as configura\xE7\xF5es de aprimoramento de prompt",
         "failed": "Falha na opera\xE7\xE3o",
+        tabPet: "Pet da \xE1rea de trabalho",
+        petDesc: "Mostra um pet pequeno na \xE1rea de trabalho que representa com anima\xE7\xF5es o estado combinado de todas as sess\xF5es.",
+        petEnabled: "Ativar pet da \xE1rea de trabalho",
+        petEnabledDesc: "Na primeira ativa\xE7\xE3o, baixa o ambiente Electron (cerca de 100 MB). Quando terminar, a janela do pet aparece na \xE1rea de trabalho.",
+        petAlwaysOnTop: "Sempre vis\xEDvel",
+        petAlwaysOnTopDesc: "Mant\xE9m a janela do pet acima das outras janelas.",
+        petPatrol: "Passeio em ociosidade",
+        petPatrolDesc: "Quando todas as sess\xF5es est\xE3o ociosas, o pet anda de um lado para o outro na parte inferior da tela.",
+        petPatrolPause: "Pausa do passeio",
+        petPatrolPauseDesc: "Quanto tempo o pet fica parado ao chegar \xE0 borda da tela ou ficar ocioso.",
+        petMinutes: "{n} min",
+        petNoticeDuration: "Dura\xE7\xE3o do bal\xE3o",
+        petTimingBubbleDesc: "Quanto tempo este bal\xE3o fica vis\xEDvel.",
+        petMore: "Mais",
+        petActionPick: "A\xE7\xE3o",
+        petActAll: "Todas as a\xE7\xF5es",
+        petActToolFailed: "Falha de ferramenta",
+        petActReview: "Revis\xE3o ao concluir",
+        petActPatrol: "Caminhada de patrulha",
+        petActLook: "Olhar ao redor",
+        petActNoticeDone: "Bal\xE3o de conclus\xE3o",
+        petActNoticeFail: "Bal\xE3o de falha",
+        petActNoticeUsage: "Bal\xE3o de uso de hoje",
+        petTimingSpeed: "Velocidade",
+        petTimingSpeedDesc: "A velocidade em que esta a\xE7\xE3o \xE9 reproduzida. 1x \xE9 a velocidade padr\xE3o.",
+        petTimingPause: "Pausa",
+        petTimingPauseDesc: "Quanto tempo ele fica parado depois do \xFAltimo quadro desta a\xE7\xE3o. 0 s repete sem parar.",
+        petTimingStay: "Dura\xE7\xE3o",
+        petTimingStayDesc: "Quanto tempo esta a\xE7\xE3o curta ou transi\xE7\xE3o fica na tela antes de voltar ao estado anterior.",
+        petTimingMixed: "Varia",
+        petTimingAllDesc: "Alterar um valor aqui o aplica a todas as a\xE7\xF5es, inclusive as que voc\xEA personalizou.",
+        petActToolFailedHint: "A velocidade e a pausa s\xE3o compartilhadas com \u201CFalha\u201D; aqui s\xF3 se define quanto tempo dura a anima\xE7\xE3o de falha de ferramenta.",
+        petActWavingHint: "O aceno ao clicar no pet sempre d\xE1 duas voltas e ignora esta dura\xE7\xE3o.",
+        petActJumpingHint: "O pulo ao clicar duas vezes no pet sempre d\xE1 duas voltas e ignora esta dura\xE7\xE3o.",
+        petActWaitingHint: "Enquanto aguarda uma permiss\xE3o ou resposta, a a\xE7\xE3o de espera se repete at\xE9 voc\xEA responder; isto s\xF3 define a espera breve depois de enviar cada prompt.",
+        petSeconds: "{n} s",
+        petTimes: "{n}x",
+        petSize: "Tamanho do pet",
+        petSizeDesc: "Escala de exibi\xE7\xE3o do pet na tela.",
+        petChoose: "Escolher pet",
+        petChooseDesc: "Lista o pet integrado e os instalados pelo petdex. Esta p\xE1gina reexamina os pacotes locais ao abrir.",
+        petPreview: "Pr\xE9via da anima\xE7\xE3o",
+        petPreviewDesc: "S\xF3 vale enquanto esta janela de configura\xE7\xF5es estiver aberta; ao fechar, volta ao estado normal.",
+        petPreviewAuto: "Autom\xE1tico (estado combinado)",
+        petModeIdle: "Ocioso",
+        petModeRunning: "Executando",
+        petModeWaiting: "Aguardando confirma\xE7\xE3o",
+        petModeFailed: "Falha",
+        petModeReview: "Revis\xE3o",
+        petModeWaving: "Acenando",
+        petModeJumping: "Pulando",
+        petModeRunningLeft: "Correndo para a esquerda",
+        petModeRunningRight: "Correndo para a direita",
+        petNotifyDone: "Aviso de conclus\xE3o",
+        petNotifyDoneDesc: "Quando uma tarefa termina com sucesso, toca a anima\xE7\xE3o de revis\xE3o e mostra um bal\xE3o.",
+        petNotifyFail: "Aviso de falha",
+        petNotifyFailDesc: "Quando uma tarefa falha, toca a anima\xE7\xE3o de falha e mostra um bal\xE3o. Parar manualmente n\xE3o conta como falha.",
+        petTests: "Testar avisos",
+        petTestDesc: "Simula uma conclus\xE3o ou falha com \u201CTarefa de teste\u201D: anima\xE7\xE3o de revis\xE3o ou falha e um bal\xE3o.",
+        petTestFailed: "Testar aviso de falha",
+        petTestDone: "Testar aviso de conclus\xE3o",
+        petPetdexHint: "Mais pets: execute npx petdex install <nome> no terminal e abra esta p\xE1gina de novo. As pastas s\xE3o ~/.petdex/pets e ~/.codex/pets.",
+        petDownloading: "Baixando Electron {version}\u2026 {percent}%",
+        petDownloadingUnknown: "Baixando Electron {version}\u2026 {mb} MB",
+        petExtracting: "Extraindo Electron\u2026 {percent}%",
+        petStarting: "Iniciando a janela do pet\u2026",
+        petDownloadFailed: "Falha ao iniciar o pet da \xE1rea de trabalho: {error}",
+        petNotRunning: "O pet da \xE1rea de trabalho n\xE3o est\xE1 em execu\xE7\xE3o",
+        petToolEvents: "Rea\xE7\xE3o por ferramenta",
+        petToolEventsDesc: "Mostra com hooks do ZCode a\xE7\xF5es para subagentes, permiss\xF5es, falhas de ferramentas, pensamento e novas sess\xF5es. Desligado mant\xE9m s\xF3 o estado da tarefa.",
+        petHooksOffHint: "O interruptor geral de hooks do ZCode est\xE1 desligado (hooks.enabled n\xE3o \xE9 true em ~/.zcode/cli/config.json); as rea\xE7\xF5es por ferramenta n\xE3o v\xE3o funcionar.",
+        petUsageHint: "Clique: acenar e mostrar o uso de hoje. Duplo clique: pular.",
+        petMyPets: "Meus pets",
+        petMarket: "Mercado de pets",
+        petUse: "Usar",
+        petDelete: "Excluir",
+        petBuiltinTag: "Embutido",
+        petInstalledTag: "Instalado",
+        petImport: "Importar pet",
+        petImportHint: "Aceita sprites PNG/WebP (largura 1536, altura m\xFAltipla de 208) ou zip de pet",
+        petSearchPlaceholder: "Buscar pets",
+        petSearch: "Buscar",
+        petKindAll: "Todos",
+        petKindPerson: "Pessoa",
+        petKindAnimal: "Animal",
+        petKindCreature: "Criatura",
+        petKindObject: "Objeto",
+        petSortLabel: "Ordenar",
+        petSortNewest: "Mais recentes",
+        petSortLiked: "Mais curtidos",
+        petSortViewed: "Mais vistos",
+        petSortDiscussed: "Mais comentados",
+        petSortRandom: "Aleat\xF3rio",
+        petSortName: "Por nome",
+        petSourceLabel: "Origem",
+        petKindCharacter: "Personagem",
+        petAuthor: "Autor: {name}",
+        petMarketViews: "{n} visualiza\xE7\xF5es",
+        petMarketLikes: "{n} curtidas",
+        petMarketUploaded: "enviado em {date}",
+        petMarketShuffle: "Ver outros",
+        petMarketEmpty: "Nenhum pet encontrado",
+        petMarketLoading: "Buscando\u2026",
+        petDownload: "Baixar",
+        petDownloadingShort: "Baixando\u2026",
+        petDeleteConfirm: "Excluir \u201C{name}\u201D?",
+        petDeleteBuiltin: "Pets embutidos n\xE3o podem ser exclu\xEDdos",
+        petDeleteInUse: "N\xE3o \xE9 poss\xEDvel excluir o pet em uso. Desligue o pet da \xE1rea de trabalho ou troque de pet primeiro.",
+        petNoPets: "Nenhum pet ainda. Baixe um do mercado ou importe.",
+        petMarketProxy: "Proxy do mercado",
+        petProxyTest: "Testar conex\xE3o",
+        petProxySaved: "Proxy do mercado salvo",
+        petProxyConnected: "Conex\xE3o ok ({ms}ms)",
+        petProxyFailed: "Falha na conex\xE3o: {error}",
+        petMarketDownloaded: "\u201C{name}\u201D baixado",
+        petImportSuccess: "\u201C{name}\u201D importado",
+        petDeleted: "Pet exclu\xEDdo",
         "retryHint": "Tente novamente"
       };
       ptErrors = {
@@ -7592,6 +8765,8 @@
         "vision-test": "Falha no teste de vis\xE3o",
         "translate-invalid": "Configura\xE7\xF5es de tradu\xE7\xE3o inv\xE1lidas",
         "translate-write": "Falha ao gravar zcode-translate.json",
+        "quick-prompt-invalid": "Configura\xE7\xE3o de prompt r\xE1pido inv\xE1lida",
+        "quick-prompt-write": "Falha ao gravar zcode-quick-prompts.json",
         "translate-too-long": "O texto selecionado \xE9 muito longo",
         "translate-conn": "Canal de tradu\xE7\xE3o indispon\xEDvel: selecione de novo o provedor/modelo no painel",
         "translate-llm": "Falha na requisi\xE7\xE3o de tradu\xE7\xE3o por LLM",
@@ -7683,7 +8858,17 @@
         "pm-timeout": "O provedor n\xE3o respondeu em 15 s",
         "pm-network": "N\xE3o foi poss\xEDvel conectar ao provedor",
         "pm-http": "O provedor retornou um erro HTTP",
-        "pm-not-list": "O provedor n\xE3o retornou uma lista de modelos"
+        "pm-not-list": "O provedor n\xE3o retornou uma lista de modelos",
+        "invalid-kind": "kind deve ser done ou failed",
+        "invalid-preview": "modo de visualiza\xE7\xE3o inv\xE1lido",
+        "pet-not-running": "o pet de desktop n\xE3o est\xE1 em execu\xE7\xE3o",
+        "pet-market-failed": "Falha na solicita\xE7\xE3o ao mercado de pets",
+        "pet-import-failed": "Falha ao importar o pet",
+        "pet-delete-failed": "Falha ao excluir o pet",
+        "pet-delete-in-use": "N\xE3o \xE9 poss\xEDvel excluir o pet em uso",
+        "pet-not-found": "Pet n\xE3o encontrado",
+        "pet-thumbnail-failed": "Falha ao carregar a miniatura do pet",
+        "invalid-thumbnail": "Miniatura inv\xE1lida"
       };
       pt_default = pt;
     }
@@ -7749,7 +8934,7 @@
         "injectSubagents": "Suntikkan juga ke subagen",
         "injectChainStatus": ", aktif di {active} dari {providers} penyedia",
         "injectChainNone": ", belum ada penyedia yang aktif",
-        "proxyDesc": "Atur proxy HTTP untuk akses jaringan yang dilakukan pembantu lokal: pembaruan dan pemasangan toko plugin, pemasangan dan peningkatan dependensi plugin, serta sinkronisasi WebDAV semuanya bisa lewat proxy ini \u2014 pilih cakupannya lewat sakelar di bawah. Tidak memengaruhi aplikasi ZCode itu sendiri maupun permintaan model.",
+        "proxyDesc": "Atur proxy HTTP untuk akses jaringan yang dilakukan pembantu lokal: pembaruan dan pemasangan toko plugin, pemasangan dan peningkatan dependensi plugin, sinkronisasi WebDAV, serta pasar pet desktop semuanya bisa lewat proxy ini \u2014 pilih cakupannya lewat sakelar di bawah. Tidak memengaruhi aplikasi ZCode itu sendiri maupun permintaan model.",
         "proxyPlaceholder": "http://127.0.0.1:7890",
         "proxySave": "Simpan",
         "proxySaved": "Pengaturan proxy disimpan.",
@@ -7765,6 +8950,8 @@
         "proxyScopeDepsDesc": "Pemasangan, pemeriksaan pembaruan, dan peningkatan headroom serta rtk (unduhan pip dan GitHub) lewat proxy.",
         "proxyScopeSync": "Sinkronisasi",
         "proxyScopeSyncDesc": "Unggahan dan unduhan WebDAV lewat proxy.",
+        "proxyScopePetMarket": "Pasar pet desktop",
+        "proxyScopePetMarketDesc": "Pencarian, poster, dan unduhan pasar pet (codex-pets.net, petdex.dev) lewat proksi.",
         "proxySubSoftware": "Proxy perangkat lunak",
         "proxySubVendor": "Rantai proxy penyedia",
         "proxyVendorDesc": "Diatur per penyedia: saat aktif, permintaan model penyedia tersebut menuju port penerusan lokal lalu keluar lewat rantai proxy di kartunya; saat nonaktif, alamatnya tetap seperti semula. Tidak mengubah proxy global ZCode dan tidak memengaruhi penyedia lain.",
@@ -7950,12 +9137,18 @@
         "syncVerDeleteDesc": "Cadangan ini akan dihapus dari server dan tidak dapat dipulihkan: ",
         "syncVerDeleted": "Cadangan dihapus dari server.",
         "syncVerSaved": "Disimpan di",
-        "devModeDesc": "Untuk pengembangan: setelah mengubah kode zcode-pro, klik \u201CMuat ulang ZCode Pro\u201D alih-alih memulai ulang ZCode. Prosesnya: build otomatis (saat dijalankan dari repo sumber), memulai ulang proses peluncur ZCode Pro (pembantu lokal dan skrip injeksi yang baru), lalu semua jendela ZCode menyegarkan dan menyuntikkan ulang. Aplikasi ZCode itu sendiri dan semua sesi tidak terpengaruh.",
+        "devModeDesc": "Untuk pengembangan: setelah mengubah kode zcode-pro, klik \u201CMuat ulang\u201D untuk memuat kode baru tanpa memulai ulang ZCode (build otomatis perlu dijalankan dari repo sumber). Muat ulang biasa hanya mengganti layanan pembantu dan skrip halaman \u2014 forwarder tetap berjalan, jadi permintaan model yang sedang berjalan tidak terputus. Jika Anda mengubah berkas peluncur (main.mjs, hot-swap.mjs) atau kode forwarder (provider-proxy.mjs), gunakan \u201CMuat ulang penuh\u201D: forwarder juga diganti dan permintaan model yang sedang berjalan terputus. Aplikasi ZCode dan sesi yang terbuka tidak terpengaruh.",
         "devReload": "Reload",
         "devToolsSwitch": "Alat pengembang",
         "devToolsSwitchDesc": "Panel sisi resmi \u201CAlat pengembang\u201D (Debug token / Status jaringan), secara default nonaktif. Perubahan ditulis ke tanda yang dibaca aplikasi resmi setiap detik, berlaku dalam 1 detik.",
         "devReloading": "Memuat ulang\u2026",
-        "devReloadDesc": "Setelah diklik, semua jendela ZCode otomatis menyegarkan diri dalam 2-3 detik untuk memuat skrip baru.",
+        "devReloadDesc": "Mengganti layanan pembantu dan skrip halaman, bukan forwarder \u2014 permintaan yang sedang berjalan tidak terputus. Semua jendela ZCode menyegarkan diri dalam 2-3 detik untuk memuat skrip baru.",
+        "devReloadFull": "Muat ulang penuh",
+        "devReloadFulling": "Memuat ulang sepenuhnya\u2026",
+        "devReloadFullDesc": "Mengganti forwarder juga (perlu setelah mengubah kode peluncur atau forwarder). Memutus permintaan model yang sedang berjalan \u2014 gunakan saat tidak ada yang berjalan.",
+        "devReloadStaleLauncher": "Berkas peluncur (main.mjs, hot-swap.mjs) berubah; muat ulang biasa tidak menggantinya \u2014 klik \u201CMuat ulang penuh\u201D.",
+        "devReloadStaleForwarder": "Kode forwarder (provider-proxy.mjs) berubah; muat ulang biasa mempertahankan forwarder lama \u2014 klik \u201CMuat ulang penuh\u201D.",
+        "devReloadStalePages": "Skrip injeksi sudah dibangun; segarkan halaman secara manual untuk menjalankannya.",
         "devSimFailToggle": 'Show the "simulate failure" button',
         "devSimFailToggleDesc": "Shows a button next to the input that makes the next model request fail, so you can verify auto-continue against a real turn failure. Only visible in debug mode.",
         "thinkingRowGapName": "Jarak paragraf pemikiran",
@@ -8162,6 +9355,25 @@
         "themeBgDeletedActive": "Wallpaper aktif sudah dihapus; wallpaper dinonaktifkan",
         "tableCopyBtn": "Salin tabel",
         "tableCopied": "Tabel disalin",
+        "tableImageBtn": "Salin gambar tabel (seret untuk memilih teks tabel agar hanya baris terpilih yang disalin)",
+        "tableImageBtnSelected": "Salin gambar baris terpilih",
+        "tableImageCopied": "Gambar tabel disalin",
+        "tableImageFailed": "Gagal menyalin gambar",
+        "tableImageNoRows": "Tidak ada baris untuk disalin",
+        "tableImageOptions": "Gaya dan padding gambar",
+        "tableImageStyleLabel": "Gaya",
+        "tableImageStylePlain": "Putih bersih",
+        "tableImageStyleGrid": "Kisi penuh",
+        "tableImageStyleStriped": "Bergaris",
+        "tableImageStyleStripedGrid": "Bergaris (kisi penuh)",
+        "tableImageStyleTransparentDark": "Transparan (teks gelap)",
+        "tableImageStyleTransparentLight": "Transparan (teks terang)",
+        "tableImageIncludeHeader": "Sertakan header",
+        "tableImagePaddingLabel": "Padding",
+        "tableImagePadNone": "Tanpa (0)",
+        "tableImagePadDefault": "Bawaan (8px)",
+        "tableImagePadLoose": "Longgar (16px)",
+        "tableImagePadCustom": "Kustom\u2026",
         "sbItemCtx": "Penggunaan konteks",
         "sbItemTokRate": "Token keluar/s terbaru",
         "sbTokRateStreaming": "sedang streaming; diestimasi dari pertumbuhan teks (~2 karakter/token)",
@@ -8232,6 +9444,8 @@
         "featureComposerProvider": "Penyedia di nama model",
         "featureImageCopyDesc": "Klik kanan gambar di percakapan atau pratinjau yang diperbesar untuk menyalinnya ke papan klip.",
         "featureTableCopyDesc": "Tombol salin tabel di bilah alat tabel; hasil tempel ke Excel / editor berupa tabel bersih.",
+        "featureTableImage": "Salin gambar tabel",
+        "featureTableImageDesc": "Tombol salin gambar di bilah tabel jawaban: seret untuk memilih teks tabel lalu klik hanya untuk baris terpilih, atau klik tanpa pilihan untuk seluruh tabel; menghasilkan PNG gaya terpilih ke papan klip.",
         "featureTranslate": "Terjemahan seleksi",
         "featureTranslateDesc": "Tahan Ctrl lalu seret untuk memilih teks; terjemahan muncul di popup di samping pilihan; kanal, tingkat pemikiran, dan prompt dapat diganti di panel",
         "tabTranslate": "Terjemahan seleksi",
@@ -8309,13 +9523,26 @@
         "translateGetKey": "Dapatkan kunci",
         "translateMtCredsDesc": "Hanya disimpan lokal di ~/.zcode/zcode-translate.json; kanal tanpa kunci ditandai \u201Cbelum dikonfigurasi\u201D di dropdown",
         "translateTest": "Uji kanal saat ini",
+        "featureQuickPrompt": "Prompt cepat",
+        "tabQuickPrompt": "Prompt cepat",
+        "qpDesc": "Simpan pertanyaan yang sering dipakai: tekan simbol pemicu di kotak input untuk memilih, dan teksnya disisipkan di posisi kursor.",
+        "qpTrigger": "Simbol pemicu",
+        "qpTriggerHint": "Satu simbol saja, hanya aktif di awal teks atau setelah spasi (jadi 50% tidak ikut terpicu)",
+        "qpTriggerInvalid": "Pemicu harus satu simbol",
+        "qpName": "Nama (opsional)",
+        "qpContent": "Teks prompt (disisipkan ke kotak input)",
+        "qpAdd": "Tambah prompt",
+        "qpMoveUp": "Naik",
+        "qpMoveDown": "Turun",
+        "qpDelete": "Hapus",
+        "qpSaved": "Tersimpan",
+        "qpPanelEmpty": "Tidak ada prompt yang cocok",
+        "qpPanelNoPrompts": "Belum ada prompt \u2014 tambahkan di Pengaturan \u2192 Perilaku \u2192 Prompt cepat",
         "featureSessionLink": "Tautan ID sesi",
         "featureSessionLinkDesc": "ID sesi (diawali sess_ / session_) di percakapan ditampilkan sebagai nama tugas; klik untuk berpindah ke sesi tersebut, arahkan kursor untuk melihat ID aslinya.",
         "featureComposerProviderDesc": "Menampilkan nama penyedia di depan nama model (misalnya BigModel-Max1 / glm-5.3).",
         "featureComposerEditModel": "Pertahankan model saat mengedit",
         "featureComposerEditModelDesc": "Saat mengklik edit pada pesan sebelumnya, model yang Anda pilih sebelum mengklik edit tetap dipakai, tidak berpindah ke model yang dipakai pesan tersebut. Anda masih bisa menggantinya di editor; pemakaian ulang memakai pilihan terakhir.",
-        "featureSessionImport": "Impor sesi",
-        "featureSessionImportDesc": "Mengimpor sesi riwayat dari Codex, Claude Code, dsh, dan pi menjadi tugas ZCode dari dialog pengaturan.",
         "featureModelListFetch": "Ambil model penyedia",
         "featureModelListFetchDesc": "Menambahkan tombol \u201CAmbil model penyedia\u201D di samping \u201CID Model\u201D pada dialog resmi \u201CTambah model / Edit konfigurasi model\u201D (Pengaturan \u2192 Pengaturan Model). Tombol ini membuka dropdown dengan pencarian; memilih satu item mengisi ID model. Mendukung format API OpenAI Chat Completions, OpenAI Responses, dan Anthropic Messages.",
         "pmFetch": "Ambil model penyedia",
@@ -8669,6 +9896,123 @@
         "peUsingCustom": "Saat ini memakai prompt yang Anda simpan sendiri",
         "peLoadFailed": "Gagal memuat pengaturan penguatan prompt",
         "failed": "Operasi gagal",
+        tabPet: "Pet desktop",
+        petDesc: "Menampilkan pet kecil di desktop yang menggambarkan gabungan status semua sesi melalui animasi.",
+        petEnabled: "Aktifkan pet desktop",
+        petEnabledDesc: "Saat pertama diaktifkan, lingkungan Electron (sekitar 100 MB) akan diunduh. Setelah selesai, jendela pet muncul di desktop.",
+        petAlwaysOnTop: "Selalu di atas",
+        petAlwaysOnTopDesc: "Menjaga jendela pet tetap di atas jendela lain.",
+        petPatrol: "Patroli saat menganggur",
+        petPatrolDesc: "Saat semua sesi menganggur, pet berjalan bolak-balik di bagian bawah layar.",
+        petPatrolPause: "Jeda patroli",
+        petPatrolPauseDesc: "Berapa lama pet diam di tempat setelah mencapai tepi layar atau kembali menganggur.",
+        petMinutes: "{n} menit",
+        petNoticeDuration: "Durasi gelembung",
+        petTimingBubbleDesc: "Berapa lama gelembung ini ditampilkan.",
+        petMore: "Lainnya",
+        petActionPick: "Aksi",
+        petActAll: "Semua aksi",
+        petActToolFailed: "Kegagalan alat",
+        petActReview: "Tinjauan selesai",
+        petActPatrol: "Jalan patroli",
+        petActLook: "Menengok sekeliling",
+        petActNoticeDone: "Gelembung selesai",
+        petActNoticeFail: "Gelembung gagal",
+        petActNoticeUsage: "Gelembung pemakaian hari ini",
+        petTimingSpeed: "Kecepatan",
+        petTimingSpeedDesc: "Seberapa cepat aksi ini diputar. 1x adalah kecepatan bawaan.",
+        petTimingPause: "Jeda",
+        petTimingPauseDesc: "Berapa lama pet berhenti di tempat setelah bingkai terakhir aksi ini. 0 detik berarti mengulang tanpa henti.",
+        petTimingStay: "Durasi",
+        petTimingStayDesc: "Berapa lama aksi singkat atau transisi ini tampil di layar sebelum kembali ke keadaan semula.",
+        petTimingMixed: "Berbeda",
+        petTimingAllDesc: "Mengubah nilai di sini menerapkannya ke semua aksi, termasuk yang sudah diatur sendiri.",
+        petActToolFailedHint: "Kecepatan dan jeda dipakai bersama \u201CKegagalan\u201D; di sini hanya diatur berapa lama animasi kegagalan alat ditampilkan.",
+        petActWavingHint: "Lambaian saat mengklik pet selalu diputar dua putaran dan tidak mengikuti durasi ini.",
+        petActJumpingHint: "Lompatan saat mengklik dua kali pet selalu diputar dua putaran dan tidak mengikuti durasi ini.",
+        petActWaitingHint: "Selama menunggu izin atau jawaban, aksi menunggu terus diputar sampai Anda merespons; ini hanya mengatur aksi menunggu singkat setiap kali Anda mengirim prompt.",
+        petSeconds: "{n} dtk",
+        petTimes: "{n}x",
+        petSize: "Ukuran pet",
+        petSizeDesc: "Skala tampilan pet di layar.",
+        petChoose: "Pilih pet",
+        petChooseDesc: "Menampilkan pet bawaan dan pet yang dipasang dari petdex. Halaman ini memindai ulang paket pet lokal saat dibuka.",
+        petPreview: "Pratinjau animasi",
+        petPreviewDesc: "Hanya berlaku selama dialog setelan ini terbuka; setelah ditutup, kembali ke status normal.",
+        petPreviewAuto: "Otomatis (status gabungan)",
+        petModeIdle: "Menganggur",
+        petModeRunning: "Berjalan",
+        petModeWaiting: "Menunggu konfirmasi",
+        petModeFailed: "Gagal",
+        petModeReview: "Meninjau",
+        petModeWaving: "Melambai",
+        petModeJumping: "Melompat",
+        petModeRunningLeft: "Berlari ke kiri",
+        petModeRunningRight: "Berlari ke kanan",
+        petNotifyDone: "Notifikasi selesai",
+        petNotifyDoneDesc: "Saat tugas selesai dengan baik, putar animasi tinjau dan tampilkan gelembung.",
+        petNotifyFail: "Notifikasi gagal",
+        petNotifyFailDesc: "Saat tugas gagal, putar animasi gagal dan tampilkan gelembung. Menghentikan manual tidak dianggap gagal.",
+        petTests: "Uji notifikasi",
+        petTestDesc: "Simulasikan selesai atau gagal dengan \u201CTugas uji\u201D: putar animasi tinjau atau gagal dan tampilkan gelembung.",
+        petTestFailed: "Uji notifikasi gagal",
+        petTestDone: "Uji notifikasi selesai",
+        petPetdexHint: "Pet lainnya: jalankan npx petdex install <nama> di terminal, lalu buka lagi halaman ini. Folder pet adalah ~/.petdex/pets dan ~/.codex/pets.",
+        petDownloading: "Mengunduh Electron {version}\u2026 {percent}%",
+        petDownloadingUnknown: "Mengunduh Electron {version}\u2026 {mb} MB",
+        petExtracting: "Mengekstrak Electron\u2026 {percent}%",
+        petStarting: "Memulai jendela pet\u2026",
+        petDownloadFailed: "Pet desktop gagal dimulai: {error}",
+        petNotRunning: "Pet desktop tidak sedang berjalan",
+        petToolEvents: "Umpan balik tingkat alat",
+        petToolEventsDesc: "Tampilkan lewat hook ZCode aksi untuk pengiriman subagen, izin, kegagalan alat, berpikir, dan sesi baru. Mati hanya menyisakan status tugas.",
+        petHooksOffHint: "Sakelar utama hook ZCode mati (hooks.enabled bukan true di ~/.zcode/cli/config.json), jadi aksi tingkat alat tidak akan berjalan.",
+        petUsageHint: "Klik: melambaikan tangan dan menampilkan pemakaian hari ini. Klik ganda: melompat.",
+        petMyPets: "Pet saya",
+        petMarket: "Pasar pet",
+        petUse: "Pakai",
+        petDelete: "Hapus",
+        petBuiltinTag: "Bawaan",
+        petInstalledTag: "Terpasang",
+        petImport: "Impor pet",
+        petImportHint: "Mendukung sprite PNG/WebP (lebar 1536, tinggi kelipatan 208) atau zip paket pet",
+        petSearchPlaceholder: "Cari pet",
+        petSearch: "Cari",
+        petKindAll: "Semua",
+        petKindPerson: "Orang",
+        petKindAnimal: "Hewan",
+        petKindCreature: "Makhluk",
+        petKindObject: "Benda",
+        petSortLabel: "Urutan",
+        petSortNewest: "Terbaru",
+        petSortLiked: "Terbanyak disukai",
+        petSortViewed: "Terbanyak dilihat",
+        petSortDiscussed: "Terbanyak didiskusikan",
+        petSortRandom: "Acak",
+        petSortName: "Urut nama",
+        petSourceLabel: "Sumber",
+        petKindCharacter: "Karakter",
+        petAuthor: "Oleh: {name}",
+        petMarketViews: "{n} dilihat",
+        petMarketLikes: "{n} suka",
+        petMarketUploaded: "diunggah {date}",
+        petMarketShuffle: "Lihat lainnya",
+        petMarketEmpty: "Tidak ada pet yang cocok",
+        petMarketLoading: "Mencari\u2026",
+        petDownload: "Unduh",
+        petDownloadingShort: "Mengunduh\u2026",
+        petDeleteConfirm: "Hapus \u201C{name}\u201D?",
+        petDeleteBuiltin: "Pet bawaan tidak bisa dihapus",
+        petDeleteInUse: "Pet yang sedang digunakan tidak bisa dihapus. Matikan pet desktop atau ganti pet terlebih dahulu.",
+        petNoPets: "Belum ada pet. Unduh dari pasar atau impor.",
+        petMarketProxy: "Proksi pasar",
+        petProxyTest: "Uji koneksi",
+        petProxySaved: "Proksi pasar disimpan",
+        petProxyConnected: "Koneksi normal ({ms}ms)",
+        petProxyFailed: "Koneksi gagal: {error}",
+        petMarketDownloaded: "\u201C{name}\u201D diunduh",
+        petImportSuccess: "\u201C{name}\u201D diimpor",
+        petDeleted: "Pet dihapus",
         "retryHint": "Silakan coba lagi"
       };
       idErrors = {
@@ -8705,6 +10049,8 @@
         "vision-test": "Uji vision gagal",
         "translate-invalid": "Pengaturan terjemahan tidak valid",
         "translate-write": "Gagal menulis zcode-translate.json",
+        "quick-prompt-invalid": "Pengaturan prompt cepat tidak valid",
+        "quick-prompt-write": "Gagal menulis zcode-quick-prompts.json",
         "translate-too-long": "Teks terpilih terlalu panjang",
         "translate-conn": "Kanal terjemahan tidak tersedia: pilih ulang penyedia/model di panel",
         "translate-llm": "Permintaan terjemahan LLM gagal",
@@ -8796,7 +10142,17 @@
         "pm-timeout": "Penyedia tidak merespons dalam 15 detik",
         "pm-network": "Tidak dapat terhubung ke penyedia",
         "pm-http": "Penyedia mengembalikan kesalahan HTTP",
-        "pm-not-list": "Yang dikembalikan penyedia bukan daftar model"
+        "pm-not-list": "Yang dikembalikan penyedia bukan daftar model",
+        "invalid-kind": "kind harus done atau failed",
+        "invalid-preview": "mode pratinjau tidak valid",
+        "pet-not-running": "pet desktop tidak berjalan",
+        "pet-market-failed": "Permintaan pasar pet gagal",
+        "pet-import-failed": "Gagal mengimpor pet",
+        "pet-delete-failed": "Gagal menghapus pet",
+        "pet-delete-in-use": "Pet yang sedang digunakan tidak bisa dihapus",
+        "pet-not-found": "Pet tidak ditemukan",
+        "pet-thumbnail-failed": "Gagal memuat thumbnail pet",
+        "invalid-thumbnail": "Thumbnail tidak valid"
       };
       id_default = id;
     }
@@ -8862,7 +10218,7 @@
         "injectSubagents": "\u0938\u092C\u090F\u091C\u0947\u0902\u091F \u092E\u0947\u0902 \u092D\u0940 \u0907\u0902\u091C\u0947\u0915\u094D\u091F \u0915\u0930\u0947\u0902",
         "injectChainStatus": ", {providers} \u092E\u0947\u0902 \u0938\u0947 {active} \u092A\u094D\u0930\u094B\u0935\u093E\u0907\u0921\u0930 \u092A\u0930 \u0938\u0915\u094D\u0930\u093F\u092F",
         "injectChainNone": ", \u0905\u092D\u0940 \u0915\u094B\u0908 \u0938\u0915\u094D\u0937\u092E \u092A\u094D\u0930\u094B\u0935\u093E\u0907\u0921\u0930 \u0928\u0939\u0940\u0902",
-        "proxyDesc": "ZCode Pro \u0932\u094B\u0915\u0932 \u0939\u0947\u0932\u094D\u092A\u0930 \u0926\u094D\u0935\u093E\u0930\u093E \u0915\u0940 \u091C\u093E\u0928\u0947 \u0935\u093E\u0932\u0940 \u0928\u0947\u091F\u0935\u0930\u094D\u0915 \u090F\u0915\u094D\u0938\u0947\u0938 \u0915\u0947 \u0932\u093F\u090F HTTP \u092A\u094D\u0930\u0949\u0915\u094D\u0938\u0940 \u0938\u0947\u091F \u0915\u0930\u0947\u0902: \u092A\u094D\u0932\u0917\u0907\u0928 \u092E\u093E\u0930\u094D\u0915\u0947\u091F\u092A\u094D\u0932\u0947\u0938 \u0905\u092A\u0921\u0947\u091F \u0914\u0930 \u0907\u0902\u0938\u094D\u091F\u0949\u0932, \u092A\u094D\u0932\u0917\u0907\u0928 \u0921\u093F\u092A\u0947\u0902\u0921\u0947\u0902\u0938\u0940 \u0907\u0902\u0938\u094D\u091F\u0949\u0932 \u0914\u0930 \u0905\u092A\u0917\u094D\u0930\u0947\u0921, \u0924\u0925\u093E WebDAV \u0938\u093F\u0902\u0915 \u0938\u092D\u0940 \u0907\u0938\u0915\u093E \u0909\u092A\u092F\u094B\u0917 \u0915\u0930 \u0938\u0915\u0924\u0947 \u0939\u0948\u0902 \u2014 \u0928\u0940\u091A\u0947 \u0915\u0947 \u091F\u0949\u0917\u0932 \u0938\u0947 \u0926\u093E\u092F\u0930\u093E \u091A\u0941\u0928\u0947\u0902\u0964 ZCode \u0910\u092A \u0914\u0930 \u092E\u0949\u0921\u0932 \u0930\u093F\u0915\u094D\u0935\u0947\u0938\u094D\u091F \u092A\u0930 \u0905\u0938\u0930 \u0928\u0939\u0940\u0902\u0964",
+        "proxyDesc": "ZCode Pro \u0932\u094B\u0915\u0932 \u0939\u0947\u0932\u094D\u092A\u0930 \u0926\u094D\u0935\u093E\u0930\u093E \u0915\u0940 \u091C\u093E\u0928\u0947 \u0935\u093E\u0932\u0940 \u0928\u0947\u091F\u0935\u0930\u094D\u0915 \u090F\u0915\u094D\u0938\u0947\u0938 \u0915\u0947 \u0932\u093F\u090F HTTP \u092A\u094D\u0930\u0949\u0915\u094D\u0938\u0940 \u0938\u0947\u091F \u0915\u0930\u0947\u0902: \u092A\u094D\u0932\u0917\u0907\u0928 \u092E\u093E\u0930\u094D\u0915\u0947\u091F\u092A\u094D\u0932\u0947\u0938 \u0905\u092A\u0921\u0947\u091F \u0914\u0930 \u0907\u0902\u0938\u094D\u091F\u0949\u0932, \u092A\u094D\u0932\u0917\u0907\u0928 \u0921\u093F\u092A\u0947\u0902\u0921\u0947\u0902\u0938\u0940 \u0907\u0902\u0938\u094D\u091F\u0949\u0932 \u0914\u0930 \u0905\u092A\u0917\u094D\u0930\u0947\u0921, WebDAV \u0938\u093F\u0902\u0915, \u0924\u0925\u093E \u0921\u0947\u0938\u094D\u0915\u091F\u0949\u092A \u092A\u093E\u0932\u0924\u0942 \u092C\u093E\u091C\u093C\u093E\u0930 \u0938\u092D\u0940 \u0907\u0938\u0915\u093E \u0909\u092A\u092F\u094B\u0917 \u0915\u0930 \u0938\u0915\u0924\u0947 \u0939\u0948\u0902 \u2014 \u0928\u0940\u091A\u0947 \u0915\u0947 \u091F\u0949\u0917\u0932 \u0938\u0947 \u0926\u093E\u092F\u0930\u093E \u091A\u0941\u0928\u0947\u0902\u0964 ZCode \u0910\u092A \u0914\u0930 \u092E\u0949\u0921\u0932 \u0930\u093F\u0915\u094D\u0935\u0947\u0938\u094D\u091F \u092A\u0930 \u0905\u0938\u0930 \u0928\u0939\u0940\u0902\u0964",
         "proxyPlaceholder": "http://127.0.0.1:7890",
         "proxySave": "\u0938\u0939\u0947\u091C\u0947\u0902",
         "proxySaved": "\u092A\u094D\u0930\u0949\u0915\u094D\u0938\u0940 \u0938\u0947\u091F\u093F\u0902\u0917\u094D\u0938 \u0938\u0939\u0947\u091C\u0940 \u0917\u0908\u0902\u0964",
@@ -8878,6 +10234,8 @@
         "proxyScopeDepsDesc": "headroom \u0914\u0930 rtk \u0907\u0902\u0938\u094D\u091F\u0949\u0932, \u0905\u092A\u0921\u0947\u091F \u091C\u093E\u0901\u091A \u0914\u0930 \u0905\u092A\u0917\u094D\u0930\u0947\u0921 (pip \u0914\u0930 GitHub \u0921\u093E\u0909\u0928\u0932\u094B\u0921) \u092A\u094D\u0930\u0949\u0915\u094D\u0938\u0940 \u0938\u0947 \u091C\u093E\u0924\u0947 \u0939\u0948\u0902\u0964",
         "proxyScopeSync": "\u0938\u093F\u0902\u0915",
         "proxyScopeSyncDesc": "WebDAV \u0905\u092A\u0932\u094B\u0921 \u0914\u0930 \u0921\u093E\u0909\u0928\u0932\u094B\u0921 \u092A\u094D\u0930\u0949\u0915\u094D\u0938\u0940 \u0938\u0947 \u091C\u093E\u0924\u0947 \u0939\u0948\u0902\u0964",
+        "proxyScopePetMarket": "\u0921\u0947\u0938\u094D\u0915\u091F\u0949\u092A \u092A\u093E\u0932\u0924\u0942 \u092C\u093E\u091C\u093C\u093E\u0930",
+        "proxyScopePetMarketDesc": "\u092A\u093E\u0932\u0924\u0942 \u092C\u093E\u091C\u093C\u093E\u0930 (codex-pets.net, petdex.dev) \u0915\u0940 \u0916\u094B\u091C, \u092A\u094B\u0938\u094D\u091F\u0930 \u0914\u0930 \u0921\u093E\u0909\u0928\u0932\u094B\u0921 \u092A\u094D\u0930\u0949\u0915\u094D\u0938\u0940 \u0938\u0947 \u0939\u094B\u0924\u0947 \u0939\u0948\u0902\u0964",
         "proxySubSoftware": "\u0938\u0949\u092B\u093C\u094D\u091F\u0935\u0947\u092F\u0930 \u092A\u094D\u0930\u0949\u0915\u094D\u0938\u0940",
         "proxySubVendor": "\u092A\u094D\u0930\u094B\u0935\u093E\u0907\u0921\u0930 \u092A\u094D\u0930\u0949\u0915\u094D\u0938\u0940 \u091A\u0947\u0928",
         "proxyVendorDesc": "\u092A\u094D\u0930\u0924\u093F \u092A\u094D\u0930\u094B\u0935\u093E\u0907\u0921\u0930: \u091A\u093E\u0932\u0942 \u0939\u094B\u0928\u0947 \u092A\u0930 \u0909\u0938 \u092A\u094D\u0930\u094B\u0935\u093E\u0907\u0921\u0930 \u0915\u0947 \u092E\u0949\u0921\u0932 \u0930\u093F\u0915\u094D\u0935\u0947\u0938\u094D\u091F \u092A\u0939\u0932\u0947 \u0932\u094B\u0915\u0932 \u092B\u093C\u0949\u0930\u0935\u0930\u094D\u0921 \u092A\u094B\u0930\u094D\u091F \u092A\u0930 \u091C\u093E\u0924\u0947 \u0939\u0948\u0902, \u092B\u093F\u0930 \u0909\u0938\u0915\u0947 \u0915\u093E\u0930\u094D\u0921 \u092E\u0947\u0902 \u0926\u093F\u0916\u0940 \u092A\u094D\u0930\u0949\u0915\u094D\u0938\u0940 \u091A\u0947\u0928 \u0938\u0947 \u0915\u094D\u0930\u092E\u0936\u0903 \u092C\u093E\u0939\u0930 \u091C\u093E\u0924\u0947 \u0939\u0948\u0902; \u092C\u0902\u0926 \u0939\u094B\u0928\u0947 \u092A\u0930 \u0909\u0938\u0915\u093E \u092A\u0924\u093E \u091C\u0948\u0938\u093E \u0939\u0948 \u0935\u0948\u0938\u093E \u0930\u0939\u0924\u093E \u0939\u0948\u0964 ZCode \u0915\u0940 \u0917\u094D\u0932\u094B\u092C\u0932 \u092A\u094D\u0930\u0949\u0915\u094D\u0938\u0940 \u0928\u0939\u0940\u0902 \u092C\u0926\u0932\u0924\u0940, \u0905\u0928\u094D\u092F \u092A\u094D\u0930\u094B\u0935\u093E\u0907\u0921\u0930 \u092A\u094D\u0930\u092D\u093E\u0935\u093F\u0924 \u0928\u0939\u0940\u0902 \u0939\u094B\u0924\u0947\u0964",
@@ -9063,12 +10421,18 @@
         "syncVerDeleteDesc": "\u092F\u0939 \u092C\u0948\u0915\u0905\u092A \u0938\u0930\u094D\u0935\u0930 \u0938\u0947 \u0939\u091F\u093E \u0926\u093F\u092F\u093E \u091C\u093E\u090F\u0917\u093E, \u0935\u093E\u092A\u0938 \u0928\u0939\u0940\u0902 \u0906\u090F\u0917\u093E: ",
         "syncVerDeleted": "\u0938\u0930\u094D\u0935\u0930 \u0938\u0947 \u092C\u0948\u0915\u0905\u092A \u0939\u091F\u093E \u0926\u093F\u092F\u093E \u0917\u092F\u093E\u0964",
         "syncVerSaved": "\u092F\u0939\u093E\u0901 \u0938\u0939\u0947\u091C\u093E \u0917\u092F\u093E",
-        "devModeDesc": "\u0921\u0947\u0935\u0932\u092A\u092E\u0947\u0902\u091F \u0915\u0947 \u0932\u093F\u090F: zcode-pro \u0915\u094B\u0921 \u092C\u0926\u0932\u0928\u0947 \u0915\u0947 \u092C\u093E\u0926 ZCode \u0930\u0940\u0938\u094D\u091F\u093E\u0930\u094D\u091F \u0915\u0930\u0928\u0947 \u0915\u0947 \u092C\u091C\u093E\u092F \u201CZCode Pro \u0930\u0940\u0932\u094B\u0921 \u0915\u0930\u0947\u0902\u201D \u092A\u0930 \u0915\u094D\u0932\u093F\u0915 \u0915\u0930\u0947\u0902\u0964 \u092F\u0939 \u0905\u092A\u0928\u0947 \u0906\u092A \u092C\u093F\u0932\u094D\u0921 \u0915\u0930\u0924\u093E \u0939\u0948 (\u0938\u094B\u0930\u094D\u0938 \u0930\u0947\u092A\u094B \u0938\u0947 \u091A\u0932\u093E\u0928\u0947 \u092A\u0930), ZCode Pro \u0932\u0949\u0928\u094D\u091A\u0930 \u092A\u094D\u0930\u094B\u0938\u0947\u0938 \u0930\u0940\u0938\u094D\u091F\u093E\u0930\u094D\u091F \u0915\u0930\u0924\u093E \u0939\u0948 (\u0928\u092F\u093E \u0939\u0947\u0932\u094D\u092A\u0930 \u0914\u0930 \u0907\u0902\u091C\u0947\u0915\u094D\u091F \u0915\u093F\u092F\u093E \u0917\u092F\u093E \u0938\u094D\u0915\u094D\u0930\u093F\u092A\u094D\u091F), \u0914\u0930 \u0939\u0930 ZCode \u0935\u093F\u0902\u0921\u094B \u0930\u093F\u092B\u093C\u094D\u0930\u0947\u0936 \u0939\u094B\u0915\u0930 \u0926\u094B\u092C\u093E\u0930\u093E \u0907\u0902\u091C\u0947\u0915\u094D\u091F \u0939\u094B\u0924\u0940 \u0939\u0948\u0964 ZCode \u0910\u092A \u0914\u0930 \u0916\u0941\u0932\u0947 \u0938\u0947\u0936\u0928 \u0905\u091B\u0942\u0924\u0947 \u0930\u0939\u0924\u0947 \u0939\u0948\u0902\u0964",
+        "devModeDesc": "\u0921\u0947\u0935\u0932\u092A\u092E\u0947\u0902\u091F \u0915\u0947 \u0932\u093F\u090F: zcode-pro \u0915\u094B\u0921 \u092C\u0926\u0932\u0928\u0947 \u0915\u0947 \u092C\u093E\u0926 ZCode \u0930\u0940\u0938\u094D\u091F\u093E\u0930\u094D\u091F \u0915\u093F\u090F \u092C\u093F\u0928\u093E \u0928\u092F\u093E \u0915\u094B\u0921 \u0932\u094B\u0921 \u0915\u0930\u0928\u0947 \u0915\u0947 \u0932\u093F\u090F \u201C\u0930\u0940\u0932\u094B\u0921\u201D \u092A\u0930 \u0915\u094D\u0932\u093F\u0915 \u0915\u0930\u0947\u0902 (\u0911\u091F\u094B-\u092C\u093F\u0932\u094D\u0921 \u0915\u0947 \u0932\u093F\u090F \u0938\u094B\u0930\u094D\u0938 \u0930\u0947\u092A\u094B \u0938\u0947 \u091A\u0932\u093E\u0928\u093E \u091C\u093C\u0930\u0942\u0930\u0940 \u0939\u0948)\u0964 \u0938\u093E\u0927\u093E\u0930\u0923 \u0930\u0940\u0932\u094B\u0921 \u0938\u093F\u0930\u094D\u092B\u093C \u0939\u0947\u0932\u094D\u092A\u0930 \u0938\u0930\u094D\u0935\u093F\u0938 \u0914\u0930 \u092A\u0947\u091C \u0938\u094D\u0915\u094D\u0930\u093F\u092A\u094D\u091F \u092C\u0926\u0932\u0924\u093E \u0939\u0948 \u2014 \u092B\u093C\u0949\u0930\u0935\u0930\u094D\u0921\u0930 \u091A\u0932\u0924\u093E \u0930\u0939\u0924\u093E \u0939\u0948, \u0907\u0938\u0932\u093F\u090F \u091A\u0932 \u0930\u0939\u0947 \u092E\u0949\u0921\u0932 \u0930\u093F\u0915\u094D\u0935\u0947\u0938\u094D\u091F \u0928\u0939\u0940\u0902 \u091F\u0942\u091F\u0924\u0947\u0964 \u0932\u0949\u0928\u094D\u091A\u0930 \u092B\u093C\u093E\u0907\u0932\u0947\u0902 (main.mjs, hot-swap.mjs) \u092F\u093E \u092B\u093C\u0949\u0930\u0935\u0930\u094D\u0921\u0930 \u0915\u094B\u0921 (provider-proxy.mjs) \u092C\u0926\u0932\u0928\u0947 \u092A\u0930 \u201C\u092A\u0942\u0930\u094D\u0923 \u0930\u0940\u0932\u094B\u0921\u201D \u0909\u092A\u092F\u094B\u0917 \u0915\u0930\u0947\u0902: \u092F\u0939 \u092B\u093C\u0949\u0930\u0935\u0930\u094D\u0921\u0930 \u092D\u0940 \u092C\u0926\u0932\u0924\u093E \u0939\u0948 \u0914\u0930 \u091A\u0932 \u0930\u0939\u0947 \u092E\u0949\u0921\u0932 \u0930\u093F\u0915\u094D\u0935\u0947\u0938\u094D\u091F \u0915\u093E\u091F \u0926\u0947\u0924\u093E \u0939\u0948\u0964 ZCode \u0910\u092A \u0914\u0930 \u0916\u0941\u0932\u0947 \u0938\u0947\u0936\u0928 \u092A\u094D\u0930\u092D\u093E\u0935\u093F\u0924 \u0928\u0939\u0940\u0902 \u0939\u094B\u0924\u0947\u0964",
         "devReload": "Reload",
         "devToolsSwitch": "\u0921\u0947\u0935\u0932\u092A\u0930 \u091F\u0942\u0932",
         "devToolsSwitchDesc": "\u0906\u0927\u093F\u0915\u093E\u0930\u093F\u0915 \u0938\u093E\u0907\u0921\u092C\u093E\u0930 \u0915\u093E \u201C\u0921\u0947\u0935\u0932\u092A\u0930 \u091F\u0942\u0932\u201D \u092A\u0948\u0928\u0932 (\u091F\u094B\u0915\u0928 \u0921\u0940\u092C\u0917 / \u0928\u0947\u091F\u0935\u0930\u094D\u0915 \u0938\u094D\u0925\u093F\u0924\u093F), \u0921\u093F\u092B\u093C\u0949\u0932\u094D\u091F \u0930\u0942\u092A \u0938\u0947 \u092C\u0902\u0926\u0964 \u092C\u0926\u0932\u093E\u0935 \u0909\u0938 \u092B\u093C\u094D\u0932\u0948\u0917 \u092E\u0947\u0902 \u091C\u093E\u0924\u093E \u0939\u0948 \u091C\u093F\u0938\u0947 \u0906\u0927\u093F\u0915\u093E\u0930\u093F\u0915 \u0910\u092A \u0939\u0930 \u0938\u0947\u0915\u0902\u0921 \u092A\u094B\u0932 \u0915\u0930\u0924\u093E \u0939\u0948\u0964",
         "devReloading": "\u0930\u0940\u0932\u094B\u0921 \u0939\u094B \u0930\u0939\u093E \u0939\u0948\u2026",
-        "devReloadDesc": "\u0915\u094D\u0932\u093F\u0915 \u0915\u0947 \u092C\u093E\u0926 2-3 \u0938\u0947\u0915\u0902\u0921 \u092E\u0947\u0902 \u0938\u092D\u0940 ZCode \u0935\u093F\u0902\u0921\u094B \u0905\u092A\u0928\u0947 \u0906\u092A \u090F\u0915 \u092C\u093E\u0930 \u0930\u093F\u092B\u093C\u094D\u0930\u0947\u0936 \u0939\u094B\u0915\u0930 \u0928\u092F\u093E \u0938\u094D\u0915\u094D\u0930\u093F\u092A\u094D\u091F \u0932\u094B\u0921 \u0915\u0930\u0924\u0940 \u0939\u0948\u0902\u0964",
+        "devReloadDesc": "\u0939\u0947\u0932\u094D\u092A\u0930 \u0938\u0930\u094D\u0935\u093F\u0938 \u0914\u0930 \u092A\u0947\u091C \u0938\u094D\u0915\u094D\u0930\u093F\u092A\u094D\u091F \u092C\u0926\u0932\u0924\u093E \u0939\u0948, \u092B\u093C\u0949\u0930\u0935\u0930\u094D\u0921\u0930 \u0928\u0939\u0940\u0902 \u2014 \u091A\u0932 \u0930\u0939\u0947 \u0930\u093F\u0915\u094D\u0935\u0947\u0938\u094D\u091F \u0928\u0939\u0940\u0902 \u091F\u0942\u091F\u0924\u0947\u0964 2-3 \u0938\u0947\u0915\u0902\u0921 \u092E\u0947\u0902 \u0938\u092D\u0940 ZCode \u0935\u093F\u0902\u0921\u094B \u0930\u093F\u092B\u093C\u094D\u0930\u0947\u0936 \u0939\u094B\u0915\u0930 \u0928\u092F\u093E \u0938\u094D\u0915\u094D\u0930\u093F\u092A\u094D\u091F \u0932\u094B\u0921 \u0915\u0930\u0924\u0940 \u0939\u0948\u0902\u0964",
+        "devReloadFull": "\u092A\u0942\u0930\u094D\u0923 \u0930\u0940\u0932\u094B\u0921",
+        "devReloadFulling": "\u092A\u0942\u0930\u094D\u0923 \u0930\u0940\u0932\u094B\u0921 \u0939\u094B \u0930\u0939\u093E \u0939\u0948\u2026",
+        "devReloadFullDesc": "\u092B\u093C\u0949\u0930\u0935\u0930\u094D\u0921\u0930 \u0915\u094B \u092D\u0940 \u092C\u0926\u0932\u0924\u093E \u0939\u0948 (\u0932\u0949\u0928\u094D\u091A\u0930 \u092F\u093E \u092B\u093C\u0949\u0930\u0935\u0930\u094D\u0921\u0930 \u0915\u094B\u0921 \u092C\u0926\u0932\u0928\u0947 \u0915\u0947 \u092C\u093E\u0926 \u0909\u092A\u092F\u094B\u0917 \u0915\u0930\u0947\u0902)\u0964 \u091A\u0932 \u0930\u0939\u0947 \u092E\u0949\u0921\u0932 \u0930\u093F\u0915\u094D\u0935\u0947\u0938\u094D\u091F \u0915\u093E\u091F \u0926\u0947\u0924\u093E \u0939\u0948 \u2014 \u091C\u092C \u0915\u0941\u091B \u092D\u0940 \u091A\u0932 \u0928\u0939\u0940\u0902 \u0930\u0939\u093E \u0939\u094B \u0924\u092D\u0940 \u0909\u092A\u092F\u094B\u0917 \u0915\u0930\u0947\u0902\u0964",
+        "devReloadStaleLauncher": "\u0932\u0949\u0928\u094D\u091A\u0930 \u092B\u093C\u093E\u0907\u0932\u0947\u0902 (main.mjs, hot-swap.mjs) \u092C\u0926\u0932\u0940 \u0939\u0948\u0902; \u0938\u093E\u0927\u093E\u0930\u0923 \u0930\u0940\u0932\u094B\u0921 \u0909\u0928\u094D\u0939\u0947\u0902 \u0928\u0939\u0940\u0902 \u092C\u0926\u0932\u0924\u093E \u2014 \u201C\u092A\u0942\u0930\u094D\u0923 \u0930\u0940\u0932\u094B\u0921\u201D \u092A\u0930 \u0915\u094D\u0932\u093F\u0915 \u0915\u0930\u0947\u0902\u0964",
+        "devReloadStaleForwarder": "\u092B\u093C\u0949\u0930\u0935\u0930\u094D\u0921\u0930 \u0915\u094B\u0921 (provider-proxy.mjs) \u092C\u0926\u0932\u093E \u0939\u0948; \u0938\u093E\u0927\u093E\u0930\u0923 \u0930\u0940\u0932\u094B\u0921 \u092A\u0941\u0930\u093E\u0928\u093E \u092B\u093C\u0949\u0930\u0935\u0930\u094D\u0921\u0930 \u0930\u0916\u0924\u093E \u0939\u0948 \u2014 \u201C\u092A\u0942\u0930\u094D\u0923 \u0930\u0940\u0932\u094B\u0921\u201D \u092A\u0930 \u0915\u094D\u0932\u093F\u0915 \u0915\u0930\u0947\u0902\u0964",
+        "devReloadStalePages": "\u0907\u0902\u091C\u0947\u0915\u094D\u091F \u0938\u094D\u0915\u094D\u0930\u093F\u092A\u094D\u091F \u092C\u093F\u0932\u094D\u0921 \u0939\u094B \u091A\u0941\u0915\u093E \u0939\u0948; \u091A\u0932\u093E\u0928\u0947 \u0915\u0947 \u0932\u093F\u090F \u092A\u0947\u091C \u0915\u094B \u092E\u0948\u0928\u094D\u092F\u0941\u0905\u0932\u0940 \u0930\u093F\u092B\u093C\u094D\u0930\u0947\u0936 \u0915\u0930\u0947\u0902\u0964",
         "devSimFailToggle": 'Show the "simulate failure" button',
         "devSimFailToggleDesc": "Shows a button next to the input that makes the next model request fail, so you can verify auto-continue against a real turn failure. Only visible in debug mode.",
         "thinkingRowGapName": "\u0938\u094B\u091A \u0905\u0928\u0941\u091A\u094D\u091B\u0947\u0926 \u0938\u094D\u092A\u0947\u0938\u093F\u0902\u0917",
@@ -9275,6 +10639,25 @@
         "themeBgDeletedActive": "\u092E\u094C\u091C\u0942\u0926\u093E \u0935\u0949\u0932\u092A\u0947\u092A\u0930 \u0939\u091F\u093E \u0926\u093F\u092F\u093E \u0917\u092F\u093E; \u0935\u0949\u0932\u092A\u0947\u092A\u0930 \u0905\u0915\u094D\u0937\u092E \u0915\u093F\u092F\u093E \u0917\u092F\u093E",
         "tableCopyBtn": "\u0924\u093E\u0932\u093F\u0915\u093E \u0915\u0949\u092A\u0940 \u0915\u0930\u0947\u0902",
         "tableCopied": "\u0924\u093E\u0932\u093F\u0915\u093E \u0915\u0949\u092A\u0940 \u0939\u094B \u0917\u0908",
+        "tableImageBtn": "\u0924\u093E\u0932\u093F\u0915\u093E \u0915\u093E \u091A\u093F\u0924\u094D\u0930 \u0915\u0949\u092A\u0940 \u0915\u0930\u0947\u0902 (\u0915\u0947\u0935\u0932 \u091A\u092F\u0928\u093F\u0924 \u092A\u0902\u0915\u094D\u0924\u093F\u092F\u093E\u0901 \u0915\u0949\u092A\u0940 \u0915\u0930\u0928\u0947 \u0915\u0947 \u0932\u093F\u090F \u092A\u0939\u0932\u0947 \u0924\u093E\u0932\u093F\u0915\u093E \u092A\u093E\u0920 \u0921\u094D\u0930\u0948\u0917 \u0915\u0930\u0915\u0947 \u091A\u0941\u0928\u0947\u0902)",
+        "tableImageBtnSelected": "\u091A\u092F\u0928\u093F\u0924 \u092A\u0902\u0915\u094D\u0924\u093F\u092F\u094B\u0902 \u0915\u093E \u0924\u093E\u0932\u093F\u0915\u093E \u091A\u093F\u0924\u094D\u0930 \u0915\u0949\u092A\u0940 \u0915\u0930\u0947\u0902",
+        "tableImageCopied": "\u0924\u093E\u0932\u093F\u0915\u093E \u0915\u093E \u091A\u093F\u0924\u094D\u0930 \u0915\u0949\u092A\u0940 \u0939\u094B \u0917\u092F\u093E",
+        "tableImageFailed": "\u091A\u093F\u0924\u094D\u0930 \u0915\u0949\u092A\u0940 \u0915\u0930\u0928\u0947 \u092E\u0947\u0902 \u0935\u093F\u092B\u0932",
+        "tableImageNoRows": "\u0915\u0949\u092A\u0940 \u0915\u0930\u0928\u0947 \u0915\u0947 \u0932\u093F\u090F \u0915\u094B\u0908 \u092A\u0902\u0915\u094D\u0924\u093F \u0928\u0939\u0940\u0902",
+        "tableImageOptions": "\u091A\u093F\u0924\u094D\u0930 \u0936\u0948\u0932\u0940 \u0914\u0930 \u092E\u093E\u0930\u094D\u091C\u093F\u0928",
+        "tableImageStyleLabel": "\u0936\u0948\u0932\u0940",
+        "tableImageStylePlain": "\u0938\u093E\u092B\u093C \u0938\u092B\u093C\u0947\u0926",
+        "tableImageStyleGrid": "\u092A\u0942\u0930\u093E \u0917\u094D\u0930\u093F\u0921",
+        "tableImageStyleStriped": "\u0927\u093E\u0930\u0940\u0926\u093E\u0930",
+        "tableImageStyleStripedGrid": "\u0927\u093E\u0930\u0940\u0926\u093E\u0930 (\u092A\u0942\u0930\u093E \u0917\u094D\u0930\u093F\u0921)",
+        "tableImageStyleTransparentDark": "\u092A\u093E\u0930\u0926\u0930\u094D\u0936\u0940 (\u0917\u0939\u0930\u093E \u092A\u093E\u0920)",
+        "tableImageStyleTransparentLight": "\u092A\u093E\u0930\u0926\u0930\u094D\u0936\u0940 (\u0939\u0932\u094D\u0915\u093E \u092A\u093E\u0920)",
+        "tableImageIncludeHeader": "\u0936\u0940\u0930\u094D\u0937\u0915 \u0936\u093E\u092E\u093F\u0932 \u0915\u0930\u0947\u0902",
+        "tableImagePaddingLabel": "\u092E\u093E\u0930\u094D\u091C\u093F\u0928",
+        "tableImagePadNone": "\u0915\u094B\u0908 \u0928\u0939\u0940\u0902 (0)",
+        "tableImagePadDefault": "\u0921\u093F\u092B\u093C\u0949\u0932\u094D\u091F (8px)",
+        "tableImagePadLoose": "\u0922\u0940\u0932\u093E (16px)",
+        "tableImagePadCustom": "\u0915\u0938\u094D\u091F\u092E\u2026",
         "sbItemCtx": "\u0915\u0949\u0928\u094D\u091F\u0947\u0915\u094D\u0938\u094D\u091F \u0909\u092A\u092F\u094B\u0917",
         "sbItemTokRate": "\u0939\u093E\u0932\u093F\u092F\u093E \u0906\u0909\u091F\u092A\u0941\u091F \u091F\u094B\u0915\u0928/\u0938\u0947",
         "sbTokRateStreaming": "\u0938\u094D\u091F\u094D\u0930\u0940\u092E\u093F\u0902\u0917; \u091F\u0947\u0915\u094D\u0938\u094D\u091F \u0935\u0943\u0926\u094D\u0927\u093F \u0938\u0947 \u0905\u0928\u0941\u092E\u093E\u0928\u093F\u0924 (~2 \u0905\u0915\u094D\u0937\u0930/\u091F\u094B\u0915\u0928)",
@@ -9345,6 +10728,8 @@
         "featureComposerProvider": "\u092E\u0949\u0921\u0932 \u0928\u093E\u092E \u092E\u0947\u0902 \u092A\u094D\u0930\u094B\u0935\u093E\u0907\u0921\u0930",
         "featureImageCopyDesc": "\u092C\u093E\u0924\u091A\u0940\u0924 \u092E\u0947\u0902 \u0907\u092E\u0947\u091C \u092F\u093E \u092C\u0921\u093C\u0940 \u092A\u094D\u0930\u0940\u0935\u094D\u092F\u0942 \u092A\u0930 \u0930\u093E\u0907\u091F-\u0915\u094D\u0932\u093F\u0915 \u0915\u0930\u0915\u0947 \u0909\u0938\u0947 \u0915\u094D\u0932\u093F\u092A\u092C\u094B\u0930\u094D\u0921 \u092A\u0930 \u0915\u0949\u092A\u0940 \u0915\u093F\u092F\u093E \u091C\u093E \u0938\u0915\u0924\u093E \u0939\u0948\u0964",
         "featureTableCopyDesc": "\u0924\u093E\u0932\u093F\u0915\u093E \u091F\u0942\u0932\u092C\u093E\u0930 \u092A\u0930 \u0924\u093E\u0932\u093F\u0915\u093E \u0915\u0949\u092A\u0940 \u0915\u0930\u0947\u0902 \u092C\u091F\u0928; Excel / \u090F\u0921\u093F\u091F\u0930 \u092E\u0947\u0902 \u0938\u093E\u092B\u093C \u0924\u093E\u0932\u093F\u0915\u093E \u0915\u0947 \u0930\u0942\u092A \u092E\u0947\u0902 \u092A\u0947\u0938\u094D\u091F \u0939\u094B\u0924\u0940 \u0939\u0948\u0964",
+        "featureTableImage": "\u0924\u093E\u0932\u093F\u0915\u093E \u0915\u093E \u091A\u093F\u0924\u094D\u0930 \u0915\u0949\u092A\u0940 \u0915\u0930\u0947\u0902",
+        "featureTableImageDesc": "\u0909\u0924\u094D\u0924\u0930 \u0915\u0947 \u0924\u093E\u0932\u093F\u0915\u093E \u091F\u0942\u0932\u092C\u093E\u0930 \u092A\u0930 \u091A\u093F\u0924\u094D\u0930 \u0915\u0949\u092A\u0940 \u0915\u0930\u0947\u0902 \u092C\u091F\u0928: \u0924\u093E\u0932\u093F\u0915\u093E \u092A\u093E\u0920 \u0915\u094B \u0921\u094D\u0930\u0948\u0917 \u0915\u0930\u0915\u0947 \u091A\u0941\u0928\u0947\u0902 \u0914\u0930 \u0915\u094D\u0932\u093F\u0915 \u0915\u0930\u0947\u0902 \u0924\u094B \u0915\u0947\u0935\u0932 \u091A\u092F\u0928\u093F\u0924 \u092A\u0902\u0915\u094D\u0924\u093F\u092F\u093E\u0901, \u092C\u093F\u0928\u093E \u091A\u092F\u0928 \u0915\u094D\u0932\u093F\u0915 \u0915\u0930\u0947\u0902 \u0924\u094B \u092A\u0942\u0930\u0940 \u0924\u093E\u0932\u093F\u0915\u093E \u091A\u0941\u0928\u0940 \u0939\u0941\u0908 \u0936\u0948\u0932\u0940 \u0915\u0947 PNG \u092E\u0947\u0902 \u0915\u094D\u0932\u093F\u092A\u092C\u094B\u0930\u094D\u0921 \u092E\u0947\u0902 \u092C\u0928\u0924\u0940 \u0939\u0948\u0964",
         "featureTranslate": "\u091A\u092F\u0928 \u0905\u0928\u0941\u0935\u093E\u0926",
         "featureTranslateDesc": "Ctrl \u0926\u092C\u093E\u0915\u0930 \u091F\u0947\u0915\u094D\u0938\u094D\u091F \u0921\u094D\u0930\u0948\u0917-\u091A\u092F\u0928 \u0915\u0930\u0947\u0902, \u091A\u092F\u0928 \u0915\u0947 \u092A\u093E\u0938 \u0905\u0928\u0941\u0935\u093E\u0926 \u092A\u0949\u092A\u0905\u092A \u0916\u0941\u0932\u0924\u093E \u0939\u0948; \u091A\u0948\u0928\u0932, \u0938\u094B\u091A \u0938\u094D\u0924\u0930 \u0914\u0930 \u092A\u094D\u0930\u0949\u092E\u094D\u092A\u094D\u091F \u092A\u0948\u0928\u0932 \u092A\u0930 \u092C\u0926\u0932\u0947\u0902",
         "tabTranslate": "\u091A\u092F\u0928 \u0905\u0928\u0941\u0935\u093E\u0926",
@@ -9422,13 +10807,26 @@
         "translateGetKey": "\u0915\u0941\u0902\u091C\u0940 \u092A\u094D\u0930\u093E\u092A\u094D\u0924 \u0915\u0930\u0947\u0902",
         "translateMtCredsDesc": "\u0915\u0947\u0935\u0932 \u0938\u094D\u0925\u093E\u0928\u0940\u092F ~/.zcode/zcode-translate.json \u092E\u0947\u0902 \u0938\u0939\u0947\u091C\u0940 \u091C\u093E\u0924\u0940 \u0939\u0948\u0902; \u092C\u093F\u0928\u093E \u0915\u0941\u0902\u091C\u0940 \u0935\u093E\u0932\u0947 \u091A\u0948\u0928\u0932 \u0921\u094D\u0930\u0949\u092A\u0921\u093E\u0909\u0928 \u092E\u0947\u0902 \u201C\u0915\u0949\u0928\u094D\u092B\u093C\u093F\u0917\u0930 \u0928\u0939\u0940\u0902\u201D \u091A\u093F\u0939\u094D\u0928\u093F\u0924 \u0930\u0939\u0924\u0947 \u0939\u0948\u0902",
         "translateTest": "\u092E\u094C\u091C\u0942\u0926\u093E \u091A\u0948\u0928\u0932 \u0915\u093E \u091F\u0947\u0938\u094D\u091F \u0915\u0930\u0947\u0902",
+        "featureQuickPrompt": "\u0924\u094D\u0935\u0930\u093F\u0924 \u092A\u094D\u0930\u0949\u092E\u094D\u092A\u094D\u091F",
+        "tabQuickPrompt": "\u0924\u094D\u0935\u0930\u093F\u0924 \u092A\u094D\u0930\u0949\u092E\u094D\u092A\u094D\u091F",
+        "qpDesc": "\u0905\u092A\u0928\u0947 \u0906\u092E \u0938\u0935\u093E\u0932 \u0938\u0939\u0947\u091C\u0947\u0902: \u0907\u0928\u092A\u0941\u091F \u092C\u0949\u0915\u094D\u0938 \u092E\u0947\u0902 \u091F\u094D\u0930\u093F\u0917\u0930 \u091A\u093F\u0939\u094D\u0928 \u0926\u092C\u093E\u0915\u0930 \u0915\u094B\u0908 \u091A\u0941\u0928\u0947\u0902, \u091F\u0947\u0915\u094D\u0938\u094D\u091F \u0915\u0930\u094D\u0938\u0930 \u0915\u0940 \u091C\u0917\u0939 \u0921\u093E\u0932 \u0926\u093F\u092F\u093E \u091C\u093E\u090F\u0917\u093E\u0964",
+        "qpTrigger": "\u091F\u094D\u0930\u093F\u0917\u0930 \u091A\u093F\u0939\u094D\u0928",
+        "qpTriggerHint": "\u090F\u0915 \u0905\u0915\u0947\u0932\u093E \u091A\u093F\u0939\u094D\u0928, \u0938\u093F\u0930\u094D\u092B\u093C \u0936\u0941\u0930\u0941\u0906\u0924 \u092E\u0947\u0902 \u092F\u093E \u0938\u094D\u092A\u0947\u0938 \u0915\u0947 \u092C\u093E\u0926 \u091A\u0932\u0924\u093E \u0939\u0948 (\u0907\u0938\u0932\u093F\u090F 50% \u092A\u0930 \u0928\u0939\u0940\u0902 \u091A\u0932\u0947\u0917\u093E)",
+        "qpTriggerInvalid": "\u091F\u094D\u0930\u093F\u0917\u0930 \u090F\u0915 \u0905\u0915\u0947\u0932\u093E \u091A\u093F\u0939\u094D\u0928 \u0939\u094B\u0928\u093E \u091A\u093E\u0939\u093F\u090F",
+        "qpName": "\u0928\u093E\u092E (\u0935\u0948\u0915\u0932\u094D\u092A\u093F\u0915)",
+        "qpContent": "\u092A\u094D\u0930\u0949\u092E\u094D\u092A\u094D\u091F \u091F\u0947\u0915\u094D\u0938\u094D\u091F (\u0907\u0928\u092A\u0941\u091F \u092C\u0949\u0915\u094D\u0938 \u092E\u0947\u0902 \u0921\u093E\u0932\u093E \u091C\u093E\u0924\u093E \u0939\u0948)",
+        "qpAdd": "\u092A\u094D\u0930\u0949\u092E\u094D\u092A\u094D\u091F \u091C\u094B\u0921\u093C\u0947\u0902",
+        "qpMoveUp": "\u090A\u092A\u0930",
+        "qpMoveDown": "\u0928\u0940\u091A\u0947",
+        "qpDelete": "\u0939\u091F\u093E\u090F\u0901",
+        "qpSaved": "\u0938\u0939\u0947\u091C\u093E \u0917\u092F\u093E",
+        "qpPanelEmpty": "\u0915\u094B\u0908 \u092E\u0947\u0932 \u0916\u093E\u0924\u093E \u092A\u094D\u0930\u0949\u092E\u094D\u092A\u094D\u091F \u0928\u0939\u0940\u0902",
+        "qpPanelNoPrompts": "\u0905\u092D\u0940 \u0915\u094B\u0908 \u092A\u094D\u0930\u0949\u092E\u094D\u092A\u094D\u091F \u0928\u0939\u0940\u0902 \u0939\u0948 \u2014 \u0938\u0947\u091F\u093F\u0902\u0917\u094D\u0938 \u2192 \u0935\u094D\u092F\u0935\u0939\u093E\u0930 \u2192 \u0924\u094D\u0935\u0930\u093F\u0924 \u092A\u094D\u0930\u0949\u092E\u094D\u092A\u094D\u091F \u092E\u0947\u0902 \u091C\u094B\u0921\u093C\u0947\u0902",
         "featureSessionLink": "\u0938\u0947\u0936\u0928 ID \u0932\u093F\u0902\u0915",
         "featureSessionLinkDesc": "\u092C\u093E\u0924\u091A\u0940\u0924 \u092E\u0947\u0902 \u0938\u0947\u0936\u0928 ID (sess_ / session_ \u0938\u0947 \u0936\u0941\u0930\u0942) \u091F\u093E\u0938\u094D\u0915 \u0928\u093E\u092E \u0915\u0947 \u0930\u0942\u092A \u092E\u0947\u0902 \u0926\u093F\u0916\u0924\u0947 \u0939\u0948\u0902; \u0915\u094D\u0932\u093F\u0915 \u0915\u0930\u0928\u0947 \u092A\u0930 \u0909\u0938 \u0938\u0947\u0936\u0928 \u092A\u0930 \u0938\u094D\u0935\u093F\u091A \u0939\u094B\u0924\u093E \u0939\u0948, \u0939\u094B\u0935\u0930 \u092A\u0930 \u092E\u0942\u0932 ID \u0926\u093F\u0916\u0924\u093E \u0939\u0948\u0964",
         "featureComposerProviderDesc": "\u092E\u0949\u0921\u0932 \u0928\u093E\u092E \u0938\u0947 \u092A\u0939\u0932\u0947 \u092A\u094D\u0930\u094B\u0935\u093E\u0907\u0921\u0930 \u0928\u093E\u092E \u0926\u093F\u0916\u0924\u093E \u0939\u0948 (\u091C\u0948\u0938\u0947 BigModel-Max1 / glm-5.3)\u0964",
         "featureComposerEditModel": "\u0938\u0902\u092A\u093E\u0926\u0928 \u0915\u0947 \u0926\u094C\u0930\u093E\u0928 \u092E\u094C\u091C\u0942\u0926\u093E \u092E\u0949\u0921\u0932 \u092C\u0928\u093E\u090F \u0930\u0916\u0947\u0902",
         "featureComposerEditModelDesc": "\u092A\u093F\u091B\u0932\u093E \u0938\u0902\u0926\u0947\u0936 \u0938\u0902\u092A\u093E\u0926\u093F\u0924 \u0915\u0930\u0928\u0947 \u092A\u0930 \u0938\u0902\u092A\u093E\u0926\u0928 \u0938\u0947 \u092A\u0939\u0932\u0947 \u091A\u0941\u0928\u093E \u0917\u092F\u093E \u092E\u0949\u0921\u0932 \u092C\u0928\u093E \u0930\u0939\u0924\u093E \u0939\u0948, \u0909\u0938 \u0938\u0902\u0926\u0947\u0936 \u0915\u093E \u092E\u0949\u0921\u0932 \u0928\u0939\u0940\u0902 \u0932\u0917\u0924\u093E\u0964 \u090F\u0921\u093F\u091F\u0930 \u092E\u0947\u0902 \u092B\u093F\u0930 \u092D\u0940 \u092C\u0926\u0932 \u0938\u0915\u0924\u0947 \u0939\u0948\u0902; \u0926\u094B\u092C\u093E\u0930\u093E \u091A\u0932\u093E\u0928\u0947 \u092A\u0930 \u0905\u0902\u0924\u093F\u092E \u091A\u0941\u0928\u093E \u0917\u092F\u093E \u092E\u0949\u0921\u0932 \u0909\u092A\u092F\u094B\u0917 \u0939\u094B\u0924\u093E \u0939\u0948\u0964",
-        "featureSessionImport": "\u0938\u0947\u0936\u0928 \u0907\u0902\u092A\u094B\u0930\u094D\u091F",
-        "featureSessionImportDesc": "\u0938\u0947\u091F\u093F\u0902\u0917\u094D\u0938 \u0921\u093E\u092F\u0932\u0949\u0917 \u0938\u0947 Codex, Claude Code, dsh \u0914\u0930 pi \u0915\u0947 \u0938\u0947\u0936\u0928 ZCode \u091F\u093E\u0938\u094D\u0915 \u0915\u0947 \u0930\u0942\u092A \u092E\u0947\u0902 \u0907\u0902\u092A\u094B\u0930\u094D\u091F \u0915\u0930\u0947\u0902\u0964",
         "featureModelListFetch": "\u092A\u094D\u0930\u094B\u0935\u093E\u0907\u0921\u0930 \u0915\u0947 \u092E\u0949\u0921\u0932 \u0932\u093E\u090F\u0901",
         "featureModelListFetchDesc": "\u0906\u0927\u093F\u0915\u093E\u0930\u093F\u0915 \u0938\u0947\u091F\u093F\u0902\u0917\u094D\u0938 \u2192 \u092E\u0949\u0921\u0932 \u0938\u0947\u091F\u093F\u0902\u0917\u094D\u0938 \u0915\u0947 \u201C\u092E\u0949\u0921\u0932 \u091C\u094B\u0921\u093C\u0947\u0902 / \u092E\u0949\u0921\u0932 \u0915\u0949\u0928\u094D\u092B\u093C\u093F\u0917\u0930\u0947\u0936\u0928 \u0938\u0902\u092A\u093E\u0926\u093F\u0924 \u0915\u0930\u0947\u0902\u201D \u0938\u0902\u0935\u093E\u0926 \u092E\u0947\u0902 \u201C\u092E\u0949\u0921\u0932 ID\u201D \u0915\u0947 \u092A\u093E\u0938 \u201C\u092A\u094D\u0930\u094B\u0935\u093E\u0907\u0921\u0930 \u0915\u0947 \u092E\u0949\u0921\u0932 \u0932\u093E\u090F\u0901\u201D \u092C\u091F\u0928 \u091C\u094B\u0921\u093C\u0924\u093E \u0939\u0948\u0964 \u0907\u0938\u092A\u0930 \u0915\u094D\u0932\u093F\u0915 \u0915\u0930\u0928\u0947 \u0938\u0947 \u0916\u094B\u091C \u0935\u093E\u0932\u093E \u0921\u094D\u0930\u0949\u092A\u0921\u093E\u0909\u0928 \u0916\u0941\u0932\u0924\u093E \u0939\u0948 \u0914\u0930 \u0915\u094B\u0908 \u0906\u0907\u091F\u092E \u091A\u0941\u0928\u0928\u0947 \u092A\u0930 \u092E\u0949\u0921\u0932 ID \u092D\u0930 \u091C\u093E\u0924\u093E \u0939\u0948\u0964 OpenAI Chat Completions, OpenAI Responses \u0914\u0930 Anthropic Messages \u0924\u0940\u0928\u094B\u0902 API \u092A\u094D\u0930\u093E\u0930\u0942\u092A \u0938\u092E\u0930\u094D\u0925\u093F\u0924 \u0939\u0948\u0902\u0964",
         "pmFetch": "\u092A\u094D\u0930\u094B\u0935\u093E\u0907\u0921\u0930 \u0915\u0947 \u092E\u0949\u0921\u0932 \u0932\u093E\u090F\u0901",
@@ -9782,6 +11180,123 @@
         "peUsingCustom": "\u0905\u092D\u0940 \u0906\u092A\u0915\u093E \u0905\u092A\u0928\u093E \u0938\u0939\u0947\u091C\u093E \u0939\u0941\u0906 \u092A\u094D\u0930\u0949\u092E\u094D\u092A\u094D\u091F \u0907\u0938\u094D\u0924\u0947\u092E\u093E\u0932 \u0939\u094B \u0930\u0939\u093E \u0939\u0948",
         "peLoadFailed": "\u092A\u094D\u0930\u0949\u092E\u094D\u092A\u094D\u091F \u0938\u0941\u0927\u093E\u0930 \u0915\u0940 \u0938\u0947\u091F\u093F\u0902\u0917 \u0932\u094B\u0921 \u0928\u0939\u0940\u0902 \u0939\u094B \u0938\u0915\u0940\u0902",
         "failed": "\u0911\u092A\u0930\u0947\u0936\u0928 \u0935\u093F\u092B\u0932",
+        tabPet: "\u0921\u0947\u0938\u094D\u0915\u091F\u0949\u092A \u092A\u093E\u0932\u0924\u0942",
+        petDesc: "\u0921\u0947\u0938\u094D\u0915\u091F\u0949\u092A \u092A\u0930 \u090F\u0915 \u091B\u094B\u091F\u093E \u092A\u093E\u0932\u0924\u0942 \u0926\u093F\u0916\u093E\u0924\u093E \u0939\u0948 \u091C\u094B \u0938\u092D\u0940 \u0938\u0924\u094D\u0930\u094B\u0902 \u0915\u0940 \u0938\u0902\u092F\u0941\u0915\u094D\u0924 \u0938\u094D\u0925\u093F\u0924\u093F \u0915\u094B \u090F\u0928\u093F\u092E\u0947\u0936\u0928 \u0938\u0947 \u092C\u0924\u093E\u0924\u093E \u0939\u0948\u0964",
+        petEnabled: "\u0921\u0947\u0938\u094D\u0915\u091F\u0949\u092A \u092A\u093E\u0932\u0924\u0942 \u0938\u0915\u094D\u0937\u092E \u0915\u0930\u0947\u0902",
+        petEnabledDesc: "\u092A\u0939\u0932\u0940 \u092C\u093E\u0930 \u0938\u0915\u094D\u0937\u092E \u0915\u0930\u0928\u0947 \u092A\u0930 Electron \u0930\u0928\u091F\u093E\u0907\u092E (\u0932\u0917\u092D\u0917 100 MB) \u0921\u093E\u0909\u0928\u0932\u094B\u0921 \u0939\u094B\u0924\u093E \u0939\u0948\u0964 \u0921\u093E\u0909\u0928\u0932\u094B\u0921 \u092A\u0942\u0930\u093E \u0939\u094B\u0928\u0947 \u092A\u0930 \u0921\u0947\u0938\u094D\u0915\u091F\u0949\u092A \u092A\u0930 \u092A\u093E\u0932\u0924\u0942 \u0935\u093F\u0902\u0921\u094B \u0926\u093F\u0916\u093E\u0908 \u0926\u0947\u0924\u0940 \u0939\u0948\u0964",
+        petAlwaysOnTop: "\u0939\u092E\u0947\u0936\u093E \u090A\u092A\u0930",
+        petAlwaysOnTopDesc: "\u092A\u093E\u0932\u0924\u0942 \u0935\u093F\u0902\u0921\u094B \u0915\u094B \u0905\u0928\u094D\u092F \u0935\u093F\u0902\u0921\u094B \u0915\u0947 \u090A\u092A\u0930 \u0930\u0916\u0924\u093E \u0939\u0948\u0964",
+        petPatrol: "\u0916\u093E\u0932\u0940 \u0938\u092E\u092F \u092E\u0947\u0902 \u091F\u0939\u0932\u0928\u093E",
+        petPatrolDesc: "\u091C\u092C \u0938\u092D\u0940 \u0938\u0924\u094D\u0930 \u0916\u093E\u0932\u0940 \u0939\u094B\u0902, \u092A\u093E\u0932\u0924\u0942 \u0938\u094D\u0915\u094D\u0930\u0940\u0928 \u0915\u0947 \u0928\u093F\u091A\u0932\u0947 \u0915\u093F\u0928\u093E\u0930\u0947 \u092A\u0930 \u0906\u0917\u0947-\u092A\u0940\u091B\u0947 \u091A\u0932\u0924\u093E \u0939\u0948\u0964",
+        petPatrolPause: "\u091F\u0939\u0932\u0928\u0947 \u0915\u093E \u0935\u093F\u0930\u093E\u092E",
+        petPatrolPauseDesc: "\u0938\u094D\u0915\u094D\u0930\u0940\u0928 \u0915\u093F\u0928\u093E\u0930\u0947 \u092A\u0930 \u092A\u0939\u0941\u0901\u091A\u0928\u0947 \u092F\u093E \u0916\u093E\u0932\u0940 \u0939\u094B\u0928\u0947 \u092A\u0930 \u092A\u093E\u0932\u0924\u0942 \u0915\u093F\u0924\u0928\u0940 \u0926\u0947\u0930 \u0909\u0938\u0940 \u091C\u0917\u0939 \u0930\u0941\u0915\u0924\u093E \u0939\u0948\u0964",
+        petMinutes: "{n} \u092E\u093F\u0928\u091F",
+        petNoticeDuration: "\u092C\u0941\u0932\u092C\u0941\u0932\u0947 \u0915\u0940 \u0905\u0935\u0927\u093F",
+        petTimingBubbleDesc: "\u092F\u0939 \u092C\u0941\u0932\u092C\u0941\u0932\u093E \u0915\u093F\u0924\u0928\u0940 \u0926\u0947\u0930 \u0926\u093F\u0916\u0924\u093E \u0939\u0948\u0964",
+        petMore: "\u0914\u0930",
+        petActionPick: "\u0915\u094D\u0930\u093F\u092F\u093E",
+        petActAll: "\u0938\u092D\u0940 \u0915\u094D\u0930\u093F\u092F\u093E\u090F\u0901",
+        petActToolFailed: "\u091F\u0942\u0932 \u0935\u093F\u092B\u0932\u0924\u093E",
+        petActReview: "\u092A\u0942\u0930\u094D\u0923\u0924\u093E \u0938\u092E\u0940\u0915\u094D\u0937\u093E",
+        petActPatrol: "\u0917\u0936\u094D\u0924 \u091A\u0932\u0928\u093E",
+        petActLook: "\u0907\u0927\u0930-\u0909\u0927\u0930 \u0926\u0947\u0916\u0928\u093E",
+        petActNoticeDone: "\u092A\u0942\u0930\u094D\u0923\u0924\u093E \u092C\u0941\u0932\u092C\u0941\u0932\u093E",
+        petActNoticeFail: "\u0935\u093F\u092B\u0932\u0924\u093E \u092C\u0941\u0932\u092C\u0941\u0932\u093E",
+        petActNoticeUsage: "\u0906\u091C \u0915\u0947 \u0909\u092A\u092F\u094B\u0917 \u0915\u093E \u092C\u0941\u0932\u092C\u0941\u0932\u093E",
+        petTimingSpeed: "\u0917\u0924\u093F",
+        petTimingSpeedDesc: "\u0907\u0938 \u0915\u094D\u0930\u093F\u092F\u093E \u0915\u0947 \u091A\u0932\u0928\u0947 \u0915\u0940 \u0917\u0924\u093F\u0964 1 \u0917\u0941\u0928\u093E \u0921\u093F\u092B\u093C\u0949\u0932\u094D\u091F \u0917\u0924\u093F \u0939\u0948\u0964",
+        petTimingPause: "\u0935\u093F\u0930\u093E\u092E \u0915\u0940 \u0905\u0935\u0927\u093F",
+        petTimingPauseDesc: "\u0907\u0938 \u0915\u094D\u0930\u093F\u092F\u093E \u0915\u0947 \u0906\u0916\u093F\u0930\u0940 \u092B\u094D\u0930\u0947\u092E \u0915\u0947 \u092C\u093E\u0926 \u092A\u093E\u0932\u0924\u0942 \u0915\u093F\u0924\u0928\u0940 \u0926\u0947\u0930 \u090F\u0915 \u091C\u0917\u0939 \u0930\u0941\u0915\u0924\u093E \u0939\u0948\u0964 0 \u0938\u0947\u0915\u0902\u0921 \u092A\u0930 \u0932\u0917\u093E\u0924\u093E\u0930 \u0926\u094B\u0939\u0930\u093E\u0924\u093E \u0939\u0948\u0964",
+        petTimingStay: "\u0920\u0939\u0930\u0928\u0947 \u0915\u0940 \u0905\u0935\u0927\u093F",
+        petTimingStayDesc: "\u092F\u0939 \u091B\u094B\u091F\u0940 \u0915\u094D\u0930\u093F\u092F\u093E \u092F\u093E \u0938\u0902\u0915\u094D\u0930\u092E\u0923 \u0915\u093F\u0924\u0928\u0940 \u0926\u0947\u0930 \u0938\u094D\u0915\u094D\u0930\u0940\u0928 \u092A\u0930 \u0930\u0939\u0924\u093E \u0939\u0948, \u092B\u093F\u0930 \u092A\u0939\u0932\u0947 \u0915\u0940 \u0905\u0935\u0938\u094D\u0925\u093E \u092E\u0947\u0902 \u0932\u094C\u091F \u091C\u093E\u0924\u093E \u0939\u0948\u0964",
+        petTimingMixed: "\u0905\u0932\u0917-\u0905\u0932\u0917",
+        petTimingAllDesc: "\u092F\u0939\u093E\u0901 \u0915\u094B\u0908 \u092E\u093E\u0928 \u092C\u0926\u0932\u0928\u0947 \u092A\u0930 \u0935\u0939 \u0938\u092D\u0940 \u0915\u094D\u0930\u093F\u092F\u093E\u0913\u0902 \u092A\u0930 \u0932\u093E\u0917\u0942 \u0939\u094B\u0924\u093E \u0939\u0948, \u0905\u0932\u0917 \u0938\u0947 \u0938\u0947\u091F \u0915\u0940 \u0917\u0908 \u0915\u094D\u0930\u093F\u092F\u093E\u0913\u0902 \u092A\u0930 \u092D\u0940\u0964",
+        petActToolFailedHint: "\u0917\u0924\u093F \u0914\u0930 \u0935\u093F\u0930\u093E\u092E \u201C\u0935\u093F\u092B\u0932\u0924\u093E\u201D \u0915\u0947 \u0938\u093E\u0925 \u0938\u093E\u091D\u093E \u0939\u0948\u0902; \u092F\u0939\u093E\u0901 \u0938\u093F\u0930\u094D\u092B \u091F\u0942\u0932 \u0935\u093F\u092B\u0932\u0924\u093E \u0915\u0940 \u0915\u094D\u0930\u093F\u092F\u093E \u0915\u093F\u0924\u0928\u0940 \u0926\u0947\u0930 \u0930\u0939\u0924\u0940 \u0939\u0948, \u092F\u0939\u0940 \u0938\u0947\u091F \u0939\u094B\u0924\u093E \u0939\u0948\u0964",
+        petActWavingHint: "\u092A\u093E\u0932\u0924\u0942 \u092A\u0930 \u0915\u094D\u0932\u093F\u0915 \u0915\u0930\u0928\u0947 \u092A\u0930 \u0939\u093E\u0925 \u0939\u093F\u0932\u093E\u0928\u093E \u0939\u092E\u0947\u0936\u093E \u0926\u094B \u092C\u093E\u0930 \u091A\u0932\u0924\u093E \u0939\u0948 \u0914\u0930 \u0907\u0938 \u0938\u092E\u092F \u0915\u093E \u092A\u093E\u0932\u0928 \u0928\u0939\u0940\u0902 \u0915\u0930\u0924\u093E\u0964",
+        petActJumpingHint: "\u092A\u093E\u0932\u0924\u0942 \u092A\u0930 \u0921\u092C\u0932-\u0915\u094D\u0932\u093F\u0915 \u0915\u0930\u0928\u0947 \u092A\u0930 \u0909\u091B\u0932\u0928\u093E \u0939\u092E\u0947\u0936\u093E \u0926\u094B \u092C\u093E\u0930 \u091A\u0932\u0924\u093E \u0939\u0948 \u0914\u0930 \u0907\u0938 \u0938\u092E\u092F \u0915\u093E \u092A\u093E\u0932\u0928 \u0928\u0939\u0940\u0902 \u0915\u0930\u0924\u093E\u0964",
+        petActWaitingHint: "\u0905\u0928\u0941\u092E\u0924\u093F \u092F\u093E \u091C\u0935\u093E\u092C \u0915\u093E \u0907\u0902\u0924\u091C\u093C\u093E\u0930 \u0939\u094B\u0924\u0947 \u0939\u0941\u090F \u092A\u094D\u0930\u0924\u0940\u0915\u094D\u0937\u093E \u0915\u094D\u0930\u093F\u092F\u093E \u0906\u092A\u0915\u0947 \u091C\u0935\u093E\u092C \u0924\u0915 \u091A\u0932\u0924\u0940 \u0930\u0939\u0924\u0940 \u0939\u0948; \u092F\u0939 \u0938\u092E\u092F \u0938\u093F\u0930\u094D\u092B \u0939\u0930 \u092A\u094D\u0930\u0949\u092E\u094D\u092A\u094D\u091F \u092D\u0947\u091C\u0928\u0947 \u0915\u0947 \u092C\u093E\u0926 \u0915\u0940 \u091B\u094B\u091F\u0940 \u092A\u094D\u0930\u0924\u0940\u0915\u094D\u0937\u093E \u0915\u094D\u0930\u093F\u092F\u093E \u0915\u0947 \u0932\u093F\u090F \u0939\u0948\u0964",
+        petSeconds: "{n} \u0938\u0947\u0915\u0902\u0921",
+        petTimes: "{n} \u0917\u0941\u0928\u093E",
+        petSize: "\u092A\u093E\u0932\u0924\u0942 \u0915\u093E \u0906\u0915\u093E\u0930",
+        petSizeDesc: "\u0938\u094D\u0915\u094D\u0930\u0940\u0928 \u092A\u0930 \u092A\u093E\u0932\u0924\u0942 \u0915\u093E \u092A\u094D\u0930\u0926\u0930\u094D\u0936\u0928 \u092A\u0948\u092E\u093E\u0928\u093E\u0964",
+        petChoose: "\u092A\u093E\u0932\u0924\u0942 \u091A\u0941\u0928\u0947\u0902",
+        petChooseDesc: "\u0905\u0902\u0924\u0930\u094D\u0928\u093F\u0939\u093F\u0924 \u092A\u093E\u0932\u0924\u0942 \u0914\u0930 petdex \u0938\u0947 \u0938\u094D\u0925\u093E\u092A\u093F\u0924 \u092A\u093E\u0932\u0924\u0942 \u0926\u093F\u0916\u093E\u0924\u093E \u0939\u0948\u0964 \u092F\u0939 \u092A\u0943\u0937\u094D\u0920 \u0916\u0941\u0932\u0928\u0947 \u092A\u0930 \u0938\u094D\u0925\u093E\u0928\u0940\u092F \u092A\u093E\u0932\u0924\u0942 \u092A\u0948\u0915 \u092B\u093F\u0930 \u0938\u0947 \u0938\u094D\u0915\u0948\u0928 \u0915\u0930\u0924\u093E \u0939\u0948\u0964",
+        petPreview: "\u090F\u0928\u093F\u092E\u0947\u0936\u0928 \u092A\u0942\u0930\u094D\u0935\u093E\u0935\u0932\u094B\u0915\u0928",
+        petPreviewDesc: "\u0915\u0947\u0935\u0932 \u0907\u0938 \u0938\u0947\u091F\u093F\u0902\u0917\u094D\u0938 \u0938\u0902\u0935\u093E\u0926 \u0915\u0947 \u0916\u0941\u0932\u0947 \u0930\u0939\u0928\u0947 \u0924\u0915 \u0932\u093E\u0917\u0942 \u0939\u094B\u0924\u093E \u0939\u0948; \u092C\u0902\u0926 \u0915\u0930\u0928\u0947 \u092A\u0930 \u0938\u093E\u092E\u093E\u0928\u094D\u092F \u0938\u094D\u0925\u093F\u0924\u093F \u092A\u0930 \u0932\u094C\u091F \u0906\u0924\u093E \u0939\u0948\u0964",
+        petPreviewAuto: "\u0938\u094D\u0935\u0924\u0903 (\u0938\u0902\u092F\u0941\u0915\u094D\u0924 \u0938\u094D\u0925\u093F\u0924\u093F)",
+        petModeIdle: "\u0916\u093E\u0932\u0940",
+        petModeRunning: "\u091A\u0932 \u0930\u0939\u093E \u0939\u0948",
+        petModeWaiting: "\u092A\u0941\u0937\u094D\u091F\u093F \u0915\u0940 \u092A\u094D\u0930\u0924\u0940\u0915\u094D\u0937\u093E",
+        petModeFailed: "\u0935\u093F\u092B\u0932",
+        petModeReview: "\u0938\u092E\u0940\u0915\u094D\u0937\u093E",
+        petModeWaving: "\u0939\u093E\u0925 \u0939\u093F\u0932\u093E\u0928\u093E",
+        petModeJumping: "\u0915\u0942\u0926\u0928\u093E",
+        petModeRunningLeft: "\u092C\u093E\u090F\u0901 \u0926\u094C\u0921\u093C\u0928\u093E",
+        petModeRunningRight: "\u0926\u093E\u090F\u0901 \u0926\u094C\u0921\u093C\u0928\u093E",
+        petNotifyDone: "\u092A\u0942\u0930\u094D\u0923\u0924\u093E \u0938\u0942\u091A\u0928\u093E",
+        petNotifyDoneDesc: "\u0915\u093E\u0930\u094D\u092F \u0938\u092B\u0932 \u0939\u094B\u0928\u0947 \u092A\u0930 \u0938\u092E\u0940\u0915\u094D\u0937\u093E \u090F\u0928\u093F\u092E\u0947\u0936\u0928 \u091A\u0932\u093E\u0924\u093E \u0939\u0948 \u0914\u0930 \u092C\u0941\u0932\u092C\u0941\u0932\u093E \u0926\u093F\u0916\u093E\u0924\u093E \u0939\u0948\u0964",
+        petNotifyFail: "\u0935\u093F\u092B\u0932\u0924\u093E \u0938\u0942\u091A\u0928\u093E",
+        petNotifyFailDesc: "\u0915\u093E\u0930\u094D\u092F \u0935\u093F\u092B\u0932 \u0939\u094B\u0928\u0947 \u092A\u0930 \u0935\u093F\u092B\u0932\u0924\u093E \u090F\u0928\u093F\u092E\u0947\u0936\u0928 \u091A\u0932\u093E\u0924\u093E \u0939\u0948 \u0914\u0930 \u092C\u0941\u0932\u092C\u0941\u0932\u093E \u0926\u093F\u0916\u093E\u0924\u093E \u0939\u0948\u0964 \u092E\u0948\u0928\u094D\u092F\u0941\u0905\u0932 \u0930\u0942\u092A \u0938\u0947 \u0930\u094B\u0915\u0928\u093E \u0935\u093F\u092B\u0932\u0924\u093E \u0928\u0939\u0940\u0902 \u092E\u093E\u0928\u093E \u091C\u093E\u0924\u093E\u0964",
+        petTests: "\u0938\u0942\u091A\u0928\u093E \u092A\u0930\u0940\u0915\u094D\u0937\u0923",
+        petTestDesc: "\u201C\u092A\u0930\u0940\u0915\u094D\u0937\u0923 \u0915\u093E\u0930\u094D\u092F\u201D \u0938\u0947 \u092A\u0942\u0930\u094D\u0923\u0924\u093E \u092F\u093E \u0935\u093F\u092B\u0932\u0924\u093E \u0915\u093E \u0905\u0928\u0941\u0915\u0930\u0923 \u0915\u0930\u0947\u0902: \u0938\u092E\u0940\u0915\u094D\u0937\u093E \u092F\u093E \u0935\u093F\u092B\u0932\u0924\u093E \u090F\u0928\u093F\u092E\u0947\u0936\u0928 \u0914\u0930 \u092C\u0941\u0932\u092C\u0941\u0932\u093E\u0964",
+        petTestFailed: "\u0935\u093F\u092B\u0932\u0924\u093E \u0938\u0942\u091A\u0928\u093E \u0915\u093E \u092A\u0930\u0940\u0915\u094D\u0937\u0923",
+        petTestDone: "\u092A\u0942\u0930\u094D\u0923\u0924\u093E \u0938\u0942\u091A\u0928\u093E \u0915\u093E \u092A\u0930\u0940\u0915\u094D\u0937\u0923",
+        petPetdexHint: "\u0905\u0927\u093F\u0915 \u092A\u093E\u0932\u0924\u0942: \u091F\u0930\u094D\u092E\u093F\u0928\u0932 \u092E\u0947\u0902 npx petdex install <\u0928\u093E\u092E> \u091A\u0932\u093E\u090F\u0901, \u092B\u093F\u0930 \u092F\u0939 \u092A\u0943\u0937\u094D\u0920 \u092B\u093F\u0930 \u0938\u0947 \u0916\u094B\u0932\u0947\u0902\u0964 \u092A\u093E\u0932\u0924\u0942 \u092B\u093C\u094B\u0932\u094D\u0921\u0930 ~/.petdex/pets \u0914\u0930 ~/.codex/pets \u0939\u0948\u0902\u0964",
+        petDownloading: "Electron {version} \u0921\u093E\u0909\u0928\u0932\u094B\u0921 \u0939\u094B \u0930\u0939\u093E \u0939\u0948\u2026 {percent}%",
+        petDownloadingUnknown: "Electron {version} \u0921\u093E\u0909\u0928\u0932\u094B\u0921 \u0939\u094B \u0930\u0939\u093E \u0939\u0948\u2026 {mb} MB",
+        petExtracting: "Electron \u0928\u093F\u0915\u093E\u0932\u093E \u091C\u093E \u0930\u0939\u093E \u0939\u0948\u2026 {percent}%",
+        petStarting: "\u092A\u093E\u0932\u0924\u0942 \u0935\u093F\u0902\u0921\u094B \u0936\u0941\u0930\u0942 \u0939\u094B \u0930\u0939\u0940 \u0939\u0948\u2026",
+        petDownloadFailed: "\u0921\u0947\u0938\u094D\u0915\u091F\u0949\u092A \u092A\u093E\u0932\u0924\u0942 \u0936\u0941\u0930\u0942 \u0928\u0939\u0940\u0902 \u0939\u094B \u0938\u0915\u093E: {error}",
+        petNotRunning: "\u0921\u0947\u0938\u094D\u0915\u091F\u0949\u092A \u092A\u093E\u0932\u0924\u0942 \u0928\u0939\u0940\u0902 \u091A\u0932 \u0930\u0939\u093E \u0939\u0948",
+        petToolEvents: "\u091F\u0942\u0932-\u0938\u094D\u0924\u0930 \u092A\u094D\u0930\u0924\u093F\u0915\u094D\u0930\u093F\u092F\u093E",
+        petToolEventsDesc: "ZCode hook \u0915\u0947 \u091C\u093C\u0930\u093F\u090F \u0938\u092C\u090F\u091C\u0947\u0902\u091F \u092D\u0947\u091C\u0928\u093E, \u0905\u0928\u0941\u092E\u0924\u093F, \u091F\u0942\u0932 \u0935\u093F\u092B\u0932\u0924\u093E, \u0938\u094B\u091A\u0928\u093E \u0914\u0930 \u0928\u092F\u093E \u0938\u0924\u094D\u0930 \u091C\u0948\u0938\u0940 \u092C\u093E\u0930\u0940\u0915 \u0917\u0924\u093F\u0935\u093F\u0927\u093F\u092F\u093E\u0901 \u0926\u093F\u0916\u093E\u090F\u0901\u0964 \u092C\u0902\u0926 \u0915\u0930\u0928\u0947 \u092A\u0930 \u0938\u093F\u0930\u094D\u092B\u093C \u0915\u093E\u0930\u094D\u092F-\u0938\u094D\u0924\u0930 \u0915\u0940 \u0938\u094D\u0925\u093F\u0924\u093F \u0930\u0939\u0924\u0940 \u0939\u0948\u0964",
+        petHooksOffHint: "ZCode \u0915\u093E hooks \u092E\u0941\u0916\u094D\u092F \u0938\u094D\u0935\u093F\u091A \u092C\u0902\u0926 \u0939\u0948 (~/.zcode/cli/config.json \u092E\u0947\u0902 hooks.enabled true \u0928\u0939\u0940\u0902 \u0939\u0948), \u0907\u0938\u0932\u093F\u090F \u091F\u0942\u0932-\u0938\u094D\u0924\u0930 \u0915\u0940 \u0917\u0924\u093F\u0935\u093F\u0927\u093F\u092F\u093E\u0901 \u0928\u0939\u0940\u0902 \u091A\u0932\u0947\u0902\u0917\u0940\u0964",
+        petUsageHint: "\u0915\u094D\u0932\u093F\u0915: \u0939\u093E\u0925 \u0939\u093F\u0932\u093E\u090F\u0901 \u0914\u0930 \u0906\u091C \u0915\u093E \u0909\u092A\u092F\u094B\u0917 \u0926\u093F\u0916\u093E\u090F\u0901\u0964 \u0921\u092C\u0932 \u0915\u094D\u0932\u093F\u0915: \u0915\u0942\u0926\u0947\u0902\u0964",
+        petMyPets: "\u092E\u0947\u0930\u0947 \u092A\u093E\u0932\u0924\u0942",
+        petMarket: "\u092A\u093E\u0932\u0924\u0942 \u092C\u093E\u091C\u093C\u093E\u0930",
+        petUse: "\u0909\u092A\u092F\u094B\u0917 \u0915\u0930\u0947\u0902",
+        petDelete: "\u0939\u091F\u093E\u090F\u0901",
+        petBuiltinTag: "\u0905\u0902\u0924\u0930\u094D\u0928\u093F\u0939\u093F\u0924",
+        petInstalledTag: "\u0907\u0902\u0938\u094D\u091F\u0949\u0932",
+        petImport: "\u092A\u093E\u0932\u0924\u0942 \u0906\u092F\u093E\u0924 \u0915\u0930\u0947\u0902",
+        petImportHint: "PNG/WebP \u0938\u094D\u092A\u094D\u0930\u093E\u0907\u091F (\u091A\u094C\u0921\u093C\u093E\u0908 1536, \u090A\u0901\u091A\u093E\u0908 208 \u0915\u093E \u0917\u0941\u0923\u091C) \u092F\u093E \u092A\u093E\u0932\u0924\u0942 \u092A\u0948\u0915 zip \u0938\u092E\u0930\u094D\u0925\u093F\u0924",
+        petSearchPlaceholder: "\u092A\u093E\u0932\u0924\u0942 \u0916\u094B\u091C\u0947\u0902",
+        petSearch: "\u0916\u094B\u091C\u0947\u0902",
+        petKindAll: "\u0938\u092D\u0940",
+        petKindPerson: "\u0935\u094D\u092F\u0915\u094D\u0924\u093F",
+        petKindAnimal: "\u091C\u093E\u0928\u0935\u0930",
+        petKindCreature: "\u092A\u094D\u0930\u093E\u0923\u0940",
+        petKindObject: "\u0935\u0938\u094D\u0924\u0941",
+        petSortLabel: "\u0915\u094D\u0930\u092E",
+        petSortNewest: "\u0928\u0935\u0940\u0928\u0924\u092E",
+        petSortLiked: "\u0938\u092C\u0938\u0947 \u0905\u0927\u093F\u0915 \u092A\u0938\u0902\u0926",
+        petSortViewed: "\u0938\u092C\u0938\u0947 \u0905\u0927\u093F\u0915 \u0926\u0947\u0916\u0947 \u0917\u090F",
+        petSortDiscussed: "\u0938\u092C\u0938\u0947 \u0905\u0927\u093F\u0915 \u091A\u0930\u094D\u091A\u093F\u0924",
+        petSortRandom: "\u092F\u093E\u0926\u0943\u091A\u094D\u091B\u093F\u0915",
+        petSortName: "\u0928\u093E\u092E \u0938\u0947",
+        petSourceLabel: "\u0938\u094D\u0930\u094B\u0924",
+        petKindCharacter: "\u092A\u093E\u0924\u094D\u0930",
+        petAuthor: "\u0932\u0947\u0916\u0915: {name}",
+        petMarketViews: "{n} \u092C\u093E\u0930 \u0926\u0947\u0916\u093E \u0917\u092F\u093E",
+        petMarketLikes: "{n} \u0932\u093E\u0907\u0915",
+        petMarketUploaded: "{date} \u0915\u094B \u0905\u092A\u0932\u094B\u0921",
+        petMarketShuffle: "\u0926\u0942\u0938\u0930\u0947 \u0926\u0947\u0916\u0947\u0902",
+        petMarketEmpty: "\u0915\u094B\u0908 \u092E\u093F\u0932\u0924\u093E \u092A\u093E\u0932\u0924\u0942 \u0928\u0939\u0940\u0902",
+        petMarketLoading: "\u0916\u094B\u091C \u0930\u0939\u0947 \u0939\u0948\u0902\u2026",
+        petDownload: "\u0921\u093E\u0909\u0928\u0932\u094B\u0921",
+        petDownloadingShort: "\u0921\u093E\u0909\u0928\u0932\u094B\u0921 \u0939\u094B \u0930\u0939\u093E \u0939\u0948\u2026",
+        petDeleteConfirm: "\u201C{name}\u201D \u0939\u091F\u093E\u090F\u0901?",
+        petDeleteBuiltin: "\u0905\u0902\u0924\u0930\u094D\u0928\u093F\u0939\u093F\u0924 \u092A\u093E\u0932\u0924\u0942 \u0939\u091F\u093E\u090F \u0928\u0939\u0940\u0902 \u091C\u093E \u0938\u0915\u0924\u0947",
+        petDeleteInUse: "\u0909\u092A\u092F\u094B\u0917 \u092E\u0947\u0902 \u092A\u093E\u0932\u0924\u0942 \u0915\u094B \u0939\u091F\u093E\u092F\u093E \u0928\u0939\u0940\u0902 \u091C\u093E \u0938\u0915\u0924\u093E\u0964 \u092A\u0939\u0932\u0947 \u0921\u0947\u0938\u094D\u0915\u091F\u0949\u092A \u092A\u093E\u0932\u0924\u0942 \u092C\u0902\u0926 \u0915\u0930\u0947\u0902 \u092F\u093E \u0926\u0942\u0938\u0930\u093E \u092A\u093E\u0932\u0924\u0942 \u091A\u0941\u0928\u0947\u0902\u0964",
+        petNoPets: "\u0905\u092D\u0940 \u0915\u094B\u0908 \u092A\u093E\u0932\u0924\u0942 \u0928\u0939\u0940\u0902 \u0939\u0948\u0964 \u092C\u093E\u091C\u093C\u093E\u0930 \u0938\u0947 \u0921\u093E\u0909\u0928\u0932\u094B\u0921 \u0915\u0930\u0947\u0902 \u092F\u093E \u0906\u092F\u093E\u0924 \u0915\u0930\u0947\u0902\u0964",
+        petMarketProxy: "\u092C\u093E\u091C\u093C\u093E\u0930 \u092A\u094D\u0930\u0949\u0915\u094D\u0938\u0940",
+        petProxyTest: "\u0915\u0928\u0947\u0915\u094D\u0936\u0928 \u091C\u093E\u0901\u091A\u0947\u0902",
+        petProxySaved: "\u092C\u093E\u091C\u093C\u093E\u0930 \u092A\u094D\u0930\u0949\u0915\u094D\u0938\u0940 \u0938\u0939\u0947\u091C\u093E \u0917\u092F\u093E",
+        petProxyConnected: "\u0915\u0928\u0947\u0915\u094D\u0936\u0928 \u0920\u0940\u0915 ({ms}ms)",
+        petProxyFailed: "\u0915\u0928\u0947\u0915\u094D\u0936\u0928 \u0935\u093F\u092B\u0932: {error}",
+        petMarketDownloaded: "\u201C{name}\u201D \u0921\u093E\u0909\u0928\u0932\u094B\u0921 \u0939\u0941\u0906",
+        petImportSuccess: "\u201C{name}\u201D \u0906\u092F\u093E\u0924 \u0939\u0941\u0906",
+        petDeleted: "\u092A\u093E\u0932\u0924\u0942 \u0939\u091F\u093E\u092F\u093E \u0917\u092F\u093E",
         "retryHint": "\u0915\u0943\u092A\u092F\u093E \u092A\u0941\u0928\u0903 \u092A\u094D\u0930\u092F\u093E\u0938 \u0915\u0930\u0947\u0902"
       };
       hiErrors = {
@@ -9818,6 +11333,8 @@
         "vision-test": "\u0935\u093F\u091C\u093C\u0928 \u091F\u0947\u0938\u094D\u091F \u0935\u093F\u092B\u0932",
         "translate-invalid": "\u0905\u092E\u093E\u0928\u094D\u092F \u0905\u0928\u0941\u0935\u093E\u0926 \u0938\u0947\u091F\u093F\u0902\u0917\u094D\u0938",
         "translate-write": "zcode-translate.json \u0932\u093F\u0916\u0928\u0947 \u092E\u0947\u0902 \u0935\u093F\u092B\u0932",
+        "quick-prompt-invalid": "\u0924\u094D\u0935\u0930\u093F\u0924 \u092A\u094D\u0930\u0949\u092E\u094D\u092A\u094D\u091F \u0938\u0947\u091F\u093F\u0902\u0917 \u0905\u092E\u093E\u0928\u094D\u092F \u0939\u0948",
+        "quick-prompt-write": "zcode-quick-prompts.json \u0932\u093F\u0916\u0928\u0947 \u092E\u0947\u0902 \u0935\u093F\u092B\u0932",
         "translate-too-long": "\u091A\u092F\u0928\u093F\u0924 \u091F\u0947\u0915\u094D\u0938\u094D\u091F \u092C\u0939\u0941\u0924 \u0932\u0902\u092C\u093E \u0939\u0948",
         "translate-conn": "\u0905\u0928\u0941\u0935\u093E\u0926 \u091A\u0948\u0928\u0932 \u0909\u092A\u0932\u092C\u094D\u0927 \u0928\u0939\u0940\u0902: \u092A\u0948\u0928\u0932 \u092A\u0930 \u092A\u094D\u0930\u094B\u0935\u093E\u0907\u0921\u0930/\u092E\u0949\u0921\u0932 \u0926\u094B\u092C\u093E\u0930\u093E \u091A\u0941\u0928\u0947\u0902",
         "translate-llm": "LLM \u0905\u0928\u0941\u0935\u093E\u0926 \u0930\u093F\u0915\u094D\u0935\u0947\u0938\u094D\u091F \u0935\u093F\u092B\u0932",
@@ -9909,7 +11426,17 @@
         "pm-timeout": "15 \u0938\u0947\u0915\u0902\u0921 \u092E\u0947\u0902 \u092A\u094D\u0930\u094B\u0935\u093E\u0907\u0921\u0930 \u0928\u0947 \u091C\u0935\u093E\u092C \u0928\u0939\u0940\u0902 \u0926\u093F\u092F\u093E",
         "pm-network": "\u092A\u094D\u0930\u094B\u0935\u093E\u0907\u0921\u0930 \u0938\u0947 \u0915\u0928\u0947\u0915\u094D\u091F \u0928\u0939\u0940\u0902 \u0939\u094B \u0938\u0915\u093E",
         "pm-http": "\u092A\u094D\u0930\u094B\u0935\u093E\u0907\u0921\u0930 \u0928\u0947 HTTP \u0924\u094D\u0930\u0941\u091F\u093F \u0932\u094C\u091F\u093E\u092F\u093E",
-        "pm-not-list": "\u092A\u094D\u0930\u094B\u0935\u093E\u0907\u0921\u0930 \u0928\u0947 \u092E\u0949\u0921\u0932 \u0938\u0942\u091A\u0940 \u0928\u0939\u0940\u0902 \u0932\u094C\u091F\u093E\u0908"
+        "pm-not-list": "\u092A\u094D\u0930\u094B\u0935\u093E\u0907\u0921\u0930 \u0928\u0947 \u092E\u0949\u0921\u0932 \u0938\u0942\u091A\u0940 \u0928\u0939\u0940\u0902 \u0932\u094C\u091F\u093E\u0908",
+        "invalid-kind": "kind \u0915\u094B done \u092F\u093E failed \u0939\u094B\u0928\u093E \u091A\u093E\u0939\u093F\u090F",
+        "invalid-preview": "\u0905\u092E\u093E\u0928\u094D\u092F \u092A\u0942\u0930\u094D\u0935\u093E\u0935\u0932\u094B\u0915\u0928 \u092E\u094B\u0921",
+        "pet-not-running": "\u0921\u0947\u0938\u094D\u0915\u091F\u0949\u092A \u092A\u0947\u091F \u0928\u0939\u0940\u0902 \u091A\u0932 \u0930\u0939\u093E \u0939\u0948",
+        "pet-market-failed": "\u092A\u093E\u0932\u0924\u0942 \u092C\u093E\u091C\u093C\u093E\u0930 \u0905\u0928\u0941\u0930\u094B\u0927 \u0935\u093F\u092B\u0932",
+        "pet-import-failed": "\u092A\u093E\u0932\u0924\u0942 \u0906\u092F\u093E\u0924 \u0935\u093F\u092B\u0932",
+        "pet-delete-failed": "\u092A\u093E\u0932\u0924\u0942 \u0939\u091F\u093E\u0928\u093E \u0935\u093F\u092B\u0932",
+        "pet-delete-in-use": "\u0909\u092A\u092F\u094B\u0917 \u092E\u0947\u0902 \u092A\u093E\u0932\u0924\u0942 \u0915\u094B \u0939\u091F\u093E\u092F\u093E \u0928\u0939\u0940\u0902 \u091C\u093E \u0938\u0915\u0924\u093E",
+        "pet-not-found": "\u092A\u093E\u0932\u0924\u0942 \u0928\u0939\u0940\u0902 \u092E\u093F\u0932\u093E",
+        "pet-thumbnail-failed": "\u092A\u093E\u0932\u0924\u0942 \u0915\u0940 \u0925\u0902\u092C\u0928\u0947\u0932 \u0932\u094B\u0921 \u0928\u0939\u0940\u0902 \u0939\u094B \u0938\u0915\u0940",
+        "invalid-thumbnail": "\u0925\u0902\u092C\u0928\u0947\u0932 \u0905\u092E\u093E\u0928\u094D\u092F \u0939\u0948"
       };
       hi_default = hi;
     }
@@ -9975,7 +11502,7 @@
         "injectSubagents": "Alt ajanlara da ekle",
         "injectChainStatus": ", {providers} sa\u011Flay\u0131c\u0131n\u0131n {active} tanesinde etkin",
         "injectChainNone": ", hen\xFCz etkin sa\u011Flay\u0131c\u0131 yok",
-        "proxyDesc": "ZCode Pro yerel yard\u0131mc\u0131s\u0131n\u0131n a\u011F eri\u015Fimi i\xE7in HTTP proxy ayarlay\u0131n: eklenti ma\u011Fazas\u0131 g\xFCncellemeleri ve y\xFCklemeleri, eklenti ba\u011F\u0131ml\u0131l\u0131klar\u0131n\u0131n kurulumu ve y\xFCkseltmeleri ile WebDAV e\u015Fitlemesi bu proxy'yi kullanabilir \u2014 kapsam\u0131 a\u015Fa\u011F\u0131daki anahtarlarla se\xE7in. ZCode uygulamas\u0131n\u0131n kendisini ve model isteklerini etkilemez.",
+        "proxyDesc": "ZCode Pro yerel yard\u0131mc\u0131s\u0131n\u0131n a\u011F eri\u015Fimi i\xE7in HTTP proxy ayarlay\u0131n: eklenti ma\u011Fazas\u0131 g\xFCncellemeleri ve y\xFCklemeleri, eklenti ba\u011F\u0131ml\u0131l\u0131klar\u0131n\u0131n kurulumu ve y\xFCkseltmeleri WebDAV e\u015Fitlemesi ve masa\xFCst\xFC evcil hayvan pazar\u0131 bu proxy'yi kullanabilir \u2014 kapsam\u0131 a\u015Fa\u011F\u0131daki anahtarlarla se\xE7in. ZCode uygulamas\u0131n\u0131n kendisini ve model isteklerini etkilemez.",
         "proxyPlaceholder": "http://127.0.0.1:7890",
         "proxySave": "Kaydet",
         "proxySaved": "Proxy ayarlar\u0131 kaydedildi.",
@@ -9991,6 +11518,8 @@
         "proxyScopeDepsDesc": "headroom ve rtk kurulumlar\u0131, g\xFCncelleme denetimleri ve y\xFCkseltmeleri (pip ve GitHub indirmeleri) proxy'yi kullan\u0131r.",
         "proxyScopeSync": "E\u015Fitleme",
         "proxyScopeSyncDesc": "WebDAV y\xFCklemeleri ve indirmeleri proxy'yi kullan\u0131r.",
+        "proxyScopePetMarket": "Masa\xFCst\xFC evcil hayvan pazar\u0131",
+        "proxyScopePetMarketDesc": "Evcil hayvan pazar\u0131n\u0131n (codex-pets.net, petdex.dev) aramas\u0131, posterleri ve indirmeleri proksi \xFCzerinden yap\u0131l\u0131r.",
         "proxySubSoftware": "Yaz\u0131l\u0131m proxy'si",
         "proxySubVendor": "Sa\u011Flay\u0131c\u0131 proxy zincirleri",
         "proxyVendorDesc": "Sa\u011Flay\u0131c\u0131 baz\u0131nda: a\xE7\u0131kken bu sa\u011Flay\u0131c\u0131n\u0131n model istekleri \xF6nce yerel bir iletim portuna gider, sonra kart\u0131ndaki proxy zinciri \xFCzerinden s\u0131rayla \xE7\u0131kar; kapal\u0131yken adresi oldu\u011Fu gibi kal\u0131r. ZCode genel proxy'sini de\u011Fi\u015Ftirmez, di\u011Fer sa\u011Flay\u0131c\u0131lar\u0131 etkilemez.",
@@ -10176,12 +11705,18 @@
         "syncVerDeleteDesc": "Bu yedek sunucudan silinecek ve geri al\u0131namayacak: ",
         "syncVerDeleted": "Sunucu yede\u011Fi silindi.",
         "syncVerSaved": "\u015Euraya kaydedildi",
-        "devModeDesc": "Geli\u015Ftirme i\xE7indir: zcode-pro kodunu de\u011Fi\u015Ftirdikten sonra ZCode'u yeniden ba\u015Flatmak yerine \u201CZCode Pro'yu yeniden y\xFCkle\u201Dye t\u0131klay\u0131n. Otomatik derleme (kaynak klas\xF6rden \xE7al\u0131\u015F\u0131rken), ZCode Pro ba\u015Flat\u0131c\u0131 s\xFCrecinin yeniden ba\u015Flat\u0131lmas\u0131 (yerel yard\u0131mc\u0131 ve enjekte edilen betik yenilenir) ve t\xFCm ZCode pencerelerinin yenilenip yeniden enjeksiyon yapmas\u0131 sa\u011Flan\u0131r. ZCode uygulamas\u0131n\u0131n kendisi ve a\xE7\u0131k oturumlar etkilenmez.",
+        "devModeDesc": "Geli\u015Ftirme i\xE7indir: zcode-pro kodunu de\u011Fi\u015Ftirdikten sonra ZCode'u yeniden ba\u015Flatmak yerine \u201CYeniden y\xFCkle\u201Dye t\u0131klay\u0131n (otomatik derleme kaynak klas\xF6rden \xE7al\u0131\u015Fmay\u0131 gerektirir). Normal yeniden y\xFCkleme yaln\u0131zca yard\u0131mc\u0131 hizmeti ve sayfa betiklerini de\u011Fi\u015Ftirir \u2014 y\xF6nlendirici \xE7al\u0131\u015Fmaya devam eder, iletimdeki model istekleri kesilmez. Ba\u015Flat\u0131c\u0131 dosyalar\u0131n\u0131 (main.mjs, hot-swap.mjs) veya y\xF6nlendirici kodunu (provider-proxy.mjs) de\u011Fi\u015Ftirdiyseniz \u201CTam yeniden y\xFCkle\u201Dyi kullan\u0131n: y\xF6nlendiriciyi de de\u011Fi\u015Ftirir ve iletimdeki model isteklerini keser. ZCode uygulamas\u0131 ve a\xE7\u0131k oturumlar etkilenmez.",
         "devReload": "Reload",
         "devToolsSwitch": "Geli\u015Ftirici ara\xE7lar\u0131",
         "devToolsSwitchDesc": "Resm\xEE \u201CGeli\u015Ftirici ara\xE7lar\u0131\u201D yan paneli (Token hata ay\u0131klama / A\u011F durumu), varsay\u0131lan olarak kapal\u0131. De\u011Fi\u015Fiklik, resm\xEE uygulaman\u0131n her saniye yoklad\u0131\u011F\u0131 bayra\u011Fa yaz\u0131l\u0131r; 1 saniye i\xE7inde ge\xE7erli olur.",
         "devReloading": "Yeniden y\xFCkleniyor\u2026",
-        "devReloadDesc": "T\u0131klad\u0131ktan sonra 2-3 saniye i\xE7inde t\xFCm ZCode pencereleri bir kez otomatik yenilenir ve yeni betik y\xFCklenir.",
+        "devReloadDesc": "Yard\u0131mc\u0131 hizmeti ve sayfa betiklerini de\u011Fi\u015Ftirir, y\xF6nlendiriciyi de\u011Fil \u2014 \xE7al\u0131\u015Fan istekler kesilmez. T\xFCm ZCode pencereleri 2-3 saniye i\xE7inde yeni beti\u011Fi y\xFCklemek i\xE7in yenilenir.",
+        "devReloadFull": "Tam yeniden y\xFCkle",
+        "devReloadFulling": "Tamamen yeniden y\xFCkleniyor\u2026",
+        "devReloadFullDesc": "Y\xF6nlendiriciyi de de\u011Fi\u015Ftirir (ba\u015Flat\u0131c\u0131 veya y\xF6nlendirici kodu de\u011Fi\u015Ftikten sonra gereklidir). \u0130letimdeki model isteklerini keser \u2014 hi\xE7bir \u015Fey \xE7al\u0131\u015Fm\u0131yorken kullan\u0131n.",
+        "devReloadStaleLauncher": "Ba\u015Flat\u0131c\u0131 dosyalar\u0131 (main.mjs, hot-swap.mjs) de\u011Fi\u015Fti; normal yeniden y\xFCkleme bunlar\u0131 de\u011Fi\u015Ftirmez \u2014 \u201CTam yeniden y\xFCkle\u201Dye t\u0131klay\u0131n.",
+        "devReloadStaleForwarder": "Y\xF6nlendirici kodu (provider-proxy.mjs) de\u011Fi\u015Fti; normal yeniden y\xFCkleme eski y\xF6nlendiriciyi korur \u2014 \u201CTam yeniden y\xFCkle\u201Dye t\u0131klay\u0131n.",
+        "devReloadStalePages": "Enjeksiyon beti\u011Fi derlendi; \xE7al\u0131\u015Ft\u0131rmak i\xE7in sayfay\u0131 elle yenileyin.",
         "devSimFailToggle": 'Show the "simulate failure" button',
         "devSimFailToggleDesc": "Shows a button next to the input that makes the next model request fail, so you can verify auto-continue against a real turn failure. Only visible in debug mode.",
         "thinkingRowGapName": "D\xFC\u015F\xFCnme paragraf aral\u0131\u011F\u0131",
@@ -10388,6 +11923,25 @@
         "themeBgDeletedActive": "Ge\xE7erli duvar ka\u011F\u0131d\u0131 silinmi\u015F; duvar ka\u011F\u0131d\u0131 devre d\u0131\u015F\u0131 b\u0131rak\u0131ld\u0131",
         "tableCopyBtn": "Tabloyu kopyala",
         "tableCopied": "Tablo kopyaland\u0131",
+        "tableImageBtn": "Tablo g\xF6rselini kopyala (yaln\u0131zca se\xE7ili sat\u0131rlar\u0131 kopyalamak i\xE7in \xF6nce tablo metnini s\xFCr\xFCkleyip se\xE7in)",
+        "tableImageBtnSelected": "Se\xE7ili sat\u0131rlar\u0131n tablo g\xF6rselini kopyala",
+        "tableImageCopied": "Tablo g\xF6rseli kopyaland\u0131",
+        "tableImageFailed": "G\xF6rsel kopyalanamad\u0131",
+        "tableImageNoRows": "Kopyalanacak sat\u0131r yok",
+        "tableImageOptions": "G\xF6rsel stili ve kenar bo\u015Flu\u011Fu",
+        "tableImageStyleLabel": "Stil",
+        "tableImageStylePlain": "Temiz beyaz",
+        "tableImageStyleGrid": "Tam \u0131zgara",
+        "tableImageStyleStriped": "\xC7izgili",
+        "tableImageStyleStripedGrid": "\xC7izgili (tam \u0131zgara)",
+        "tableImageStyleTransparentDark": "Saydam (koyu metin)",
+        "tableImageStyleTransparentLight": "Saydam (a\xE7\u0131k metin)",
+        "tableImageIncludeHeader": "Ba\u015Fl\u0131\u011F\u0131 dahil et",
+        "tableImagePaddingLabel": "Kenar bo\u015Flu\u011Fu",
+        "tableImagePadNone": "Yok (0)",
+        "tableImagePadDefault": "Varsay\u0131lan (8px)",
+        "tableImagePadLoose": "Bol (16px)",
+        "tableImagePadCustom": "\xD6zel\u2026",
         "sbItemCtx": "Ba\u011Flam kullan\u0131m\u0131",
         "sbItemTokRate": "Son \xE7\u0131kt\u0131 token/sn",
         "sbTokRateStreaming": "ak\u0131\u015F s\u0131ras\u0131nda; metin art\u0131\u015F\u0131ndan tahmin ediliyor (~2 karakter/token)",
@@ -10458,6 +12012,8 @@
         "featureComposerProvider": "Model ad\u0131nda sa\u011Flay\u0131c\u0131",
         "featureImageCopyDesc": "Sohbetteki g\xF6rsele sa\u011F t\u0131klayarak veya b\xFCy\xFCt\xFClm\xFC\u015F \xF6nizlemeye t\u0131klayarak g\xF6rseli panoya kopyalayabilirsiniz.",
         "featureTableCopyDesc": "Tablo ara\xE7 \xE7ubu\u011Funa tabloyu kopyala d\xFC\u011Fmesi ekler; Excel / d\xFCzenleyicilere temiz tablo olarak yap\u0131\u015Ft\u0131r\u0131l\u0131r.",
+        "featureTableImage": "Tablo g\xF6rselini kopyala",
+        "featureTableImageDesc": "Yan\u0131t tablosu ara\xE7 \xE7ubu\u011Funda g\xF6rsel kopyala d\xFC\u011Fmesi: tablo metnini s\xFCr\xFCkleyip se\xE7in ve t\u0131klay\u0131n \u2014 yaln\u0131zca se\xE7ili sat\u0131rlar; se\xE7imsiz t\u0131klarsan\u0131z t\xFCm tablo; se\xE7ilen stilde PNG panoya \xE7izilir.",
         "featureTranslate": "Se\xE7im \xE7evirisi",
         "featureTranslateDesc": "Ctrl tu\u015Funu bas\u0131l\u0131 tutup metni s\xFCr\xFCkleyerek se\xE7in; se\xE7imin yan\u0131nda bir \xE7eviri penceresi a\xE7\u0131l\u0131r; kanal, d\xFC\u015F\xFCnme d\xFCzeyi ve istem panelden de\u011Fi\u015Ftirilir",
         "tabTranslate": "Se\xE7im \xE7evirisi",
@@ -10535,13 +12091,26 @@
         "translateGetKey": "Anahtar al",
         "translateMtCredsDesc": "Yaln\u0131zca yerel ~/.zcode/zcode-translate.json dosyas\u0131nda saklan\u0131r; anahtar\u0131 olmayan hizmetler a\xE7\u0131l\u0131r listede \u201Cyap\u0131land\u0131r\u0131lmam\u0131\u015F\u201D olarak i\u015Faretlenir",
         "translateTest": "Ge\xE7erli kanal\u0131 test et",
+        "featureQuickPrompt": "H\u0131zl\u0131 komut",
+        "tabQuickPrompt": "H\u0131zl\u0131 komut",
+        "qpDesc": "S\u0131k sordu\u011Funuz sorular\u0131 kaydedin: giri\u015F kutusunda tetikleyici simgeye bas\u0131p se\xE7in, metin imlecin oldu\u011Fu yere eklensin.",
+        "qpTrigger": "Tetikleyici simge",
+        "qpTriggerHint": "Tek bir simge; yaln\u0131zca metnin ba\u015F\u0131nda veya bo\u015Fluktan sonra \xE7al\u0131\u015F\u0131r (bu y\xFCzden 50% tetiklemez)",
+        "qpTriggerInvalid": "Tetikleyici tek bir simge olmal\u0131",
+        "qpName": "Ad (iste\u011Fe ba\u011Fl\u0131)",
+        "qpContent": "Komut metni (giri\u015F kutusuna eklenir)",
+        "qpAdd": "Komut ekle",
+        "qpMoveUp": "Yukar\u0131 ta\u015F\u0131",
+        "qpMoveDown": "A\u015Fa\u011F\u0131 ta\u015F\u0131",
+        "qpDelete": "Sil",
+        "qpSaved": "Kaydedildi",
+        "qpPanelEmpty": "E\u015Fle\u015Fen komut yok",
+        "qpPanelNoPrompts": "Hen\xFCz komut yok \u2014 Ayarlar \u2192 Davran\u0131\u015F \u2192 H\u0131zl\u0131 komut'tan ekleyin",
         "featureSessionLink": "Oturum kimli\u011Fi ba\u011Flant\u0131lar\u0131",
         "featureSessionLinkDesc": "Sohbetteki oturum kimliklerini (sess_ / session_ ile ba\u015Flayanlar) g\xF6rev ad\u0131 olarak g\xF6sterir; t\u0131klay\u0131nca o oturuma ge\xE7ilir, \xFCzerine gelindi\u011Finde \xF6zg\xFCn kimlik g\xF6r\xFCn\xFCr.",
         "featureComposerProviderDesc": "Model ad\u0131n\u0131n \xF6n\xFCnde sa\u011Flay\u0131c\u0131 ad\u0131n\u0131 g\xF6sterir (\xF6rn. BigModel-Max1 / glm-5.3); ayn\u0131 adl\u0131 modeller ay\u0131rt edilir.",
         "featureComposerEditModel": "D\xFCzenlerken ge\xE7erli modeli koru",
         "featureComposerEditModelDesc": "Son mesaj\u0131 d\xFCzenlemek i\xE7in t\u0131klad\u0131\u011F\u0131n\u0131zda, d\xFCzenlemeye ba\u015Flamadan \xF6nce se\xE7ti\u011Finiz model korunur; mesaj\u0131n g\xF6nderildi\u011Fi modele ge\xE7ilmez. D\xFCzenleme i\xE7inde yine de\u011Fi\u015Ftirebilirsiniz; yeniden \xE7al\u0131\u015Ft\u0131rma son se\xE7imi kullan\u0131r.",
-        "featureSessionImport": "Oturum i\xE7e aktarma",
-        "featureSessionImportDesc": "Ayarlar penceresinden Codex, Claude Code, dsh ve pi oturumlar\u0131n\u0131 ZCode g\xF6revleri olarak i\xE7e aktar\u0131n.",
         "featureModelListFetch": "Sa\u011Flay\u0131c\u0131 modellerini getir",
         "featureModelListFetchDesc": "Resm\xEE Ayarlar \u2192 Model Ayarlar\u0131 i\xE7indeki \u201CModel ekle / Model yap\u0131land\u0131rmas\u0131n\u0131 d\xFCzenle\u201D ileti\u015Fim kutusunda \u201CModel ID\u201Dnin yan\u0131na \u201CSa\u011Flay\u0131c\u0131 modellerini getir\u201D d\xFC\u011Fmesi ekler. T\u0131klay\u0131nca aramal\u0131 bir a\xE7\u0131l\u0131r liste a\xE7\u0131l\u0131r; bir \xF6\u011Fe se\xE7ildi\u011Finde model ID\u2019si doldurulur. OpenAI Chat Completions, OpenAI Responses ve Anthropic Messages API bi\xE7imlerini destekler.",
         "pmFetch": "Sa\u011Flay\u0131c\u0131 modellerini getir",
@@ -10895,6 +12464,123 @@
         "peUsingCustom": "\u015Eu anda kendi kaydetti\u011Finiz istem kullan\u0131l\u0131yor",
         "peLoadFailed": "\u0130stem iyile\u015Ftirme ayarlar\u0131 y\xFCklenemedi",
         "failed": "\u0130\u015Flem ba\u015Far\u0131s\u0131z",
+        tabPet: "Masa\xFCst\xFC evcil hayvan\u0131",
+        petDesc: "Masa\xFCst\xFCnde, t\xFCm oturumlar\u0131n birle\u015Fik durumunu hareketlerle g\xF6steren k\xFC\xE7\xFCk bir evcil hayvan g\xF6sterir.",
+        petEnabled: "Masa\xFCst\xFC evcil hayvan\u0131n\u0131 etkinle\u015Ftir",
+        petEnabledDesc: "\u0130lk etkinle\u015Ftirmede Electron \xE7al\u0131\u015Fma ortam\u0131 (yakla\u015F\u0131k 100 MB) indirilir. \u0130ndirme bitince evcil hayvan penceresi masa\xFCst\xFCnde g\xF6r\xFCn\xFCr.",
+        petAlwaysOnTop: "Her zaman \xFCstte",
+        petAlwaysOnTopDesc: "Evcil hayvan penceresini di\u011Fer pencerelerin \xFCst\xFCnde tutar.",
+        petPatrol: "Bo\u015Fta gezinme",
+        petPatrolDesc: "T\xFCm oturumlar bo\u015Ftayken evcil hayvan ekran\u0131n alt kenar\u0131nda ileri geri y\xFCr\xFCr.",
+        petPatrolPause: "Gezinme molas\u0131",
+        petPatrolPauseDesc: "Evcil hayvan ekran kenar\u0131na ula\u015Ft\u0131\u011F\u0131nda veya bo\u015Fa d\xF6nd\xFC\u011F\xFCnde yerinde ne kadar bekler.",
+        petMinutes: "{n} dk",
+        petNoticeDuration: "Balon s\xFCresi",
+        petTimingBubbleDesc: "Bu balonun ne kadar s\xFCre g\xF6r\xFCnd\xFC\u011F\xFC.",
+        petMore: "Di\u011Fer",
+        petActionPick: "Hareket",
+        petActAll: "T\xFCm hareketler",
+        petActToolFailed: "Ara\xE7 hatas\u0131",
+        petActReview: "Tamamlanma incelemesi",
+        petActPatrol: "Devriye y\xFCr\xFCy\xFC\u015F\xFC",
+        petActLook: "Etrafa bakma",
+        petActNoticeDone: "Tamamlanma balonu",
+        petActNoticeFail: "Hata balonu",
+        petActNoticeUsage: "Bug\xFCnk\xFC kullan\u0131m balonu",
+        petTimingSpeed: "H\u0131z",
+        petTimingSpeedDesc: "Bu hareketin oynama h\u0131z\u0131. 1x varsay\u0131lan h\u0131zd\u0131r.",
+        petTimingPause: "Duraklama",
+        petTimingPauseDesc: "Bu hareketin son karesinden sonra evcil hayvan\u0131n yerinde ne kadar durdu\u011Fu. 0 s kesintisiz d\xF6ng\xFC demektir.",
+        petTimingStay: "S\xFCre",
+        petTimingStayDesc: "Bu k\u0131sa hareket veya ge\xE7i\u015Fin, \xF6nceki duruma d\xF6nmeden \xF6nce ekranda ne kadar kald\u0131\u011F\u0131.",
+        petTimingMixed: "De\u011Fi\u015Fiyor",
+        petTimingAllDesc: "Burada bir de\u011Feri de\u011Fi\u015Ftirmek, \xF6zelle\u015Ftirdikleriniz dahil t\xFCm hareketlere uygulan\u0131r.",
+        petActToolFailedHint: "H\u0131z ve duraklama \u201CHata\u201D ile ortakt\u0131r; burada yaln\u0131zca ara\xE7 hatas\u0131 hareketinin ne kadar kald\u0131\u011F\u0131 ayarlan\u0131r.",
+        petActWavingHint: "Evcil hayvana t\u0131klay\u0131nca el sallama her zaman iki tur oynar ve bu s\xFCreye uymaz.",
+        petActJumpingHint: "Evcil hayvana \xE7ift t\u0131klay\u0131nca z\u0131plama her zaman iki tur oynar ve bu s\xFCreye uymaz.",
+        petActWaitingHint: "\u0130zin veya yan\u0131t beklerken bekleme hareketi siz yan\u0131t verene kadar d\xF6ner; bu yaln\u0131zca her komut g\xF6nderdi\u011Finizdeki k\u0131sa bekleme hareketini ayarlar.",
+        petSeconds: "{n} sn",
+        petTimes: "{n}x",
+        petSize: "Evcil hayvan boyutu",
+        petSizeDesc: "Evcil hayvan\u0131n ekrandaki g\xF6r\xFCnt\xFC \xF6l\xE7e\u011Fi.",
+        petChoose: "Evcil hayvan se\xE7",
+        petChooseDesc: "Yerle\u015Fik evcil hayvan\u0131 ve petdex ile kurulanlar\u0131 listeler. Bu sayfa a\xE7\u0131ld\u0131\u011F\u0131nda yerel evcil hayvan paketlerini yeniden tarar.",
+        petPreview: "Animasyon \xF6nizlemesi",
+        petPreviewDesc: "Yaln\u0131zca bu ayar penceresi a\xE7\u0131kken ge\xE7erlidir; kapat\u0131nca normal duruma d\xF6ner.",
+        petPreviewAuto: "Otomatik (birle\u015Fik durum)",
+        petModeIdle: "Bo\u015Fta",
+        petModeRunning: "\xC7al\u0131\u015F\u0131yor",
+        petModeWaiting: "Onay bekliyor",
+        petModeFailed: "Ba\u015Far\u0131s\u0131z",
+        petModeReview: "\u0130nceleme",
+        petModeWaving: "El sall\u0131yor",
+        petModeJumping: "Z\u0131pl\u0131yor",
+        petModeRunningLeft: "Sola ko\u015Fuyor",
+        petModeRunningRight: "Sa\u011Fa ko\u015Fuyor",
+        petNotifyDone: "Tamamlanma bildirimi",
+        petNotifyDoneDesc: "G\xF6rev ba\u015Far\u0131yla tamamlan\u0131nca inceleme animasyonunu oynat\u0131r ve balon g\xF6sterir.",
+        petNotifyFail: "Hata bildirimi",
+        petNotifyFailDesc: "G\xF6rev ba\u015Far\u0131s\u0131z olunca hata animasyonunu oynat\u0131r ve balon g\xF6sterir. Elle durdurma hata say\u0131lmaz.",
+        petTests: "Bildirim testi",
+        petTestDesc: "\u201CTest g\xF6revi\u201D ile tamamlanma veya hatay\u0131 taklit eder: inceleme veya hata animasyonu ve balon.",
+        petTestFailed: "Hata bildirimini test et",
+        petTestDone: "Tamamlanma bildirimini test et",
+        petPetdexHint: "Daha fazla evcil hayvan: terminalde npx petdex install <ad> \xE7al\u0131\u015Ft\u0131r\u0131p bu sayfay\u0131 yeniden a\xE7\u0131n. Evcil hayvan klas\xF6rleri ~/.petdex/pets ve ~/.codex/pets.",
+        petDownloading: "Electron {version} indiriliyor\u2026 {percent}%",
+        petDownloadingUnknown: "Electron {version} indiriliyor\u2026 {mb} MB",
+        petExtracting: "Electron \xE7\u0131kar\u0131l\u0131yor\u2026 {percent}%",
+        petStarting: "Evcil hayvan penceresi ba\u015Flat\u0131l\u0131yor\u2026",
+        petDownloadFailed: "Masa\xFCst\xFC evcil hayvan\u0131 ba\u015Flat\u0131lamad\u0131: {error}",
+        petNotRunning: "Masa\xFCst\xFC evcil hayvan\u0131 \xE7al\u0131\u015Fm\u0131yor",
+        petToolEvents: "Ara\xE7 d\xFCzeyi geri bildirim",
+        petToolEventsDesc: "ZCode hook ile alt ajan g\xF6nderme, izin, ara\xE7 hatas\u0131, d\xFC\u015F\xFCnme ve yeni oturum gibi ayr\u0131nt\u0131l\u0131 eylemleri g\xF6sterir. Kapal\u0131yken yaln\u0131zca g\xF6rev d\xFCzeyi durum kal\u0131r.",
+        petHooksOffHint: "ZCode hooks ana anahtar\u0131 kapal\u0131 (~/.zcode/cli/config.json i\xE7inde hooks.enabled true de\u011Fil), ara\xE7 d\xFCzeyi eylemler \xE7al\u0131\u015Fmayacak.",
+        petUsageHint: "T\u0131klama: el salla ve bug\xFCnk\xFC kullan\u0131m\u0131 g\xF6ster. \xC7ift t\u0131klama: z\u0131pla.",
+        petMyPets: "Evcil hayvanlar\u0131m",
+        petMarket: "Evcil hayvan pazar\u0131",
+        petUse: "Kullan",
+        petDelete: "Sil",
+        petBuiltinTag: "Yerle\u015Fik",
+        petInstalledTag: "Y\xFCkl\xFC",
+        petImport: "Evcil hayvan i\xE7e aktar",
+        petImportHint: "PNG/WebP sprite (geni\u015Flik 1536, y\xFCkseklik 208 kat\u0131) veya evcil hayvan paketi zip desteklenir",
+        petSearchPlaceholder: "Evcil hayvan ara",
+        petSearch: "Ara",
+        petKindAll: "T\xFCm\xFC",
+        petKindPerson: "Ki\u015Fi",
+        petKindAnimal: "Hayvan",
+        petKindCreature: "Yarat\u0131k",
+        petKindObject: "Nesne",
+        petSortLabel: "S\u0131ralama",
+        petSortNewest: "En yeni",
+        petSortLiked: "En \xE7ok be\u011Fenilen",
+        petSortViewed: "En \xE7ok g\xF6r\xFCnt\xFClenen",
+        petSortDiscussed: "En \xE7ok tart\u0131\u015F\u0131lan",
+        petSortRandom: "Rastgele",
+        petSortName: "Ad\u0131na g\xF6re",
+        petSourceLabel: "Kaynak",
+        petKindCharacter: "Karakter",
+        petAuthor: "Yap\u0131mc\u0131: {name}",
+        petMarketViews: "{n} g\xF6r\xFCnt\xFCleme",
+        petMarketLikes: "{n} be\u011Feni",
+        petMarketUploaded: "{date} tarihinde y\xFCklendi",
+        petMarketShuffle: "Ba\u015Fkalar\u0131n\u0131 g\xF6ster",
+        petMarketEmpty: "E\u015Fle\u015Fen evcil hayvan yok",
+        petMarketLoading: "Aran\u0131yor\u2026",
+        petDownload: "\u0130ndir",
+        petDownloadingShort: "\u0130ndiriliyor\u2026",
+        petDeleteConfirm: "\u201C{name}\u201D silinsin mi?",
+        petDeleteBuiltin: "Yerle\u015Fik evcil hayvanlar silinemez",
+        petDeleteInUse: "Kullan\u0131mdaki evcil hayvan silinemez. \xD6nce masa\xFCst\xFC evcil hayvan\u0131n\u0131 kapat\u0131n veya ba\u015Fka bir evcil hayvana ge\xE7in.",
+        petNoPets: "Hen\xFCz evcil hayvan yok. Pazardan indirin veya i\xE7e aktar\u0131n.",
+        petMarketProxy: "Pazar proxy",
+        petProxyTest: "Ba\u011Flant\u0131y\u0131 test et",
+        petProxySaved: "Pazar proxy kaydedildi",
+        petProxyConnected: "Ba\u011Flant\u0131 tamam ({ms}ms)",
+        petProxyFailed: "Ba\u011Flant\u0131 ba\u015Far\u0131s\u0131z: {error}",
+        petMarketDownloaded: "\u201C{name}\u201D indirildi",
+        petImportSuccess: "\u201C{name}\u201D i\xE7e aktar\u0131ld\u0131",
+        petDeleted: "Evcil hayvan silindi",
         "retryHint": "L\xFCtfen yeniden deneyin"
       };
       trErrors = {
@@ -10931,6 +12617,8 @@
         "vision-test": "Vision testi ba\u015Far\u0131s\u0131z",
         "translate-invalid": "Ge\xE7ersiz \xE7eviri ayarlar\u0131",
         "translate-write": "zcode-translate.json yaz\u0131lamad\u0131",
+        "quick-prompt-invalid": "H\u0131zl\u0131 komut ayar\u0131 ge\xE7ersiz",
+        "quick-prompt-write": "zcode-quick-prompts.json yaz\u0131lamad\u0131",
         "translate-too-long": "Se\xE7ilen metin \xE7ok uzun",
         "translate-conn": "\xC7eviri kanal\u0131 kullan\u0131lam\u0131yor: panelde sa\u011Flay\u0131c\u0131 ve modeli yeniden se\xE7in",
         "translate-llm": "LLM \xE7eviri iste\u011Fi ba\u015Far\u0131s\u0131z",
@@ -11022,7 +12710,17 @@
         "pm-timeout": "Sa\u011Flay\u0131c\u0131 15 sn i\xE7inde yan\u0131t vermedi",
         "pm-network": "Sa\u011Flay\u0131c\u0131ya ba\u011Flan\u0131lamad\u0131",
         "pm-http": "Sa\u011Flay\u0131c\u0131 bir HTTP hatas\u0131 d\xF6nd\xFCrd\xFC",
-        "pm-not-list": "Sa\u011Flay\u0131c\u0131 bir model listesi d\xF6nd\xFCrmedi"
+        "pm-not-list": "Sa\u011Flay\u0131c\u0131 bir model listesi d\xF6nd\xFCrmedi",
+        "invalid-kind": "kind done veya failed olmal\u0131d\u0131r",
+        "invalid-preview": "ge\xE7ersiz \xF6nizleme modu",
+        "pet-not-running": "masa\xFCst\xFC evcil hayvan\u0131 \xE7al\u0131\u015Fm\u0131yor",
+        "pet-market-failed": "Evcil hayvan pazar\u0131 iste\u011Fi ba\u015Far\u0131s\u0131z",
+        "pet-import-failed": "Evcil hayvan i\xE7e aktar\u0131lamad\u0131",
+        "pet-delete-failed": "Evcil hayvan silinemedi",
+        "pet-delete-in-use": "Kullan\u0131mdaki evcil hayvan silinemez",
+        "pet-not-found": "Evcil hayvan bulunamad\u0131",
+        "pet-thumbnail-failed": "Evcil hayvan\u0131n k\xFC\xE7\xFCk resmi y\xFCklenemedi",
+        "invalid-thumbnail": "Ge\xE7ersiz k\xFC\xE7\xFCk resim"
       };
       tr_default = tr;
     }
@@ -11334,8 +13032,8 @@
     observer2.observe(document.documentElement, { childList: true, subtree: true });
     return observer2;
   }
-  function itemsOf(menuEl2) {
-    return [...menuEl2.querySelectorAll('[role="menuitem"]')];
+  function itemsOf(menuEl3) {
+    return [...menuEl3.querySelectorAll('[role="menuitem"]')];
   }
   function itemText(item) {
     return (item.textContent || "").trim();
@@ -11700,7 +13398,7 @@
     tipEl.remove();
     tipEl = null;
   }
-  function openDialog({ title, description, onMount, onClose, width = "sm:max-w-md", overlay = "dim", draggable = false, posKey = "", resizable = false, minWidth = 320, sizeKey = "", dismissOnOutside = true, bodyClass = "", closable = false }) {
+  function openDialog({ title, description, onMount, onClose, width = "sm:max-w-md", overlay = "dim", draggable = false, posKey = "", resizable = false, minWidth = 320, minHeight = 240, sizeKey = "", dismissOnOutside = true, bodyClass = "", closable = false }) {
     const L = t();
     const prevActive = document.activeElement;
     let cleanupDrag = null;
@@ -11734,7 +13432,7 @@
       role: "dialog",
       "aria-modal": "true",
       class: contentClass.replace("sm:max-w-md", width) + " zcodepro-card",
-      style: "margin-top:12vh;max-height:calc(88vh - 3rem);overflow-y:auto;"
+      style: "margin-top:12vh;max-height:calc(88vh - 3rem);"
     });
     const overlayEl = h("div", {
       "data-overlay": overlay,
@@ -11774,58 +13472,63 @@
     content.append(body);
     let restorePos = null;
     let cleanupResize = null;
+    let ox = 0, oy = 0;
+    let dragging = false;
+    let resizing = false;
+    const applyPos = () => {
+      content.style.transform = ox || oy ? `translate(${ox}px, ${oy}px)` : "";
+    };
+    let tbCache = { at: 0, h: 0 };
+    const titleBarHeight = () => {
+      if (Date.now() - tbCache.at < 2e3) return tbCache.h;
+      let h2 = 0;
+      try {
+        for (const el of document.querySelectorAll('[class*="app-region"], [style*="app-region"], header')) {
+          const st = getComputedStyle(el);
+          if ((st.webkitAppRegion || st.appRegion) !== "drag") continue;
+          const r = el.getBoundingClientRect();
+          if (r.top <= 2 && r.height > 8 && r.height < 120) h2 = Math.max(h2, r.bottom);
+        }
+      } catch {
+      }
+      tbCache = { at: Date.now(), h: h2 };
+      return h2;
+    };
+    const baseRect = () => {
+      const r = content.getBoundingClientRect();
+      return { left: r.left - ox, top: r.top - oy, right: r.right - ox, bottom: r.bottom - oy };
+    };
+    const clampAxis = (v, lo, hi2) => lo > hi2 ? (lo + hi2) / 2 : Math.min(hi2, Math.max(lo, v));
+    const clampPos = (x, y) => {
+      const M = 8;
+      const b = baseRect();
+      return [
+        clampAxis(x, M - b.left, window.innerWidth - M - b.right),
+        clampAxis(y, titleBarHeight() + M - b.top, window.innerHeight - M - b.bottom)
+      ];
+    };
+    const reclamp = () => {
+      if (dragging || resizing) return;
+      [ox, oy] = clampPos(ox, oy);
+      applyPos();
+    };
+    const savePos = () => {
+      if (!posKey) return;
+      try {
+        const r = content.getBoundingClientRect();
+        localStorage.setItem("zcodepro-dialog-pos:" + posKey, JSON.stringify({
+          x: Math.round(ox),
+          y: Math.round(oy),
+          left: Math.round(r.left),
+          top: Math.round(r.top)
+        }));
+      } catch {
+      }
+    };
     if (draggable) {
       titleEl.style.cursor = "move";
       titleEl.style.userSelect = "none";
-      let dragging = false, sx = 0, sy = 0, ox = 0, oy = 0;
-      let tbCache = { at: 0, h: 0 };
-      const titleBarHeight = () => {
-        if (Date.now() - tbCache.at < 2e3) return tbCache.h;
-        let h2 = 0;
-        try {
-          for (const el of document.querySelectorAll('[class*="app-region"], [style*="app-region"], header')) {
-            const st = getComputedStyle(el);
-            if ((st.webkitAppRegion || st.appRegion) !== "drag") continue;
-            const r = el.getBoundingClientRect();
-            if (r.top <= 2 && r.height > 8 && r.height < 120) h2 = Math.max(h2, r.bottom);
-          }
-        } catch {
-        }
-        tbCache = { at: Date.now(), h: h2 };
-        return h2;
-      };
-      const baseRect = () => {
-        const r = content.getBoundingClientRect();
-        return { left: r.left - ox, top: r.top - oy, right: r.right - ox, bottom: r.bottom - oy };
-      };
-      const clampAxis = (v, lo, hi2) => lo > hi2 ? (lo + hi2) / 2 : Math.min(hi2, Math.max(lo, v));
-      const clampPos = (x, y) => {
-        const M = 8;
-        const b = baseRect();
-        return [
-          clampAxis(x, M - b.left, window.innerWidth - M - b.right),
-          clampAxis(y, titleBarHeight() + M - b.top, window.innerHeight - M - b.bottom)
-        ];
-      };
-      const applyPos = () => {
-        content.style.transform = ox || oy ? `translate(${ox}px, ${oy}px)` : "";
-      };
-      const reclamp = () => {
-        if (dragging) return;
-        [ox, oy] = clampPos(ox, oy);
-        applyPos();
-      };
-      const restore = () => {
-        if (!posKey) return;
-        try {
-          const saved = JSON.parse(localStorage.getItem("zcodepro-dialog-pos:" + posKey) || "null");
-          if (saved && Number.isFinite(saved.x) && Number.isFinite(saved.y)) {
-            [ox, oy] = clampPos(saved.x, saved.y);
-            applyPos();
-          }
-        } catch {
-        }
-      };
+      let sx = 0, sy = 0;
       const onDown = (e) => {
         if (e.button !== 0) return;
         dragging = true;
@@ -11841,12 +13544,7 @@
       const onUp = () => {
         if (!dragging) return;
         dragging = false;
-        if (posKey) {
-          try {
-            localStorage.setItem("zcodepro-dialog-pos:" + posKey, JSON.stringify({ x: ox, y: oy }));
-          } catch {
-          }
-        }
+        savePos();
       };
       titleEl.addEventListener("mousedown", onDown);
       document.addEventListener("mousemove", onMove);
@@ -11861,53 +13559,106 @@
         posObserver.disconnect();
         window.removeEventListener("resize", reclamp);
       };
-      restorePos = restore;
+      restorePos = () => {
+        if (!posKey) return;
+        try {
+          const saved = JSON.parse(localStorage.getItem("zcodepro-dialog-pos:" + posKey) || "null");
+          if (!saved) return;
+          if (Number.isFinite(saved.left) && Number.isFinite(saved.top)) {
+            const b = baseRect();
+            [ox, oy] = clampPos(saved.left - b.left, saved.top - b.top);
+          } else if (Number.isFinite(saved.x) && Number.isFinite(saved.y)) {
+            [ox, oy] = clampPos(saved.x, saved.y);
+          }
+          applyPos();
+        } catch {
+        }
+      };
     }
     if (resizable) {
       const MIN_W = minWidth;
+      const MIN_H = minHeight;
+      let activeResizeCleanup = null;
       const edges = [
-        ["w", "left:0;top:10px;bottom:10px;width:6px;cursor:ew-resize"],
-        ["e", "right:0;top:10px;bottom:10px;width:6px;cursor:ew-resize"]
+        ["n", "top:0;left:8px;right:8px;height:5px;cursor:ns-resize"],
+        ["s", "bottom:0;left:8px;right:8px;height:5px;cursor:ns-resize"],
+        ["w", "left:0;top:8px;bottom:8px;width:5px;cursor:ew-resize"],
+        ["e", "right:0;top:8px;bottom:8px;width:5px;cursor:ew-resize"],
+        ["nw", "left:0;top:0;width:12px;height:12px;cursor:nwse-resize"],
+        ["ne", "right:0;top:0;width:12px;height:12px;cursor:nesw-resize"],
+        ["sw", "left:0;bottom:0;width:12px;height:12px;cursor:nesw-resize"],
+        ["se", "right:0;bottom:0;width:12px;height:12px;cursor:nwse-resize"]
       ];
-      const baseMarginLeft = () => parseFloat(getComputedStyle(content).marginLeft) || 0;
       const edgeEls = edges.map(([dir, css]) => {
         const el = h("div", { class: "zcodepro-dialog-edge", "data-dir": dir, "aria-hidden": "true", style: css });
         el.addEventListener("mousedown", (e) => {
           if (e.button !== 0) return;
           e.preventDefault();
           e.stopPropagation();
+          resizing = true;
           const r = content.getBoundingClientRect();
-          const sx = e.clientX;
-          const sw = r.width;
-          const sl = r.left;
+          const startX = e.clientX;
+          const startY = e.clientY;
+          const startW = r.width;
+          const startH = r.height;
+          const startLeft = r.left;
+          const startTop = r.top;
+          const startRight = r.right;
+          const startBottom = r.bottom;
+          const startOx = ox;
+          const startOy = oy;
+          const hasN = dir.includes("n");
+          const hasS = dir.includes("s");
           const hasW = dir.includes("w");
-          const ml0 = baseMarginLeft();
-          let w = sw;
+          const hasE = dir.includes("e");
+          const topLimit = titleBarHeight() + 8;
+          let w = startW;
+          let h2 = startH;
           const onMove = (ev) => {
-            const dx = ev.clientX - sx;
+            const dx = ev.clientX - startX;
+            const dy = ev.clientY - startY;
+            let newW = startW;
+            let newH = startH;
+            let newLeft = startLeft;
+            let newTop = startTop;
+            if (hasE) newW = Math.max(MIN_W, Math.min(startW + dx, window.innerWidth - startLeft - 8));
             if (hasW) {
-              const clamped = Math.max(dx, MIN_W - sw);
-              const newLeft = Math.max(8, sl + clamped);
-              w = sw + (sl - newLeft);
-              w = Math.max(MIN_W, Math.min(w, window.innerWidth - newLeft - 8));
-              const shift = newLeft - sl;
-              content.style.marginLeft = ml0 + shift + "px";
-            } else {
-              w = Math.max(MIN_W, Math.min(sw + dx, window.innerWidth - sl - 8));
-              content.style.marginLeft = ml0 + (w - sw) + "px";
+              newLeft = Math.max(8, Math.min(startLeft + dx, startRight - MIN_W));
+              newW = startRight - newLeft;
             }
+            if (hasS) newH = Math.max(MIN_H, Math.min(startH + dy, window.innerHeight - startTop - 8));
+            if (hasN) {
+              newTop = Math.max(topLimit, Math.min(startTop + dy, startBottom - MIN_H));
+              newH = startBottom - newTop;
+            }
+            if (hasE) ox = startOx + (newW - startW) / 2;
+            if (hasW) ox = startOx + (newLeft - startLeft) - (startW - newW) / 2;
+            if (hasN) oy = startOy + (newTop - startTop);
+            if (hasS) oy = startOy;
+            w = newW;
+            h2 = newH;
             content.style.width = w + "px";
             content.style.maxWidth = "none";
+            content.style.height = h2 + "px";
+            content.style.maxHeight = "none";
+            applyPos();
           };
           const onUp = () => {
+            resizing = false;
             document.removeEventListener("mousemove", onMove);
             document.removeEventListener("mouseup", onUp);
+            activeResizeCleanup = null;
             if (sizeKey) {
               try {
-                localStorage.setItem("zcodepro-dialog-size:" + sizeKey, JSON.stringify({ w: Math.round(w) }));
+                localStorage.setItem("zcodepro-dialog-size:" + sizeKey, JSON.stringify({ w: Math.round(w), h: Math.round(h2) }));
               } catch {
               }
             }
+            savePos();
+          };
+          activeResizeCleanup = () => {
+            document.removeEventListener("mousemove", onMove);
+            document.removeEventListener("mouseup", onUp);
           };
           document.addEventListener("mousemove", onMove);
           document.addEventListener("mouseup", onUp);
@@ -11923,10 +13674,15 @@
             content.style.width = Math.max(MIN_W, Math.min(saved.w, window.innerWidth - 16)) + "px";
             content.style.maxWidth = "none";
           }
+          if (saved && Number.isFinite(saved.h)) {
+            content.style.height = Math.max(MIN_H, Math.min(saved.h, window.innerHeight - 16)) + "px";
+            content.style.maxHeight = "none";
+          }
         } catch {
         }
       }
       cleanupResize = () => {
+        if (activeResizeCleanup) activeResizeCleanup();
       };
     }
     document.addEventListener("keydown", onKey, true);
@@ -12688,6 +14444,44 @@
     .zcodepro-imgmenu-item:hover {
       background-color: var(--color-accent, color-mix(in oklab, var(--color-foreground, #888) 10%, transparent));
     }
+    /* \u8868\u683C\u56FE\u7247\u4E0B\u62C9\u83DC\u5355\uFF08table-image.js\uFF09\uFF1A\u6837\u5F0F\u3001\u5305\u542B\u8868\u5934\u3001\u7559\u767D\u4E0E\u81EA\u5B9A\u4E49\u8F93\u5165\u6846 */
+    .zcodepro-tableimg-menu {
+      position: fixed;
+      z-index: 2147483000;
+      min-width: 13.5rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, .18);
+      pointer-events: auto;
+    }
+    .zcodepro-tableimg-item {
+      display: flex; align-items: center; gap: .375rem;
+      cursor: pointer; user-select: none;
+      border-radius: .5rem; padding: .375rem .5rem;
+      transition: background-color 0.12s ease;
+    }
+    .zcodepro-tableimg-item:hover {
+      background-color: var(--color-accent, color-mix(in oklab, var(--color-foreground, #888) 10%, transparent));
+    }
+    .zcodepro-tableimg-check {
+      flex: 0 0 1rem; width: 1rem;
+      text-align: center; font-size: .75rem; opacity: 0;
+    }
+    .zcodepro-tableimg-item[data-active="1"] .zcodepro-tableimg-check { opacity: 1; }
+    .zcodepro-tableimg-label {
+      padding: .25rem .5rem .125rem;
+      font-size: .7rem;
+      color: var(--color-foreground-subtle, #888);
+    }
+    .zcodepro-tableimg-sep {
+      height: 1px; margin: .25rem 0;
+      background: var(--color-border, rgba(128, 128, 128, .25));
+    }
+    .zcodepro-tableimg-input {
+      width: 3.25rem; margin-left: auto; padding: 1px 4px;
+      border: 1px solid var(--color-border, #555); border-radius: .375rem;
+      background: transparent; color: var(--color-foreground, #eee);
+      font-size: .75rem; text-align: right; outline: none;
+    }
+    .zcodepro-tableimg-input:focus { border-color: var(--color-primary, #4a9eff); }
     /* \u6298\u53E0\u9879\u76EE\u8FD0\u884C\u63D0\u793A\uFF1Afolder \u56FE\u6807\u8BA9\u4F4D\u7ED9 loader\uFF08loader \u7531\u811A\u672C\u63D2\u5165\uFF0C
        folder \u53EF\u80FD\u88AB React \u968F\u65F6\u91CD\u5EFA\uFF0C\u9760\u7C7B\u9009\u62E9\u5668\u7EDF\u4E00\u9690\u85CF\uFF0C\u540E\u4EE3\u5199\u6CD5\u517C\u5BB9\u5305\u88C5\u5C42\uFF09 */
     span.zcodepro-ws-running svg:not(.zcodepro-ws-loader) { display: none !important; }
@@ -13128,6 +14922,55 @@
     .zcodepro-tr-histitem:hover { background: var(--color-accent, rgba(0, 0, 0, 0.06)); }
     .zcodepro-tr-histtime { color: var(--color-muted-foreground, #999); font-size: 11px; flex-shrink: 0; }
     .zcodepro-tr-histtext { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    /* \u2014\u2014\u2014\u2014 \u5FEB\u6377\u63D0\u793A\u8BCD\u5F39\u7A97\uFF08quick-prompt.js\uFF09\uFF1A\u5916\u89C2\u7167\u5BA2\u6237\u7AEF MentionPanel \u2014\u2014\u2014\u2014 */
+    .zcodepro-qp-panel {
+      position: fixed; /* placePanel \u6309\u89C6\u53E3\u5750\u6807\u6446\u4F4D\uFF0C\u5FC5\u987B fixed \u624D\u751F\u6548 */
+      z-index: 99999;
+      box-sizing: border-box;
+      background: var(--color-menu, var(--color-popover, #fff));
+      color: var(--color-foreground, #1f2329);
+      border: 1px solid var(--color-border, rgba(0, 0, 0, 0.1));
+      border-radius: 16px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+      overflow: hidden;
+      font-size: 13px;
+    }
+    .zcodepro-qp-list {
+      max-height: 224px; /* \u7167\u5BA2\u6237\u7AEF max-h-56 */
+      overflow-y: auto;
+      padding: 3px 4px;
+    }
+    .zcodepro-qp-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      height: 32px;
+      padding: 0 12px;
+      border: none;
+      border-radius: 12px;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+    .zcodepro-qp-item:hover { background: var(--color-hover, rgba(0, 0, 0, 0.05)); }
+    .zcodepro-qp-item-hover { background: var(--color-hover, rgba(0, 0, 0, 0.05)); }
+    .zcodepro-qp-item-selected { background: var(--color-selected, rgba(0, 0, 0, 0.08)); }
+    .zcodepro-qp-name {
+      flex: 1;
+      min-width: 0;
+      font-weight: 500;
+      color: var(--color-foreground, #1f2329);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .zcodepro-qp-empty {
+      padding: 12px 16px;
+      color: var(--color-muted-foreground, #888);
+    }
   `));
   }
   var toastTimer, TOAST_KINDS, cornerQueue, cornerQueueWatch, CORNER_POS, BR_LIFT_GAP, brCards, brWatch, tipEl, overlayClass, overlayClassBare, contentClass, dialogStack;
@@ -13336,11 +15179,11 @@
       if (!Array.isArray(a) || !Array.isArray(b)) return null;
       if (!ids.length) return true;
       const st = await rpc("/task-statuses?ids=" + encodeURIComponent(ids.join(","))).catch(() => null);
-      const TERMINAL = /* @__PURE__ */ new Set(["completed", "error", "interrupted"]);
+      const TERMINAL2 = /* @__PURE__ */ new Set(["completed", "error", "interrupted"]);
       const live = (id2) => {
         const rec = st && st.ok && st.available ? st.statuses[id2] : void 0;
         if (rec === void 0) return true;
-        if (!TERMINAL.has(rec.status)) return true;
+        if (!TERMINAL2.has(rec.status)) return true;
         return Date.now() - rec.updatedAt < 3e5;
       };
       return !ids.some(live);
@@ -13598,7 +15441,7 @@
           }
           const allIds = [...byKind.task, ...byKind.project];
           const st = allIds.length ? await rpc("/task-statuses?ids=" + encodeURIComponent(allIds.join(","))).catch(() => null) : null;
-          const TERMINAL = /* @__PURE__ */ new Set(["completed", "error", "interrupted"]);
+          const TERMINAL2 = /* @__PURE__ */ new Set(["completed", "error", "interrupted"]);
           const recOf = (id2) => st && st.ok && st.available ? st.statuses[id2] : void 0;
           const domIdle = /* @__PURE__ */ new Set();
           const domRunningIds = /* @__PURE__ */ new Set();
@@ -13614,14 +15457,14 @@
             if (domIdle.has(id2)) return false;
             const rec = recOf(id2);
             if (rec === void 0) return true;
-            if (!TERMINAL.has(rec.status)) return true;
+            if (!TERMINAL2.has(rec.status)) return true;
             return Date.now() - rec.updatedAt < 3e5;
           };
           const liveSession = (id2) => {
             if (domIdle.has(id2)) return false;
             const rec = recOf(id2);
             if (rec === void 0) return !!domRowKeyOf(id2);
-            if (!TERMINAL.has(rec.status)) return true;
+            if (!TERMINAL2.has(rec.status)) return true;
             return Date.now() - rec.updatedAt < 3e5;
           };
           authActiveByWs = /* @__PURE__ */ new Map();
@@ -14040,9 +15883,9 @@
     switchTo: () => switchTo
   });
   function loadHotkeys() {
-    return getConfig(true).then((cfg2) => {
-      featureOn = !(cfg2.features && cfg2.features.sessionSwitch === false);
-      const sc = cfg2 && cfg2.shortcuts;
+    return getConfig(true).then((cfg3) => {
+      featureOn = !(cfg3.features && cfg3.features.sessionSwitch === false);
+      const sc = cfg3 && cfg3.shortcuts;
       if (sc && typeof sc === "object") {
         for (const k of Object.keys(DEFAULT_SHORTCUTS)) {
           if (typeof sc[k] === "string" && /^[a-z0-9]$/.test(sc[k])) hotkeys[k] = sc[k];
@@ -14373,8 +16216,8 @@
     visibleCount = INITIAL_COUNT;
     highlight = 0;
     popupList = null;
-    const cfg2 = await getConfig().catch(() => null);
-    aliasesCache = cfg2 && cfg2.aliases && typeof cfg2.aliases === "object" ? cfg2.aliases : {};
+    const cfg3 = await getConfig().catch(() => null);
+    aliasesCache = cfg3 && cfg3.aliases && typeof cfg3.aliases === "object" ? cfg3.aliases : {};
     if (mode === "attention") await fetchMissingTitles(attentionList()).catch(() => {
     });
     popupList = activeList();
@@ -14495,8 +16338,8 @@
       e.preventDefault();
       e.stopImmediatePropagation();
       void (async () => {
-        const cfg2 = await getConfig();
-        if (cfg2.features && cfg2.features.sessionSwitch === false) return;
+        const cfg3 = await getConfig();
+        if (cfg3.features && cfg3.features.sessionSwitch === false) return;
         if (k === hotkeys.switchLast) {
           if (e.repeat) return;
           closePopup(false);
@@ -15631,10 +17474,10 @@
   function startImageMenu() {
     if (typeof window === "undefined") return;
     if (typeof navigator.clipboard?.write !== "function" || typeof window.ClipboardItem === "undefined") return;
-    let enabled19 = true;
+    let enabled20 = true;
     const refresh = () => {
       void getConfig().then((c) => {
-        enabled19 = !(c.features && c.features.imageCopy === false);
+        enabled20 = !(c.features && c.features.imageCopy === false);
       });
     };
     refresh();
@@ -15643,7 +17486,7 @@
       const img = copyTargetOf(e.target, e.clientX, e.clientY);
       if (!img) return;
       e.preventDefault();
-      if (enabled19) showMenu(e.clientX, e.clientY, img);
+      if (enabled20) showMenu(e.clientX, e.clientY, img);
       refresh();
     }, true);
   }
@@ -16576,10 +18419,10 @@
       root.append(styleEl);
     }
     captureFontVars();
-    void getConfig().then((cfg2) => applyStyles(cfg2.styles)).catch(() => {
+    void getConfig().then((cfg3) => applyStyles(cfg3.styles)).catch(() => {
     });
     window.addEventListener("zcodepro:config-changed", () => {
-      void getConfig(true).then((cfg2) => applyStyles(cfg2.styles)).catch(() => {
+      void getConfig(true).then((cfg3) => applyStyles(cfg3.styles)).catch(() => {
       });
     });
   }
@@ -17651,10 +19494,10 @@
     if (!document.head && !document.documentElement) return;
     applyWebviewTransparency();
     applyAll({ skin: "default", custom: null, bg: { mode: "none", maskOpacity: 0.82, blurPx: 0, panelOpacity: 0.3 } });
-    void getConfig().then((cfg2) => applyAll(cfg2.theme)).catch(() => {
+    void getConfig().then((cfg3) => applyAll(cfg3.theme)).catch(() => {
     });
     window.addEventListener("zcodepro:config-changed", () => {
-      void getConfig(true).then((cfg2) => applyAll(cfg2.theme)).catch(() => {
+      void getConfig(true).then((cfg3) => applyAll(cfg3.theme)).catch(() => {
       });
     });
     lastThemeSig = JSON.stringify(currentTheme);
@@ -17662,14 +19505,14 @@
     let pollFail = 0;
     themePollTimer = setInterval(() => {
       if (pollFail >= 3 && ++pollFail % 6 !== 0) return;
-      void getConfig(true).then((cfg2) => {
-        if (!cfg2.theme) {
+      void getConfig(true).then((cfg3) => {
+        if (!cfg3.theme) {
           pollFail = Math.max(pollFail + 1, 3);
           return;
         }
         pollFail = 0;
-        const sig = JSON.stringify(cfg2.theme);
-        if (sig !== lastThemeSig) applyAll(cfg2.theme);
+        const sig = JSON.stringify(cfg3.theme);
+        if (sig !== lastThemeSig) applyAll(cfg3.theme);
       }).catch(() => {
         pollFail = Math.max(pollFail + 1, 3);
       });
@@ -17876,8 +19719,8 @@
     if (autoRunPromise) return autoRunPromise;
     if (!claimSelfAutoUpdateRun()) return null;
     autoRunPromise = (async () => {
-      const started = await rpc("/self", { method: "POST", body: { upgrade: true, lang: uiLocale() } });
-      if (!started.ok) return { ok: false, error: errText(started) || "", code: started.code || "" };
+      const started2 = await rpc("/self", { method: "POST", body: { upgrade: true, lang: uiLocale() } });
+      if (!started2.ok) return { ok: false, error: errText(started2) || "", code: started2.code || "" };
       for (; ; ) {
         await new Promise((r) => setTimeout(r, 1500));
         const res = await rpc("/self/upgrade");
@@ -18106,20 +19949,20 @@
     cachedAt = now;
     return cachedCfg;
   }
-  function rhythmOf(cfg2) {
-    const startSec = Number(cfg2.custom?.startSec);
-    const factor = Number(cfg2.custom?.factor);
+  function rhythmOf(cfg3) {
+    const startSec = Number(cfg3.custom?.startSec);
+    const factor = Number(cfg3.custom?.factor);
     return {
       startSec: Number.isFinite(startSec) ? Math.max(0, startSec) : DEFAULTS.custom.startSec,
       factor: Number.isFinite(factor) ? Math.min(10, Math.max(1, factor)) : DEFAULTS.custom.factor
     };
   }
-  function resendAfterMs(cfg2) {
-    const m = Number(cfg2 && cfg2.resendAfterMin);
+  function resendAfterMs(cfg3) {
+    const m = Number(cfg3 && cfg3.resendAfterMin);
     return (Number.isFinite(m) && m > 0 ? m : RESEND_AFTER_MIN_DEFAULT) * 60 * 1e3;
   }
-  function delayFor(n, cfg2) {
-    const { startSec, factor } = rhythmOf(cfg2);
+  function delayFor(n, cfg3) {
+    const { startSec, factor } = rhythmOf(cfg3);
     const times = Math.max(1, n);
     return Math.round(startSec * Math.pow(Math.max(1, factor), times - 1) * 1e3);
   }
@@ -18132,8 +19975,8 @@
       }
     }).filter(Boolean);
   }
-  function isPermanent(text, cfg2) {
-    return compile(cfg2.permanentPatterns).some((re) => re.test(text));
+  function isPermanent(text, cfg3) {
+    return compile(cfg3.permanentPatterns).some((re) => re.test(text));
   }
   function isCancelled(text) {
     return /\bcancel+ed?\b|已取消|已停止|手动停止|キャンセル|中止|취소|중지|отмен|остановлен/i.test(text);
@@ -18284,8 +20127,8 @@
     };
   }
   var SETTLE_MS_MAX = 3e4;
-  function settleMsOf(cfg2) {
-    const raw = cfg2 ? cfg2.inPageSettleMs : void 0;
+  function settleMsOf(cfg3) {
+    const raw = cfg3 ? cfg3.inPageSettleMs : void 0;
     const ok = typeof raw === "number" || typeof raw === "string" && raw.trim() !== "";
     const n = ok ? Number(raw) : NaN;
     return Number.isFinite(n) ? Math.min(SETTLE_MS_MAX, Math.max(0, Math.round(n))) : DEFAULTS.inPageSettleMs;
@@ -18727,7 +20570,7 @@
     if (current2 && current2 !== text.trim()) return false;
     return !document.querySelector(ATTACHMENT_REMOVE_SEL) && !document.querySelector(CONTEXT_ROW_SEL);
   }
-  function interruptReason(cfg2, sessionId = "", want = "") {
+  function interruptReason(cfg3, sessionId = "", want = "") {
     const L = t();
     if (Date.now() - lastKeyAt < TYPING_QUIET_MS) return L.acWhyTyping;
     if (document.querySelector(STOP_SEL)) return L.acWhyTurnRunning;
@@ -18914,10 +20757,10 @@
     }
     return "send-failed";
   }
-  async function countdownInCurrent({ sessionId, why, cfg: cfg2, restoreDraft, key, kindName }) {
+  async function countdownInCurrent({ sessionId, why, cfg: cfg3, restoreDraft, key, kindName }) {
     const action = await showSwitchCountdown({
       name: sessionNameOf(sessionId) || sessionId.slice(0, 12),
-      seconds: Number(cfg2.switchCountdownSec) > 0 ? Number(cfg2.switchCountdownSec) : 15,
+      seconds: Number(cfg3.switchCountdownSec) > 0 ? Number(cfg3.switchCountdownSec) : 15,
       reason: why,
       mode: "send",
       restoreDraft
@@ -18942,8 +20785,8 @@
     return "send";
   }
   async function attemptContinue({ sessionId, kind, failedAt, text, el, bannerText = "", failedAgeSec = 0, loggedMsg = "" }) {
-    const cfg2 = await getConfig2();
-    if (cfg2.enabled === false) return "disabled";
+    const cfg3 = await getConfig2();
+    if (cfg3.enabled === false) return "disabled";
     const state = await fetchState();
     if (!state) return "state-unavailable";
     const rec = state.sessions[sessionId] || {};
@@ -18961,18 +20804,18 @@
       return "cap";
     };
     const cooldownKey = `${sessionId}:${failedAt || ""}`;
-    const inCooldown = () => Date.now() - (failedShownAt.get(cooldownKey) || 0) < resendAfterMs(cfg2);
+    const inCooldown = () => Date.now() - (failedShownAt.get(cooldownKey) || 0) < resendAfterMs(cfg3);
     if (inCooldown()) return "cooldown";
-    const sentForThis = rec.sentFor === failedAt && !(Date.now() - (Number(rec.lastAt) || 0) > resendAfterMs(cfg2));
+    const sentForThis = rec.sentFor === failedAt && !(Date.now() - (Number(rec.lastAt) || 0) > resendAfterMs(cfg3));
     if (kind === "banner" && failedAt && sentForThis) return "already-sent";
-    if (kind === "banner" && !noCaps && failures >= (cfg2.maxConsecutive || DEFAULTS.maxConsecutive)) {
+    if (kind === "banner" && !noCaps && failures >= (cfg3.maxConsecutive || DEFAULTS.maxConsecutive)) {
       return capped(`cap: \u5DF2\u6709 ${failures} \u6B21\u8FDE\u7EED\u5931\u8D25`);
     }
     if (kind === "truncation" && truncations >= TRUNCATION_LIMIT) {
       return capped(`cap: \u5DF2\u6709 ${truncations} \u6B21\u622A\u65AD\u7EED\u5199`);
     }
     const n = kind === "banner" ? failures + 1 : 1;
-    await sleep2(busyError ? rhythmOf(cfg2).startSec * 1e3 : delayFor(n, cfg2));
+    await sleep2(busyError ? rhythmOf(cfg3).startSec * 1e3 : delayFor(n, cfg3));
     if (!el.isConnected) return "stale";
     if (kind === "banner" && !isTrailing(el)) return "stale";
     if (kind === "truncation") {
@@ -18992,10 +20835,10 @@
       noteUnsupported(el, sessionId, kindName);
       return "draft-unsupported";
     }
-    let why = activeSessionId() === sessionId ? interruptReason(cfg2, sessionId, text) : "";
+    let why = activeSessionId() === sessionId ? interruptReason(cfg3, sessionId, text) : "";
     if (hasDraft && !why) why = t().acWhyDraft;
     if (why) {
-      const go = await countdownInCurrent({ sessionId, why, cfg: cfg2, restoreDraft: hasDraft, key: `${sessionId}:${failedAt || ""}`, kindName });
+      const go = await countdownInCurrent({ sessionId, why, cfg: cfg3, restoreDraft: hasDraft, key: `${sessionId}:${failedAt || ""}`, kindName });
       if (go !== "send") return "soft";
     }
     if (why && kind === "banner" && !isTrailing(el)) return "stale";
@@ -19031,8 +20874,8 @@
     if (done && Date.parse(done.completedAt) > sentAt) return "completed";
     const failed = Array.isArray(res.failed) ? res.failed.find((f) => f.sessionId === sessionId) : null;
     if (failed && prevFailedAt && failed.failedAt !== prevFailedAt) return "refailed";
-    const started = Array.isArray(res.started) ? res.started.find((s) => s.sessionId === sessionId) : null;
-    if (started && Date.parse(started.startedAt) > sentAt - 5e3) return "started";
+    const started2 = Array.isArray(res.started) ? res.started.find((s) => s.sessionId === sessionId) : null;
+    if (started2 && Date.parse(started2.startedAt) > sentAt - 5e3) return "started";
     if (!failed) return "unknown";
     return "no-turn";
   }
@@ -19047,12 +20890,12 @@
     if (!sid) return;
     inflight = true;
     try {
-      const cfg2 = await getConfig2();
-      if (cfg2.enabled === false) return;
+      const cfg3 = await getConfig2();
+      if (cfg3.enabled === false) return;
       const text = banner.innerText || "";
       const code = banner.getAttribute("data-error-code") || "";
       const cancelledText = isCancelled(text);
-      if (isPermanent(text, cfg2) || isPermanentCode(code)) {
+      if (isPermanent(text, cfg3) || isPermanentCode(code)) {
         el.dataset.zcodeproAc = "skip";
         notePermanentHandled(sid, "");
         logEntry({ sessionId: sid, kind: "failure", path: "in-page", result: `skip: \u91CD\u8BD5\u4E5F\u4E0D\u4F1A\u597D\uFF0C\u5148\u4E0D\u7EE7\u7EED ${code || text}` });
@@ -19090,7 +20933,7 @@
           return;
         }
       }
-      if (info.noRetry || info.loggedMsg && (isPermanent(info.loggedMsg, cfg2) || isPermanentStatus(info.statusCode))) {
+      if (info.noRetry || info.loggedMsg && (isPermanent(info.loggedMsg, cfg3) || isPermanentStatus(info.statusCode))) {
         el.dataset.zcodeproAc = "skip";
         notePermanentHandled(sid, info.failedAt);
         logEntry({
@@ -19103,7 +20946,7 @@
       }
       if (document.querySelector(STOP_SEL)) return;
       el.dataset.zcodeproAc = "pending";
-      const want = continueTextFor(cfg2.continueText);
+      const want = continueTextFor(cfg3.continueText);
       let r;
       let err = "";
       try {
@@ -19159,9 +21002,9 @@
     if ((truncStale.get(sid) || 0) >= TRUNCATION_STALE_MAX) return;
     inflight = true;
     try {
-      const cfg2 = await getConfig2();
-      if (cfg2.enabled === false) return;
-      const want = truncationTextFor(cfg2.truncationContinueText);
+      const cfg3 = await getConfig2();
+      if (cfg3.enabled === false) return;
+      const want = truncationTextFor(cfg3.truncationContinueText);
       let r;
       let err = "";
       try {
@@ -19208,7 +21051,7 @@
     unsupportedNotedKeys.add(key);
     logEntry({ sessionId, kind: "failure", path: "in-page", result: DRAFT_UNSUPPORTED_NOTE });
   }
-  async function continueInCurrentWindow(f, { text, failures, cfg: cfg2, key, busyError }) {
+  async function continueInCurrentWindow(f, { text, failures, cfg: cfg3, key, busyError }) {
     if (inflight) return "later";
     if (rejectedSessions.has(f.sessionId)) return "later";
     const draft = readComposerDraft();
@@ -19222,8 +21065,8 @@
     inflight = true;
     try {
       if (hasDraft) {
-        const why = interruptReason(cfg2) || t().acWhyDraft;
-        const go = await countdownInCurrent({ sessionId: f.sessionId, why, cfg: cfg2, restoreDraft: true, key, kindName: "failure" });
+        const why = interruptReason(cfg3) || t().acWhyDraft;
+        const go = await countdownInCurrent({ sessionId: f.sessionId, why, cfg: cfg3, restoreDraft: true, key, kindName: "failure" });
         if (go === "interrupted") return "later";
         if (go !== "send") return "handled";
       }
@@ -19617,8 +21460,8 @@
   }
   async function ensureSimFailButton() {
     if (!await isDevActive()) return;
-    const cfg2 = await getConfig2().catch(() => null);
-    if (cfg2 && cfg2.showSimFailButton === false) {
+    const cfg3 = await getConfig2().catch(() => null);
+    if (cfg3 && cfg3.showSimFailButton === false) {
       const cur = document.querySelector('[data-testid="zcp-simfail"]');
       if (cur) cur.remove();
       return;
@@ -19732,18 +21575,18 @@
     old.remove();
     if (settleOld) settleOld("interrupted");
   }
-  async function continueInPageBySwitchNow(f, { text, failures, cfg: cfg2, key, busy: busy2 = false }) {
+  async function continueInPageBySwitchNow(f, { text, failures, cfg: cfg3, key, busy: busy2 = false }) {
     const sid = f.sessionId;
-    let switchBack = cfg2.inPageSwitchBack !== false;
-    const why = interruptReason(cfg2, sid);
+    let switchBack = cfg3.inPageSwitchBack !== false;
+    const why = interruptReason(cfg3, sid);
     if (why) {
       const action = await showSwitchCountdown({
         // 名字优先用宿主给的会话库标题（f.title，和右下角卡片同一个来源），侧栏行里是
         // “标题 + 相对时间”粘在一起的一串，拿它当名字会多出“刚刚”“35分”这样的尾巴
         name: String(f.title || "").trim() || sessionNameOf(sid) || sid.slice(0, 12),
-        seconds: Number(cfg2.switchCountdownSec) > 0 ? Number(cfg2.switchCountdownSec) : 15,
+        seconds: Number(cfg3.switchCountdownSec) > 0 ? Number(cfg3.switchCountdownSec) : 15,
         reason: why,
-        switchBack: cfg2.inPageSwitchBack !== false
+        switchBack: cfg3.inPageSwitchBack !== false
       });
       if (action === "interrupted") {
         return "busy";
@@ -19860,8 +21703,8 @@
       void (async () => {
         try {
           const res = await rpc("/ac-stuck");
-          const cfg2 = await getConfig2();
-          if (res.ok) pruneStuckQueue(res, (cfg2.stuckAfterMin || DEFAULTS.stuckAfterMin) * 60);
+          const cfg3 = await getConfig2();
+          if (res.ok) pruneStuckQueue(res, (cfg3.stuckAfterMin || DEFAULTS.stuckAfterMin) * 60);
         } catch {
         }
         showNextStuckCard();
@@ -19969,8 +21812,8 @@
             btn2.disabled = true;
             if (task.failedMsg) {
               void (async () => {
-                const cfg2 = await getConfig2();
-                const why = await continueInPageFromCard(task, continueTextFor(cfg2.continueText));
+                const cfg3 = await getConfig2();
+                const why = await continueInPageFromCard(task, continueTextFor(cfg3.continueText));
                 if (why) {
                   btn2.disabled = false;
                   card.setDesc(why);
@@ -19992,8 +21835,8 @@
             void (async () => {
               let r;
               try {
-                const cfg2 = await getConfig2();
-                r = await rescueStuck(task, continueTextFor(cfg2.continueText));
+                const cfg3 = await getConfig2();
+                r = await rescueStuck(task, continueTextFor(cfg3.continueText));
               } catch (e) {
                 logEntry({ sessionId: task.sessionId, kind: "stall", path: "in-page", result: `error: \u70B9\u4E86\u5361\u7247\u4E0A\u7684\u201C\u7EE7\u7EED\u201D\uFF0C\u5904\u7406\u65F6\u51FA\u5F02\u5E38\uFF0C\u6CA1\u6709\u53D1\u9001\uFF08${errText(e)}\uFF09` });
                 r = { ok: false, reason: t().acInPageSendFailed };
@@ -20020,8 +21863,8 @@
     });
   }
   async function stuckTick() {
-    const cfg2 = await getConfig2();
-    if (cfg2.enabled === false) return;
+    const cfg3 = await getConfig2();
+    if (cfg3.enabled === false) return;
     const res = await rpc("/ac-stuck");
     if (!res.ok || !Array.isArray(res.tasks)) return;
     if (!ackedLoaded) {
@@ -20040,7 +21883,7 @@
         });
       }
     }
-    const threshold = (cfg2.stuckAfterMin || DEFAULTS.stuckAfterMin) * 60;
+    const threshold = (cfg3.stuckAfterMin || DEFAULTS.stuckAfterMin) * 60;
     for (const task of res.tasks) {
       if (task.archived === true || task.deleted === true) continue;
       if (task.ageSec < threshold || (task.silenceSec ?? 0) < threshold || stuckShown.has(task.taskId)) continue;
@@ -20056,13 +21899,13 @@
       if (!entry.kinds.includes(kind)) entry.kinds.push(kind);
       entry.ageSec = Math.max(entry.ageSec, task.ageSec);
     }
-    const { startSec } = rhythmOf(cfg2);
+    const { startSec } = rhythmOf(cfg3);
     const failedList = Array.isArray(res.failed) ? res.failed : [];
     pruneSkipNoted(failedList);
     for (const f of failedList) {
       const baseKey = `${f.sessionId}:${f.failedAt}`;
       const lastHandled = failedShownAt.get(baseKey) || 0;
-      if (Date.now() - lastHandled < resendAfterMs(cfg2)) continue;
+      if (Date.now() - lastHandled < resendAfterMs(cfg3)) continue;
       const key = baseKey;
       if (String(f.sessionId).includes("subagent")) continue;
       if (f.archived === true || f.deleted === true) {
@@ -20083,7 +21926,7 @@
         continue;
       }
       const noRetry = isNoRetryFailure(f);
-      if (isPermanent(f.message || "", cfg2) || isPermanentStatus(f.statusCode) || noRetry) {
+      if (isPermanent(f.message || "", cfg3) || isPermanentStatus(f.statusCode) || noRetry) {
         failedShownAt.set(key, Date.now());
         const running = activeSessionId() === f.sessionId && Boolean(document.querySelector(STOP_SEL));
         if (isPermanentHandled(f.sessionId, f.failedAt)) {
@@ -20109,7 +21952,7 @@
       if (!state) continue;
       const rec = state.sessions[f.sessionId] || {};
       const sentAtMs = Number(rec.lastAt) || 0;
-      const staleSent = sentAtMs > 0 && Date.now() - sentAtMs > resendAfterMs(cfg2);
+      const staleSent = sentAtMs > 0 && Date.now() - sentAtMs > resendAfterMs(cfg3);
       if (rec.sentFor === f.failedAt && !staleSent) continue;
       const failures = Number(rec.failures) || 0;
       const unlimited = state.unlimited.includes(f.sessionId);
@@ -20118,9 +21961,9 @@
       if (rejectedSessions.has(f.sessionId) && !(awayCard && (activeSessionId() === f.sessionId || canAutoSwitch))) continue;
       const busyError = isBusy(f.message);
       const noCaps = busyError || unlimited;
-      const waitSec = Math.max(startSec, Math.round((busyError ? startSec * 1e3 : delayFor(failures + 1, cfg2)) / 1e3));
+      const waitSec = Math.max(startSec, Math.round((busyError ? startSec * 1e3 : delayFor(failures + 1, cfg3)) / 1e3));
       if ((f.quietSec ?? 0) < waitSec) continue;
-      const maxConsecutive = cfg2.maxConsecutive || DEFAULTS.maxConsecutive;
+      const maxConsecutive = cfg3.maxConsecutive || DEFAULTS.maxConsecutive;
       if (!noCaps && failures >= maxConsecutive) {
         failedShownAt.set(key, Date.now());
         if (isCappedHandled(f.sessionId, f.failedAt)) continue;
@@ -20129,16 +21972,16 @@
         logEntry({ sessionId: f.sessionId, kind: "failure", path: "in-page", result: `card: \u8FDE\u7EED\u5931\u8D25 ${failures} \u6B21\u5230\u4E0A\u9650` });
         continue;
       }
-      const text = continueTextFor(cfg2.continueText);
+      const text = continueTextFor(cfg3.continueText);
       if (activeSessionId() === f.sessionId) {
-        await continueInCurrentWindow(f, { text, failures, cfg: cfg2, key, busyError });
+        await continueInCurrentWindow(f, { text, failures, cfg: cfg3, key, busyError });
         continue;
       }
       {
         if (pendingCardFor(f.sessionId)) continue;
         const handedOver = rejectedSessions.has(f.sessionId) && !awayCard;
         if (canAutoSwitch && !handedOver) {
-          if (await continueInPageBySwitch(f, { text, failures, cfg: cfg2, key, busy: busyError }) !== "card") continue;
+          if (await continueInPageBySwitch(f, { text, failures, cfg: cfg3, key, busy: busyError }) !== "card") continue;
         }
         if (rejectedSessions.has(f.sessionId)) continue;
         failedShownAt.set(key, Date.now());
@@ -20203,8 +22046,8 @@
     { id: "turnReasoning", on: true }
   ];
   var refreshTurnItems = () => {
-    void getConfig().then((cfg2) => {
-      const saved = cfg2.statusBar && Array.isArray(cfg2.statusBar.turnItems) ? cfg2.statusBar.turnItems : null;
+    void getConfig().then((cfg3) => {
+      const saved = cfg3.statusBar && Array.isArray(cfg3.statusBar.turnItems) ? cfg3.statusBar.turnItems : null;
       if (!saved) return;
       const known = new Set(turnCfg.map((x) => x.id));
       const list = saved.filter((x) => x && known.has(x.id)).map((x) => ({ id: x.id, on: x.on !== false }));
@@ -20475,14 +22318,14 @@
     }
   }
   function startTurnUsage() {
-    void getConfig().then((cfg2) => {
-      enabled3 = cfg2.features ? cfg2.features.statusBar !== false : true;
+    void getConfig().then((cfg3) => {
+      enabled3 = cfg3.features ? cfg3.features.statusBar !== false : true;
     }).catch(() => {
     });
     refreshTurnItems();
     window.addEventListener("zcodepro:config-changed", () => {
-      void getConfig().then((cfg2) => {
-        enabled3 = cfg2.features ? cfg2.features.statusBar !== false : true;
+      void getConfig().then((cfg3) => {
+        enabled3 = cfg3.features ? cfg3.features.statusBar !== false : true;
         scan3();
       }).catch(() => {
       });
@@ -20825,13 +22668,13 @@
     return svg;
   }
   async function injectHoverButtons() {
-    const cfg2 = await getConfig();
-    if (!cfg2 || !cfg2.titleGen) return;
-    const enabled19 = cfg2.titleGen.hoverBtn !== false;
+    const cfg3 = await getConfig();
+    if (!cfg3 || !cfg3.titleGen) return;
+    const enabled20 = cfg3.titleGen.hoverBtn !== false;
     const L = t();
     for (const area of document.querySelectorAll(ACTIONS_SEL)) {
       const existing = area.querySelector('[data-zcodepro-item="auto-rename"]');
-      if (!enabled19) {
+      if (!enabled20) {
         existing?.remove();
         continue;
       }
@@ -20866,8 +22709,8 @@
     const anchor = itemsOf(content).find((el) => isRenameLabel(itemText(el)));
     if (!anchor) return;
     const key = ctxKey;
-    void getConfig().then((cfg2) => {
-      if (!cfg2 || !cfg2.titleGen || cfg2.titleGen.menuEntry === false) return;
+    void getConfig().then((cfg3) => {
+      if (!cfg3 || !cfg3.titleGen || cfg3.titleGen.menuEntry === false) return;
       if (content.querySelector('[data-zcodepro-item="auto-rename"]')) return;
       const L = t();
       const item = anchor.cloneNode(false);
@@ -21491,8 +23334,8 @@
   function startPromptEnhance() {
     if (installed4 || typeof document === "undefined") return;
     installed4 = true;
-    const applyConfig = (cfg2) => {
-      enabled5 = !cfg2 || !cfg2.promptEnhance || cfg2.promptEnhance.button !== false;
+    const applyConfig = (cfg3) => {
+      enabled5 = !cfg3 || !cfg3.promptEnhance || cfg3.promptEnhance.button !== false;
       injectButton();
     };
     void getConfig().then(applyConfig).catch(() => {
@@ -21928,8 +23771,1171 @@
     return root;
   }
 
-  // src/inject/features/settings-dialog.js
+  // src/inject/features/pet-settings.js
+  init_core();
+  init_ui();
+  var TIMING_DEFAULTS = {
+    idle: { speed: 1, pauseSec: 3 },
+    running: { speed: 1, pauseSec: 0.8 },
+    failed: { speed: 1, pauseSec: 4, staySec: 4 },
+    toolFailed: { staySec: 2.4 },
+    waiting: { speed: 1, staySec: 1.2 },
+    review: { speed: 1, staySec: 4 },
+    waving: { speed: 1, staySec: 1.2 },
+    jumping: { speed: 1, staySec: 1.5 },
+    patrol: { speed: 1 },
+    look: { speed: 1 },
+    noticeDone: { staySec: 4 },
+    noticeFail: { staySec: 4 },
+    noticeUsage: { staySec: 4 }
+  };
+  var DEFAULTS2 = {
+    enabled: false,
+    alwaysOnTop: true,
+    patrol: true,
+    patrolPauseMin: 5,
+    scale: 0.5,
+    petId: "ikunchick",
+    notifyDone: true,
+    notifyFail: true,
+    toolEvents: true,
+    actionTiming: TIMING_DEFAULTS
+  };
+  var PREVIEW_MODES = [
+    ["", "petPreviewAuto"],
+    ["idle", "petModeIdle"],
+    ["running", "petModeRunning"],
+    ["waiting", "petModeWaiting"],
+    ["failed", "petModeFailed"],
+    ["review", "petModeReview"],
+    ["waving", "petModeWaving"],
+    ["jumping", "petModeJumping"],
+    ["running-left", "petModeRunningLeft"],
+    ["running-right", "petModeRunningRight"]
+  ];
+  var TIMING_FIELDS = {
+    speed: { min: 0.5, max: 2, step: 0.1, label: "petTimingSpeed", desc: "petTimingSpeedDesc", unit: "times" },
+    pauseSec: { min: 0, max: 10, step: 0.1, label: "petTimingPause", desc: "petTimingPauseDesc", unit: "seconds" },
+    staySec: { min: 0.5, max: 15, step: 0.1, label: "petTimingStay", desc: "petTimingStayDesc", unit: "seconds" },
+    bubbleSec: { field: "staySec", min: 0.5, max: 15, step: 0.1, label: "petNoticeDuration", desc: "petTimingBubbleDesc", unit: "seconds" }
+  };
+  var TIMING_ACTIONS = [
+    ["all", "petActAll", ["speed", "pauseSec", "staySec", "bubbleSec"], "petTimingAllDesc"],
+    ["idle", "petModeIdle", ["speed", "pauseSec"]],
+    ["running", "petModeRunning", ["speed", "pauseSec"]],
+    ["failed", "petModeFailed", ["speed", "pauseSec", "staySec"]],
+    ["toolFailed", "petActToolFailed", ["staySec"], "petActToolFailedHint"],
+    ["waiting", "petModeWaiting", ["speed", "staySec"], "petActWaitingHint"],
+    ["review", "petActReview", ["speed", "staySec"]],
+    ["waving", "petModeWaving", ["speed", "staySec"], "petActWavingHint"],
+    ["jumping", "petModeJumping", ["speed", "staySec"], "petActJumpingHint"],
+    ["patrol", "petActPatrol", ["speed"]],
+    ["look", "petActLook", ["speed"]],
+    ["noticeDone", "petActNoticeDone", ["bubbleSec"]],
+    ["noticeFail", "petActNoticeFail", ["bubbleSec"]],
+    ["noticeUsage", "petActNoticeUsage", ["bubbleSec"]]
+  ];
+  var TIMING_ALL_TARGETS = {
+    speed: ["idle", "running", "failed", "waiting", "review", "waving", "jumping", "patrol", "look"],
+    pauseSec: ["idle", "running", "failed"],
+    staySec: ["failed", "toolFailed", "waiting", "review", "waving", "jumping"],
+    bubbleSec: ["noticeDone", "noticeFail", "noticeUsage"]
+  };
+  var downloading = /* @__PURE__ */ new Set();
+  function snapNum(v, min, max, step, fallback) {
+    const n = Number(v);
+    if (!Number.isFinite(n)) return fallback;
+    return Math.round(Math.min(max, Math.max(min, Math.round(n / step) * step)) * 1e3) / 1e3;
+  }
+  function normalize(raw) {
+    const src = raw && typeof raw === "object" ? raw : {};
+    const out = { ...DEFAULTS2 };
+    for (const k of ["enabled", "alwaysOnTop", "patrol", "notifyDone", "notifyFail", "toolEvents"]) {
+      if (typeof src[k] === "boolean") out[k] = src[k];
+    }
+    if (Number.isFinite(Number(src.patrolPauseMin))) out.patrolPauseMin = Math.min(30, Math.max(1, Math.round(Number(src.patrolPauseMin))));
+    if (Number.isFinite(Number(src.scale))) out.scale = Math.min(2, Math.max(0.3, Number(src.scale)));
+    if (typeof src.petId === "string" && src.petId.trim()) out.petId = src.petId.trim();
+    out.actionTiming = normalizeTiming(src.actionTiming);
+    return out;
+  }
+  function normalizeTiming(raw) {
+    const src = raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
+    const out = {};
+    for (const [id2, fields] of Object.entries(TIMING_DEFAULTS)) {
+      out[id2] = {};
+      for (const [field, fallback] of Object.entries(fields)) {
+        const { min, max, step } = TIMING_FIELDS[field];
+        const entry = src[id2] && typeof src[id2] === "object" ? src[id2] : {};
+        out[id2][field] = snapNum(entry[field], min, max, step, fallback);
+      }
+    }
+    return out;
+  }
   function openExternal(url) {
+    try {
+      if (typeof window.zcode?.openExternal === "function") void window.zcode.openExternal(url);
+    } catch {
+    }
+  }
+  function fileToBase64(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const s = String(reader.result || "");
+        const i = s.indexOf(",");
+        resolve(i >= 0 ? s.slice(i + 1) : s);
+      };
+      reader.onerror = () => reject(new Error("read failed"));
+      reader.readAsDataURL(file);
+    });
+  }
+  function flattenSpaces(text) {
+    return String(text || "").replace(/\s+/g, " ").trim();
+  }
+  function thumbBox(img) {
+    return h("div", {
+      class: "flex shrink-0 items-center justify-center overflow-hidden rounded-lg bg-surface-hover",
+      style: "width:48px;height:52px;flex:0 0 48px"
+    }, img);
+  }
+  function truncate(text, max) {
+    const s = flattenSpaces(text);
+    return s.length > max ? s.slice(0, max - 1) + "\u2026" : s;
+  }
+  function randomToken() {
+    try {
+      if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") return crypto.randomUUID();
+    } catch {
+    }
+    return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+  }
+  var lastMarketSource = "codex";
+  var ONE_LINE = "overflow:hidden;text-overflow:ellipsis;white-space:nowrap";
+  var DIVIDER = "var(--color-border, #3f3f46)";
+  var TWO_COLUMNS = "repeat(2, minmax(0, 1fr))";
+  var LOCAL_PAGE_SIZE = 12;
+  var IMPORT_MAX_BYTES = 16 * 1024 * 1024;
+  function createPetPane(config) {
+    const L = t();
+    const pane = h("div", { role: "tabpanel", class: "mt-2", style: "display:none" });
+    let state = normalize(config && config.pet);
+    let pets = [];
+    let localPage = 1;
+    const thumbCache = /* @__PURE__ */ new Map();
+    let builtinId = "ikunchick";
+    let status = null;
+    let pollTimer = null;
+    let visible = false;
+    let lastErrorToast = "";
+    const market = { loading: false, loaded: false, error: "", pets: [], page: 1, totalPages: 1, random: false, source: lastMarketSource === "petdex" ? "petdex" : "codex" };
+    let marketSeq = 0;
+    const statusEl = h("div", { class: "hidden px-2 pb-2 text-ui-xs/relaxed text-foreground-subtle" });
+    const hooksHint = h("div", { class: "hidden px-2 pb-2 text-ui-xs/relaxed", style: "color:#b45309" });
+    function toastRpcError(res) {
+      showToast(L.failed + ": " + errText(res), "error");
+    }
+    function makeSwitch(name, desc, checked, onToggle, extraClass = "") {
+      const knob = h("span", { class: "zcodepro-switch-knob" });
+      const track = h("span", {
+        class: "zcodepro-switch",
+        "data-zcodepro-switch": "",
+        "data-state": checked ? "on" : "off"
+      }, knob);
+      let disabled = false;
+      const btn2 = h("button", {
+        type: "button",
+        role: "switch",
+        "aria-checked": String(checked),
+        class: "relative inline-flex shrink-0 cursor-pointer items-center",
+        disabled: false
+      }, track);
+      const row = h(
+        "div",
+        {
+          class: `flex items-center gap-2 rounded-lg p-2 transition-colors hover:bg-surface-hover ${extraClass}`,
+          onClick: () => {
+            if (!disabled) onToggle();
+          }
+        },
+        h(
+          "div",
+          { class: "min-w-0 flex-1" },
+          h("div", { class: "text-ui-sm font-medium text-foreground" }, name),
+          desc ? h("div", { class: "mt-0.5 text-ui-xs/relaxed text-foreground-subtle zcodepro-row-desc", title: desc }, desc) : null
+        ),
+        btn2
+      );
+      return {
+        row,
+        set(v) {
+          track.setAttribute("data-state", v ? "on" : "off");
+          btn2.setAttribute("aria-checked", String(Boolean(v)));
+        },
+        setDisabled(v) {
+          disabled = Boolean(v);
+          btn2.disabled = disabled;
+          row.style.opacity = disabled ? "0.55" : "";
+        }
+      };
+    }
+    function makeNumberRow(label, desc, { min, max, step, value, unit, mixedText, onCommit, onSaved }) {
+      const input = h("input", {
+        type: "text",
+        inputmode: "decimal",
+        "aria-label": label,
+        class: "h-8 w-20 shrink-0 rounded-lg border border-border bg-input px-2 text-right text-ui-sm tabular-nums text-foreground outline-none transition-shadow placeholder:text-foreground-subtle focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40"
+      });
+      let current2 = value;
+      let mixed = false;
+      let timer = null;
+      let unsaved = false;
+      const show = () => {
+        input.value = mixed ? "" : String(current2);
+        input.placeholder = mixed ? mixedText : "";
+      };
+      const commit = (raw) => {
+        const next = snapNum(raw, min, max, step, current2);
+        if (!mixed && next === current2) {
+          show();
+          return;
+        }
+        mixed = false;
+        current2 = next;
+        show();
+        unsaved = true;
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          timer = null;
+          const settled = (applied) => {
+            if (timer) return;
+            unsaved = false;
+            if (applied !== null) onSaved();
+          };
+          void Promise.resolve(onCommit(current2)).then(settled, () => settled(false));
+        }, 300);
+      };
+      input.addEventListener("wheel", (e) => {
+        e.preventDefault();
+        commit(current2 + ((e.deltaY || 0) < 0 ? 1 : -1) * step);
+      }, { passive: false });
+      const submitTyped = () => {
+        const parsed = parseFloat(String(input.value).trim());
+        if (!Number.isFinite(parsed)) {
+          show();
+          return;
+        }
+        commit(parsed);
+      };
+      input.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          submitTyped();
+        }
+      });
+      input.addEventListener("blur", submitTyped);
+      show();
+      const row = h(
+        "div",
+        { class: "rounded-lg p-2 transition-colors hover:bg-surface-hover" },
+        h(
+          "div",
+          { class: "flex items-center gap-2" },
+          h("span", { class: "min-w-0 flex-1 text-ui-sm font-medium text-foreground" }, label),
+          input,
+          h("span", { class: "shrink-0 text-ui-sm text-foreground-subtle" }, unit)
+        ),
+        desc ? h("div", { class: "mt-0.5 text-ui-xs/relaxed text-foreground-subtle zcodepro-row-desc", title: desc }, desc) : null
+      );
+      return {
+        row,
+        // v 传 null 表示各项的值不相同。有改动还没保存完时不跟着配置刷新走，否则刚输入的值会被改回去
+        setValue(v) {
+          if (unsaved) return;
+          mixed = v === null;
+          if (!mixed) current2 = v;
+          show();
+        }
+      };
+    }
+    const enabledSwitch = makeSwitch(L.petEnabled, L.petEnabledDesc, state.enabled, () => {
+      const next = !state.enabled;
+      state.enabled = next;
+      enabledSwitch.set(next);
+      if (next) lastErrorToast = "";
+      updateControls();
+      void savePet({ enabled: next });
+    });
+    const alwaysSwitch = makeSwitch(L.petAlwaysOnTop, L.petAlwaysOnTopDesc, state.alwaysOnTop, () => {
+      state.alwaysOnTop = !state.alwaysOnTop;
+      alwaysSwitch.set(state.alwaysOnTop);
+      void savePet({ alwaysOnTop: state.alwaysOnTop });
+    });
+    const patrolSwitch = makeSwitch(L.petPatrol, L.petPatrolDesc, state.patrol, () => {
+      state.patrol = !state.patrol;
+      patrolSwitch.set(state.patrol);
+      void savePet({ patrol: state.patrol });
+    });
+    const pauseField = makeNumberRow(L.petPatrolPause, L.petPatrolPauseDesc, {
+      min: 1,
+      max: 30,
+      step: 1,
+      value: state.patrolPauseMin,
+      // 单位（分钟）从“{n} 分钟”这条文案里取出来，不用另加文案
+      unit: L.petMinutes.replaceAll("{n}", "").trim(),
+      onCommit: (v) => {
+        state.patrolPauseMin = v;
+        return savePet({ patrolPauseMin: v });
+      },
+      onSaved: refreshMainNumbers
+    });
+    const scaleField = makeNumberRow(L.petSize, L.petSizeDesc, {
+      min: 30,
+      max: 200,
+      step: 1,
+      value: Math.round(state.scale * 100),
+      unit: "%",
+      onCommit: (v) => {
+        state.scale = v / 100;
+        return savePet({ scale: v / 100 });
+      },
+      onSaved: refreshMainNumbers
+    });
+    function refreshMainNumbers() {
+      pauseField.setValue(state.patrolPauseMin);
+      scaleField.setValue(Math.round(state.scale * 100));
+    }
+    let moreOpen = false;
+    let timingAction = "all";
+    const moreBtn = h("button", {
+      type: "button",
+      class: "flex w-full items-center gap-1 rounded-lg p-2 text-left text-ui-sm text-foreground-subtle transition-colors hover:bg-surface-hover",
+      style: "grid-column:1 / -1",
+      "aria-expanded": "false",
+      onClick: () => {
+        moreOpen = !moreOpen;
+        renderMore();
+      }
+    }, "\u25B8 " + L.petMore);
+    const timingBody = h("div", {
+      class: "grid grid-cols-2 gap-1",
+      style: "grid-column:1 / -1;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));display:none"
+    });
+    const timingSelect = h("select", {
+      class: "h-8 min-w-32 max-w-48 rounded-lg border border-border bg-input px-2 text-ui-sm text-foreground outline-none",
+      "aria-label": L.petActionPick
+    });
+    for (const [id2, key] of TIMING_ACTIONS) timingSelect.append(h("option", { value: id2 }, L[key]));
+    timingSelect.addEventListener("change", () => {
+      timingAction = timingSelect.value;
+      renderTimingSliders();
+    });
+    const timingHint = h("div", {
+      class: "text-ui-xs/relaxed text-foreground-subtle zcodepro-row-desc",
+      style: "margin-top:2px;padding:0 8px 6px"
+    });
+    const timingRow = h(
+      "div",
+      { style: "grid-column:1 / -1" },
+      h(
+        "div",
+        { class: "flex items-center gap-2 rounded-lg p-2 transition-colors hover:bg-surface-hover" },
+        h("span", { class: "shrink-0 whitespace-nowrap text-ui-sm font-medium text-foreground", style: "min-width:88px" }, L.petActionPick),
+        timingSelect
+      ),
+      timingHint
+    );
+    let timingItems = [];
+    function renderMore() {
+      moreBtn.textContent = (moreOpen ? "\u25BE " : "\u25B8 ") + L.petMore;
+      moreBtn.setAttribute("aria-expanded", moreOpen ? "true" : "false");
+      timingBody.style.display = moreOpen ? "grid" : "none";
+    }
+    function renderTimingSliders() {
+      const [, , fields, hintKey] = TIMING_ACTIONS.find(([id2]) => id2 === timingAction);
+      timingHint.textContent = hintKey ? L[hintKey] : "";
+      timingHint.title = timingHint.textContent;
+      timingItems = fields.map((field) => {
+        const spec = TIMING_FIELDS[field];
+        const key = spec.field || field;
+        const targets = timingAction === "all" ? TIMING_ALL_TARGETS[field] : [timingAction];
+        const item = makeNumberRow(L[spec.label], L[spec.desc], {
+          min: spec.min,
+          max: spec.max,
+          step: spec.step,
+          // 选“全部动作”时各项的值可能不一样：建的时候先放其中最小的，刷新时各项不相同就显示“各不相同”
+          value: Math.min(...targets.map((id2) => state.actionTiming[id2][key])),
+          // 单位（秒、倍）从“{n} 秒”“{n} 倍”这两条文案里取出来，不用另加文案
+          unit: (spec.unit === "times" ? L.petTimes : L.petSeconds).replaceAll("{n}", "").trim(),
+          mixedText: timingAction === "all" ? L.petTimingMixed : "",
+          onCommit: (v) => {
+            const table = {};
+            for (const id2 of targets) table[id2] = { [key]: v };
+            return savePet({ actionTiming: table });
+          },
+          onSaved: () => refreshTimingSliders()
+        });
+        return { key, targets, item };
+      });
+      timingBody.replaceChildren(petRow, previewRow, timingRow, ...timingItems.map((s) => s.item.row));
+      refreshTimingSliders();
+    }
+    function refreshTimingSliders() {
+      for (const s of timingItems) {
+        const values = s.targets.map((id2) => state.actionTiming[id2][s.key]);
+        s.item.setValue(values.every((x) => x === values[0]) ? values[0] : null);
+      }
+    }
+    const petSelect = h("select", {
+      class: "h-8 min-w-32 max-w-48 rounded-lg border border-border bg-input px-2 text-ui-sm text-foreground outline-none",
+      "aria-label": L.petChoose
+    });
+    petSelect.addEventListener("change", () => {
+      state.petId = petSelect.value;
+      void savePet({ petId: state.petId });
+    });
+    const petRow = h(
+      "div",
+      { class: "flex items-center gap-2 rounded-lg p-2 transition-colors hover:bg-surface-hover" },
+      h(
+        "div",
+        { class: "min-w-0 flex-1" },
+        h("div", { class: "text-ui-sm font-medium text-foreground" }, L.petChoose),
+        h("div", { class: "mt-0.5 text-ui-xs/relaxed text-foreground-subtle zcodepro-row-desc", title: L.petChooseDesc }, L.petChooseDesc)
+      ),
+      petSelect
+    );
+    const previewSelect = h("select", {
+      class: "h-8 min-w-32 max-w-48 rounded-lg border border-border bg-input px-2 text-ui-sm text-foreground outline-none",
+      "aria-label": L.petPreview
+    });
+    for (const [value, key] of PREVIEW_MODES) {
+      previewSelect.append(h("option", { value }, L[key]));
+    }
+    previewSelect.addEventListener("change", () => {
+      const mode = previewSelect.value || null;
+      void (async () => {
+        const res = await rpc("/pet/preview", { method: "POST", body: { mode } });
+        if (!res.ok) {
+          toastRpcError(res);
+          previewSelect.value = "";
+        }
+      })();
+    });
+    const previewRow = h(
+      "div",
+      { class: "flex items-center gap-2 rounded-lg p-2 transition-colors hover:bg-surface-hover" },
+      h(
+        "div",
+        { class: "min-w-0 flex-1" },
+        h("div", { class: "text-ui-sm font-medium text-foreground" }, L.petPreview),
+        h("div", { class: "mt-0.5 text-ui-xs/relaxed text-foreground-subtle zcodepro-row-desc", title: L.petPreviewDesc }, L.petPreviewDesc)
+      ),
+      previewSelect
+    );
+    const testFailedBtn = btnSmall(L.petTestFailed, () => {
+      void runTest("failed");
+    });
+    const testDoneBtn = btnSmall(L.petTestDone, () => {
+      void runTest("done");
+    });
+    const testRow = h(
+      "div",
+      { class: "rounded-lg p-2 transition-colors hover:bg-surface-hover" },
+      h(
+        "div",
+        { class: "min-w-0" },
+        h("div", { class: "text-ui-sm font-medium text-foreground" }, L.petTests),
+        h("div", { class: "mt-0.5 text-ui-xs/relaxed text-foreground-subtle zcodepro-row-desc", title: L.petTestDesc }, L.petTestDesc)
+      ),
+      h("div", { class: "mt-1.5 flex items-center gap-1.5" }, testFailedBtn, testDoneBtn)
+    );
+    const notifyDoneSwitch = makeSwitch(L.petNotifyDone, L.petNotifyDoneDesc, state.notifyDone, () => {
+      state.notifyDone = !state.notifyDone;
+      notifyDoneSwitch.set(state.notifyDone);
+      void savePet({ notifyDone: state.notifyDone });
+    });
+    const notifyFailSwitch = makeSwitch(L.petNotifyFail, L.petNotifyFailDesc, state.notifyFail, () => {
+      state.notifyFail = !state.notifyFail;
+      notifyFailSwitch.set(state.notifyFail);
+      void savePet({ notifyFail: state.notifyFail });
+    });
+    const toolSwitch = makeSwitch(L.petToolEvents, L.petToolEventsDesc, state.toolEvents, () => {
+      state.toolEvents = !state.toolEvents;
+      toolSwitch.set(state.toolEvents);
+      renderHooksHint();
+      void savePet({ toolEvents: state.toolEvents });
+    });
+    const localList = h("div", { class: "rounded-xl border border-border", style: `display:grid;grid-template-columns:${TWO_COLUMNS}` });
+    const localPager = h("div", { class: "flex items-center gap-1.5" });
+    const fileInput = h("input", { type: "file", accept: ".png,.webp,.zip", style: "display:none" });
+    fileInput.addEventListener("change", () => {
+      void handleImportFile();
+    });
+    const importBtn = btnSmall(L.petImport, () => fileInput.click());
+    const localSection = h(
+      "div",
+      { class: "mt-3" },
+      h(
+        "div",
+        { class: "mb-1.5 flex items-center gap-2" },
+        h("div", { class: "text-ui-sm font-medium text-foreground" }, L.petMyPets),
+        h("div", { class: "ml-auto flex items-center gap-3" }, localPager, importBtn, fileInput)
+      ),
+      h("div", { class: "mb-1.5 text-ui-xs/relaxed text-foreground-subtle" }, L.petImportHint),
+      localList
+    );
+    const searchInput = h("input", {
+      type: "text",
+      placeholder: L.petSearchPlaceholder,
+      class: "h-8 min-w-0 flex-1 rounded-lg border border-border bg-input px-2 text-ui-sm text-foreground outline-none"
+    });
+    searchInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        void runMarketSearch(1);
+      }
+    });
+    const selectCls = "h-8 shrink-0 rounded-lg border border-border bg-input px-2 text-ui-sm text-foreground outline-none";
+    const MARKET_SOURCES = {
+      codex: {
+        site: "codex-pets.net",
+        url: "https://codex-pets.net",
+        sort: [["new", "petSortNewest"], ["popular", "petSortLiked"], ["views", "petSortViewed"], ["discussed", "petSortDiscussed"], ["random", "petSortRandom"]],
+        kind: [["", "petKindAll"], ["person", "petKindPerson"], ["animal", "petKindAnimal"], ["creature", "petKindCreature"], ["object", "petKindObject"]]
+      },
+      petdex: {
+        site: "petdex.dev",
+        url: "https://petdex.dev",
+        sort: [["alpha", "petSortName"], ["random", "petSortRandom"]],
+        kind: [["", "petKindAll"], ["character", "petKindCharacter"], ["creature", "petKindCreature"], ["object", "petKindObject"]]
+      }
+    };
+    const fillSelect = (select, options) => {
+      select.replaceChildren(...options.map(([value, key]) => h("option", { value }, L[key])));
+    };
+    const sourceSelect = h("select", { class: selectCls, "aria-label": L.petSourceLabel });
+    for (const [value, s] of Object.entries(MARKET_SOURCES)) sourceSelect.append(h("option", { value }, s.site));
+    sourceSelect.value = market.source;
+    const kindSelect = h("select", { class: selectCls });
+    const sortSelect = h("select", { class: selectCls, "aria-label": L.petSortLabel });
+    const marketLink = h("button", {
+      type: "button",
+      class: "ml-auto cursor-pointer text-ui-xs/relaxed underline underline-offset-2 text-foreground-subtle hover:text-foreground",
+      // “更多宠物”的说明原来单独占页面底部一块，现在只在鼠标移到这个链接上时显示
+      title: L.petPetdexHint,
+      onClick: () => openExternal(MARKET_SOURCES[market.source].url)
+    });
+    const applyMarketSource = () => {
+      const s = MARKET_SOURCES[market.source];
+      fillSelect(sortSelect, s.sort);
+      fillSelect(kindSelect, s.kind);
+      marketLink.textContent = s.site;
+    };
+    applyMarketSource();
+    sourceSelect.addEventListener("change", () => {
+      lastMarketSource = market.source = sourceSelect.value === "petdex" ? "petdex" : "codex";
+      applyMarketSource();
+      void runMarketSearch(1);
+    });
+    kindSelect.addEventListener("change", () => {
+      void runMarketSearch(1);
+    });
+    sortSelect.addEventListener("change", () => {
+      void runMarketSearch(1);
+    });
+    const searchBtn = btnSmall(L.petSearch, () => {
+      void runMarketSearch(1);
+    });
+    const marketList = h("div", { class: "rounded-xl border border-border", style: "max-height:346px;overflow:auto" });
+    const marketPager = h("div", { class: "mt-1.5 flex items-center justify-center gap-2" });
+    const marketSection = h(
+      "div",
+      { class: "mt-3" },
+      h(
+        "div",
+        { class: "mb-1.5 flex items-center gap-2" },
+        h("div", { class: "text-ui-sm font-medium text-foreground" }, L.petMarket),
+        marketLink
+      ),
+      h("div", { class: "mb-1.5 flex items-center gap-1.5" }, sourceSelect, searchInput, sortSelect, kindSelect, searchBtn),
+      marketList,
+      marketPager
+    );
+    renderTimingSliders();
+    const settingsGrid = h(
+      "div",
+      {
+        class: "grid grid-cols-2 gap-1 border-t border-border p-2",
+        style: "grid-template-columns:repeat(auto-fit,minmax(280px,1fr))"
+      },
+      scaleField.row,
+      alwaysSwitch.row,
+      pauseField.row,
+      patrolSwitch.row,
+      notifyDoneSwitch.row,
+      notifyFailSwitch.row,
+      toolSwitch.row,
+      testRow,
+      // “更多”占满一行，展开后的内容在它下面
+      moreBtn,
+      timingBody
+    );
+    pane.append(
+      h("div", { class: "mb-2 text-ui-xs/relaxed text-foreground-subtle" }, L.petDesc),
+      h("div", { class: "mb-2 text-ui-xs/relaxed text-foreground-subtle" }, L.petUsageHint),
+      h(
+        "div",
+        { class: "rounded-xl border border-border" },
+        enabledSwitch.row,
+        statusEl,
+        settingsGrid,
+        hooksHint
+      ),
+      localSection,
+      marketSection
+    );
+    function updateControls() {
+      const running = state.enabled && status && status.phase === "running";
+      previewSelect.disabled = !running;
+      previewRow.style.opacity = !running ? "0.55" : "";
+      testFailedBtn.disabled = !running;
+      testDoneBtn.disabled = !running;
+      testRow.style.opacity = !running ? "0.55" : "";
+      renderHooksHint();
+    }
+    function renderHooksHint() {
+      const show = state.toolEvents && status && status.hooksEnabled === false;
+      hooksHint.className = show ? "border-t border-border px-2 py-2 text-ui-xs/relaxed" : "hidden";
+      hooksHint.textContent = show ? L.petHooksOffHint : "";
+    }
+    function applyPetConfig(raw) {
+      const next = normalize(raw);
+      state = { ...state, ...next };
+      enabledSwitch.set(state.enabled);
+      alwaysSwitch.set(state.alwaysOnTop);
+      patrolSwitch.set(state.patrol);
+      refreshMainNumbers();
+      refreshTimingSliders();
+      notifyDoneSwitch.set(state.notifyDone);
+      notifyFailSwitch.set(state.notifyFail);
+      toolSwitch.set(state.toolEvents);
+      renderPetOptions();
+      renderLocalPets();
+      renderMarketList();
+      updateControls();
+    }
+    let saveSeq = 0;
+    async function savePet(patch) {
+      const seq = ++saveSeq;
+      const res = await rpc("/config", { method: "POST", body: { pet: patch, lang: uiLocale() } });
+      clearConfigCache();
+      window.dispatchEvent(new CustomEvent("zcodepro:config-changed"));
+      if (!res.ok) {
+        toastRpcError(res);
+        const fresh2 = await getConfig(true).catch(() => null);
+        if (fresh2 && fresh2.pet) applyPetConfig(fresh2.pet);
+        return false;
+      }
+      if (res.config && res.config.pet && seq === saveSeq) applyPetConfig(res.config.pet);
+      void pollStatus();
+      return seq === saveSeq ? true : null;
+    }
+    function renderPetOptions() {
+      if (!pets.length) {
+        petSelect.replaceChildren(h("option", { value: "" }, L.petNoPets));
+        petSelect.value = "";
+        petSelect.disabled = true;
+        return;
+      }
+      petSelect.disabled = false;
+      const list = pets;
+      const ids = new Set(list.map((p) => p.id));
+      const selected = ids.has(state.petId) ? state.petId : ids.has(builtinId) ? builtinId : list[0].id;
+      petSelect.replaceChildren(...list.map((p) => h("option", { value: p.id }, p.displayName || p.id)));
+      petSelect.value = selected;
+    }
+    function renderLocalPets() {
+      if (!pets.length) {
+        localPage = 1;
+        localList.replaceChildren(h("div", { class: "p-3 text-center text-ui-xs/relaxed text-foreground-subtle", style: "grid-column:1 / -1" }, L.petNoPets));
+        localPager.replaceChildren();
+        return;
+      }
+      const totalPages = Math.ceil(pets.length / LOCAL_PAGE_SIZE);
+      localPage = Math.min(Math.max(1, localPage), totalPages);
+      const start = (localPage - 1) * LOCAL_PAGE_SIZE;
+      const rows = pets.slice(start, start + LOCAL_PAGE_SIZE).map((p, i) => {
+        const isBuiltin = p.source === "builtin";
+        const current2 = p.id === state.petId;
+        const name = p.displayName || p.id;
+        const img = h("img", { alt: "", style: "width:100%;height:100%;object-fit:cover;display:block" });
+        const thumb = thumbBox(img);
+        void loadLocalThumb(p, img);
+        const useBtn = btnSmall(L.petUse, () => {
+          if (p.id === state.petId) return;
+          state.petId = p.id;
+          void savePet({ petId: p.id }).then(() => refreshPets());
+        });
+        useBtn.disabled = current2;
+        useBtn.style.opacity = current2 ? "0.55" : "";
+        const inUse = state.enabled && current2;
+        const deleteBtn = btnSmall(L.petDelete, () => {
+          void deletePet(p);
+        });
+        deleteBtn.disabled = inUse;
+        deleteBtn.style.opacity = inUse ? "0.55" : "";
+        if (inUse) deleteBtn.title = L.petDeleteInUse;
+        const borders = [];
+        if (i >= 2) borders.push(`border-top:1px solid ${DIVIDER}`);
+        if (i % 2 === 1) borders.push(`border-left:1px solid ${DIVIDER}`);
+        return h(
+          "div",
+          { class: "flex items-start gap-2 p-2", style: ["min-width:0", ...borders].join(";") },
+          thumb,
+          h(
+            "div",
+            { class: "min-w-0 flex-1" },
+            h("div", { class: "text-ui-sm font-medium text-foreground", style: ONE_LINE, title: name }, name),
+            h("div", { class: "mt-0.5 text-ui-xs/relaxed text-foreground-subtle" }, isBuiltin ? L.petBuiltinTag : L.petInstalledTag)
+          ),
+          h("div", { class: "flex shrink-0 items-center gap-1.5" }, useBtn, deleteBtn)
+        );
+      });
+      localList.replaceChildren(...rows);
+      localPager.replaceChildren();
+      if (totalPages > 1) {
+        const prev = btnSmall("\u2039", () => {
+          localPage -= 1;
+          renderLocalPets();
+        });
+        prev.disabled = localPage <= 1;
+        const next = btnSmall("\u203A", () => {
+          localPage += 1;
+          renderLocalPets();
+        });
+        next.disabled = localPage >= totalPages;
+        localPager.append(prev, h("span", { class: "text-ui-xs/relaxed text-foreground-subtle" }, `${localPage}/${totalPages}`), next);
+      }
+    }
+    function showLocalPet(id2) {
+      const at = pets.findIndex((x) => x.id === id2);
+      if (at < 0) return;
+      localPage = Math.floor(at / LOCAL_PAGE_SIZE) + 1;
+      renderLocalPets();
+    }
+    async function loadLocalThumb(p, img) {
+      const id2 = p.id;
+      if (thumbCache.has(id2)) {
+        img.src = thumbCache.get(id2);
+        return;
+      }
+      const res = await rpc("/pet/thumbnail?id=" + encodeURIComponent(id2)).catch(() => null);
+      let dataUrl = res && res.ok && typeof res.dataUrl === "string" ? res.dataUrl : "";
+      if (!dataUrl && res && res.ok && typeof res.spritesheet === "string") {
+        dataUrl = await renderFirstFrame(res.spritesheet);
+        if (dataUrl) void rpc("/pet/thumbnail", { method: "POST", body: { id: id2, dataUrl } }).catch(() => null);
+      }
+      if (!dataUrl || !img.isConnected) return;
+      thumbCache.set(id2, dataUrl);
+      img.src = dataUrl;
+    }
+    function renderFirstFrame(dataUrl) {
+      return new Promise((resolve) => {
+        const image = new Image();
+        image.onload = () => {
+          try {
+            const canvas = document.createElement("canvas");
+            canvas.width = 192;
+            canvas.height = 208;
+            const ctx = canvas.getContext("2d");
+            ctx.imageSmoothingEnabled = false;
+            ctx.drawImage(image, 0, 0, 192, 208, 0, 0, 192, 208);
+            resolve(canvas.toDataURL("image/png"));
+          } catch {
+            resolve("");
+          }
+        };
+        image.onerror = () => resolve("");
+        image.src = dataUrl;
+      });
+    }
+    function renderPager() {
+      marketPager.replaceChildren();
+      if (market.random) {
+        const shuffle = btnSmall(L.petMarketShuffle, () => {
+          void runMarketSearch(1);
+        });
+        shuffle.disabled = Boolean(market.loading);
+        shuffle.style.opacity = market.loading ? "0.55" : "";
+        marketPager.append(shuffle);
+        return;
+      }
+      if (!market.totalPages || market.totalPages <= 1) return;
+      const prev = btnSmall("\u2039", () => {
+        void runMarketSearch(market.page - 1);
+      });
+      prev.disabled = market.loading || market.page <= 1;
+      const next = btnSmall("\u203A", () => {
+        void runMarketSearch(market.page + 1);
+      });
+      next.disabled = market.loading || market.page >= market.totalPages;
+      marketPager.append(prev, h("span", { class: "text-ui-xs/relaxed text-foreground-subtle" }, `${market.page}/${market.totalPages}`), next);
+    }
+    async function loadMarketPoster(p, img) {
+      if (!p.posterUrl) return;
+      if (p._posterDataUrl) {
+        img.src = p._posterDataUrl;
+        return;
+      }
+      if (!p._posterPromise) {
+        p._posterPromise = rpc("/pet/market/image?url=" + encodeURIComponent(p.posterUrl)).then((res) => {
+          if (res && res.ok && typeof res.dataUrl === "string") {
+            p._posterDataUrl = res.dataUrl;
+            return res.dataUrl;
+          }
+          return "";
+        }).catch(() => "");
+      }
+      const dataUrl = await p._posterPromise;
+      if (dataUrl) {
+        if (img.isConnected) img.src = dataUrl;
+      } else {
+        p._posterPromise = null;
+      }
+    }
+    function marketMetaLine(p) {
+      if (!p) return "";
+      const bits = [];
+      if (p.author) bits.push(L.petAuthor.replace("{name}", () => p.author));
+      if (market.source === "petdex") {
+        const kindOption = MARKET_SOURCES.petdex.kind.find(([value]) => value === p.kind);
+        if (kindOption) bits.push(L[kindOption[1]]);
+        if (p.spriteVersionNumber === 2) bits.push("v2");
+        return bits.join(" \xB7 ");
+      }
+      bits.push(L.petMarketViews.replace("{n}", (p.viewCount || 0).toLocaleString()));
+      bits.push(L.petMarketLikes.replace("{n}", (p.likeCount || 0).toLocaleString()));
+      const date = String(p.uploadedAt || "").slice(0, 10);
+      if (/^\d{4}-\d{2}-\d{2}$/.test(date)) bits.push(L.petMarketUploaded.replace("{date}", date));
+      return bits.join(" \xB7 ");
+    }
+    function marketNameLink(p, name, style) {
+      const rawUrl = typeof p.pageUrl === "string" ? p.pageUrl : "";
+      const pageUrl = /^https?:\/\//i.test(rawUrl) ? rawUrl : "";
+      const link = h("a", {
+        class: "text-ui-sm font-medium text-foreground",
+        // 按块级元素排，名称这一行的高度和原来不是链接时一样，两列时的省略号也要块级才生效。
+        // 下划线平时是透明的，鼠标移上来才显出来；用内联样式而不用页面的 hover 样式类，页面没带这个类时也有效
+        style: `display:block;${style ? style + ";" : ""}cursor:pointer;text-decoration-line:underline;text-decoration-color:transparent;text-underline-offset:2px`,
+        // 鼠标移上去第一行显示完整名称，第二行显示要打开的网址
+        title: pageUrl ? `${name}
+${pageUrl}` : name,
+        ...pageUrl ? { href: pageUrl, target: "_blank", rel: "noopener noreferrer" } : {},
+        onMouseenter: () => {
+          link.style.textDecorationColor = "currentColor";
+        },
+        onMouseleave: () => {
+          link.style.textDecorationColor = "transparent";
+        },
+        onClick: (e) => {
+          if (pageUrl && typeof window.zcode?.openExternal === "function") {
+            e.preventDefault();
+            e.stopPropagation();
+            openExternal(pageUrl);
+          }
+        }
+      }, style ? name : truncate(name, 40));
+      return link;
+    }
+    function renderMarketList() {
+      const twoCol = market.source === "petdex";
+      marketList.style.display = twoCol ? "grid" : "";
+      marketList.style.gridTemplateColumns = twoCol ? TWO_COLUMNS : "";
+      marketList.style.maxHeight = twoCol ? "415px" : "440px";
+      const keepStale = market.loading && market.pets.length > 0;
+      marketList.style.opacity = keepStale ? "0.55" : "";
+      if (market.loading && !keepStale) {
+        marketList.replaceChildren(noteLine(L.petMarketLoading, "text-foreground-subtle"));
+        renderPager();
+        return;
+      }
+      if (market.error) {
+        marketList.replaceChildren(noteLine(market.error, "text-destructive"));
+        renderPager();
+        return;
+      }
+      if (!market.pets.length) {
+        marketList.replaceChildren(noteLine(L.petMarketEmpty, "text-foreground-subtle"));
+        renderPager();
+        return;
+      }
+      const installed17 = new Set(pets.map((p) => p.id));
+      const rows = market.pets.map((p, i) => {
+        const img = h("img", {
+          alt: "",
+          style: "width:100%;height:100%;object-fit:cover;display:block" + (p.posterLayout === "row" ? ";object-position:left top" : "")
+        });
+        const thumb = thumbBox(img);
+        void loadMarketPoster(p, img);
+        const isInstalled = installed17.has(p.id);
+        const isDownloading = downloading.has(p.id);
+        const btn2 = btnSmall(isDownloading ? L.petDownloadingShort : isInstalled ? L.petUse : L.petDownload, () => {
+          if (isDownloading) return;
+          if (isInstalled) {
+            state.petId = p.id;
+            void savePet({ petId: p.id }).then(() => refreshPets());
+          } else {
+            void downloadMarketPet(p, btn2);
+          }
+        });
+        btn2.disabled = isDownloading || keepStale;
+        btn2.style.opacity = isDownloading ? "0.55" : "";
+        const name = p.displayName || p.id;
+        const meta = marketMetaLine(p);
+        const borders = [];
+        if (i >= (twoCol ? 2 : 1)) borders.push(`border-top:1px solid ${DIVIDER}`);
+        if (twoCol && i % 2 === 1) borders.push(`border-left:1px solid ${DIVIDER}`);
+        return h(
+          "div",
+          { class: "flex items-start gap-2 p-2", style: ["min-width:0", ...borders].join(";") },
+          thumb,
+          h(
+            "div",
+            { class: "min-w-0 flex-1" },
+            // 名称可以点：在浏览器里打开这只宠物在来源网站上的网页，鼠标移上去时加下划线。
+            // 两列时文字只有一半宽，名称和第二行各占一行，放不下的用省略号，鼠标移上去看全文
+            marketNameLink(p, name, twoCol ? ONE_LINE : ""),
+            // 第二行只占一行，放不下的用省略号，鼠标移上去看全文
+            meta ? h("div", { class: "mt-0.5 text-ui-xs/relaxed text-foreground-subtle", style: ONE_LINE, title: meta }, meta) : null,
+            // 描述完整显示：不截字数也不限高。overflow-wrap 防止没有空格的长串把卡片撑宽
+            p.description ? h("div", { class: "mt-0.5 text-ui-xs/relaxed text-foreground-subtle", style: "overflow-wrap:anywhere" }, flattenSpaces(p.description)) : null
+          ),
+          btn2
+        );
+      });
+      marketList.replaceChildren(...rows);
+      renderPager();
+    }
+    function noteLine(text, tone) {
+      return h("div", { class: `p-3 text-center text-ui-xs/relaxed ${tone}`, style: "grid-column:1 / -1" }, text);
+    }
+    async function runMarketSearch(page = 1) {
+      market.loading = true;
+      market.error = "";
+      const seq = ++marketSeq;
+      const params = new URLSearchParams();
+      const q = searchInput.value.trim();
+      if (q) params.set("q", q);
+      const kind = kindSelect.value;
+      if (kind) params.set("kind", kind);
+      const sort = sortSelect.value;
+      if (sort) params.set("sort", sort);
+      if (market.source === "petdex") params.set("source", "petdex");
+      market.random = sort === "random";
+      if (market.random) params.set("random", randomToken());
+      params.set("page", String(Math.max(1, page)));
+      params.set("pageSize", "12");
+      renderMarketList();
+      const res = await rpc("/pet/market/search?" + params.toString()).catch(() => null);
+      if (seq !== marketSeq) return;
+      market.loading = false;
+      market.loaded = true;
+      if (res && res.ok) {
+        market.pets = Array.isArray(res.pets) ? res.pets : [];
+        market.page = Number(res.page) || page;
+        market.totalPages = Number(res.totalPages) || 1;
+        market.error = "";
+      } else {
+        market.pets = [];
+        market.page = 1;
+        market.totalPages = 1;
+        market.error = res ? errText(res) : L.failed;
+      }
+      marketList.scrollTop = 0;
+      renderMarketList();
+    }
+    async function downloadMarketPet(p, btn2) {
+      if (downloading.has(p.id)) return;
+      downloading.add(p.id);
+      if (btn2) {
+        btn2.disabled = true;
+        btn2.textContent = L.petDownloadingShort;
+        btn2.style.opacity = "0.55";
+      }
+      try {
+        const res = await rpc("/pet/market/download", { method: "POST", body: { id: p.id } }).catch(() => null);
+        if (!res || !res.ok) {
+          toastRpcError(res);
+          return;
+        }
+        showToast(L.petMarketDownloaded.replace("{name}", () => res.pet && res.pet.displayName || p.displayName || p.id), "success");
+        await refreshPets();
+        showLocalPet(res.pet && res.pet.id || p.id);
+        state.petId = res.pet && res.pet.id || p.id;
+        await savePet({ petId: state.petId });
+        await refreshPets();
+      } finally {
+        downloading.delete(p.id);
+        const top = marketList.scrollTop;
+        renderMarketList();
+        marketList.scrollTop = top;
+      }
+    }
+    async function handleImportFile() {
+      const file = fileInput.files && fileInput.files[0];
+      fileInput.value = "";
+      if (!file) return;
+      if (file.size > IMPORT_MAX_BYTES) {
+        showToast(L.failed, "error");
+        return;
+      }
+      let b64;
+      try {
+        b64 = await fileToBase64(file);
+      } catch {
+        showToast(L.failed, "error");
+        return;
+      }
+      const res = await rpc("/pet/import", { method: "POST", body: { fileName: file.name, dataBase64: b64 } }).catch(() => null);
+      if (!res || !res.ok) {
+        toastRpcError(res);
+        return;
+      }
+      showToast(L.petImportSuccess.replace("{name}", () => res.pet && res.pet.displayName || file.name), "success");
+      await refreshPets();
+      showLocalPet(res.pet && res.pet.id || state.petId);
+      state.petId = res.pet && res.pet.id || state.petId;
+      await savePet({ petId: state.petId });
+      await refreshPets();
+    }
+    async function deletePet(p) {
+      if (state.enabled && p.id === state.petId) {
+        showToast(L.petDeleteInUse, "warning");
+        return;
+      }
+      if (!window.confirm(L.petDeleteConfirm.replace("{name}", () => p.displayName || p.id))) return;
+      const res = await rpc("/pet/delete", { method: "POST", body: { id: p.id } }).catch(() => null);
+      if (!res || !res.ok) {
+        toastRpcError(res);
+        return;
+      }
+      showToast(L.petDeleted, "success");
+      if (res.pet) applyPetConfig(res.pet);
+      await refreshPets();
+    }
+    function renderStatus() {
+      if (!status) {
+        statusEl.className = "hidden";
+        statusEl.textContent = "";
+        return;
+      }
+      const phase = status.phase;
+      let text = "";
+      let isError = false;
+      if (phase === "downloading") {
+        const p = status.progress || {};
+        const version = status.electronVersion || "";
+        if (p.total > 0) {
+          text = L.petDownloading.replaceAll("{version}", version).replaceAll("{percent}", String(Math.min(100, Math.max(0, Math.round(p.percent || 0)))));
+        } else {
+          text = L.petDownloadingUnknown.replaceAll("{version}", version).replaceAll("{mb}", ((p.transferred || 0) / 1048576).toFixed(1));
+        }
+      } else if (phase === "extracting") {
+        const p = status.progress || {};
+        text = L.petExtracting.replaceAll("{percent}", String(p.percent || 0));
+      } else if (phase === "starting") {
+        text = L.petStarting;
+      } else if (phase === "error") {
+        text = L.petDownloadFailed.replaceAll("{error}", () => status.error || "");
+        isError = true;
+      }
+      if (!text) {
+        statusEl.className = "hidden";
+        statusEl.textContent = "";
+        return;
+      }
+      statusEl.className = "px-2 pb-2 text-ui-xs/relaxed " + (isError ? "text-destructive" : "text-foreground-subtle");
+      statusEl.textContent = text;
+      if (isError && status.error && status.error !== lastErrorToast) {
+        lastErrorToast = status.error;
+        showToast(text, "error");
+      }
+    }
+    async function pollStatus(force = false) {
+      if (!visible && !force) return;
+      const res = await rpc("/pet/status").catch(() => null);
+      if (!res || !res.ok) return;
+      status = res;
+      if (typeof res.enabled === "boolean" && res.enabled !== state.enabled) {
+        state.enabled = res.enabled;
+        enabledSwitch.set(state.enabled);
+        renderLocalPets();
+      }
+      if (res.pet && typeof res.pet.petId === "string" && res.pet.petId && res.pet.petId !== state.petId) {
+        state.petId = res.pet.petId;
+        renderPetOptions();
+        renderLocalPets();
+        renderMarketList();
+      }
+      renderStatus();
+      updateControls();
+    }
+    async function runTest(kind) {
+      const res = await rpc("/pet/test", { method: "POST", body: { kind } });
+      if (!res.ok) {
+        const msg = res.code === "pet-not-running" ? L.petNotRunning : L.failed + ": " + errText(res);
+        showToast(msg, "warning");
+      }
+    }
+    async function refreshPets() {
+      const res = await rpc("/pet/pets").catch(() => null);
+      if (res && res.ok && Array.isArray(res.pets)) {
+        pets = res.pets;
+        if (typeof res.builtinId === "string" && res.builtinId) builtinId = res.builtinId;
+      }
+      renderPetOptions();
+      renderLocalPets();
+      renderMarketList();
+    }
+    pane.__setVisible = (next) => {
+      visible = Boolean(next);
+      if (visible) {
+        void refreshPets();
+        void pollStatus(true);
+        if (!market.loaded && !market.loading) {
+          market.loading = true;
+          renderMarketList();
+          void runMarketSearch(1);
+        }
+        if (!pollTimer) {
+          pollTimer = setInterval(() => {
+            if (visible) void pollStatus();
+          }, 1e3);
+        }
+      } else if (pollTimer) {
+        clearInterval(pollTimer);
+        pollTimer = null;
+      }
+    };
+    pane.__onClose = () => {
+      visible = false;
+      if (pollTimer) {
+        clearInterval(pollTimer);
+        pollTimer = null;
+      }
+      previewSelect.value = "";
+      void rpc("/pet/preview", { method: "POST", body: { mode: null } });
+    };
+    renderPetOptions();
+    renderLocalPets();
+    renderMarketList();
+    updateControls();
+    return pane;
+  }
+
+  // src/inject/features/settings-dialog.js
+  function openExternal2(url) {
     try {
       void window.zcode.openExternal(url);
     } catch {
@@ -22095,6 +25101,7 @@
     let hrUpgradePollStop = null;
     let rtkUpgradePollStop = null;
     let selfUpgradePollStop = null;
+    let petPane = null;
     let hrStatusTimer = null;
     let hrStatusTicks = 0;
     openDialog({
@@ -22109,6 +25116,7 @@
       // 与翻译面板一致：四边/四角可拖动改尺寸，尺寸单独记住（不影响已存的拖动位置）
       resizable: true,
       minWidth: 520,
+      minHeight: 360,
       sizeKey: "settings",
       dismissOnOutside: false,
       onClose: () => {
@@ -22119,6 +25127,10 @@
         if (hrStatusTimer) {
           clearTimeout(hrStatusTimer);
           hrStatusTimer = null;
+        }
+        try {
+          petPane?.__onClose?.();
+        } catch {
         }
         window.dispatchEvent(new CustomEvent("zcodepro:settings-closed"));
       },
@@ -22153,7 +25165,7 @@
               h("span", {
                 class: "cursor-pointer underline-offset-4 hover:underline",
                 title: REPO_URL,
-                onClick: () => openExternal(REPO_URL)
+                onClick: () => openExternal2(REPO_URL)
               }, L.settingsTitle),
               mkIcon(["M15 3h6v6", "M10 14 21 3", "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"], "ml-1 inline-block size-4 text-foreground-subtle")
             );
@@ -22172,7 +25184,7 @@
           }, "\u2715");
           titleEl.replaceChildren(titleLeft, closeX);
         }
-        const [health, config, agentsRes, visionRes, titleGenRes, titleGenProvidersRes, rtkRes, headroomRes, zcodeConfigRes, translateRes, translateProvidersRes, translateSessionRes, promptEnhanceRes, selfRes] = await Promise.all([
+        const [health, config, agentsRes, visionRes, titleGenRes, titleGenProvidersRes, rtkRes, headroomRes, zcodeConfigRes, translateRes, translateProvidersRes, translateSessionRes, promptEnhanceRes, selfRes, quickPromptRes] = await Promise.all([
           rpc("/health"),
           getConfig(true),
           rpc("/agents"),
@@ -22186,7 +25198,8 @@
           rpc("/translate/providers"),
           rpc("/translate/session-model"),
           rpc("/prompt-enhance?locale=" + encodeURIComponent(uiLocale())),
-          getSelfStatus()
+          getSelfStatus(),
+          rpc("/quick-prompt")
         ]);
         const titleGenProviders = titleGenProvidersRes.ok && Array.isArray(titleGenProvidersRes.providers) ? titleGenProvidersRes.providers : [];
         const setFeature = async (key, value) => {
@@ -22257,7 +25270,7 @@
         void (async () => {
           setPluginsStatus(L.pluginsChecking);
           pluginsBtn.disabled = true;
-          const cfg2 = await getConfig(true).catch(() => null);
+          const cfg3 = await getConfig(true).catch(() => null);
           const res = await getPluginsStatus();
           pluginsBtn.disabled = false;
           if (!res.ok) {
@@ -22285,7 +25298,7 @@
             return;
           }
           const n = (res.updates || []).length;
-          if (cfg2 && (cfg2.features || {}).autoUpdatePlugins === true && n > 0 && claimAutoUpdateRun()) {
+          if (cfg3 && (cfg3.features || {}).autoUpdatePlugins === true && n > 0 && claimAutoUpdateRun()) {
             void runPluginsUpdate();
             return;
           }
@@ -22605,6 +25618,11 @@
               if (await setFeature("tableCopy", next)) f.tableCopy = next;
               refreshRows();
             }),
+            settingRow(L.featureTableImage, L.featureTableImageDesc, f.tableImage !== false, async () => {
+              const next = !(f.tableImage !== false);
+              if (await setFeature("tableImage", next)) f.tableImage = next;
+              refreshRows();
+            }),
             settingRow(L.featureSessionLink, L.featureSessionLinkDesc, f.sessionLink !== false, async () => {
               const next = !(f.sessionLink !== false);
               if (await setFeature("sessionLink", next)) f.sessionLink = next;
@@ -22623,11 +25641,6 @@
             settingRow(L.featureModelListFetch, L.featureModelListFetchDesc, f.modelListFetch !== false, async () => {
               const next = !(f.modelListFetch !== false);
               if (await setFeature("modelListFetch", next)) f.modelListFetch = next;
-              refreshRows();
-            }),
-            settingRow(L.featureSessionImport, L.featureSessionImportDesc, f.sessionImport !== false, async () => {
-              const next = !(f.sessionImport !== false);
-              if (await setFeature("sessionImport", next)) f.sessionImport = next;
               refreshRows();
             }),
             settingRow(L.featureSandboxReclaim, L.featureSandboxReclaimDesc, f.sandboxReclaim !== false, async () => {
@@ -22661,7 +25674,7 @@
                 title: PLUGINS_REPO_URL,
                 onClick: (ev) => {
                   ev.stopPropagation();
-                  openExternal(PLUGINS_REPO_URL);
+                  openExternal2(PLUGINS_REPO_URL);
                 }
               }, L.featureAutoUpdatePluginsRepo);
               const row = settingRow("", "", f.autoUpdatePlugins === true, async () => {
@@ -22739,7 +25752,7 @@
         const communityCards = h(
           "div",
           { class: "mt-3 grid grid-cols-2 gap-2" },
-          ...typeof window !== "undefined" && typeof window.zcode?.openExternal === "function" ? [communityCard(L.qqGroupTitle, L.qqGroupDesc, extIcon, () => openExternal("https://qm.qq.com/q/WXuISJK3ug"))] : [],
+          ...typeof window !== "undefined" && typeof window.zcode?.openExternal === "function" ? [communityCard(L.qqGroupTitle, L.qqGroupDesc, extIcon, () => openExternal2("https://qm.qq.com/q/WXuISJK3ug"))] : [],
           communityCard(
             L.wechatGroupTitle,
             L.wechatGroupDesc.replaceAll("{id}", WECHAT_ID),
@@ -22898,17 +25911,21 @@
         const paneTitleGen = h("div", { role: "tabpanel", style: "display:none" });
         const panePromptEnhance = h("div", { role: "tabpanel", style: "display:none" });
         const paneTranslate = h("div", { role: "tabpanel", style: "display:none" });
+        const paneQuickPrompt = h("div", { role: "tabpanel", style: "display:none" });
         const paneDebug = h("div", { role: "tabpanel", style: "display:none" });
-        const panes = { features: paneFeatures, shortcuts: paneShortcuts, styles: paneStyles, perf: panePerf, agents: paneAgents, proxy: paneProxy, sync: paneSync, import: paneImport, plugins: panePlugins, translate: paneTranslate, debug: paneDebug };
+        petPane = createPetPane(config);
+        const panePet = petPane;
+        const panes = { features: paneFeatures, shortcuts: paneShortcuts, styles: paneStyles, pet: panePet, perf: panePerf, agents: paneAgents, proxy: paneProxy, sync: paneSync, import: paneImport, plugins: panePlugins, translate: paneTranslate, debug: paneDebug };
         const tabDefs = [
           ["features", L.tabFeatures],
           ["styles", L.tabStyles],
+          ["pet", L.tabPet],
           ["agents", L.tabBehavior],
           ["perf", L.tabPerformance],
           ["shortcuts", L.tabShortcuts],
           ["sync", L.tabSync],
           ["translate", L.tabTranslate],
-          ...config.features.sessionImport !== false ? [["import", L.tabImport]] : [],
+          ["import", L.tabImport],
           ["plugins", L.tabPlugins],
           ["proxy", L.tabProxy],
           // “调试”标签页只对开发模式生效的用户显示（配置开关或 ZCODEPRO_DEV=1），
@@ -22963,6 +25980,10 @@
           if (name !== "shortcuts" && hkRecording) stopHkRecording();
           for (const [id2, pane] of Object.entries(panes)) pane.style.display = id2 === name ? "" : "none";
           if (name === "import") paneImport.__onShow?.();
+          try {
+            petPane?.__setVisible?.(name === "pet");
+          } catch {
+          }
           renderTabs();
           try {
             const el = sidebar.querySelector('.zcodepro-settings-nav-sub[data-state="active"]') || sidebar.querySelector('[data-state="active"]');
@@ -22971,6 +25992,10 @@
           }
         };
         openSettingsHandle = { el: content.closest(".zcodepro-overlay") || content, close };
+        if (activeTab === "quickPrompt") {
+          activeTab = "agents";
+          rememberSub("agents", "quickPrompt");
+        }
         activeTab = tabDefs.some(([id2]) => id2 === activeTab) ? activeTab : "features";
         const PLUGINS_SUBS = ["vision", "headroom", "rtk"];
         const wantedPluginsSub = initialTab === "plugins" && PLUGINS_SUBS.includes(initialSub) ? initialSub : legacyPluginSub || savedSub("plugins", "");
@@ -24503,10 +27528,10 @@
           h("div", { class: "mt-3 flex justify-end" }, agentsSaveBtn),
           h("div", { class: "mt-5" }, injectBlock)
         );
-        const AGENTS_SUBS = ["zcode", "prompt", "titleGen", "promptEnhance", "autoContinue"];
+        const AGENTS_SUBS = ["zcode", "prompt", "titleGen", "promptEnhance", "quickPrompt", "autoContinue"];
         const wantedAgentsSub = initialTab === "agents" && AGENTS_SUBS.includes(initialSub) ? initialSub : savedSub("agents", "");
         let agentsSubTab = AGENTS_SUBS.includes(wantedAgentsSub) ? wantedAgentsSub : "zcode";
-        const agentsSubPanes = { zcode: paneZcode, prompt: agentsPromptPane, titleGen: paneTitleGen, promptEnhance: panePromptEnhance, autoContinue: paneAutoContinue };
+        const agentsSubPanes = { zcode: paneZcode, prompt: agentsPromptPane, titleGen: paneTitleGen, promptEnhance: panePromptEnhance, quickPrompt: paneQuickPrompt, autoContinue: paneAutoContinue };
         const showAgentsSub = (id2) => {
           if (!AGENTS_SUBS.includes(id2)) return;
           agentsSubTab = id2;
@@ -24520,13 +27545,14 @@
             ["prompt", L.tabAgents],
             ["titleGen", L.tabTitleGen],
             ["promptEnhance", L.tabPromptEnhance],
+            ["quickPrompt", L.tabQuickPrompt],
             ["autoContinue", L.tabAutoContinue]
           ],
           active: () => agentsSubTab,
           select: showAgentsSub
         };
         for (const [pid, pane] of Object.entries(agentsSubPanes)) pane.style.display = pid === agentsSubTab ? "" : "none";
-        paneAgents.append(paneZcode, agentsPromptPane, paneTitleGen, panePromptEnhance, paneAutoContinue);
+        paneAgents.append(paneZcode, agentsPromptPane, paneTitleGen, panePromptEnhance, paneQuickPrompt, paneAutoContinue);
         const fieldCls = "h-7 rounded-lg border border-border bg-input px-2 text-ui-xs text-foreground outline-none transition-shadow placeholder:text-foreground-subtle focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40";
         const parseProxyUrl = (url) => {
           const parsed = /^(https?):\/\/([^/:]+):(\d+)$/.exec(url || "");
@@ -24691,6 +27717,12 @@
               if (await persistProxyScope({ deps: next })) sc.deps = next;
               renderProxyScopes();
             }),
+            // “桌面宠物市场”排在“同步”前面
+            settingRow(L.proxyScopePetMarket, L.proxyScopePetMarketDesc, sc.petMarket !== false, async () => {
+              const next = !(sc.petMarket !== false);
+              if (await persistProxyScope({ petMarket: next })) sc.petMarket = next;
+              renderProxyScopes();
+            }),
             settingRow(L.proxyScopeSync, L.proxyScopeSyncDesc, sc.sync === true, async () => {
               const next = !(sc.sync === true);
               if (await persistProxyScope({ sync: next })) sc.sync = next;
@@ -24699,6 +27731,30 @@
           );
         };
         renderProxyScopes();
+        const marketProxyTestBtn = btnSmall(L.petProxyTest, () => {
+          void testMarketProxy();
+        });
+        const marketProxyTestState = h("span", { class: "text-ui-xs/relaxed text-foreground-subtle" });
+        const testMarketProxy = async () => {
+          marketProxyTestBtn.disabled = true;
+          marketProxyTestState.textContent = "";
+          marketProxyTestState.className = "text-ui-xs/relaxed text-foreground-subtle";
+          const res = await rpc("/pet/market/test").catch(() => null);
+          marketProxyTestBtn.disabled = false;
+          if (res && res.ok) {
+            marketProxyTestState.textContent = L.petProxyConnected.replace("{ms}", String(res.latencyMs || 0));
+          } else {
+            marketProxyTestState.className = "text-ui-xs/relaxed text-destructive";
+            marketProxyTestState.textContent = L.petProxyFailed.replace("{error}", () => res && res.error || L.failed);
+          }
+        };
+        const marketProxyTestRow = h(
+          "div",
+          { class: "mt-2 flex flex-wrap items-center gap-1.5" },
+          h("span", { class: "text-ui-xs/relaxed text-foreground-subtle" }, L.petMarketProxy),
+          marketProxyTestBtn,
+          marketProxyTestState
+        );
         const PROXY_SUBS = ["software", "vendor"];
         const wantedProxySub = initialTab === "proxy" && PROXY_SUBS.includes(initialSub) ? initialSub : savedSub("proxy", "");
         let proxySubTab = PROXY_SUBS.includes(wantedProxySub) ? wantedProxySub : "vendor";
@@ -24739,7 +27795,8 @@
           proxyLegacyState,
           h("p", { class: "mt-2 text-ui-xs/relaxed text-foreground-subtle" }, L.proxyHint),
           proxyTestState,
-          h("div", { class: "mt-3 divide-y divide-border rounded-xl border border-border" }, proxyScopeWrap)
+          h("div", { class: "mt-3 divide-y divide-border rounded-xl border border-border" }, proxyScopeWrap),
+          marketProxyTestRow
         );
         let chainProviders = [];
         let chainHeadroomOff = false;
@@ -25361,7 +28418,7 @@
             h("span", {
               class: "cursor-pointer underline-offset-4 hover:underline",
               title: JIANGUO_HELP,
-              onClick: () => openExternal(JIANGUO_HELP)
+              onClick: () => openExternal2(JIANGUO_HELP)
             }, L.syncRecLink),
             L.syncRecSuffix
           );
@@ -25654,23 +28711,54 @@
           ),
           h("p", { class: "mt-2 text-ui-xs/relaxed text-foreground-subtle" }, L.syncHint)
         );
-        const devReloadBtn = btnSmall(L.devReload, () => {
-          void runDevReload();
-        }, "shrink-0", "primary");
-        const runDevReload = async () => {
-          devReloadBtn.disabled = true;
-          devReloadBtn.textContent = L.devReloading;
-          try {
-            await rpc("/dev/reload", { method: "POST", body: {} });
-          } catch {
+        const devReloadNote = h("div", { class: "mt-2 text-ui-xs/relaxed text-amber-500" });
+        const setDevButtons = (busy2) => {
+          devReloadBtn.disabled = busy2;
+          devReloadFullBtn.disabled = busy2;
+          devReloadBtn.textContent = busy2 ? L.devReloading : L.devReload;
+          devReloadFullBtn.textContent = busy2 ? L.devReloadFulling : L.devReloadFull;
+        };
+        const runDevReload = async (mode) => {
+          setDevButtons(true);
+          devReloadNote.textContent = "";
+          const r = await rpc("/dev/reload", { method: "POST", body: { mode } }).catch(() => null);
+          if (mode === "full") {
+            setTimeout(() => {
+              try {
+                location.reload();
+              } catch {
+              }
+            }, 2e3);
+            return;
+          }
+          if (!r || !r.ok) {
+            setDevButtons(false);
+            devReloadNote.textContent = L.failed + ": " + errText(r || {});
+            return;
+          }
+          const stale = r.stale || {};
+          if (stale.launcher || stale.forwarder) {
+            setDevButtons(false);
+            devReloadNote.textContent = [
+              stale.launcher ? L.devReloadStaleLauncher : "",
+              stale.forwarder ? L.devReloadStaleForwarder : "",
+              r.built ? L.devReloadStalePages : ""
+            ].filter(Boolean).join(" ");
+            return;
           }
           setTimeout(() => {
             try {
               location.reload();
             } catch {
             }
-          }, 2e3);
+          }, 3e3);
         };
+        const devReloadBtn = btnSmall(L.devReload, () => {
+          void runDevReload("keep");
+        }, "shrink-0", "primary");
+        const devReloadFullBtn = btnSmall(L.devReloadFull, () => {
+          void runDevReload("full");
+        }, "shrink-0");
         const DT_KEYS = ["zcode:developer-tools:enabled", "zcode:token-debug:enabled"];
         const dtRead = (v) => v !== null && !["0", "false", "off", "no"].includes(v.trim().toLowerCase());
         const dtOn = () => DT_KEYS.some((k) => dtRead(localStorage.getItem(k)));
@@ -25766,7 +28854,7 @@
             // 输入框旁边那个“模拟失败”按钮显不显示。调试用：点一下让下一次模型请求返回错误，
             // 走真实的回合失败来验证自动继续
             simFailToggleRow(),
-            // 重载放在最后一行
+            // 重载两行放在最后：普通重载在前（默认），完全重载在后
             h(
               "div",
               { class: "flex items-center justify-between gap-2 px-2 py-1.5" },
@@ -25777,8 +28865,20 @@
                 h("div", { class: "mt-0.5 text-ui-xs/relaxed text-foreground-subtle" }, L.devReloadDesc)
               ),
               devReloadBtn
+            ),
+            h(
+              "div",
+              { class: "flex items-center justify-between gap-2 px-2 py-1.5" },
+              h(
+                "div",
+                { class: "min-w-0" },
+                h("div", { class: "text-ui-sm font-medium text-foreground" }, L.devReloadFull),
+                h("div", { class: "mt-0.5 text-ui-xs/relaxed text-foreground-subtle" }, L.devReloadFullDesc)
+              ),
+              devReloadFullBtn
             )
-          )
+          ),
+          devReloadNote
         );
         const VISION_DEFAULT_PROMPTS = {
           "zh-CN": "\u8BF7\u8BE6\u7EC6\u63CF\u8FF0\u8FD9\u5F20\u56FE\u7247\u7684\u5168\u90E8\u5185\u5BB9\u3002\u82E5\u662F\u754C\u9762\u6216\u56FE\u8868\u622A\u56FE\uFF0C\u8BF7\u5148\u628A\u6240\u6709\u9519\u8BEF\u3001\u8B66\u544A\u3001\u5F02\u5E38\u72B6\u6001\u9010\u5B57\u5F15\u7528\u51FA\u6765\uFF08\u542B\u5B8C\u6574\u539F\u6587\uFF09\uFF0C\u518D\u63CF\u8FF0\u6574\u4F53\u5E03\u5C40\u3001\u6587\u5B57\u4E0E\u5173\u952E\u6570\u636E\u3002",
@@ -26375,13 +29475,136 @@
               isLlm ? null : h("span", {
                 class: "cursor-pointer text-ui-xs underline-offset-4 hover:underline",
                 title: TR_MT_URLS[mtSvc],
-                onClick: () => openExternal(TR_MT_URLS[mtSvc])
+                onClick: () => openExternal2(TR_MT_URLS[mtSvc])
               }, "\u2197 " + L.translateGetKey),
               h("div", { class: "ml-auto shrink-0" }, testBtn)
             ),
             engineArea
           );
         };
+        const renderQuickPrompt = () => {
+          if (!quickPromptRes.ok) {
+            paneQuickPrompt.replaceChildren(
+              h("p", { class: "text-ui-sm/relaxed text-foreground-subtle" }, L.qpDesc),
+              h("p", { class: "mt-2 text-ui-sm text-destructive" }, L.failed + ": " + errText(quickPromptRes))
+            );
+            return;
+          }
+          const qp = quickPromptRes.config || { trigger: "%", prompts: [] };
+          let saveTimer2 = null;
+          let pendingCfg = {};
+          const persist = (partial) => {
+            Object.assign(pendingCfg, partial);
+            clearTimeout(saveTimer2);
+            saveTimer2 = setTimeout(async () => {
+              const body2 = pendingCfg;
+              pendingCfg = {};
+              const res = await rpc("/quick-prompt", { method: "POST", body: { config: body2 } });
+              if (res.ok && res.config) {
+                quickPromptRes.config = res.config;
+                showToast(L.qpSaved, "success");
+                window.dispatchEvent(new CustomEvent("zcodepro:config-changed"));
+              } else {
+                showToast(L.failed + ": " + errText(res), "error");
+              }
+            }, 400);
+          };
+          const triggerInput = h("input", {
+            type: "text",
+            value: qp.trigger || "%",
+            maxlength: "1",
+            class: "h-7 w-16 rounded-lg border border-border bg-input px-2 text-center text-ui-xs text-foreground outline-none"
+          });
+          triggerInput.addEventListener("change", () => {
+            const v = triggerInput.value.trim();
+            if (v.length === 1) {
+              persist({ trigger: v });
+            } else {
+              showToast(L.qpTriggerInvalid, "error");
+              triggerInput.value = quickPromptRes.config && quickPromptRes.config.trigger || "%";
+            }
+          });
+          const rows2 = (qp.prompts || []).map((p, i) => {
+            const nameIn = h("input", {
+              type: "text",
+              value: p.name || "",
+              placeholder: L.qpName,
+              maxlength: "120",
+              class: "h-7 min-w-0 flex-1 rounded-lg border border-border bg-input px-2 text-ui-xs text-foreground outline-none"
+            });
+            nameIn.addEventListener("change", () => {
+              qp.prompts[i].name = nameIn.value.trim();
+              persist({ prompts: qp.prompts });
+            });
+            const contentIn = h("textarea", {
+              placeholder: L.qpContent,
+              rows: "2",
+              maxlength: "4000",
+              class: "w-full resize-y rounded-lg border border-border bg-input px-2 py-1 text-ui-xs text-foreground outline-none"
+            });
+            contentIn.value = p.content || "";
+            contentIn.addEventListener("change", () => {
+              qp.prompts[i].content = contentIn.value;
+              persist({ prompts: qp.prompts });
+            });
+            return h(
+              "div",
+              { class: "mt-2 rounded-xl border border-border p-2" },
+              h(
+                "div",
+                { class: "flex items-center gap-2" },
+                h("span", { class: "w-6 shrink-0 text-center text-ui-xs text-foreground-subtle" }, String(i + 1)),
+                nameIn,
+                btnSmall(L.qpMoveUp, () => {
+                  if (i === 0) return;
+                  qp.prompts.splice(i - 1, 0, qp.prompts.splice(i, 1)[0]);
+                  persist({ prompts: qp.prompts });
+                  renderQuickPrompt();
+                }, "shrink-0"),
+                btnSmall(L.qpMoveDown, () => {
+                  if (i >= qp.prompts.length - 1) return;
+                  qp.prompts.splice(i + 1, 0, qp.prompts.splice(i, 1)[0]);
+                  persist({ prompts: qp.prompts });
+                  renderQuickPrompt();
+                }, "shrink-0"),
+                btnSmall(L.qpDelete, () => {
+                  qp.prompts.splice(i, 1);
+                  persist({ prompts: qp.prompts });
+                  renderQuickPrompt();
+                }, "shrink-0")
+              ),
+              h("div", { class: "mt-2" }, contentIn)
+            );
+          });
+          paneQuickPrompt.replaceChildren(
+            settingRow(L.featureQuickPrompt, L.qpDesc, (config.features || {}).quickPrompt !== false, async () => {
+              const next = !((config.features || {}).quickPrompt !== false);
+              if (await setFeature("quickPrompt", next)) {
+                config.features = config.features || {};
+                config.features.quickPrompt = next;
+                renderQuickPrompt();
+              }
+            }),
+            h(
+              "div",
+              { class: "mt-3 flex items-center gap-2" },
+              h("span", { class: "text-ui-sm font-medium" }, L.qpTrigger),
+              triggerInput,
+              h("span", { class: "text-ui-xs text-foreground-subtle" }, L.qpTriggerHint)
+            ),
+            ...rows2,
+            h(
+              "div",
+              { class: "mt-2 flex items-center justify-end" },
+              btnSmall("+ " + L.qpAdd, () => {
+                qp.prompts.push({ id: "q" + Date.now().toString(36), name: "", content: "", description: "" });
+                persist({ prompts: qp.prompts });
+                renderQuickPrompt();
+              })
+            )
+          );
+        };
+        renderQuickPrompt();
         renderTranslate();
         renderVision();
         let rtkCfg = rtkRes.ok ? {
@@ -27572,6 +30795,7 @@
           paneShortcuts,
           paneAgents,
           paneStyles,
+          panePet,
           panePerf,
           paneProxy,
           paneSync,
@@ -27588,7 +30812,7 @@
         const fixedHeight = Math.round(content.getBoundingClientRect().height);
         content.style.maxHeight = baseMaxHeight;
         for (const [pid, pane] of Object.entries(agentsSubPanes)) pane.style.display = pid === agentsSubTab ? "" : "none";
-        if (fixedHeight > 0) content.style.height = fixedHeight + "px";
+        if (fixedHeight > 0 && !content.style.height) content.style.height = fixedHeight + "px";
         switchTab(activeTab);
       }
     });
@@ -27907,8 +31131,8 @@
   function startNewtabPanels() {
     ensureStyle();
     const refreshEnabled2 = () => {
-      void getConfig().then((cfg2) => {
-        enabled6 = cfg2.features ? cfg2.features.newtabPanels !== false : true;
+      void getConfig().then((cfg3) => {
+        enabled6 = cfg3.features ? cfg3.features.newtabPanels !== false : true;
       }).catch(() => {
       });
     };
@@ -28353,9 +31577,9 @@
   function startStatusBar() {
     ensureStyle();
     const refreshCfg = () => {
-      void getConfig().then((cfg2) => {
-        enabled7 = cfg2.features ? cfg2.features.statusBar !== false : true;
-        const saved = cfg2.statusBar && Array.isArray(cfg2.statusBar.items) ? cfg2.statusBar.items : null;
+      void getConfig().then((cfg3) => {
+        enabled7 = cfg3.features ? cfg3.features.statusBar !== false : true;
+        const saved = cfg3.statusBar && Array.isArray(cfg3.statusBar.items) ? cfg3.statusBar.items : null;
         if (saved) {
           const list = saved.filter((x) => DEFAULT_STATUS_ITEMS.some((d) => d.id === x.id)).map((x) => ({ ...x, on: x.on !== false }));
           const known = new Set(list.map((x) => x.id));
@@ -28438,8 +31662,8 @@
     return stripped.length < raw.length / 3;
   }
   async function onNewTaskRow(key) {
-    const cfg2 = await getConfig().catch(() => null);
-    if (!cfg2 || !cfg2.titleGen || cfg2.titleGen.enabled !== true) return;
+    const cfg3 = await getConfig().catch(() => null);
+    if (!cfg3 || !cfg3.titleGen || cfg3.titleGen.enabled !== true) return;
     const selDeadline = Date.now() + SELECT_WAIT_MS;
     while (currentKey() !== key && Date.now() < selDeadline) await sleep3(200);
     if (currentKey() !== key) return;
@@ -28977,10 +32201,10 @@
   }
   async function refreshConfig2() {
     try {
-      const cfg2 = await withTimeout(getConfig(), CALL_TIMEOUT_MS, null);
-      if (!cfg2 || Object.keys(cfg2).length <= 1) return false;
-      const next = !!(cfg2.features && cfg2.features.subagentIcon !== false);
-      const mins = Number(cfg2.subagentFreshMinutes);
+      const cfg3 = await withTimeout(getConfig(), CALL_TIMEOUT_MS, null);
+      if (!cfg3 || Object.keys(cfg3).length <= 1) return false;
+      const next = !!(cfg3.features && cfg3.features.subagentIcon !== false);
+      const mins = Number(cfg3.subagentFreshMinutes);
       const nextFresh = Number.isFinite(mins) && mins >= 1 ? Math.min(1440, Math.round(mins)) * 6e4 : DEFAULT_FRESH_MS;
       if (nextFresh !== freshMs) {
         endedSeen.clear();
@@ -29147,17 +32371,17 @@
       idleSince.clear();
       return;
     }
-    const cfg2 = await getConfig();
-    enabled9 = !cfg2.features || cfg2.features.idleReclaim !== false;
+    const cfg3 = await getConfig();
+    enabled9 = !cfg3.features || cfg3.features.idleReclaim !== false;
     if (!enabled9) {
       idleSince.clear();
       return;
     }
-    const minutes = Math.min(MAX_MINUTES, Math.max(MIN_MINUTES, Number(cfg2.idleReclaimMinutes) || 10));
+    const minutes = Math.min(MAX_MINUTES, Math.max(MIN_MINUTES, Number(cfg3.idleReclaimMinutes) || 10));
     const threshold = minutes * 6e4;
-    const freshMinutes = Number(cfg2.subagentFreshMinutes);
+    const freshMinutes = Number(cfg3.subagentFreshMinutes);
     const subagentGuardMs = (Number.isFinite(freshMinutes) && freshMinutes >= 1 ? Math.min(1440, Math.round(freshMinutes)) : 60) * 6e4;
-    let startupMinutes = Number(cfg2.idleReclaimStartupMinutes);
+    let startupMinutes = Number(cfg3.idleReclaimStartupMinutes);
     if (!Number.isFinite(startupMinutes)) startupMinutes = 5;
     startupMinutes = Math.min(MAX_MINUTES, Math.max(0, startupMinutes));
     const snap = wsRunningSnapshot();
@@ -29207,8 +32431,8 @@
   }
   function startIdleReclaim() {
     window.addEventListener("zcodepro:config-changed", () => {
-      void getConfig(true).then((cfg2) => {
-        enabled9 = !cfg2.features || cfg2.features.idleReclaim !== false;
+      void getConfig(true).then((cfg3) => {
+        enabled9 = !cfg3.features || cfg3.features.idleReclaim !== false;
         if (!enabled9) idleSince.clear();
       }).catch(() => {
       });
@@ -29275,8 +32499,8 @@
       seen.clear();
       return;
     }
-    const cfg2 = await getConfig();
-    enabled10 = !cfg2.features || cfg2.features.sandboxReclaim !== false;
+    const cfg3 = await getConfig();
+    enabled10 = !cfg3.features || cfg3.features.sandboxReclaim !== false;
     if (!enabled10) {
       seen.clear();
       return;
@@ -29289,7 +32513,7 @@
       }
       return;
     }
-    let budget = Number(cfg2.sandboxReclaimBudget);
+    let budget = Number(cfg3.sandboxReclaimBudget);
     if (!Number.isFinite(budget)) budget = 60;
     budget = Math.min(MAX_BUDGET, Math.max(MIN_BUDGET, budget));
     const now = Date.now();
@@ -29333,8 +32557,8 @@
     loadSeen();
     window.addEventListener("message", onPortsMessage);
     window.addEventListener("zcodepro:config-changed", () => {
-      void getConfig(true).then((cfg2) => {
-        enabled10 = !cfg2.features || cfg2.features.sandboxReclaim !== false;
+      void getConfig(true).then((cfg3) => {
+        enabled10 = !cfg3.features || cfg3.features.sandboxReclaim !== false;
         if (!enabled10) seen.clear();
       }).catch(() => {
       });
@@ -29372,8 +32596,8 @@
     return out;
   }
   async function tick7() {
-    const cfg2 = await getConfig();
-    if ((cfg2.features || {}).pluginCardRetry === false) return;
+    const cfg3 = await getConfig();
+    if ((cfg3.features || {}).pluginCardRetry === false) return;
     const now = Date.now();
     if (now - lastClickAt < CLICK_INTERVAL_MS) return;
     if (!cardHint()) return;
@@ -29602,8 +32826,8 @@
     }
   }
   async function refreshConfig3() {
-    const cfg2 = await getConfig(true).catch(() => null);
-    enabled11 = !cfg2 || !cfg2.features || cfg2.features.toolbarIcons !== false;
+    const cfg3 = await getConfig(true).catch(() => null);
+    enabled11 = !cfg3 || !cfg3.features || cfg3.features.toolbarIcons !== false;
     if (enabled11) sync();
     else teardown();
   }
@@ -29738,8 +32962,8 @@
     }
   }
   async function refreshConfig4() {
-    const cfg2 = await getConfig(true).catch(() => null);
-    enabled12 = !cfg2 || !cfg2.features || cfg2.features.pinnedCollapse !== false;
+    const cfg3 = await getConfig(true).catch(() => null);
+    enabled12 = !cfg3 || !cfg3.features || cfg3.features.pinnedCollapse !== false;
     if (enabled12) sync2();
     else teardown2();
   }
@@ -29880,13 +33104,13 @@
       for (const bar of document.querySelectorAll("[data-markdown-table-toolbar]")) enhance(bar);
     };
     scan8();
-    void getConfig().then((cfg2) => {
-      enabled13 = cfg2.features ? cfg2.features.tableCopy !== false : true;
+    void getConfig().then((cfg3) => {
+      enabled13 = cfg3.features ? cfg3.features.tableCopy !== false : true;
     }).catch(() => {
     });
     window.addEventListener("zcodepro:config-changed", () => {
-      void getConfig(true).then((cfg2) => {
-        enabled13 = cfg2.features ? cfg2.features.tableCopy !== false : true;
+      void getConfig(true).then((cfg3) => {
+        enabled13 = cfg3.features ? cfg3.features.tableCopy !== false : true;
       }).catch(() => {
       });
     });
@@ -29913,10 +33137,747 @@
     observer2.observe(document.body, { childList: true, subtree: true });
   }
 
+  // src/inject/features/table-image.js
+  init_ui();
+  init_core();
+  var SCALE = 2;
+  var OPT_KEY = "zcodepro:table-image-opts";
+  var DEFAULT_PADDING = 8;
+  var MAX_PADDING = 64;
+  var TABLE_IMAGE_STYLES = ["plain", "grid", "striped", "striped-grid", "transparent-dark", "transparent-light"];
+  var TABLE_IMAGE_PADDING_PRESETS = [0, 8, 16];
+  var DEFAULT_OPTS = { style: "plain", includeHeader: true, padding: DEFAULT_PADDING };
+  var PALETTES = {
+    plain: {
+      pageBg: "#ffffff",
+      headerBg: "#f3f4f6",
+      text: "#111827",
+      line: "#e5e7eb",
+      headerLine: "#d1d5db",
+      codeBg: "#f3f4f6",
+      link: "#2563eb",
+      grid: false,
+      stripe: false
+    },
+    grid: {
+      pageBg: "#ffffff",
+      headerBg: "#f3f4f6",
+      text: "#111827",
+      line: "#d1d5db",
+      headerLine: "#d1d5db",
+      codeBg: "#f3f4f6",
+      link: "#2563eb",
+      grid: true,
+      stripe: false
+    },
+    striped: {
+      pageBg: "#ffffff",
+      headerBg: "#f3f4f6",
+      evenRowBg: "#f9fafb",
+      text: "#111827",
+      line: "#e5e7eb",
+      headerLine: "#d1d5db",
+      codeBg: "#eef0f3",
+      link: "#2563eb",
+      grid: false,
+      stripe: true
+    },
+    "striped-grid": {
+      pageBg: "#ffffff",
+      headerBg: "#f3f4f6",
+      evenRowBg: "#f9fafb",
+      text: "#111827",
+      line: "#d1d5db",
+      headerLine: "#d1d5db",
+      codeBg: "#eef0f3",
+      link: "#2563eb",
+      grid: true,
+      stripe: true
+    },
+    "transparent-dark": {
+      pageBg: "transparent",
+      headerBg: "transparent",
+      text: "#111827",
+      line: "#d1d5db",
+      headerLine: "#9ca3af",
+      codeBg: "rgba(0, 0, 0, 0.06)",
+      link: "#1d4ed8",
+      grid: false,
+      stripe: false
+    },
+    "transparent-light": {
+      pageBg: "transparent",
+      headerBg: "transparent",
+      text: "#f9fafb",
+      line: "rgba(255, 255, 255, 0.35)",
+      headerLine: "rgba(255, 255, 255, 0.55)",
+      codeBg: "rgba(255, 255, 255, 0.14)",
+      link: "#93c5fd",
+      grid: false,
+      stripe: false
+    }
+  };
+  function clampTableImagePadding(value, fallback = DEFAULT_PADDING) {
+    if (value === "" || value === null || value === void 0) return fallback;
+    const n = Math.round(Number(value));
+    if (!Number.isFinite(n)) return fallback;
+    return Math.max(0, Math.min(MAX_PADDING, n));
+  }
+  function normalizeTableImageOpts(raw) {
+    const out = { ...DEFAULT_OPTS };
+    if (!raw || typeof raw !== "object") return out;
+    if (TABLE_IMAGE_STYLES.includes(raw.style)) out.style = raw.style;
+    if (typeof raw.includeHeader === "boolean") out.includeHeader = raw.includeHeader;
+    if (raw.padding !== null && raw.padding !== void 0) {
+      const n = Number(raw.padding);
+      if (Number.isFinite(n)) out.padding = clampTableImagePadding(n, DEFAULT_PADDING);
+    }
+    return out;
+  }
+  function resolveTableImageRows(totalRows, headerRows, selectedRows, includeHeader) {
+    const headerSet = new Set((headerRows || []).filter((i) => Number.isInteger(i) && i >= 0 && i < totalRows));
+    const selected = (selectedRows || []).filter((i) => Number.isInteger(i) && i >= 0 && i < totalRows);
+    const out = /* @__PURE__ */ new Set();
+    if (selected.length > 0) {
+      if (includeHeader) {
+        for (const i of selected) out.add(i);
+        if (selected.some((i) => !headerSet.has(i))) for (const i of headerSet) out.add(i);
+      } else {
+        for (const i of selected) if (!headerSet.has(i)) out.add(i);
+      }
+    } else {
+      for (let i = 0; i < totalRows; i++) out.add(i);
+      if (!includeHeader) for (const i of headerSet) out.delete(i);
+    }
+    return [...out].sort((a, b) => a - b);
+  }
+  function loadOpts() {
+    try {
+      return normalizeTableImageOpts(JSON.parse(localStorage.getItem(OPT_KEY) || "null"));
+    } catch {
+      return { ...DEFAULT_OPTS };
+    }
+  }
+  function saveOpts(opts) {
+    try {
+      localStorage.setItem(OPT_KEY, JSON.stringify(opts));
+    } catch {
+    }
+  }
+  function headerRowIndexes(table, rows) {
+    const out = [];
+    for (let i = 0; i < rows.length; i++) {
+      if (rows[i].closest("thead")) out.push(i);
+    }
+    return out;
+  }
+  function selectedRowIndexes(table) {
+    const sel = typeof window !== "undefined" && window.getSelection ? window.getSelection() : null;
+    if (!sel || sel.isCollapsed || sel.rangeCount === 0) return null;
+    const ranges = [];
+    for (let i = 0; i < sel.rangeCount; i++) {
+      const r = sel.getRangeAt(i);
+      if (!r.collapsed) ranges.push(r);
+    }
+    if (!ranges.length) return null;
+    const rows = [...table.rows];
+    const picked = [];
+    for (let i = 0; i < rows.length; i++) {
+      const cells = [...rows[i].cells];
+      const hit = cells.some((cell) => ranges.some((r) => {
+        try {
+          return r.intersectsNode(cell);
+        } catch {
+          return false;
+        }
+      }));
+      if (hit) picked.push(i);
+    }
+    return picked.length ? picked : null;
+  }
+  function measureColumns(table, rows) {
+    const rect = table.getBoundingClientRect();
+    const first = rows[0];
+    let colWidths = null;
+    if (first && first.cells.length > 0) {
+      const sameCount = rows.every((r) => r.cells.length === first.cells.length);
+      const noSpan = rows.every((r) => [...r.cells].every((c) => c.colSpan === 1 && c.rowSpan === 1));
+      if (sameCount && noSpan) {
+        colWidths = [...first.cells].map((c) => c.getBoundingClientRect().width);
+      }
+    }
+    if (colWidths && colWidths.every((w) => w > 0)) {
+      const width = colWidths.reduce((a, b) => a + b, 0);
+      return { colWidths, width: width > 0 ? width : rect.width };
+    }
+    return { colWidths: null, width: rect.width };
+  }
+  function cloneCellContent(src, dst, pal) {
+    for (const node of src.childNodes) {
+      if (node.nodeType === Node.TEXT_NODE) {
+        if (node.nodeValue) dst.append(document.createTextNode(node.nodeValue));
+        continue;
+      }
+      if (node.nodeType !== Node.ELEMENT_NODE) continue;
+      const tag2 = node.tagName.toLowerCase();
+      if (tag2 === "br") {
+        dst.append(document.createElement("br"));
+        continue;
+      }
+      if (tag2 === "img") {
+        const alt = node.getAttribute("alt");
+        if (alt) dst.append(document.createTextNode(alt));
+        continue;
+      }
+      if (tag2 === "script" || tag2 === "style" || tag2 === "svg" || tag2 === "button") continue;
+      const el = document.createElement(tag2);
+      const cs = getComputedStyle(node);
+      const st = [
+        `display:${cs.display}`,
+        `font-family:${cs.fontFamily}`,
+        `font-size:${cs.fontSize}`,
+        `font-weight:${cs.fontWeight}`,
+        `font-style:${cs.fontStyle}`,
+        `line-height:${cs.lineHeight}`,
+        `letter-spacing:${cs.letterSpacing}`,
+        `white-space:${cs.whiteSpace}`,
+        `word-break:${cs.wordBreak}`,
+        `overflow-wrap:${cs.overflowWrap}`,
+        `vertical-align:${cs.verticalAlign}`,
+        `text-decoration-line:${cs.textDecorationLine}`,
+        "color:inherit"
+      ];
+      if (cs.padding && cs.padding !== "0px") st.push(`padding:${cs.padding}`);
+      if (cs.margin && cs.margin !== "0px") st.push(`margin:${cs.margin}`);
+      if (cs.borderRadius && cs.borderRadius !== "0px") st.push(`border-radius:${cs.borderRadius}`);
+      if (tag2 === "code") {
+        st.push(`background-color:${pal.codeBg}`, "color:inherit");
+      } else if (tag2 === "a") {
+        st.push(`color:${pal.link}`, "text-decoration-line:underline");
+      }
+      if (tag2 === "p" || tag2 === "div" || tag2 === "ul" || tag2 === "ol" || tag2 === "li") st.push("margin:0");
+      el.style.cssText = st.join(";");
+      cloneCellContent(node, el, pal);
+      dst.append(el);
+    }
+  }
+  function buildClone(table, outIndexes, headerSet, opts) {
+    const pal = PALETTES[opts.style] || PALETTES.plain;
+    const rows = [...table.rows];
+    const { colWidths, width: tableWidth } = measureColumns(table, rows);
+    const container = document.createElement("div");
+    container.style.cssText = `box-sizing:border-box;display:inline-block;margin:0;padding:${opts.padding}px;background-color:${pal.pageBg};vertical-align:top;`;
+    const cloneTable = document.createElement("table");
+    cloneTable.setAttribute("cellspacing", "0");
+    cloneTable.setAttribute("cellpadding", "0");
+    cloneTable.style.cssText = `box-sizing:border-box;border-collapse:separate;border-spacing:0 0;border:0;margin:0;padding:0;table-layout:${colWidths ? "fixed" : "auto"};width:${tableWidth}px;background-color:${pal.pageBg};`;
+    if (colWidths) {
+      const colgroup = document.createElement("colgroup");
+      for (const w of colWidths) {
+        const col = document.createElement("col");
+        col.style.width = `${w}px`;
+        colgroup.append(col);
+      }
+      cloneTable.append(colgroup);
+    }
+    let bodyOrdinal = 0;
+    for (let oi = 0; oi < outIndexes.length; oi++) {
+      const idx = outIndexes[oi];
+      const srcRow = rows[idx];
+      if (!srcRow) continue;
+      const isHeader = headerSet.has(idx);
+      const isLastOutput = oi === outIndexes.length - 1;
+      const rowH = srcRow.getBoundingClientRect().height;
+      let bg;
+      if (isHeader) {
+        bg = pal.headerBg;
+      } else if (pal.stripe && bodyOrdinal % 2 === 1) {
+        bg = pal.evenRowBg;
+      } else {
+        bg = pal.pageBg;
+      }
+      if (!isHeader) bodyOrdinal++;
+      const tr2 = document.createElement("tr");
+      tr2.style.cssText = `margin:0;padding:0;height:${rowH}px;background-color:${bg};`;
+      const srcCells = [...srcRow.cells];
+      for (let ci = 0; ci < srcCells.length; ci++) {
+        const srcCell = srcCells[ci];
+        const cs = getComputedStyle(srcCell);
+        const cell = document.createElement(srcCell.tagName.toLowerCase() === "th" ? "th" : "td");
+        if (srcCell.colSpan > 1) cell.setAttribute("colspan", String(srcCell.colSpan));
+        if (srcCell.rowSpan > 1) cell.setAttribute("rowspan", String(srcCell.rowSpan));
+        const st = [
+          "box-sizing:border-box",
+          `padding:${cs.padding}`,
+          `vertical-align:${cs.verticalAlign}`,
+          `text-align:${cs.textAlign}`,
+          `font-family:${cs.fontFamily}`,
+          `font-size:${cs.fontSize}`,
+          `font-weight:${isHeader ? 600 : cs.fontWeight}`,
+          `font-style:${cs.fontStyle}`,
+          `line-height:${cs.lineHeight}`,
+          `letter-spacing:${cs.letterSpacing}`,
+          `white-space:${cs.whiteSpace}`,
+          `word-break:${cs.wordBreak}`,
+          `overflow-wrap:${cs.overflowWrap}`,
+          `color:${pal.text}`,
+          `background-color:${bg}`,
+          `height:${rowH}px`,
+          "border:0",
+          "margin:0"
+        ];
+        const shadows = [];
+        if (pal.grid) {
+          shadows.push(`inset -1px 0 0 0 ${pal.line}`, `inset 0 -1px 0 0 ${pal.line}`);
+          if (oi === 0) shadows.push(`inset 0 1px 0 0 ${pal.line}`);
+          if (ci === 0) shadows.push(`inset 1px 0 0 0 ${pal.line}`);
+        } else if (!isLastOutput) {
+          shadows.push(`inset 0 -1px 0 0 ${isHeader ? pal.headerLine : pal.line}`);
+        }
+        if (shadows.length) st.push(`box-shadow:${shadows.join(",")}`);
+        cell.style.cssText = st.join(";");
+        cloneCellContent(srcCell, cell, pal);
+        tr2.append(cell);
+      }
+      cloneTable.append(tr2);
+    }
+    container.append(cloneTable);
+    return container;
+  }
+  async function rasterizeClone(container, outW, outH) {
+    const xml = new XMLSerializer().serializeToString(container);
+    const pxW = outW * SCALE;
+    const pxH = outH * SCALE;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${pxW}" height="${pxH}" viewBox="0 0 ${outW} ${outH}"><foreignObject x="0" y="0" width="${outW}" height="${outH}">${xml}</foreignObject></svg>`;
+    const img = new Image();
+    await new Promise((resolve, reject) => {
+      img.onload = () => resolve();
+      img.onerror = () => reject(new Error("svg image load failed"));
+      img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    });
+    const canvas = document.createElement("canvas");
+    canvas.width = pxW;
+    canvas.height = pxH;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("canvas context unavailable");
+    ctx.drawImage(img, 0, 0, pxW, pxH);
+    return await new Promise((resolve, reject) => {
+      canvas.toBlob((b) => b ? resolve(b) : reject(new Error("png encode failed")), "image/png");
+    });
+  }
+  async function renderTableImage(table, outIndexes, headerSet, opts) {
+    if (document.fonts && document.fonts.ready) {
+      try {
+        await document.fonts.ready;
+      } catch {
+      }
+    }
+    const container = buildClone(table, outIndexes, headerSet, opts);
+    const host = document.createElement("div");
+    host.style.cssText = "position:fixed;left:-100000px;top:0;visibility:hidden;pointer-events:none;z-index:-1;";
+    host.append(container);
+    document.body.append(host);
+    try {
+      const r = container.getBoundingClientRect();
+      const outW = Math.max(1, Math.ceil(r.width));
+      const outH = Math.max(1, Math.ceil(r.height));
+      container.style.width = outW + "px";
+      container.style.height = outH + "px";
+      return await rasterizeClone(container, outW, outH);
+    } finally {
+      host.remove();
+    }
+  }
+  async function writePngToClipboard(blob) {
+    if (typeof navigator !== "undefined" && navigator.clipboard && typeof navigator.clipboard.write === "function" && typeof ClipboardItem !== "undefined") {
+      try {
+        await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+        return true;
+      } catch {
+      }
+    }
+    try {
+      const url = URL.createObjectURL(blob);
+      const img = new Image();
+      img.src = url;
+      img.style.cssText = "position:fixed;left:-9999px;top:0;width:1px;height:1px;user-select:text;";
+      document.body.append(img);
+      await new Promise((resolve) => {
+        if (img.complete) {
+          resolve();
+          return;
+        }
+        img.onload = resolve;
+        img.onerror = resolve;
+      });
+      const sel = window.getSelection();
+      const saved = [];
+      if (sel) for (let i = 0; i < sel.rangeCount; i++) saved.push(sel.getRangeAt(i).cloneRange());
+      const range = document.createRange();
+      range.selectNode(img);
+      if (sel) {
+        sel.removeAllRanges();
+        sel.addRange(range);
+      }
+      const ok = document.execCommand("copy");
+      if (sel) {
+        sel.removeAllRanges();
+        for (const r of saved) {
+          try {
+            sel.addRange(r);
+          } catch {
+          }
+        }
+      }
+      img.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1e3);
+      return ok;
+    } catch {
+      return false;
+    }
+  }
+  async function copyTableImage(table, picked) {
+    const L = t();
+    const opts = loadOpts();
+    const rows = [...table.rows];
+    const headers = headerRowIndexes(table, rows);
+    const headerSet = new Set(headers);
+    const outIndexes = resolveTableImageRows(rows.length, headers, picked, opts.includeHeader);
+    if (!outIndexes.length) {
+      showToast(L.tableImageNoRows, "warning");
+      return;
+    }
+    let blob;
+    try {
+      blob = await renderTableImage(table, outIndexes, headerSet, opts);
+    } catch {
+      showToast(L.tableImageFailed, "error");
+      return;
+    }
+    const ok = await writePngToClipboard(blob);
+    showToast(ok ? L.tableImageCopied : L.tableImageFailed, ok ? "success" : "error");
+  }
+  function makeMainButton(onMousedown, onClick) {
+    const L = t();
+    const btn2 = document.createElement("button");
+    btn2.type = "button";
+    btn2.setAttribute("aria-label", L.tableImageBtn);
+    btn2.title = L.tableImageBtn;
+    btn2.className = "group/button inline-flex items-center justify-center border border-transparent bg-clip-padding whitespace-nowrap transition-colors outline-none select-none text-foreground hover:bg-hover hover:text-foreground size-7 rounded-lg [&_svg:not([class*='size-'])]:size-4 shrink-0";
+    btn2.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-image size-3.5" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"></rect><circle cx="9" cy="9" r="2"></circle><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path></svg>';
+    btn2.addEventListener("mousedown", onMousedown);
+    btn2.addEventListener("click", (e) => {
+      e.stopPropagation();
+      onClick();
+    });
+    return btn2;
+  }
+  function makeArrowButton() {
+    const L = t();
+    const btn2 = document.createElement("button");
+    btn2.type = "button";
+    btn2.setAttribute("aria-label", L.tableImageOptions);
+    btn2.setAttribute("aria-haspopup", "menu");
+    btn2.setAttribute("aria-expanded", "false");
+    btn2.title = L.tableImageOptions;
+    btn2.className = "group/button inline-flex items-center justify-center border border-transparent bg-clip-padding whitespace-nowrap transition-colors outline-none select-none text-foreground hover:bg-hover hover:text-foreground rounded-lg [&_svg:not([class*='size-'])]:size-4 shrink-0";
+    btn2.style.cssText = "width:18px;height:28px;";
+    btn2.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-down size-3" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>';
+    return btn2;
+  }
+  var installed9 = false;
+  var enabled14 = null;
+  var menuEl2 = null;
+  var menuAnchor = null;
+  var closeMenu = () => {
+  };
+  function buildMenuChildren(opts, refresh) {
+    const L = t();
+    const out = [];
+    const addLabel = (text) => out.push(h("div", { class: "zcodepro-tableimg-label" }, text));
+    const addSep = () => out.push(h("div", { class: "zcodepro-tableimg-sep" }));
+    const addItem = ({ label, active, role = "menuitemradio", onClick, extra, data }) => {
+      const check = h("span", { class: "zcodepro-tableimg-check" }, active ? "\u2713" : "");
+      const item = h("div", {
+        role,
+        "aria-checked": active ? "true" : "false",
+        "data-active": active ? "1" : "0",
+        class: "zcodepro-tableimg-item",
+        tabindex: "0",
+        ...data || {},
+        onClick: (e) => {
+          e.stopPropagation();
+          onClick();
+        },
+        onKeydown: (e) => {
+          if (e.key !== "Enter" && e.key !== " ") return;
+          e.preventDefault();
+          e.stopPropagation();
+          onClick();
+        }
+      }, check, h("span", {}, label), ...extra ? [extra] : []);
+      out.push(item);
+      return item;
+    };
+    const setOpt = (patch) => {
+      Object.assign(opts, patch);
+      saveOpts(opts);
+      refresh();
+    };
+    addLabel(L.tableImageStyleLabel);
+    addItem({ label: L.tableImageStylePlain, active: opts.style === "plain", data: { "data-style": "plain" }, onClick: () => setOpt({ style: "plain" }) });
+    addItem({ label: L.tableImageStyleGrid, active: opts.style === "grid", data: { "data-style": "grid" }, onClick: () => setOpt({ style: "grid" }) });
+    addItem({ label: L.tableImageStyleStriped, active: opts.style === "striped", data: { "data-style": "striped" }, onClick: () => setOpt({ style: "striped" }) });
+    addItem({ label: L.tableImageStyleStripedGrid, active: opts.style === "striped-grid", data: { "data-style": "striped-grid" }, onClick: () => setOpt({ style: "striped-grid" }) });
+    addItem({ label: L.tableImageStyleTransparentDark, active: opts.style === "transparent-dark", data: { "data-style": "transparent-dark" }, onClick: () => setOpt({ style: "transparent-dark" }) });
+    addItem({ label: L.tableImageStyleTransparentLight, active: opts.style === "transparent-light", data: { "data-style": "transparent-light" }, onClick: () => setOpt({ style: "transparent-light" }) });
+    addSep();
+    addItem({
+      label: L.tableImageIncludeHeader,
+      active: opts.includeHeader,
+      role: "menuitemcheckbox",
+      data: { "data-header": "1" },
+      onClick: () => setOpt({ includeHeader: !opts.includeHeader })
+    });
+    addSep();
+    addLabel(L.tableImagePaddingLabel);
+    const addPad = (value, label) => addItem({
+      label,
+      active: opts.padding === value,
+      data: { "data-padding": String(value) },
+      onClick: () => setOpt({ padding: value })
+    });
+    addPad(0, L.tableImagePadNone);
+    addPad(8, L.tableImagePadDefault);
+    addPad(16, L.tableImagePadLoose);
+    const input = h("input", {
+      type: "number",
+      min: "0",
+      max: String(MAX_PADDING),
+      step: "1",
+      class: "zcodepro-tableimg-input",
+      "aria-label": L.tableImagePadCustom,
+      onFocus: (e) => {
+        try {
+          e.target.select();
+        } catch {
+        }
+      },
+      onKeydown: (e) => {
+        e.stopPropagation();
+        if (e.key === "Enter") {
+          e.preventDefault();
+          input.blur();
+        } else if (e.key === "Escape") {
+          e.preventDefault();
+          closeMenu();
+        }
+      },
+      onChange: () => {
+        const next = clampTableImagePadding(input.value, opts.padding);
+        if (next !== opts.padding) {
+          opts.padding = next;
+          saveOpts(opts);
+        }
+        refresh();
+      },
+      onClick: (e) => e.stopPropagation()
+    });
+    input.value = String(opts.padding);
+    const customActive = !TABLE_IMAGE_PADDING_PRESETS.includes(opts.padding);
+    const customItem = h("div", {
+      role: "menuitemradio",
+      "aria-checked": customActive ? "true" : "false",
+      "data-active": customActive ? "1" : "0",
+      "data-custom": "1",
+      class: "zcodepro-tableimg-item",
+      tabindex: "0",
+      onClick: (e) => {
+        e.stopPropagation();
+        input.focus();
+      },
+      onKeydown: (e) => {
+        if (e.key !== "Enter" && e.key !== " ") return;
+        e.preventDefault();
+        e.stopPropagation();
+        input.focus();
+      }
+    }, h("span", { class: "zcodepro-tableimg-check" }, customActive ? "\u2713" : ""), h("span", {}, L.tableImagePadCustom), input);
+    out.push(customItem);
+    return out;
+  }
+  function openOptionsMenu(anchor) {
+    closeMenu();
+    const opts = loadOpts();
+    const menu = h("div", {
+      role: "menu",
+      class: "zcodepro-tableimg-menu fixed rounded-xl border border-border bg-menu p-1 text-ui-sm text-foreground"
+    });
+    const refresh = () => {
+      if (menuEl2 !== menu) return;
+      const setActive2 = (el, active) => {
+        if (!el) return;
+        el.dataset.active = active ? "1" : "0";
+        el.setAttribute("aria-checked", active ? "true" : "false");
+        const chk = el.querySelector(".zcodepro-tableimg-check");
+        if (chk) chk.textContent = active ? "\u2713" : "";
+      };
+      for (const el of menu.querySelectorAll("[data-style]")) setActive2(el, el.getAttribute("data-style") === opts.style);
+      for (const el of menu.querySelectorAll("[data-header]")) setActive2(el, opts.includeHeader);
+      for (const el of menu.querySelectorAll("[data-padding]")) setActive2(el, Number(el.getAttribute("data-padding")) === opts.padding);
+      setActive2(menu.querySelector("[data-custom]"), !TABLE_IMAGE_PADDING_PRESETS.includes(opts.padding));
+      const input = menu.querySelector(".zcodepro-tableimg-input");
+      if (input) input.value = String(opts.padding);
+    };
+    document.body.append(menu);
+    menuEl2 = menu;
+    menuAnchor = anchor;
+    anchor.setAttribute("aria-expanded", "true");
+    menu.replaceChildren(...buildMenuChildren(opts, refresh));
+    refresh();
+    const r = anchor.getBoundingClientRect();
+    const mr = menu.getBoundingClientRect();
+    let left = Math.min(r.right - mr.width, window.innerWidth - mr.width - 8);
+    left = Math.max(8, left);
+    let top = r.bottom + 4;
+    if (top + mr.height > window.innerHeight - 8) top = Math.max(8, r.top - mr.height - 4);
+    menu.style.left = Math.round(left) + "px";
+    menu.style.top = Math.round(top) + "px";
+    const onPointerDown = (e) => {
+      if (!menuEl2) return;
+      if (menuEl2.contains(e.target) || anchor.contains(e.target)) return;
+      closeMenu();
+    };
+    const onKeyDown2 = (e) => {
+      if (e.key !== "Escape") return;
+      e.preventDefault();
+      e.stopPropagation();
+      closeMenu();
+    };
+    const onWin = () => closeMenu();
+    closeMenu = () => {
+      if (menuEl2) menuEl2.remove();
+      menuEl2 = null;
+      if (menuAnchor) menuAnchor.setAttribute("aria-expanded", "false");
+      menuAnchor = null;
+      closeMenu = () => {
+      };
+      document.removeEventListener("pointerdown", onPointerDown, true);
+      document.removeEventListener("keydown", onKeyDown2, true);
+      document.removeEventListener("scroll", onWin, true);
+      window.removeEventListener("blur", onWin);
+      window.removeEventListener("resize", onWin);
+    };
+    document.addEventListener("pointerdown", onPointerDown, true);
+    document.addEventListener("keydown", onKeyDown2, true);
+    document.addEventListener("scroll", onWin, true);
+    window.addEventListener("blur", onWin);
+    window.addEventListener("resize", onWin);
+    return menu;
+  }
+  function startTableImage() {
+    if (installed9 || typeof document === "undefined") return;
+    installed9 = true;
+    ensureStyle();
+    const tableOf = (bar) => {
+      let scope = bar.parentElement;
+      for (let i = 0; i < 3 && scope; i++) {
+        const table = scope.querySelector("table");
+        if (table) return table;
+        scope = scope.parentElement;
+      }
+      return null;
+    };
+    const enhance = (bar) => {
+      if (bar.dataset.zcodeproTableImage) return;
+      bar.dataset.zcodeproTableImage = "1";
+      const table = tableOf(bar);
+      if (!table) return;
+      let captured;
+      const setMainLabel = (picked) => {
+        const L = t();
+        const label = picked && picked.length ? L.tableImageBtnSelected : L.tableImageBtn;
+        mainBtn.setAttribute("aria-label", label);
+        mainBtn.title = label;
+      };
+      const mainBtn = makeMainButton(
+        () => {
+          captured = selectedRowIndexes(table);
+          setMainLabel(captured);
+        },
+        () => {
+          const picked = captured !== void 0 ? captured : selectedRowIndexes(table);
+          captured = void 0;
+          void copyTableImage(table, picked);
+        }
+      );
+      mainBtn.addEventListener("pointerenter", () => setMainLabel(selectedRowIndexes(table)));
+      mainBtn.addEventListener("focus", () => setMainLabel(selectedRowIndexes(table)));
+      const arrowBtn = makeArrowButton();
+      arrowBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (menuEl2 && menuAnchor === arrowBtn) closeMenu();
+        else openOptionsMenu(arrowBtn);
+      });
+      const group = document.createElement("span");
+      group.className = "zcodepro-tableimg-group";
+      group.style.cssText = "display:inline-flex;align-items:center;";
+      group.append(mainBtn, arrowBtn);
+      bar.append(group);
+    };
+    const removeInjected = () => {
+      closeMenu();
+      for (const bar of document.querySelectorAll("[data-markdown-table-toolbar][data-zcodepro-table-image]")) {
+        delete bar.dataset.zcodeproTableImage;
+        bar.querySelector(".zcodepro-tableimg-group")?.remove();
+      }
+    };
+    const applyEnabled2 = (on) => {
+      enabled14 = on;
+      if (on) scan8();
+      else removeInjected();
+    };
+    const scan8 = () => {
+      for (const bar of document.querySelectorAll("[data-markdown-table-toolbar]")) enhance(bar);
+    };
+    void getConfig().then((cfg3) => {
+      applyEnabled2(cfg3.features ? cfg3.features.tableImage !== false : true);
+    }).catch(() => {
+      applyEnabled2(true);
+    });
+    window.addEventListener("zcodepro:config-changed", () => {
+      void getConfig(true).then((cfg3) => {
+        applyEnabled2(cfg3.features ? cfg3.features.tableImage !== false : true);
+      }).catch(() => {
+      });
+    });
+    let scanTimer3 = 0;
+    const scheduleScan5 = () => {
+      if (scanTimer3) return;
+      scanTimer3 = setTimeout(() => {
+        scanTimer3 = 0;
+        if (enabled14) scan8();
+      }, 300);
+    };
+    const maybeTable = (muts) => {
+      for (const m of muts) {
+        for (const n of m.addedNodes) {
+          if (!(n instanceof Element)) continue;
+          if (n.matches("[data-markdown-table-toolbar]") || n.querySelector("[data-markdown-table-toolbar]")) return true;
+        }
+      }
+      return false;
+    };
+    const observer2 = new MutationObserver((muts) => {
+      if (enabled14 && maybeTable(muts)) scheduleScan5();
+    });
+    observer2.observe(document.body, { childList: true, subtree: true });
+  }
+
   // src/inject/features/translate-panel.js
   init_core();
   init_ui();
-  var installed9 = false;
+  var installed10 = false;
   var featureOn2 = true;
   var cfg = null;
   var providers = [];
@@ -29950,8 +33911,8 @@
     }
   }
   function startTranslatePanel() {
-    if (installed9) return;
-    installed9 = true;
+    if (installed10) return;
+    installed10 = true;
     void loadState();
     window.addEventListener("zcodepro:config-changed", () => {
       void loadState();
@@ -30784,16 +34745,455 @@
     )));
   }
 
+  // src/inject/features/quick-prompt.js
+  init_core();
+  init_ui();
+  var INPUT_SEL3 = '[data-testid="v4-composer-input"]';
+  var RESERVED_CHARS = "@#$\xA5\uFFE5/";
+  var DISPLAY_CAP = 200;
+  function escapeRe(ch) {
+    return ch.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+  function escapeClass(ch) {
+    return ch.replace(/[\\\]\-^]/g, "\\$&");
+  }
+  function matchQuickPromptToken(textBefore, trigger) {
+    if (typeof textBefore !== "string" || typeof trigger !== "string" || !trigger) return null;
+    const qClass = `[^\\s${escapeClass(trigger)}${escapeClass(RESERVED_CHARS)}]`;
+    const re = new RegExp(`(^|\\s)(${escapeRe(trigger)})(${qClass}*)$`);
+    const m = re.exec(textBefore);
+    return m ? { query: m[3] } : null;
+  }
+  function quickPromptTokenLength(query) {
+    return 1 + String(query || "").length;
+  }
+  function textBeforeCaret(root) {
+    const sel = getSelection();
+    if (!sel || !sel.rangeCount || !sel.isCollapsed) return null;
+    let node = sel.anchorNode;
+    const offset = sel.anchorOffset;
+    if (!node || !root.contains(node)) return null;
+    if (node === root) {
+      const parts2 = [];
+      for (let i = 0; i < offset && i < root.childNodes.length; i += 1) parts2.push(root.childNodes[i].textContent || "");
+      return parts2.join("\n");
+    }
+    let block = node;
+    while (block.parentElement && block.parentElement !== root) block = block.parentElement;
+    const parts = [];
+    for (let cur = root.firstChild; cur && cur !== block; cur = cur.nextSibling) parts.push(cur.textContent || "");
+    let inner = "";
+    if (node.nodeType === Node.TEXT_NODE) {
+      const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT);
+      let cur = walker.nextNode();
+      while (cur && cur !== node) {
+        inner += cur.textContent || "";
+        cur = walker.nextNode();
+      }
+      inner += (node.textContent || "").slice(0, offset);
+    } else {
+      for (let i = 0; i < offset && i < node.childNodes.length; i += 1) inner += node.childNodes[i].textContent || "";
+    }
+    parts.push(inner);
+    return parts.join("\n");
+  }
+  function rangeForTextRange(root, start, end) {
+    let pos = 0;
+    let startNode = null, startOff = 0;
+    for (let block = root.firstChild; block; block = block.nextSibling) {
+      const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT);
+      for (let cur = walker.nextNode(); cur; cur = walker.nextNode()) {
+        const len = (cur.textContent || "").length;
+        if (!len) continue;
+        if (startNode === null && pos + len >= start && start >= pos) {
+          startNode = cur;
+          startOff = start - pos;
+          if (pos + len >= end) {
+            const range = document.createRange();
+            range.setStart(startNode, startOff);
+            range.setEnd(cur, end - pos);
+            return range;
+          }
+        } else if (startNode !== null && pos + len >= end) {
+          const range = document.createRange();
+          range.setStart(startNode, startOff);
+          range.setEnd(cur, end - pos);
+          return range;
+        }
+        pos += len;
+      }
+      pos += 1;
+    }
+    return null;
+  }
+  var installed11 = false;
+  var featureOn3 = true;
+  var cfg2 = { trigger: "%", prompts: [] };
+  var panel2 = null;
+  var openState = null;
+  var dismissedSig = "";
+  function sigOf(query) {
+    return cfg2.trigger + "\0" + query;
+  }
+  async function loadConfig() {
+    try {
+      const c = await getConfig();
+      featureOn3 = !(c && c.features && c.features.quickPrompt === false);
+    } catch {
+    }
+    try {
+      const r = await rpc("/quick-prompt");
+      if (r && r.ok && r.config) cfg2 = { trigger: r.config.trigger || "%", prompts: r.config.prompts || [] };
+    } catch {
+    }
+  }
+  function quickPromptDecision(hasToken, sig, dismissedSig2) {
+    if (!hasToken) return { open: false, dismissedSig: "" };
+    if (sig === dismissedSig2) return { open: false, dismissedSig: dismissedSig2 };
+    return { open: true, dismissedSig: "" };
+  }
+  function scoreMatch(name, query) {
+    const n = name.trim().toLowerCase();
+    const q = query.trim().toLowerCase();
+    if (!q) return 0;
+    const idx = n.indexOf(q);
+    if (idx === 0) return n.length - q.length;
+    if (idx > 0) return 100 + idx;
+    if (/[^\x00-\x7f]/.test(q)) return null;
+    let j = 0;
+    for (let i = 0; i < n.length && j < q.length; i += 1) if (n[i] === q[j]) j += 1;
+    return j === q.length ? 200 + n.length : null;
+  }
+  function quickPromptLabel(p) {
+    const name = String(p.name || "").trim();
+    if (name) return name;
+    return String(p.content || "").replace(/\s+/g, " ").trim().slice(0, 40);
+  }
+  function filterQuickPrompts(prompts, query) {
+    const q = String(query || "").trim();
+    if (!q) return prompts.slice(0, DISPLAY_CAP);
+    const scored = [];
+    for (const p of prompts) {
+      const s = scoreMatch(quickPromptLabel(p), q);
+      if (s !== null) scored.push({ p, s });
+    }
+    scored.sort((a, b) => a.s - b.s);
+    return scored.slice(0, DISPLAY_CAP).map((x) => x.p);
+  }
+  function ensurePanel2() {
+    if (panel2 && document.body.contains(panel2)) return panel2;
+    panel2 = h("div", { class: "zcodepro-qp-panel", style: "display:none" });
+    document.body.append(panel2);
+    return panel2;
+  }
+  function renderPanel() {
+    const el = ensurePanel2();
+    if (!openState) {
+      el.style.display = "none";
+      return;
+    }
+    const L = t();
+    el.textContent = "";
+    const list = h("div", { class: "zcodepro-qp-list" });
+    if (!openState.items.length) {
+      list.append(h("div", { class: "zcodepro-qp-empty" }, cfg2.prompts.length ? L.qpPanelEmpty : L.qpPanelNoPrompts));
+    }
+    openState.items.forEach((p, i) => {
+      const item = h(
+        "button",
+        {
+          class: "zcodepro-qp-item" + (i === openState.selectedIndex ? " zcodepro-qp-item-selected" : "") + (i === openState.hoveredIndex && i !== openState.selectedIndex ? " zcodepro-qp-item-hover" : ""),
+          onMousedown: (e) => {
+            e.preventDefault();
+            selectItem(i);
+          },
+          onMouseenter: () => {
+            openState.hoveredIndex = i;
+            renderPanel();
+          }
+        },
+        h("span", { class: "zcodepro-qp-name" }, quickPromptLabel(p))
+      );
+      list.append(item);
+    });
+    el.append(list);
+    el.style.display = "";
+    placePanel();
+    const sel = el.querySelector(".zcodepro-qp-item-selected");
+    if (sel && sel.scrollIntoView) sel.scrollIntoView({ block: "nearest" });
+  }
+  function placePanel() {
+    const el = ensurePanel2();
+    const input = document.querySelector(INPUT_SEL3);
+    if (!input) return;
+    let anchor = null;
+    for (let cur = input, i = 0; cur && i < 12; i += 1, cur = cur.parentElement) {
+      if (parseFloat(getComputedStyle(cur).borderTopLeftRadius) > 4) {
+        anchor = cur;
+        break;
+      }
+    }
+    const box = anchor || input;
+    const r = box.getBoundingClientRect();
+    el.style.width = r.width + "px";
+    el.style.left = Math.max(6, r.left) + "px";
+    const top = r.top - 4 - el.offsetHeight;
+    if (top >= 6) {
+      el.style.top = top + "px";
+    } else {
+      el.style.top = r.bottom + 4 + "px";
+    }
+  }
+  function closePanel(clearDismissed = false) {
+    if (clearDismissed) dismissedSig = "";
+    openState = null;
+    if (panel2) panel2.style.display = "none";
+  }
+  function openFor(query) {
+    openState = {
+      query,
+      items: filterQuickPrompts(cfg2.prompts, query),
+      selectedIndex: 0,
+      hoveredIndex: -1
+    };
+    renderPanel();
+  }
+  async function selectItem(i) {
+    if (!openState || !openState.items[i]) return;
+    const p = openState.items[i];
+    const input = document.querySelector(INPUT_SEL3);
+    const before = input ? textBeforeCaret(input) : null;
+    const tokenLen = quickPromptTokenLength(openState.query);
+    closePanel(true);
+    if (before === null || before.length < tokenLen) return;
+    setTimeout(() => {
+      void insertToken(input, before.slice(0, before.length - tokenLen), before.slice(-tokenLen), p);
+    }, 0);
+  }
+  async function insertToken(input, headText, tokenString, p) {
+    input.focus();
+    const insertText = /\s$/.test(p.content) ? p.content : p.content + " ";
+    if (insertTokenBridge(input, headText, tokenString, insertText)) {
+      requestAnimationFrame(() => input.focus());
+      return;
+    }
+    const range = rangeForTextRange(input, headText.length, headText.length + tokenString.length);
+    if (!range) return;
+    const sel = getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
+    try {
+      document.execCommand("insertText", false, insertText);
+    } catch {
+    }
+    const landed = () => (input.textContent || "").includes(p.content.slice(0, 50));
+    for (let k = 0; k < 12 && !landed(); k += 1) await new Promise((r) => setTimeout(r, 50));
+    if (!landed()) {
+      input.dispatchEvent(new InputEvent("beforeinput", { bubbles: true, cancelable: true, inputType: "insertText", data: insertText }));
+      input.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "insertText", data: insertText }));
+    }
+    requestAnimationFrame(() => input.focus());
+  }
+  function insertTokenBridge(input, headText, tokenString, insertText) {
+    const api = input.__zcodeLexicalInputE2E;
+    if (!api || typeof api.getEditorState !== "function" || typeof api.setEditorStateJson !== "function") return false;
+    let state = null;
+    try {
+      state = api.getEditorState().toJSON();
+    } catch {
+      return false;
+    }
+    const parts = flattenComposerState(state);
+    if (!parts) return false;
+    let plain = "";
+    let found = -1, foundIdx = -1;
+    for (let i = 0; i < parts.length; i += 1) {
+      const part2 = parts[i];
+      const text = part2.kind === "parabreak" ? "\n" : part2.kind === "mention" ? part2.node.markdown : part2.text;
+      const local = headText.length - plain.length;
+      if (part2.kind === "text" && local >= 0 && local <= text.length && text.slice(0, local) === headText.slice(plain.length) && text.slice(local, local + tokenString.length) === tokenString) {
+        found = i;
+        foundIdx = local;
+        break;
+      }
+      plain += text;
+    }
+    if (found < 0) {
+      for (let i = parts.length - 1; i >= 0; i -= 1) {
+        const part2 = parts[i];
+        if (part2.kind !== "text") continue;
+        const idx = part2.text.lastIndexOf(tokenString);
+        if (idx >= 0) {
+          found = i;
+          foundIdx = idx;
+          break;
+        }
+      }
+    }
+    if (found < 0) return false;
+    const part = parts[found];
+    const out = parts.slice(0, found);
+    const head = part.text.slice(0, foundIdx);
+    const tail = part.text.slice(foundIdx + tokenString.length);
+    if (head) out.push({ kind: "text", text: head });
+    out.push({ kind: "text", text: insertText });
+    if (tail) out.push({ kind: "text", text: tail });
+    out.push(...parts.slice(found + 1));
+    try {
+      api.setEditorStateJson(JSON.stringify(stateFromParts(state, out)));
+    } catch {
+      return false;
+    }
+    const caretPos = headText.length + insertText.length;
+    const range = rangeForTextRange(input, caretPos, caretPos);
+    if (range) {
+      range.collapse(true);
+      const sel = getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    }
+    return true;
+  }
+  function stateFromParts(origState, parts) {
+    const root = origState.root;
+    const tpl = root.children.find((c) => c && c.type === "paragraph") || { direction: null, format: "", indent: 0, type: "paragraph", version: 1, textFormat: 0, textStyle: "" };
+    const { children: _drop, ...paraMeta } = tpl;
+    const nodesOf = (list) => {
+      const nodes = [];
+      for (const part of list) {
+        if (part.kind === "mention") {
+          nodes.push({ ...part.node });
+          continue;
+        }
+        String(part.text).split("\n").forEach((piece, i) => {
+          if (i > 0) nodes.push({ type: "linebreak", version: 1 });
+          if (piece) nodes.push({ detail: 0, format: 0, mode: "normal", style: "", text: piece, type: "text", version: 1 });
+        });
+      }
+      return nodes;
+    };
+    const paragraphs = [];
+    let cur = [];
+    for (const part of parts) {
+      if (part.kind === "parabreak") {
+        paragraphs.push({ ...paraMeta, children: nodesOf(cur) });
+        cur = [];
+      } else cur.push(part);
+    }
+    paragraphs.push({ ...paraMeta, children: nodesOf(cur) });
+    return { root: { ...root, children: paragraphs } };
+  }
+  function recompute() {
+    if (!featureOn3) {
+      closePanel();
+      return;
+    }
+    const input = document.querySelector(INPUT_SEL3);
+    if (!input || !input.isConnected) {
+      closePanel();
+      return;
+    }
+    const before = textBeforeCaret(input);
+    if (before === null) {
+      return;
+    }
+    const m = matchQuickPromptToken(before, cfg2.trigger);
+    const d = quickPromptDecision(!!m, m ? sigOf(m.query) : "", dismissedSig);
+    dismissedSig = d.dismissedSig;
+    if (!m) {
+      closePanel();
+      return;
+    }
+    if (!d.open) return;
+    if (openState && openState.query === m.query) {
+      placePanel();
+      return;
+    }
+    openFor(m.query);
+  }
+  function isComposing(e) {
+    return e.isComposing || e.keyCode === 229;
+  }
+  function onKeydown(e) {
+    if (!openState) return;
+    if (isComposing(e)) return;
+    const items2 = openState.items;
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      if (!items2.length) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      const delta = e.key === "ArrowDown" ? 1 : -1;
+      openState.selectedIndex = (openState.selectedIndex + delta + items2.length) % items2.length;
+      renderPanel();
+    } else if (e.key === "Enter" || e.key === "Tab") {
+      if (!items2.length) return;
+      if (!items2[openState.selectedIndex]) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      selectItem(openState.selectedIndex);
+    } else if (e.key === "Escape") {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      dismissedSig = sigOf(openState.query);
+      closePanel();
+    }
+  }
+  function startQuickPrompt() {
+    if (installed11) return;
+    installed11 = true;
+    try {
+      ensureStyle();
+    } catch {
+    }
+    try {
+      void loadConfig();
+      window.addEventListener("zcodepro:config-changed", () => {
+        void loadConfig();
+      });
+      document.addEventListener("input", (e) => {
+        const input = document.querySelector(INPUT_SEL3);
+        if (!input || !(e.target === input || input.contains(e.target))) return;
+        recompute();
+      }, true);
+      document.addEventListener("selectionchange", () => {
+        const input = document.querySelector(INPUT_SEL3);
+        if (!input || document.activeElement !== input) {
+          if (openState) closePanel();
+          return;
+        }
+        recompute();
+      });
+      document.addEventListener("focusout", (e) => {
+        if (!openState) return;
+        const input = document.querySelector(INPUT_SEL3);
+        if (input && (e.target === input || input.contains(e.target))) closePanel(true);
+      });
+      document.addEventListener("keydown", onKeydown, true);
+      document.addEventListener("mousedown", (e) => {
+        if (!openState) return;
+        if (panel2 && panel2.contains(e.target)) return;
+        closePanel(true);
+      }, true);
+      window.addEventListener("resize", () => {
+        if (openState) placePanel();
+      });
+      window.addEventListener("scroll", () => {
+        if (openState) placePanel();
+      }, true);
+    } catch {
+    }
+  }
+
   // src/inject/features/selection-toolbar-translate.js
   init_core();
   init_ui();
-  var installed10 = false;
-  var enabled14 = true;
+  var installed12 = false;
+  var enabled15 = true;
   var MARK = "data-zcodepro-translate-btn";
   async function refreshEnabled() {
     try {
-      const cfg2 = await getConfig();
-      enabled14 = !(cfg2 && cfg2.features && cfg2.features.translate === false);
+      const cfg3 = await getConfig();
+      enabled15 = !(cfg3 && cfg3.features && cfg3.features.translate === false);
     } catch {
     }
   }
@@ -30842,7 +35242,7 @@
     setTimeout(once, 120);
   }
   function injectButton2(tooltip) {
-    if (!enabled14) return;
+    if (!enabled15) return;
     if (tooltip.querySelector("[" + MARK + "]")) return;
     const anchor = tooltip.querySelector('[data-conversation-selection-action="comment"]');
     if (!anchor) return;
@@ -30907,8 +35307,8 @@
     injectButton2(cur);
   }
   function startSelectionToolbarTranslate() {
-    if (installed10) return;
-    installed10 = true;
+    if (installed12) return;
+    installed12 = true;
     void refreshEnabled();
     window.addEventListener("zcodepro:config-changed", () => {
       void refreshEnabled();
@@ -30932,8 +35332,8 @@
     }
     return out;
   }
-  var installed11 = false;
-  var enabled15 = true;
+  var installed13 = false;
+  var enabled16 = true;
   var titleCache = /* @__PURE__ */ new Map();
   var TITLE_CACHE_MAX = 500;
   var pendingIds = /* @__PURE__ */ new Set();
@@ -31036,16 +35436,16 @@
       span.replaceWith(document.createTextNode(span.getAttribute("data-zcodepro-sess") || ""));
     }
   }
-  function setEnabled(cfg2) {
-    const next = cfg2.features ? cfg2.features.sessionLink !== false : true;
-    if (enabled15 && !next) unwrapAll();
-    enabled15 = next;
+  function setEnabled(cfg3) {
+    const next = cfg3.features ? cfg3.features.sessionLink !== false : true;
+    if (enabled16 && !next) unwrapAll();
+    enabled16 = next;
     if (next) scan6();
   }
   var inConv = (el) => !!(el && el.closest && el.closest(CONV3));
   function startSessionLink() {
-    if (installed11 || typeof document === "undefined") return;
-    installed11 = true;
+    if (installed13 || typeof document === "undefined") return;
+    installed13 = true;
     ensureStyle();
     void getConfig().then(setEnabled).catch(() => {
     });
@@ -31060,11 +35460,11 @@
       for (const m of muts) {
         if (m.type === "characterData") {
           doneNodes.delete(m.target);
-          if (enabled15 && inConv(m.target.parentElement)) texts.push(m.target);
+          if (enabled16 && inConv(m.target.parentElement)) texts.push(m.target);
           continue;
         }
         for (const n of m.addedNodes) {
-          if (!enabled15) continue;
+          if (!enabled16) continue;
           if (n.nodeType === Node.TEXT_NODE) {
             if (inConv(n.parentElement)) texts.push(n);
             continue;
@@ -31077,7 +35477,7 @@
           if (inConv(n) && !n.closest(SKIP_SEL)) walkTexts(n, texts);
         }
       }
-      if (!enabled15) return;
+      if (!enabled16) return;
       if (structural) {
         scan6();
         return;
@@ -31088,7 +35488,7 @@
     }).observe(document.body, { childList: true, subtree: true, characterData: true });
     document.addEventListener("click", (e) => {
       const span = e.target instanceof Element && e.target.closest("[data-zcodepro-sess]");
-      if (!span || !enabled15) return;
+      if (!span || !enabled16) return;
       e.preventDefault();
       e.stopPropagation();
       const id2 = span.getAttribute("data-zcodepro-sess") || "";
@@ -31102,8 +35502,8 @@
 
   // src/inject/features/composer-provider.js
   init_core();
-  var installed12 = false;
-  var enabled16 = true;
+  var installed14 = false;
+  var enabled17 = true;
   var TRIGGER_SEL = '[data-testid="chat-model-select-trigger"]';
   function labelParts(label) {
     const text = (label || "").trim();
@@ -31139,7 +35539,7 @@
       const parts = labelParts(btn2.getAttribute("aria-label") || "");
       if (!parts) continue;
       const holders = holdersOf(btn2, parts.model);
-      if (enabled16) {
+      if (enabled17) {
         if (!parts.provider || !holders.length) continue;
         const target = `${parts.provider} / ${parts.model}`;
         for (const el of holders) {
@@ -31159,8 +35559,8 @@
     }
   }
   function startComposerProvider() {
-    if (installed12 || typeof document === "undefined") return;
-    installed12 = true;
+    if (installed14 || typeof document === "undefined") return;
+    installed14 = true;
     const COMPOSER_SEL2 = '[data-composer-layout], [data-composer-leading-actions], [data-composer-leading-content], [data-testid="chat-model-select-trigger"]';
     const relevant3 = (muts) => {
       for (const m of muts) {
@@ -31181,22 +35581,22 @@
       clearTimeout(schedule.t);
       schedule.t = setTimeout(apply4, 120);
     };
-    void getConfig().then((cfg2) => {
-      enabled16 = cfg2.features ? cfg2.features.composerProvider !== false : true;
+    void getConfig().then((cfg3) => {
+      enabled17 = cfg3.features ? cfg3.features.composerProvider !== false : true;
     }).catch(() => {
     });
     window.addEventListener("zcodepro:config-changed", () => {
-      void getConfig(true).then((cfg2) => {
-        const next = cfg2.features ? cfg2.features.composerProvider !== false : true;
-        if (next !== enabled16) {
-          enabled16 = next;
+      void getConfig(true).then((cfg3) => {
+        const next = cfg3.features ? cfg3.features.composerProvider !== false : true;
+        if (next !== enabled17) {
+          enabled17 = next;
           apply4();
         }
       }).catch(() => {
       });
     });
     const observer2 = new MutationObserver((muts) => {
-      if (enabled16 && relevant3(muts)) schedule();
+      if (enabled17 && relevant3(muts)) schedule();
     });
     observer2.observe(document.body, {
       childList: true,
@@ -31217,8 +35617,8 @@
   var EDIT_BTN_PREFIX = "v4-edit-";
   var ITEM_PREFIX = "chat-model-select-item-";
   var GROUP_PREFIX = "chat-model-select-group-";
-  var installed13 = false;
-  var enabled17 = true;
+  var installed15 = false;
+  var enabled18 = true;
   var modelBeforeEdit = null;
   var pendingEdit = false;
   var editRequestAt = 0;
@@ -31329,7 +35729,7 @@
       return;
     }
     setTimeout(() => {
-      if (!enabled17 || !document.querySelector(EDIT_BAR_SEL)) return;
+      if (!enabled18 || !document.querySelector(EDIT_BAR_SEL)) return;
       if (currentModelValue2() !== value) selectModel(value);
     }, 300);
   }
@@ -31349,13 +35749,13 @@
     document.body.dispatchEvent(new MouseEvent("click", { ...base, buttons: 0 }));
   }
   function selectModel(value) {
-    if (applying || !enabled17) return;
+    if (applying || !enabled18) return;
     if (currentModelValue2() === value) return;
     applying = true;
     let attempts = 0;
     let groupOpened = false;
     const step = () => {
-      if (!enabled17 || currentModelValue2() === value) {
+      if (!enabled18 || currentModelValue2() === value) {
         applying = false;
         return;
       }
@@ -31402,7 +35802,7 @@
     setTimeout(step, 80);
   }
   function onEditClick(event) {
-    if (!enabled17) return;
+    if (!enabled18) return;
     const target = event.target;
     if (!(target instanceof Element)) return;
     if (!target.closest(`[data-testid^="${EDIT_BTN_PREFIX}"]`)) return;
@@ -31414,7 +35814,7 @@
     editRequestAt = Date.now();
   }
   function onMutate() {
-    if (!enabled17) return;
+    if (!enabled18) return;
     const bar = document.querySelector(EDIT_BAR_SEL);
     if (!bar) {
       if (!pendingEdit || Date.now() - editRequestAt > 3e3) {
@@ -31434,13 +35834,13 @@
     const target = modelBeforeEdit;
     let checks = 0;
     const tick10 = () => {
-      if (!enabled17 || !document.querySelector(EDIT_BAR_SEL)) return;
+      if (!enabled18 || !document.querySelector(EDIT_BAR_SEL)) return;
       const current2 = currentModelValue2();
       if (current2 && current2 !== target) {
         const official2 = current2;
         applyModel(target);
         const watch = (left) => {
-          if (!enabled17 || !document.querySelector(EDIT_BAR_SEL)) return;
+          if (!enabled18 || !document.querySelector(EDIT_BAR_SEL)) return;
           if (currentModelValue2() === official2 && left > 0) {
             applyModel(target);
             setTimeout(() => watch(left - 1), 400);
@@ -31455,16 +35855,16 @@
     setTimeout(tick10, 60);
   }
   function startComposerEditModel() {
-    if (installed13 || typeof document === "undefined") return;
-    installed13 = true;
-    void getConfig().then((cfg2) => {
-      enabled17 = cfg2.features ? cfg2.features.composerEditModel !== false : true;
+    if (installed15 || typeof document === "undefined") return;
+    installed15 = true;
+    void getConfig().then((cfg3) => {
+      enabled18 = cfg3.features ? cfg3.features.composerEditModel !== false : true;
     }).catch(() => {
     });
     window.addEventListener("zcodepro:config-changed", () => {
-      void getConfig(true).then((cfg2) => {
-        enabled17 = cfg2.features ? cfg2.features.composerEditModel !== false : true;
-        if (!enabled17) {
+      void getConfig(true).then((cfg3) => {
+        enabled18 = cfg3.features ? cfg3.features.composerEditModel !== false : true;
+        if (!enabled18) {
           pendingEdit = false;
           modelBeforeEdit = null;
         }
@@ -31498,8 +35898,8 @@
   var POP_MIN_H = 160;
   var POP_MAX_H = 380;
   var POP_MARGIN = 8;
-  var installed14 = false;
-  var enabled18 = true;
+  var installed16 = false;
+  var enabled19 = true;
   var states = /* @__PURE__ */ new WeakMap();
   var mounted = /* @__PURE__ */ new Set();
   var scanTimer2 = null;
@@ -31872,7 +36272,7 @@
     refreshButton(st);
   }
   function onButtonClick(st) {
-    if (!enabled18 || st.loading) return;
+    if (!enabled19 || st.loading) return;
     if (st.dropdown) {
       closeDropdown(st);
       return;
@@ -31907,7 +36307,7 @@
   }
   function scan7() {
     scanTimer2 = null;
-    if (!enabled18) return;
+    if (!enabled19) return;
     for (const st of [...mounted]) {
       if (st.row.isConnected) continue;
       closeDropdown(st);
@@ -31935,13 +36335,13 @@
     return false;
   }
   function onPageInput(e) {
-    if (!enabled18 || !(e.target instanceof Element)) return;
+    if (!enabled19 || !(e.target instanceof Element)) return;
     const id2 = e.target.getAttribute("data-testid");
     if (id2 !== BASE_URL_TESTID && id2 !== API_KEY_TESTID) return;
     for (const st of mounted) refreshButton(st);
   }
   function onKeyCapture(e) {
-    if (!enabled18 || e.key !== "Escape" || e.isComposing || e.keyCode === 229) return;
+    if (!enabled19 || e.key !== "Escape" || e.isComposing || e.keyCode === 229) return;
     for (const st of mounted) {
       if (!st.dropdown) continue;
       e.stopPropagation();
@@ -31962,7 +36362,7 @@
     }
   }
   function applyEnabled() {
-    if (enabled18) {
+    if (enabled19) {
       scan7();
       return;
     }
@@ -31971,24 +36371,24 @@
     for (const st of [...mounted]) teardown3(st);
   }
   function startProviderModels() {
-    if (installed14 || typeof document === "undefined") return;
-    installed14 = true;
-    void getConfig().then((cfg2) => {
-      enabled18 = cfg2.features ? cfg2.features.modelListFetch !== false : true;
+    if (installed16 || typeof document === "undefined") return;
+    installed16 = true;
+    void getConfig().then((cfg3) => {
+      enabled19 = cfg3.features ? cfg3.features.modelListFetch !== false : true;
       applyEnabled();
     }).catch(() => {
     });
     window.addEventListener("zcodepro:config-changed", () => {
-      void getConfig(true).then((cfg2) => {
-        const next = cfg2.features ? cfg2.features.modelListFetch !== false : true;
-        if (next === enabled18) return;
-        enabled18 = next;
+      void getConfig(true).then((cfg3) => {
+        const next = cfg3.features ? cfg3.features.modelListFetch !== false : true;
+        if (next === enabled19) return;
+        enabled19 = next;
         applyEnabled();
       }).catch(() => {
       });
     });
     new MutationObserver((muts) => {
-      if (enabled18 && relevant2(muts)) scheduleScan4();
+      if (enabled19 && relevant2(muts)) scheduleScan4();
     }).observe(document.body, { childList: true, subtree: true });
     document.addEventListener("input", onPageInput, true);
     window.addEventListener("keydown", onKeyCapture, true);
@@ -32049,8 +36449,8 @@
   var shownThisLaunch = false;
   async function tick8() {
     if (shownThisLaunch || alreadyShownThisLaunch()) return;
-    const cfg2 = await getConfig();
-    if ((cfg2.features || {}).hrNotice === false) return;
+    const cfg3 = await getConfig();
+    if ((cfg3.features || {}).hrNotice === false) return;
     const res = await rpc("/headroom/reconcile-notice");
     if (!res || res.ok === false) return;
     const notice = res.notice;
@@ -32239,8 +36639,8 @@
     storeSet(kind.seenKey, at);
   }
   async function tick9() {
-    const cfg2 = await getConfig();
-    if ((cfg2.features || {}).proxyChainNotice === false) return;
+    const cfg3 = await getConfig();
+    if ((cfg3.features || {}).proxyChainNotice === false) return;
     const res = await rpc("/provider-proxies/migration-notice");
     if (!res || res.ok === false) return;
     for (const kind of KINDS) {
@@ -32274,6 +36674,287 @@
     document.addEventListener("visibilitychange", () => {
       if (!document.hidden) run();
     });
+  }
+
+  // src/inject/features/pet-state.js
+  init_core();
+  init_ws_running();
+  var CYCLE_MS = 2e3;
+  var DISABLED_POLL_MS = 5e3;
+  var PROJECTS_TTL_MS = 3e4;
+  var TERMINAL = /* @__PURE__ */ new Set(["completed", "error", "interrupted"]);
+  var TERMINAL_LINGER_MS = 3e5;
+  var started = false;
+  function sleep4(ms) {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+  }
+  function withTimeout2(promise, ms) {
+    return new Promise((resolve) => {
+      const timer = setTimeout(() => resolve(null), ms);
+      Promise.resolve(promise).then(
+        (v) => {
+          clearTimeout(timer);
+          resolve(v);
+        },
+        () => {
+          clearTimeout(timer);
+          resolve(null);
+        }
+      );
+    });
+  }
+  function startPetState() {
+    if (started || typeof window === "undefined") return;
+    started = true;
+    const pageId = "p_" + Math.random().toString(36).slice(2) + Date.now().toString(36);
+    let busy2 = false;
+    let timer = null;
+    let pendingImmediate = false;
+    let forceConfig = false;
+    let lastEnabled = null;
+    let closed = false;
+    let projectCache = { at: 0, paths: [] };
+    const reportUrl = () => (liveBoot().helperUrl || HELPER_URL) + "/pet/report";
+    async function postReport(body, keepalive = false) {
+      const boot = liveBoot();
+      try {
+        const res = await fetch(reportUrl(), {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-ZCodePro-Token": boot.token || ""
+          },
+          body: JSON.stringify(body),
+          keepalive
+        });
+        return await res.json().catch(() => null);
+      } catch {
+        return null;
+      }
+    }
+    async function projectPaths() {
+      const now = Date.now();
+      if (now - projectCache.at < PROJECTS_TTL_MS) return projectCache.paths;
+      const res = await rpc("/projects-v2").catch(() => null);
+      const paths = [];
+      if (res && res.ok && res.available) {
+        for (const proj of res.projects || []) {
+          for (const root of proj.roots || []) {
+            const p = String(root && root.path || "").replace(/[\\/]+$/, "");
+            if (p) paths.push(p);
+          }
+        }
+      }
+      projectCache = { at: now, paths };
+      return paths;
+    }
+    function readDomRows() {
+      const rows = [];
+      for (const el of document.querySelectorAll("[data-task-item-key]")) {
+        const key = el.getAttribute("data-task-item-key") || "";
+        const cut = key.lastIndexOf(":");
+        const id2 = cut >= 0 ? key.slice(cut + 1) : "";
+        const ws = cut > 1 ? key.slice(0, cut).replace(/[\\/]+$/, "") : "";
+        if (!id2) continue;
+        const running = Boolean(el.querySelector('svg[class*="lucide-loader"]'));
+        const waiting = Boolean(el.querySelector("[data-task-interaction-badge]"));
+        const selected = (el.className + "").includes("bg-selected");
+        rows.push({ id: id2, ws, running, waiting, selected });
+      }
+      return rows;
+    }
+    async function collectState() {
+      const titles2 = {};
+      const roots = new Set(await projectPaths());
+      const domRows = readDomRows();
+      for (const row of domRows) {
+        if (row.ws) roots.add(row.ws);
+      }
+      const domRunning = /* @__PURE__ */ new Set();
+      const domIdle = /* @__PURE__ */ new Set();
+      for (const row of domRows) {
+        if (row.running) domRunning.add(row.id);
+        else domIdle.add(row.id);
+      }
+      const services2 = findServices();
+      const ts = services2 && services2.zcodeTaskService;
+      const activeByWs = /* @__PURE__ */ new Map();
+      const activeAll = /* @__PURE__ */ new Set();
+      if (ts && typeof ts.listActiveTaskIds === "function") {
+        await Promise.all([...roots].map(async (base) => {
+          const ids = await listActiveIdsCached(base, true).catch(() => null);
+          if (!Array.isArray(ids) || !ids.length) return;
+          const clean = ids.map(String).filter(Boolean);
+          if (!clean.length) return;
+          activeByWs.set(base, clean);
+          for (const id2 of clean) activeAll.add(id2);
+        }));
+      }
+      for (const id2 of domRunning) activeAll.add(id2);
+      const browserWorkspaces = new Set(domRunning.size ? domRows.map((r) => r.ws).filter(Boolean) : []);
+      let statuses = {};
+      if (activeAll.size) {
+        const ids = [...activeAll].slice(0, 200);
+        const res = await rpc("/task-statuses?ids=" + encodeURIComponent(ids.join(","))).catch(() => null);
+        if (res && res.ok && res.available) {
+          statuses = res.statuses && typeof res.statuses === "object" ? res.statuses : {};
+          for (const [id2, rec] of Object.entries(statuses)) {
+            if (rec && typeof rec.title === "string" && rec.title.trim()) titles2[id2] = rec.title.trim().slice(0, 200);
+          }
+        }
+      }
+      const active = /* @__PURE__ */ new Set();
+      const now = Date.now();
+      for (const id2 of activeAll) {
+        if (domRunning.has(id2)) {
+          active.add(id2);
+          continue;
+        }
+        if (domIdle.has(id2)) continue;
+        const rec = statuses[id2];
+        if (rec && TERMINAL.has(rec.status) && now - Number(rec.updatedAt || 0) >= TERMINAL_LINGER_MS) continue;
+        active.add(id2);
+      }
+      const waiting = /* @__PURE__ */ new Set();
+      const activeBases = /* @__PURE__ */ new Set();
+      for (const [base, ids] of activeByWs) {
+        if (ids.some((id2) => active.has(id2))) activeBases.add(base);
+      }
+      for (const row of domRows) {
+        if (!row.waiting) continue;
+        waiting.add(row.id);
+        if (row.ws) activeBases.add(row.ws);
+      }
+      if (document.querySelector('[data-elicitation-dialog-card="true"]')) {
+        const sel = domRows.find((r) => r.selected) || domRows[0];
+        if (sel) {
+          waiting.add(sel.id);
+          if (sel.ws) activeBases.add(sel.ws);
+        }
+      }
+      for (const ws of browserWorkspaces) activeBases.add(ws);
+      if (ts && typeof ts.listTasks === "function" && activeBases.size) {
+        await Promise.all([...activeBases].map(async (base) => {
+          let tasks = await withTimeout2(ts.listTasks({ workspacePath: base }), 5e3);
+          if (!Array.isArray(tasks) || !tasks.length) {
+            tasks = await withTimeout2(ts.listTasks({ workspacePath: base + "/" }), 5e3);
+          }
+          if (!Array.isArray(tasks)) return;
+          for (const task of tasks) {
+            if (!task || !task.taskId) continue;
+            const id2 = String(task.taskId);
+            if (typeof task.title === "string" && task.title.trim()) titles2[id2] = task.title.trim().slice(0, 200);
+            if (task.pendingInteraction) waiting.add(id2);
+          }
+        }));
+      }
+      const running = [...active].filter((id2) => !waiting.has(id2));
+      return {
+        pageId,
+        lang: uiLocale(),
+        running,
+        waiting: [...waiting],
+        titles: titles2
+      };
+    }
+    async function cycle() {
+      if (busy2 || closed) return;
+      busy2 = true;
+      try {
+        const cfg3 = await getConfig(forceConfig);
+        forceConfig = false;
+        const pet = cfg3 && typeof cfg3.pet === "object" && cfg3.pet ? cfg3.pet : null;
+        const enabled20 = Boolean(pet && pet.enabled === true);
+        if (!enabled20) {
+          if (lastEnabled !== false) {
+            lastEnabled = false;
+            await postReport({ pageId, closing: true });
+          }
+          schedule(DISABLED_POLL_MS);
+          return;
+        }
+        lastEnabled = true;
+        const state = await collectState();
+        if (!closed) await postReport(state);
+        schedule(CYCLE_MS);
+      } catch {
+        schedule(DISABLED_POLL_MS);
+      } finally {
+        busy2 = false;
+        if (pendingImmediate && !closed) {
+          pendingImmediate = false;
+          clearTimeout(timer);
+          timer = setTimeout(() => {
+            void cycle();
+          }, 0);
+        }
+      }
+    }
+    function schedule(ms) {
+      clearTimeout(timer);
+      if (closed) return;
+      timer = setTimeout(() => {
+        void cycle();
+      }, ms);
+    }
+    function requestNow() {
+      forceConfig = true;
+      if (busy2) {
+        pendingImmediate = true;
+        return;
+      }
+      schedule(0);
+    }
+    async function uiWaitLoop() {
+      while (!closed) {
+        try {
+          const boot = liveBoot();
+          const controller = new AbortController();
+          const abortTimer = setTimeout(() => controller.abort(), 3e4);
+          const res = await fetch(
+            (boot.helperUrl || HELPER_URL) + "/pet/ui-wait?pageId=" + encodeURIComponent(pageId),
+            { headers: { "X-ZCodePro-Token": boot.token || "" }, signal: controller.signal }
+          );
+          clearTimeout(abortTimer);
+          const data = await res.json().catch(() => null);
+          if (data && data.ok && data.command && data.command.type === "openSettings") {
+            try {
+              openSettingsDialog("pet");
+            } catch {
+            }
+          } else if (!data || data.ok === false) {
+            await sleep4(1500);
+          }
+        } catch {
+          await sleep4(2e3);
+        }
+      }
+    }
+    function sendClosing() {
+      if (closed) return;
+      closed = true;
+      clearTimeout(timer);
+      const boot = liveBoot();
+      try {
+        fetch(reportUrl(), {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-ZCodePro-Token": boot.token || ""
+          },
+          body: JSON.stringify({ pageId, closing: true }),
+          keepalive: true
+        }).catch(() => {
+        });
+      } catch {
+      }
+    }
+    window.addEventListener("zcodepro:config-changed", requestNow);
+    window.addEventListener("pagehide", sendClosing);
+    window.addEventListener("beforeunload", sendClosing);
+    void uiWaitLoop().catch(() => {
+    });
+    schedule(0);
   }
 
   // src/inject/index.js
@@ -32421,7 +37102,15 @@
       } catch {
       }
       try {
+        startTableImage();
+      } catch {
+      }
+      try {
         startTranslatePanel();
+      } catch {
+      }
+      try {
+        startQuickPrompt();
       } catch {
       }
       try {
@@ -32454,6 +37143,10 @@
       }
       try {
         startProxyChainNotice();
+      } catch {
+      }
+      try {
+        startPetState();
       } catch {
       }
       try {
