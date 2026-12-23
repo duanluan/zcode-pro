@@ -44,6 +44,8 @@ packages = ["zcode_pro"]
 "package.json" = "zcode_pro/app/package.json"
 # helper.mjs 用 ../../hooks/stop-hook.mjs 找它（相对 src/host/ 上两级 = app/hooks/）
 "hooks" = "zcode_pro/app/hooks"
+# 桌面宠物的内置宠物包（assets/pets/ikunchick、assets/pets/guga、assets/pets/deepseek）
+"assets/pets" = "zcode_pro/app/assets/pets"
 
 [tool.hatch.build.targets.sdist]
 include = [
@@ -52,6 +54,7 @@ include = [
   "src",
   "bin",
   "hooks",
+  "assets/pets",
   "README.md",
   "README.en.md",
   "LICENSE",

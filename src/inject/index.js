@@ -40,6 +40,7 @@ import { startPluginUpdateCheck } from './features/plugin-updates.js';
 import { startSelfUpdateCheck } from './features/self-updates.js';
 import { startHrNotice } from './features/hr-notice.js';
 import { startProxyChainNotice } from './features/proxy-chain-notice.js';
+import { startPetState } from './features/pet-state.js';
 import { ensureStyle } from './ui.js';
 
 (function zcodeproInject() {
@@ -120,6 +121,8 @@ import { ensureStyle } from './ui.js';
     try { startHrNotice(); } catch { /* ignore */ }
     // 代理链改造的迁移说明：升级后第一次打开时弹一次，说明配置被重置
     try { startProxyChainNotice(); } catch { /* ignore */ }
+    // 桌面宠物：上报活跃会话/等待确认会话，接收“打开桌面宠物设置”指令
+    try { startPetState(); } catch { /* ignore */ }
     // 插件更新检查慢（可能 git pull），异步进行，不阻塞其他功能
     try { void startPluginUpdateCheck(); } catch { /* ignore */ }
     // ZCode Pro 自身更新检查同样异步进行

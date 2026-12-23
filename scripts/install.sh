@@ -100,6 +100,18 @@ if [ ! -f "$REPO_DIR/hooks/stop-hook.mjs" ]; then
   echo "[zcode-pro] Missing hooks/stop-hook.mjs: run this script from a complete repository." >&2
   exit 1
 fi
+if [ ! -f "$REPO_DIR/assets/pets/ikunchick/spritesheet.webp" ]; then
+  echo "[zcode-pro] Missing assets/pets/ikunchick/spritesheet.webp: run this script from a complete repository." >&2
+  exit 1
+fi
+if [ ! -f "$REPO_DIR/assets/pets/guga/spritesheet.webp" ]; then
+  echo "[zcode-pro] Missing assets/pets/guga/spritesheet.webp: run this script from a complete repository." >&2
+  exit 1
+fi
+if [ ! -f "$REPO_DIR/assets/pets/deepseek/spritesheet.webp" ]; then
+  echo "[zcode-pro] Missing assets/pets/deepseek/spritesheet.webp: run this script from a complete repository." >&2
+  exit 1
+fi
 
 # 安装前拦截：机器上没有 ZCode 时装了也启动不了。DESTDIR 是打包测试场景（构建机上
 # 没有 ZCode），跳过检查。查找清单与 bin/zcode-pro 的 find_zcode_binary 同款，改一处同步
@@ -121,10 +133,12 @@ fi
 
 # 1. 程序文件
 mkdir -p "$SHARE"
-rm -rf "$SHARE/bin" "$SHARE/src" "$SHARE/hooks" "$SHARE/cli.mjs" "$SHARE/dist"
-mkdir -p "$SHARE/dist"
+rm -rf "$SHARE/bin" "$SHARE/src" "$SHARE/hooks" "$SHARE/cli.mjs" "$SHARE/dist" "$SHARE/assets"
+mkdir -p "$SHARE/dist" "$SHARE/assets"
 cp -R "$REPO_DIR/bin" "$SHARE/bin"
 cp -R "$REPO_DIR/src" "$SHARE/src"
+# 桌面宠物的内置宠物包
+cp -R "$REPO_DIR/assets/pets" "$SHARE/assets/pets"
 # 回合停止钩子的脚本：helper.mjs 按 ../../hooks/stop-hook.mjs 找它，缺了不会登记，
 # “回合正常结束但回复是空的，接着写”这一项就不生效
 cp -R "$REPO_DIR/hooks" "$SHARE/hooks"

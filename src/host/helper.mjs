@@ -28,6 +28,10 @@ import { applyToolNameMaps, toolNameCheckSummary } from './tool-name-check.mjs';
 import { defaultTranslateFile, readTranslateConfig, writeTranslateConfig, validateTranslateConfig, translateServicesStatus, translateMt, translateJson, streamTranslateText, isWordText, targetLangFor, renderTranslatePrompt, TRANSLATE_MAX_TEXT, isValidThinking, applyThinking, readTranslateHistory, appendTranslateHistory } from './translate-lib.mjs';
 import { defaultQuickPromptFile, readQuickPromptConfig, writeQuickPromptConfig, validateQuickPromptConfig } from './quick-prompt-lib.mjs';
 import { installMethodFromPath, npmPrefixFromPath, pypiLayoutFromPath, isUserSiteInstall, isNewerVersion, isVersionString, normalizeVersion, normalizeTagVersion, parseAurVersion, parsePipLatestVersion, parseNpmVersion, parsePacmanVersion, parsePyProbeOutput, PY_PROBE_MARK, quoteCmdArg, redactHomePath } from './self-update.mjs';
+import { defaultPetConfig, mergePetConfig } from './pet-config.mjs';
+import { BUILTIN_PET_ID } from './pet-pack.mjs';
+import { createPetHost } from './pet-host.mjs';
+import { writePetHookDescriptor, petHookDescriptorPath, petHookScriptPath, registerPetHooks } from './pet-hooks.mjs';
 
 // 会话导入（/import/list、/import/run）：把外部 CLI 的历史会话写成 ZCode 任务。
 
@@ -416,7 +420,6 @@ export function defaultConfig() {
       composerProvider: true, // 输入框模型名前显示供应商名（composer-provider.js）
       composerEditModel: true, // 编辑上一条消息时保持输入框当前模型（composer-edit-model.js）
       modelListFetch: true,   // 获取供应商模型：官方添加/编辑模型弹窗里按供应商查询模型列表（provider-models.js）
-      sessionImport: true,    // 导入会话：把 Codex/Claude Code/dsh/pi 的历史会话复制成 ZCode 任务
       quickPrompt: true,      // 快捷提示词：输入框敲触发符（默认 %）弹出预设提示词列表，选中插入（quick-prompt.js）
     },
     // 空闲项目内存回收的判定时长（分钟，1–1440）：项目无运行中会话、无后台命令
@@ -498,9 +501,10 @@ export function defaultConfig() {
     // （zcode CLI → git）、headroom/rtk 的安装与升级（pip/GitHub）。空 = 不用代理。
     proxy: '',
     // 代理生效范围（按用途开关）：plugins = 插件市场更新/安装/卸载；deps = 插件依赖
-    // 软件（headroom 与 rtk）的安装、检查更新与升级；sync = WebDAV 同步。同步默认
-    // 关闭——坚果云等国内网盘通常直连即可，代理停了同步会跟着失败
-    proxyScopes: { plugins: true, deps: true, sync: false },
+    // 软件（headroom 与 rtk）的安装、检查更新与升级；sync = WebDAV 同步；petMarket =
+    // 桌面宠物市场（codex-pets.net 的搜索、海报与下载）。同步默认关闭——坚果云等
+    // 国内网盘通常直连即可，代理停了同步会跟着失败
+    proxyScopes: { plugins: true, deps: true, sync: false, petMarket: true },
     // 供应商代理（设置页“代理 → 供应商代理”二级）：供应商 id →
     // { enabled, port, upstream, nodes }。enabled=true 时该供应商的模型请求走本机
     // 转发进程（127.0.0.1），再按 nodes 里的自定义代理逐级发出。
@@ -561,6 +565,9 @@ export function defaultConfig() {
       lastPullAt: null,
     },
     theme: mergeThemeConfig(undefined),
+    // 桌面宠物：开关、窗口、巡游、大小、选中的宠物与完成/失败气泡开关。
+    // 宠物窗口位置单独存本地文件，不跟随 WebDAV 同步。
+    pet: defaultPetConfig(),
     // 一次性迁移标记：记录弹窗类迁移做过没有（目前只有别名迁移的
     // aliasRenameDismissed，经 /config POST 写入），有标记的迁移不再重复，
     // 用户此后手动改回的设置不再被覆盖
@@ -647,6 +654,7 @@ export function loadConfig(configFile) {
       // 开发模式生效 = 配置开关或启动器带 ZCODEPRO_DEV=1，设置弹窗据此决定是否显示“调试”标签页（普通用户不可见）
       devActive: saved.devMode === true || process.env.ZCODEPRO_DEV === '1',
       sync: mergeSyncConfig(saved.sync),
+      pet: mergePetConfig(saved.pet),
     };
   } catch {
     configUnreadable = existsSync(configFile);
@@ -822,10 +830,10 @@ function filesStamp(paths) {
 }
 
 // 软件代理（设置弹窗“代理”标签页）：helper 发起的网络访问（zcode CLI→git、pip、
-// WebDAV 同步）按用途（proxyScopes）走这里。activeProxyUrl 只存手填代理；没填时
-// 按需读 Windows 系统代理（带短缓存，Clash 开关后能自动跟上）。
+// WebDAV 同步、桌面宠物市场）按用途（proxyScopes）走这里。activeProxyUrl 只存手填
+// 代理；没填时按需读 Windows 系统代理（带短缓存，Clash 开关后能自动跟上）。
 let activeProxyUrl = '';
-let activeProxyScopes = { plugins: true, deps: true, sync: false };
+let activeProxyScopes = { plugins: true, deps: true, sync: false, petMarket: true };
 let systemProxyCache = { url: '', at: 0 };
 // headroom 上游代理（HEADROOM_HTTP_PROXY）：随 zcodepro.json 的 headroomProxy
 // 保存即时更新；runHeadroomHook 拉起实例时带上。
@@ -2886,6 +2894,20 @@ export function removeStopHookRegistration() {
   return removed;
 }
 
+// 卸载时把桌面宠物登记的工具级 hook 一并摘掉（只摘我们自己的 7 个事件条目）
+export function removePetHookRegistration() {
+  try {
+    const res = registerPetHooks({
+      configFile: zcodeCliConfigFile(),
+      enabled: false,
+      scriptPath: petHookScriptPath(),
+    });
+    return res && res.ok && res.changed ? 1 : 0;
+  } catch {
+    return 0;
+  }
+}
+
 // 宿主的存活文件：服务真正开始监听之后写下自己的进程号，退出时删掉。自动继续的 Stop hook 先核对它——
 // 进程号文件不在、或者那个进程已经退出，说明 zcode-pro 没在运行（卸载之后 ZCode 的配置里
 // 可能还留着钩子的登记），钩子什么都不做。
@@ -2943,6 +2965,19 @@ function zcodeSessionDbFile() {
 function zcodeLogName(d) {
   return `zcode-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}.jsonl`;
 }
+
+// 桌面宠物启动时用的界面语言：优先读官方设置里的语言字段，取不到再看系统环境变量
+function petSettingLocale(root) {
+  const s = readJsonFile(join(root, 'v2', 'setting.json'));
+  const candidates = [s && s.uiLocalePreference, s && s.uiLocale, s && s.localePreference, s && s.locale];
+  for (const raw of candidates) {
+    if (typeof raw !== 'string') continue;
+    const v = raw.trim();
+    if (!v || v.toLowerCase() === 'system') continue;
+    return v;
+  }
+  return process.env.LC_ALL || process.env.LC_MESSAGES || process.env.LANG || 'en';
+}
 // 文件开头的一小段。用来认出“文件被整个重写了”：只在末尾追加的日志，开头这一段不会变
 function fileHead(file) {
   let fd;
@@ -2999,6 +3034,62 @@ function readLinesFrom(file, start, onLine) {
   }
 }
 
+let activePetHost = null;
+let lastZcodeFocusAt = 0;
+
+// 宠物单击/双击要把 ZCode 带回前台：Linux 先请窗口管理器激活，其他平台用系统脚本；
+// 失败再启动一个 ZCode 实例，由官方 second-instance 流程恢复并聚焦主窗口。
+function focusZcodeWindow() {
+  const now = Date.now();
+  if (now - lastZcodeFocusAt < 600) return false;
+  lastZcodeFocusAt = now;
+
+  const spawnAgain = () => {
+    let exe;
+    try { exe = resolveZcodeExecutable(); } catch { return; }
+    const env = { ...process.env };
+    delete env.ELECTRON_RUN_AS_NODE;
+    try {
+      if (process.platform === 'darwin') {
+        const m = /^(.*\.app)\/Contents\/MacOS\//.exec(exe);
+        const child = spawn('open', [m ? m[1] : exe], { detached: true, stdio: 'ignore' });
+        child.on('error', () => {});
+        child.unref();
+        return;
+      }
+      const child = spawn(exe, [], { detached: true, stdio: 'ignore', windowsHide: true, env });
+      child.on('error', () => {});
+      child.unref();
+    } catch { /* ignore */ }
+  };
+
+  try {
+    if (process.platform === 'linux') {
+      execFile('wmctrl', ['-x', '-a', 'zcode.zcode'], { timeout: 3000, windowsHide: true }, (err) => {
+        if (err) spawnAgain();
+      });
+      return true;
+    }
+    if (process.platform === 'darwin') {
+      execFile('osascript', ['-e', 'tell application "ZCode" to activate'], { timeout: 3000 }, (err) => {
+        if (err) spawnAgain();
+      });
+      return true;
+    }
+    if (process.platform === 'win32') {
+      execFile('powershell.exe', [
+        '-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-Command',
+        "$w=New-Object -ComObject WScript.Shell; if (-not $w.AppActivate('ZCode')) { exit 1 }",
+      ], { timeout: 5000, windowsHide: true }, (err) => {
+        if (err) spawnAgain();
+      });
+      return true;
+    }
+  } catch { /* 系统命令不可用时走启动实例兜底 */ }
+  spawnAgain();
+  return true;
+}
+
 export function startHelper({ port, token, dataRoot, state, agentsFile = defaultAgentsFile(), listenTries = 40, rolloutDir = '', visionFile = '', translateFile = '', quickPromptFile = '', zcodeConfigFile = '' }) {
   zcodeConfigFileOverride = zcodeConfigFile || '';
   // 自动继续的配置、状态、记录都放在这个数据根下（见文件开头 defaultAutoContinue*File）
@@ -3015,6 +3106,23 @@ export function startHelper({ port, token, dataRoot, state, agentsFile = default
   activeProxyScopes = { ...bootConfig.proxyScopes };
   activeHeadroomProxy = String(bootConfig.headroomProxy || '').trim();
   activePromptInjection = mergePromptInjection(bootConfig.promptInjection);
+  activePetHost = createPetHost({
+    dataRoot,
+    configFile,
+    loadConfig,
+    saveConfig,
+    withConfigLock,
+    logDirFn: zcodeLogDir,
+    getProxyUrl: () => proxyUrlFor('deps'),
+    // 宠物市场单独一档开关：和插件、依赖软件、同步一样由“桌面宠物市场”开关决定走不走软件代理
+    getMarketProxyUrl: () => proxyUrlFor('petMarket'),
+    initialLangFn: () => petSettingLocale(dataRoot),
+    zcodeConfigFile: zcodeCliConfigFile(),
+    hookDescriptorFile: petHookDescriptorPath(dataRoot),
+    hooksEnabledFn: () => hooksSwitchOn(),
+    getTodayUsage: () => collectTodayUsage(),
+    focusZcode: () => focusZcodeWindow(),
+  });
 
   // 开发重载用的“跑着的代码”基线签名：进程第一次启动那一刻的启动器两文件与转发器
   // 代码。/dev/reload 的普通重载拿当前签名跟它比，变了就在响应里提示“换不到”
@@ -3179,6 +3287,7 @@ export function startHelper({ port, token, dataRoot, state, agentsFile = default
       }
       if (req.method === 'POST' && url.pathname === '/config') {
         const body = await readBody(req);
+        let petAfterSave = null;
         // 整段读改写（loadConfig→改→saveConfig）放进跨进程锁内同步执行，
         // 防止两个写入方各拿旧快照写回、互相覆盖整份配置
         await withConfigLock(configFile, () => {
@@ -3200,7 +3309,7 @@ export function startHelper({ port, token, dataRoot, state, agentsFile = default
           }
           if (body && typeof body === 'object' && body.proxyScopes && typeof body.proxyScopes === 'object') {
             // 代理生效范围按单项提交（每个开关只改自己那项），即时生效
-            for (const k of ['plugins', 'deps', 'sync']) {
+            for (const k of ['plugins', 'deps', 'sync', 'petMarket']) {
               if (typeof body.proxyScopes[k] === 'boolean') current.proxyScopes[k] = body.proxyScopes[k];
             }
             activeProxyScopes = { ...current.proxyScopes };
@@ -3425,6 +3534,9 @@ export function startHelper({ port, token, dataRoot, state, agentsFile = default
             }
             current.migrations = { ...(current.migrations || {}), ...patch };
           }
+          if (body && typeof body === 'object' && body.pet && typeof body.pet === 'object' && !Array.isArray(body.pet)) {
+            current.pet = mergePetConfig(body.pet, mergePetConfig(current.pet));
+          }
           if (!saveConfig(configFile, current)) {
             json(res, 500, { ok: false, code: 'config-unreadable', error: 'zcodepro.json 读取失败或已损坏，保存中止（请先修好配置文件）' });
             return;
@@ -3448,8 +3560,152 @@ export function startHelper({ port, token, dataRoot, state, agentsFile = default
             // 链转发器的注入钩子要跟着正文换（有注入节点的链才带钩子），重新对齐一次
             ensureProxyChains({ dataRoot, configFile, state, reason: 'config' }).catch(() => { /* 尽力而为 */ });
           }
+          if (body && typeof body === 'object' && body.pet) petAfterSave = current;
           json(res, 200, { ok: true, config: current });
         });
+        if (petAfterSave && activePetHost) {
+          const lang = body && typeof body === 'object' ? (body.lang || (body.pet && body.pet.lang) || '') : '';
+          activePetHost.syncConfig(petAfterSave, { lang }).catch(() => {});
+        }
+        return;
+      }
+      // —— 桌面宠物 ——
+      if (req.method === 'GET' && url.pathname === '/pet/status') {
+        json(res, 200, activePetHost ? activePetHost.getStatus() : { ok: true, phase: 'stopped', progress: null, error: '', enabled: false, pet: defaultPetConfig(), hooksEnabled: hooksSwitchOn() });
+        return;
+      }
+      if (req.method === 'GET' && url.pathname === '/pet/pets') {
+        json(res, 200, activePetHost ? activePetHost.listPets() : { ok: true, pets: [], builtinId: BUILTIN_PET_ID });
+        return;
+      }
+      if (req.method === 'POST' && url.pathname === '/pet/hook') {
+        const body = await readBody(req, 8 << 20);
+        if (activePetHost) activePetHost.handleHookEvent(body);
+        json(res, 200, { ok: true });
+        return;
+      }
+      if (req.method === 'POST' && url.pathname === '/pet/report') {
+        const body = await readBody(req);
+        if (activePetHost) activePetHost.report(body);
+        json(res, 200, { ok: true });
+        return;
+      }
+      if (req.method === 'GET' && url.pathname === '/pet/market/search') {
+        if (!activePetHost) { json(res, 200, { ok: false, code: 'pet-market-failed', error: 'desktop pet is not available' }); return; }
+        try {
+          const result = await activePetHost.searchMarket({
+            q: url.searchParams.get('q') || '',
+            kind: url.searchParams.get('kind') || '',
+            sort: url.searchParams.get('sort') || '',
+            random: url.searchParams.get('random') || '',
+            page: url.searchParams.get('page') || 1,
+            pageSize: url.searchParams.get('pageSize') || 24,
+            // 来源：留空是 codex-pets.net，petdex 是 petdex.dev
+            source: url.searchParams.get('source') || '',
+          });
+          json(res, 200, { ok: true, ...result });
+        } catch (err) {
+          json(res, 200, { ok: false, code: 'pet-market-failed', error: String(err?.message || err) });
+        }
+        return;
+      }
+      if (req.method === 'GET' && url.pathname === '/pet/market/test') {
+        if (!activePetHost) { json(res, 200, { ok: false, code: 'pet-market-failed', error: 'desktop pet is not available' }); return; }
+        // 不带 source 时两个来源都测
+        const result = await activePetHost.testMarket({ source: url.searchParams.get('source') || '' });
+        json(res, 200, { ...result, ok: result.ok === true });
+        return;
+      }
+      if (req.method === 'GET' && url.pathname === '/pet/market/image') {
+        if (!activePetHost) { json(res, 200, { ok: false, code: 'pet-market-failed', error: 'desktop pet is not available' }); return; }
+        try {
+          const result = await activePetHost.marketImage(url.searchParams.get('url') || '');
+          json(res, 200, { ok: true, ...result });
+        } catch (err) {
+          json(res, 200, { ok: false, code: 'pet-market-failed', error: String(err?.message || err) });
+        }
+        return;
+      }
+      if (req.method === 'POST' && url.pathname === '/pet/market/download') {
+        const body = await readBody(req);
+        if (!activePetHost) { json(res, 200, { ok: false, code: 'pet-market-failed', error: 'desktop pet is not available' }); return; }
+        try {
+          const pet = await activePetHost.downloadMarketPet(body && body.id);
+          json(res, 200, { ok: true, pet });
+        } catch (err) {
+          json(res, 200, { ok: false, code: 'pet-market-failed', error: String(err?.message || err) });
+        }
+        return;
+      }
+      if (req.method === 'POST' && url.pathname === '/pet/import') {
+        let body;
+        try {
+          body = await readBody(req, 24 << 20);
+        } catch (err) {
+          json(res, 200, { ok: false, code: 'pet-import-failed', error: String(err?.message || err) });
+          return;
+        }
+        if (!activePetHost) { json(res, 200, { ok: false, code: 'pet-import-failed', error: 'desktop pet is not available' }); return; }
+        try {
+          const pet = await activePetHost.importPet({ fileName: body && body.fileName, dataBase64: body && body.dataBase64 });
+          json(res, 200, { ok: true, pet });
+        } catch (err) {
+          json(res, 200, { ok: false, code: 'pet-import-failed', error: String(err?.message || err) });
+        }
+        return;
+      }
+      // “我的宠物”卡片的缩略图：GET 取缓存的缩略图（没有缓存时拿到整张精灵图自己裁），POST 把裁好的缩略图交回来存
+      if (req.method === 'GET' && url.pathname === '/pet/thumbnail') {
+        if (!activePetHost) { json(res, 200, { ok: false, code: 'pet-thumbnail-failed', error: 'desktop pet is not available' }); return; }
+        try {
+          json(res, 200, activePetHost.petThumbnail(url.searchParams.get('id') || ''));
+        } catch (err) {
+          json(res, 200, { ok: false, code: err?.code || 'pet-thumbnail-failed', error: String(err?.message || err) });
+        }
+        return;
+      }
+      if (req.method === 'POST' && url.pathname === '/pet/thumbnail') {
+        let body;
+        try {
+          body = await readBody(req, 1 << 20);
+        } catch (err) {
+          json(res, 200, { ok: false, code: 'invalid-thumbnail', error: 'invalid thumbnail' });
+          return;
+        }
+        if (!activePetHost) { json(res, 200, { ok: false, code: 'pet-thumbnail-failed', error: 'desktop pet is not available' }); return; }
+        try {
+          json(res, 200, activePetHost.savePetThumbnail(body));
+        } catch (err) {
+          json(res, 200, { ok: false, code: err?.code || 'pet-thumbnail-failed', error: String(err?.message || err) });
+        }
+        return;
+      }
+      if (req.method === 'POST' && url.pathname === '/pet/delete') {
+        const body = await readBody(req);
+        if (!activePetHost) { json(res, 200, { ok: false, code: 'pet-delete-failed', error: 'desktop pet is not available' }); return; }
+        try {
+          const result = await activePetHost.deletePet(body && body.id);
+          json(res, 200, { ok: true, ...result });
+        } catch (err) {
+          json(res, 200, { ok: false, code: err?.code || 'pet-delete-failed', error: String(err?.message || err) });
+        }
+        return;
+      }
+      if (req.method === 'POST' && url.pathname === '/pet/test') {
+        const body = await readBody(req);
+        const result = activePetHost ? activePetHost.handleTest(body && body.kind) : { ok: false, code: 'pet-not-running', error: 'desktop pet is not running' };
+        json(res, result.ok ? 200 : 400, result);
+        return;
+      }
+      if (req.method === 'POST' && url.pathname === '/pet/preview') {
+        const body = await readBody(req);
+        const result = activePetHost ? activePetHost.setPreview(body ? body.mode : null) : { ok: false, code: 'pet-not-running', error: 'desktop pet is not running' };
+        json(res, result.ok ? 200 : 400, result);
+        return;
+      }
+      if (req.method === 'GET' && url.pathname === '/pet/ui-wait') {
+        if (activePetHost) activePetHost.waitUiCommand(req, res);
+        else json(res, 200, { ok: true, command: null });
         return;
       }
       // —— 提示词注入状态（设置页“行为 → 全局提示词”下半块的一行汇总）——
@@ -5981,6 +6237,10 @@ export function startHelper({ port, token, dataRoot, state, agentsFile = default
       server.listen(port, '127.0.0.1', () => {
         // 监听成功了才写进程号文件：这时才真是“这一份在运行”（见 writeHelperPidFile）
         writeHelperPidFile(dataRoot);
+        try {
+          const addr = server.address();
+          writePetHookDescriptor(dataRoot, (addr && addr.port) || port, token);
+        } catch { /* 工具级 hook 找不到宿主时静默退出 */ }
         ensureHeadroomAtStartup(state);
         ensureToolNamesAtStartup(state, { dataRoot, configFile });
         // 启动后对齐一次（延迟 4 秒，避开启动高峰）。这是唯一的对齐入口：
@@ -5993,6 +6253,7 @@ export function startHelper({ port, token, dataRoot, state, agentsFile = default
         }
         startForwarderHealthCheck(state, { dataRoot, configFile });
         watchProviderConfigs({ dataRoot, configFile, state });
+        if (activePetHost) activePetHost.start(loadConfig(configFile)).catch(() => { /* 启动失败不影响 helper */ });
         resolveStarted(server);
       });
     };
@@ -6032,6 +6293,8 @@ let statsResultCache = { sig: '', key: '', result: null };
 export function dispose() {
   // 这一代不再管宿主的进程号文件和它的退出处理：新的一代监听成功后会重新写（见 forgetHelperPidFiles）
   forgetHelperPidFiles();
+  try { activePetHost?.dispose(); } catch { /* 宠物进程收尾失败不影响退出 */ }
+  activePetHost = null;
   // 本实例注册的配置文件监听先关：回调闭包指向的是本实例的代码，不关的话热替换后
   // 配置文件一变仍会跑旧代码（新实例在 startHelper 里注册自己的监听）
   for (const w of providerProxyWatchers) {
@@ -6379,6 +6642,27 @@ export function collectUsageStats(sessionId, wantTurns = true, treeTrace = '') {
   return out;
 }
 
+// 今日 token 用量（宠物气泡用）：统计规则与 collectUsageStats 的 global.todayTokens 一致，
+// 额外返回今日调用次数（rollout 记录条数）。
+export function collectTodayUsage() {
+  let recs;
+  try { recs = rolloutRecords(); } catch { return null; }
+  if (!Array.isArray(recs)) return null;
+  const nowDate = new Date();
+  const today = `${nowDate.getFullYear()}-${String(nowDate.getMonth() + 1).padStart(2, '0')}-${String(nowDate.getDate()).padStart(2, '0')}`;
+  let tokens = 0;
+  let calls = 0;
+  for (const r of recs) {
+    if (!Number.isFinite(r.ts)) continue;
+    const d = new Date(r.ts);
+    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    if (key !== today) continue;
+    tokens += (Number(r.in) || 0) + (Number(r.out) || 0);
+    calls += 1;
+  }
+  return { tokens, calls };
+}
+
 function readJsonFile(p) {
   try {
     // Windows 记事本/PowerShell 保存的 JSON 带 UTF-8 BOM，JSON.parse 不认：先剥掉
@@ -6606,7 +6890,7 @@ export function mergePromptEnhanceConfig(saved) {
 }
 
 // loadConfig 时把磁盘上的 proxyScopes 按默认值归一（只收布尔，缺的补默认：
-// 插件市场/依赖软件开、同步关）
+// 插件市场/依赖软件/桌面宠物市场开、同步关）
 function mergeProxyScopes(saved) {
   const d = defaultConfig().proxyScopes;
   const s = (saved && typeof saved === 'object') ? saved : {};
@@ -6614,6 +6898,7 @@ function mergeProxyScopes(saved) {
     plugins: typeof s.plugins === 'boolean' ? s.plugins : d.plugins,
     deps: typeof s.deps === 'boolean' ? s.deps : d.deps,
     sync: typeof s.sync === 'boolean' ? s.sync : d.sync,
+    petMarket: typeof s.petMarket === 'boolean' ? s.petMarket : d.petMarket,
   };
 }
 

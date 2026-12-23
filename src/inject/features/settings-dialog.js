@@ -15,6 +15,7 @@ import { checkSelfUpdate, peekSelfUpdateCheck, getSelfStatus, startSelfAutoUpdat
 import { defaultContinueText } from './auto-continue.js';
 import { promptSettingFromInput } from './prompt-enhance.js';
 import { createSessionImportPane } from './session-import.js';
+import { createPetPane } from './pet-settings.js';
 
 // 调宿主桥在系统浏览器打开外链；宿主没暴露该能力时静默忽略
 function openExternal(url) {
@@ -196,6 +197,7 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
   let hrUpgradePollStop = null;
   let rtkUpgradePollStop = null;
   let selfUpgradePollStop = null;
+  let petPane = null;
   // “正在启动压缩代理”的自动续刷链：每次刷新自续 3 秒、约 2 分钟封顶；
   // 状态本身来自 helper（进程在不在），切页签/重开弹窗重新查询即可接上
   let hrStatusTimer = null;
@@ -221,6 +223,7 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
       if (rtkUpgradePollStop) rtkUpgradePollStop();
       if (selfUpgradePollStop) selfUpgradePollStop();
       if (hrStatusTimer) { clearTimeout(hrStatusTimer); hrStatusTimer = null; }
+      try { petPane?.__onClose?.(); } catch { /* ignore */ }
       // 通知外部（翻译面板等）设置已关闭：它们可能在打开期间临时降了层级
       window.dispatchEvent(new CustomEvent('zcodepro:settings-closed'));
     },
@@ -769,11 +772,6 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
             if (await setFeature('modelListFetch', next)) f.modelListFetch = next;
             refreshRows();
           }),
-          settingRow(L.featureSessionImport, L.featureSessionImportDesc, f.sessionImport !== false, async () => {
-            const next = !(f.sessionImport !== false);
-            if (await setFeature('sessionImport', next)) f.sessionImport = next;
-            refreshRows();
-          }),
           settingRow(L.featureSandboxReclaim, L.featureSandboxReclaimDesc, f.sandboxReclaim !== false, async () => {
             const next = !(f.sandboxReclaim !== false);
             if (await setFeature('sandboxReclaim', next)) f.sandboxReclaim = next;
@@ -1019,17 +1017,20 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
       const paneTranslate = h('div', { role: 'tabpanel', style: 'display:none' });
       const paneQuickPrompt = h('div', { role: 'tabpanel', style: 'display:none' });
       const paneDebug = h('div', { role: 'tabpanel', style: 'display:none' });
-      const panes = { features: paneFeatures, shortcuts: paneShortcuts, styles: paneStyles, perf: panePerf, agents: paneAgents, proxy: paneProxy, sync: paneSync, import: paneImport, plugins: panePlugins, translate: paneTranslate, debug: paneDebug };
-      // 一级 tab 顺序：功能 → 外观 → 行为 → 性能 → 快捷键 → 代理/同步/插件页
+      petPane = createPetPane(config);
+      const panePet = petPane;
+      const panes = { features: paneFeatures, shortcuts: paneShortcuts, styles: paneStyles, pet: panePet, perf: panePerf, agents: paneAgents, proxy: paneProxy, sync: paneSync, import: paneImport, plugins: panePlugins, translate: paneTranslate, debug: paneDebug };
+      // 一级 tab 顺序：功能 → 外观 → 桌面宠物 → 行为 → 性能 → 快捷键 → 代理/同步/插件页
       const tabDefs = [
         ['features', L.tabFeatures],
         ['styles', L.tabStyles],
+        ['pet', L.tabPet],
         ['agents', L.tabBehavior],
         ['perf', L.tabPerformance],
         ['shortcuts', L.tabShortcuts],
         ['sync', L.tabSync],
         ['translate', L.tabTranslate],
-        ...(config.features.sessionImport !== false ? [['import', L.tabImport]] : []),
+        ['import', L.tabImport],
         ['plugins', L.tabPlugins],
         ['proxy', L.tabProxy],
         // “调试”标签页只对开发模式生效的用户显示（配置开关或 ZCODEPRO_DEV=1），
@@ -1082,6 +1083,7 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
         if (name !== 'shortcuts' && hkRecording) stopHkRecording();
         for (const [id, pane] of Object.entries(panes)) pane.style.display = id === name ? '' : 'none';
         if (name === 'import') paneImport.__onShow?.();
+        try { petPane?.__setVisible?.(name === 'pet'); } catch { /* ignore */ }
         renderTabs();
         // 激活项滚进视野：侧栏较长时，从外部直达的页面可能在可视区外
         try {
@@ -1092,7 +1094,7 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
       };
       // 登记给单实例逻辑用：已开着时再打开，先把它关掉
       openSettingsHandle = { el: content.closest('.zcodepro-overlay') || content, close };
-      // 记忆的 tab 可能已不存在（版本升级删了某页、导入会话被关掉等）：退回“功能”；
+      // 记忆的 tab 可能已不存在（版本升级删了某页等）：退回“功能”；
       // 快捷提示词挪进“行为”二级页后，旧记忆直接带到新位置
       if (activeTab === 'quickPrompt') {
         activeTab = 'agents';
@@ -2476,8 +2478,8 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
         proxyTestState.className = 'mt-2 text-ui-xs/relaxed ' + (allOk ? 'text-foreground-subtle' : 'text-amber-500');
         proxyTestState.textContent = `${res.proxy}${isCjkLocale() ? '：' : ': '}${parts.join(' · ')}`;
       };
-      // 代理生效范围（即时保存，每个开关只改自己那项）：插件市场更新与插件依赖
-      // 软件默认开，同步默认关——国内网盘直连即可，代理停了同步会跟着失败
+      // 代理生效范围（即时保存，每个开关只改自己那项）：插件市场更新、插件依赖
+      // 软件、桌面宠物市场默认开，同步默认关——国内网盘直连即可，代理停了同步会跟着失败
       const persistProxyScope = async (partial) => {
         const res = await rpc('/config', { method: 'POST', body: { proxyScopes: partial } });
         if (!res.ok) {
@@ -2501,6 +2503,12 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
             if (await persistProxyScope({ deps: next })) sc.deps = next;
             renderProxyScopes();
           }),
+          // “桌面宠物市场”排在“同步”前面
+          settingRow(L.proxyScopePetMarket, L.proxyScopePetMarketDesc, sc.petMarket !== false, async () => {
+            const next = !(sc.petMarket !== false);
+            if (await persistProxyScope({ petMarket: next })) sc.petMarket = next;
+            renderProxyScopes();
+          }),
           settingRow(L.proxyScopeSync, L.proxyScopeSyncDesc, sc.sync === true, async () => {
             const next = !(sc.sync === true);
             if (await persistProxyScope({ sync: next })) sc.sync = next;
@@ -2509,6 +2517,27 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
         );
       };
       renderProxyScopes();
+      // —— 宠物市场连通性测试 ——
+      // 走不走代理由上面“桌面宠物市场”那个开关决定；这里按当前设置把两个来源（codex-pets.net、petdex.dev）各测一次
+      const marketProxyTestBtn = btnSmall(L.petProxyTest, () => { void testMarketProxy(); });
+      const marketProxyTestState = h('span', { class: 'text-ui-xs/relaxed text-foreground-subtle' });
+      const testMarketProxy = async () => {
+        marketProxyTestBtn.disabled = true;
+        marketProxyTestState.textContent = '';
+        marketProxyTestState.className = 'text-ui-xs/relaxed text-foreground-subtle';
+        const res = await rpc('/pet/market/test').catch(() => null);
+        marketProxyTestBtn.disabled = false;
+        if (res && res.ok) {
+          marketProxyTestState.textContent = L.petProxyConnected.replace('{ms}', String(res.latencyMs || 0));
+        } else {
+          marketProxyTestState.className = 'text-ui-xs/relaxed text-destructive';
+          marketProxyTestState.textContent = L.petProxyFailed.replace('{error}', () => (res && res.error) || L.failed);
+        }
+      };
+      const marketProxyTestRow = h('div', { class: 'mt-2 flex flex-wrap items-center gap-1.5' },
+        h('span', { class: 'text-ui-xs/relaxed text-foreground-subtle' }, L.petMarketProxy),
+        marketProxyTestBtn,
+        marketProxyTestState);
       // 两级页：软件代理（原有界面）/ 供应商代理（按供应商转发 + 工具名检查）
       const PROXY_SUBS = ['software', 'vendor'];
       // 从外面直达代理页时（比如右下角卡片的“去代理链”）用指定的二级页，否则用记住的
@@ -2548,6 +2577,7 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
         h('p', { class: 'mt-2 text-ui-xs/relaxed text-foreground-subtle' }, L.proxyHint),
         proxyTestState,
         h('div', { class: 'mt-3 divide-y divide-border rounded-xl border border-border' }, proxyScopeWrap),
+        marketProxyTestRow,
       );
 
       // —— 代理链：链是独立实体，可关联多个供应商 ——
@@ -5269,6 +5299,7 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
         paneShortcuts,
         paneAgents,
         paneStyles,
+        panePet,
         panePerf,
         paneProxy,
         paneSync,
@@ -5292,7 +5323,8 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
       const fixedHeight = Math.round(content.getBoundingClientRect().height);
       content.style.maxHeight = baseMaxHeight;
       for (const [pid, pane] of Object.entries(agentsSubPanes)) pane.style.display = pid === agentsSubTab ? '' : 'none';
-      if (fixedHeight > 0) content.style.height = fixedHeight + 'px';
+      // 用户拖过高度时 openDialog 已经恢复了保存的高度，这里只补默认高度
+      if (fixedHeight > 0 && !content.style.height) content.style.height = fixedHeight + 'px';
       // 所有 pane 就绪后再切到目标页：pane 与二级 pane 的初始可见性都已在上面
       // 设好，此后 switchTab 只会调整显示，不会出现“内容区空白”
       switchTab(activeTab);

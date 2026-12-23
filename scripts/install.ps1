@@ -74,6 +74,15 @@ if (-not (Test-Path "$repo\dist\inject.js")) {
 if (-not (Test-Path "$repo\hooks\stop-hook.mjs")) {
   throw "Missing hooks\stop-hook.mjs: run this script from a complete repository."
 }
+if (-not (Test-Path "$repo\assets\pets\ikunchick\spritesheet.webp")) {
+  throw "Missing assets\pets\ikunchick\spritesheet.webp: run this script from a complete repository."
+}
+if (-not (Test-Path "$repo\assets\pets\guga\spritesheet.webp")) {
+  throw "Missing assets\pets\guga\spritesheet.webp: run this script from a complete repository."
+}
+if (-not (Test-Path "$repo\assets\pets\deepseek\spritesheet.webp")) {
+  throw "Missing assets\pets\deepseek\spritesheet.webp: run this script from a complete repository."
+}
 
 # 自定义 ZCode 路径：校验并持久化。注意已运行的资源管理器不会继承新写入的用户
 # 环境变量，启动器（zcode-pro.cmd / paths.mjs）会直接从注册表兜底读取，无需注销。
@@ -138,10 +147,12 @@ if (-not $zcodeExe) {
 }
 
 # 1. 程序文件（先删旧 bin/src：跨版本删掉的模块文件别永久残留）
-Remove-Item -Recurse -Force "$dest\bin", "$dest\src", "$dest\hooks" -ErrorAction SilentlyContinue
-New-Item -ItemType Directory -Force -Path "$dest\dist" | Out-Null
+Remove-Item -Recurse -Force "$dest\bin", "$dest\src", "$dest\hooks", "$dest\assets" -ErrorAction SilentlyContinue
+New-Item -ItemType Directory -Force -Path "$dest\dist", "$dest\assets" | Out-Null
 Copy-Item -Recurse -Force "$repo\bin" $dest
 Copy-Item -Recurse -Force "$repo\src" $dest
+# 桌面宠物的内置宠物包
+Copy-Item -Recurse -Force "$repo\assets\pets" "$dest\assets"
 # 回合停止钩子的脚本：helper.mjs 按 ../../hooks/stop-hook.mjs 找它，缺了不会登记
 Copy-Item -Recurse -Force "$repo\hooks" $dest
 Copy-Item -Force "$repo\cli.mjs", "$repo\package.json", "$repo\LICENSE" $dest

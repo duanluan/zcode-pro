@@ -24,9 +24,15 @@ package() {
   install -Dm644 dist/inject.js       "${pkgdir}/usr/lib/${pkgname}/dist/inject.js"
   # helper.mjs 用 ../../hooks/stop-hook.mjs 找它（Stop hook：回合停下时判定要不要自动继续）
   install -Dm644 hooks/stop-hook.mjs  "${pkgdir}/usr/lib/${pkgname}/hooks/stop-hook.mjs"
+  # 桌面宠物的工具级 hook 转发脚本（helper 用 ../../hooks/pet-hook.mjs 登记）
+  install -Dm644 hooks/pet-hook.mjs   "${pkgdir}/usr/lib/${pkgname}/hooks/pet-hook.mjs"
   install -Dm644 src/host/*.mjs       -t "${pkgdir}/usr/lib/${pkgname}/src/host/"
   # helper.mjs 静态 import 这个子目录，缺了启动即报 ERR_MODULE_NOT_FOUND
   install -Dm644 src/host/session-import/*.mjs -t "${pkgdir}/usr/lib/${pkgname}/src/host/session-import/"
+  # 桌面宠物：宠物应用文件与内置宠物包（helper 从 src/host/../../assets/pets 找）
+  install -d "${pkgdir}/usr/lib/${pkgname}/src/pet-app" "${pkgdir}/usr/lib/${pkgname}/assets"
+  cp -R src/pet-app/. "${pkgdir}/usr/lib/${pkgname}/src/pet-app/"
+  cp -R assets/pets "${pkgdir}/usr/lib/${pkgname}/assets/pets"
   install -Dm644 LICENSE              "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
   install -d "${pkgdir}/usr/bin"
   ln -s "/usr/lib/${pkgname}/bin/zcode-pro" "${pkgdir}/usr/bin/zcode-pro"

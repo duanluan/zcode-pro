@@ -1,0 +1,47 @@
+html,
+body,
+#app {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#app {
+  position: relative;
+}
+
+#app.rounded {
+  background: #eef0f3;
+  border-radius: 14px;
+  box-shadow: 0 2px 16px rgba(0, 0, 0, 0.12);
+}
+
+#canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+}
+
+#app.rounded #canvas {
+  background: #eef0f3;
+}
+
+#hit {
+  position: absolute;
+  inset: 0;
+  cursor: grab;
+  touch-action: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  #app.rounded,
+  #app.rounded #canvas {
+    background: #1f2228;
+  }
+}

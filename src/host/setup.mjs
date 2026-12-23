@@ -621,11 +621,15 @@ export async function runSetup({ uninstall = false, platform: plat = platform(),
   //（“哪一条是我们的”用同一个判断），用到时才加载
   if (uninstall) {
     try {
-      const { removeStopHookRegistration } = await import('./helper.mjs');
+      const { removeStopHookRegistration, removePetHookRegistration } = await import('./helper.mjs');
       const removed = removeStopHookRegistration();
       console.log(removed
         ? `  [OK] Stop hook registration: removed ${removed} from ZCode's hooks config`
         : '  - Stop hook registration: none found');
+      const petRemoved = removePetHookRegistration();
+      console.log(petRemoved
+        ? '  [OK] Desktop pet hook registrations: removed from ZCode\'s hooks config'
+        : '  - Desktop pet hook registrations: none found');
     } catch (err) {
       failed++;
       console.error(`  [FAIL] Stop hook registration: ${err?.message || err}`);
