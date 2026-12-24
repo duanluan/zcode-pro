@@ -8,7 +8,7 @@ import { btnSmall, showToast } from '../ui.js';
 // 空闲、运行中、失败的停顿和短动作、过场的停留时间按秒，三类气泡各有一个显示时间
 const TIMING_DEFAULTS = {
   idle: { speed: 1, pauseSec: 3 },
-  running: { speed: 1, pauseSec: 0.8 },
+  running: { speed: 1, pauseSec: 0 },
   failed: { speed: 1, pauseSec: 4, staySec: 4 },
   toolFailed: { staySec: 2.4 },
   waiting: { speed: 1, staySec: 1.2 },
@@ -103,7 +103,8 @@ function normalize(raw) {
   return out;
 }
 
-// 动作节奏表逐项逐字段收敛到允许范围；非法值和缺的项回退默认，不认识的项丢掉（规则和宿主的 mergeActionTiming 一致）
+// 动作节奏表逐项逐字段收敛到允许范围；非法值和缺的项回退默认，不认识的项丢掉（规则和宿主的 mergeActionTiming 一致）。
+// 宿主另外会把运行中停顿的 0.8 秒（旧版的默认值）改回默认值；页面拿到的配置都是宿主处理过的，这里不用再做
 function normalizeTiming(raw) {
   const src = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
   const out = {};

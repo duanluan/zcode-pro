@@ -69,7 +69,7 @@ const lastAlphaBefore = (h, ms) => {
 // 同一个页面开在两个窗口里：role 为 pet 时是宠物窗口（115×125），为 bubble 时是气泡窗口（267×66，地址带 role=bubble）
 const BUBBLE_SIZE = { width: 267, height: 66 };
 const PET_SIZE = { width: 115, height: 125 };
-function createRenderer({ rows = 9, random = () => 0.5, role = 'pet', width = PET_SIZE.width, height = PET_SIZE.height } = {}) {
+function createRenderer({ rows = 9, random = () => 0.5, role = 'pet', width = PET_SIZE.width, height = PET_SIZE.height, holdSprite = false } = {}) {
   const clock = makeClock();
   const draws = []; // 每次画精灵：时刻、第几列（帧）、第几行（动作）
   const texts = []; // 每次画气泡文字：时刻、透明度
@@ -78,7 +78,7 @@ function createRenderer({ rows = 9, random = () => 0.5, role = 'pet', width = PE
   const ctxState = {};
   const ctx = new Proxy(ctxState, {
     get(target, prop) {
-      if (prop === 'drawImage') return (_img, sx, sy) => { draws.push({ t: clock.now(), col: sx / 192, row: sy / 208 }); };
+      if (prop === 'drawImage') return (img, sx, sy) => { draws.push({ t: clock.now(), col: sx / 192, row: sy / 208, src: img && img._src }); };
       if (prop === 'fillText') return () => { texts.push({ t: clock.now(), alpha: target.globalAlpha === undefined ? 1 : target.globalAlpha }); };
       if (prop === 'measureText') return () => ({ width: 10 });
       if (prop === 'moveTo' || prop === 'lineTo') return (x, y) => { paths.push({ t: clock.now(), op: prop, x, y }); };
@@ -97,11 +97,17 @@ function createRenderer({ rows = 9, random = () => 0.5, role = 'pet', width = PE
   canvas.getContext = () => ctx;
   const hit = makeEl();
   const appEl = makeEl();
+  // holdSprite 时精灵图先不“加载完成”，存到这里，等测试调 releaseSprite() 或 failSprite()
+  const heldImages = [];
   class FakeImage {
-    // 精灵图同步“加载”完成，第一帧就画在第 0 毫秒，后面各帧的时刻可以直接和逐帧时长对
+    // 精灵图默认同步“加载”完成，第一帧就画在第 0 毫秒，后面各帧的时刻可以直接和逐帧时长对
     set src(value) {
       this._src = value;
       this.naturalHeight = rows * 208;
+      if (holdSprite) {
+        heldImages.push(this);
+        return;
+      }
       if (this.onload) this.onload();
     }
     get src() { return this._src; }
@@ -135,6 +141,8 @@ function createRenderer({ rows = 9, random = () => 0.5, role = 'pet', width = PE
       for (const fn of hit.handlers.pointerup || []) fn(ev);
     },
     run: clock.runUntil,
+    releaseSprite: () => { const img = heldImages.shift(); if (img && img.onload) img.onload(); },
+    failSprite: () => { const img = heldImages.shift(); if (img && img.onerror) img.onerror(); },
   };
 }
 
@@ -157,7 +165,7 @@ function timeline(draws) {
   };
 }
 
-// 主进程下发给渲染层的三张对照表，测试里按动作改其中一项；运行中的停顿单独给 2.5 秒，一轮正好 3.1 秒好数
+// 主进程下发给渲染层的三张对照表，测试里按动作改其中一项；运行中的停顿单独给 2.5 秒，一轮加停顿 3.32 秒
 const TIMING = {
   speedByMode: { idle: 1, running: 1, failed: 1, waiting: 1, review: 1, waving: 1, jumping: 1, 'running-left': 1, 'running-right': 1, 'look-left-side': 1, 'look-right-side': 1 },
   pauseByMode: { idle: 3, running: 2.5, failed: 4 },
@@ -181,40 +189,117 @@ const same = (got, want, tol = 2) => got.length === want.length && got.every((v,
 {
   const d = play({}, 9000);
   assert(same(d.offsets.slice(0, 6), [0, 280, 390, 500, 640, 780]) && d.rows.join(',') === '0', '默认：空闲一轮 1.1 秒，6 帧的时刻和写死的逐帧时长一致');
-  // 每个动作的最后一帧是收手站姿，停顿从这一帧开始算：一轮里前面 5 帧 0.78 秒，最后一帧连同停顿一起停 3 秒
-  assert(same(d.loopStarts, [3780, 7560]), `默认：空闲每轮的最后一帧停 3 秒，一轮加停顿 3.78 秒（各轮开始的时刻 ${JSON.stringify(d.loopStarts)}）`);
+  // 每个动作的最后一帧是收手站姿：它按表里的时长播完后开始停顿。一轮 1.1 秒，再加 3 秒停顿
+  assert(same(d.loopStarts, [4100, 8200]), `默认：空闲每轮的最后一帧播完后停 3 秒，一轮加停顿 4.1 秒（各轮开始的时刻 ${JSON.stringify(d.loopStarts)}）`);
+  // 停顿比最后一帧在表里的时长短：这一帧照样播够表里的时长（空闲最后一帧 0.32 秒），播完才停 0.1 秒
+  const tinyPause = play(pause('idle', 0.1), 5000);
+  assert(same(tinyPause.loopStarts, [1200, 2400, 3600, 4800]), `空闲停顿 0.1 秒：最后一帧照样播 0.32 秒，播完再停 0.1 秒，一轮加停顿 1.2 秒（各轮开始的时刻 ${JSON.stringify(tinyPause.loopStarts)}）`);
+  // 上一条里最后一帧播到一半来了状态推送（第 850 毫秒）：这一帧照样播够 0.32 秒，不会提前换帧
+  const pushedPause = createRenderer();
+  pushedPause.render({ ...BASE, ...pause('idle', 0.1) });
+  pushedPause.run(850);
+  pushedPause.render({ ...BASE, ...pause('idle', 0.1), usage: { title: '今日用量', status: '1.2万 tokens · 2 次' } });
+  pushedPause.run(3000);
+  assert(same(timeline(pushedPause.draws).loopStarts, [1200, 2400]), `最后一帧播到一半来了状态推送：这一帧照样播够 0.32 秒，播完才停（各轮开始的时刻 ${JSON.stringify(timeline(pushedPause.draws).loopStarts)}）`);
 
   const fast = play(speed('idle', 2), 8000);
   assert(same(fast.offsets.slice(0, 6), [0, 140, 195, 250, 320, 390]), '空闲速度 2 倍：逐帧时长减半，一轮 0.55 秒');
-  assert(same(fast.loopStarts, [3390, 6780]), `空闲速度 2 倍：停顿还是 3 秒（各轮开始的时刻 ${JSON.stringify(fast.loopStarts)}）`);
+  assert(same(fast.loopStarts, [3550, 7100]), `空闲速度 2 倍：停顿还是 3 秒（各轮开始的时刻 ${JSON.stringify(fast.loopStarts)}）`);
 
   const slow = play(speed('idle', 0.5), 9000);
   assert(same(slow.offsets.slice(0, 6), [0, 560, 780, 1000, 1280, 1560]), '空闲速度 0.5 倍：逐帧时长加倍，一轮 2.2 秒');
-  assert(same(slow.loopStarts, [4560]), `空闲速度 0.5 倍：停顿还是 3 秒（各轮开始的时刻 ${JSON.stringify(slow.loopStarts)}）`);
+  assert(same(slow.loopStarts, [5200]), `空闲速度 0.5 倍：停顿还是 3 秒（各轮开始的时刻 ${JSON.stringify(slow.loopStarts)}）`);
 
   // 速度是按动作设的：只调空闲，运行中不受影响
   const runFastIdle = play({ mode: 'running', ...speed('idle', 2) }, 8000);
-  assert(same(runFastIdle.offsets.slice(0, 6), [0, 120, 240, 360, 480, 600]) && same(runFastIdle.loopStarts, [3100, 6200]), '只把空闲速度调到 2 倍：运行中一轮还是 0.82 秒、一轮加停顿 3.1 秒');
+  assert(same(runFastIdle.offsets.slice(0, 6), [0, 120, 240, 360, 480, 600]) && same(runFastIdle.loopStarts, [3320, 6640]), '只把空闲速度调到 2 倍：运行中一轮还是 0.82 秒、一轮加停顿 3.32 秒');
   const runFast = play({ mode: 'running', ...speed('running', 2) }, 5000);
-  assert(same(runFast.offsets.slice(0, 6), [0, 60, 120, 180, 240, 300]) && same(runFast.loopStarts, [2800]), '运行中速度 2 倍：运行中逐帧时长减半，停顿还是 2.5 秒');
+  assert(same(runFast.offsets.slice(0, 6), [0, 60, 120, 180, 240, 300]) && same(runFast.loopStarts, [2910]), '运行中速度 2 倍：运行中逐帧时长减半，停顿还是 2.5 秒');
 
+  // 停顿设成 0 秒是连续循环：这三种动作的最后一帧不再比前面的帧长，按第一帧的时长播
   const noPause = play(pause('idle', 0), 5000);
-  assert(same(noPause.loopStarts, [1100, 2200, 3300, 4400]), `空闲停顿 0 秒：一轮接一轮连续播（各轮开始的时刻 ${JSON.stringify(noPause.loopStarts)}）`);
+  assert(same(noPause.offsets.slice(0, 7), [0, 280, 390, 500, 640, 780, 1060]) && same(noPause.loopStarts, [1060, 2120, 3180, 4240]), `空闲停顿 0 秒：最后一帧从 0.32 秒变成和第一帧一样是 0.28 秒，一轮 1.06 秒接着一轮（各轮开始的时刻 ${JSON.stringify(noPause.loopStarts)}）`);
+  const runNoPause = play({ mode: 'running', ...pause('running', 0) }, 5000);
+  assert(same(runNoPause.offsets.slice(0, 7), [0, 120, 240, 360, 480, 600, 720]) && same(runNoPause.loopStarts, [720, 1440, 2160, 2880, 3600, 4320]), `运行中停顿 0 秒：6 帧都是 0.12 秒，一轮 0.72 秒接着一轮，衔接处不再多停（各轮开始的时刻 ${JSON.stringify(runNoPause.loopStarts)}）`);
+  const failedNoPause = play({ mode: 'failed', ...pause('failed', 0) }, 4000);
+  assert(same(failedNoPause.offsets.slice(0, 3), [0, 140, 280]) && same(failedNoPause.loopStarts, [1120, 2240, 3360]), `失败停顿 0 秒：最后一帧从 0.24 秒变成 0.14 秒，一轮 1.12 秒（各轮开始的时刻 ${JSON.stringify(failedNoPause.loopStarts)}）`);
+  // 等待确认没有停顿设置，也不是一直连着播：最后一帧照逐帧时长表
+  const waiting = play({ mode: 'waiting' }, 3000);
+  assert(same(waiting.offsets.slice(0, 6), [0, 150, 300, 450, 600, 750]) && same(waiting.loopStarts, [1010, 2020]), `等待确认的最后一帧还是 0.26 秒，一轮 1.01 秒（各轮开始的时刻 ${JSON.stringify(waiting.loopStarts)}）`);
+  // 巡游走动的两行动画没有停顿、一直连着播：最后一帧也按第一帧的时长播
+  const patrol = play({ mode: 'running-right' }, 3000);
+  assert(same(patrol.offsets.slice(0, 9), [0, 120, 240, 360, 480, 600, 720, 840, 960]), '巡游走动（向右跑）8 帧都是 0.12 秒，一轮 0.96 秒');
+  const patrolLeft = play({ mode: 'running-left', ...speed('running-left', 2) }, 3000);
+  assert(same(patrolLeft.loopStarts, [480, 960, 1440, 1920, 2400, 2880]), `巡游走动（向左跑）2 倍速度下一轮 0.48 秒（各轮开始的时刻 ${JSON.stringify(patrolLeft.loopStarts)}）`);
+
+  // 播到一半收到状态推送（动作没变，只是今日用量数字变了）：当前这一帧照常按时换，不被拉长
+  const pushed = createRenderer();
+  pushed.render({ ...BASE, mode: 'running', ...pause('running', 0) });
+  pushed.run(60);
+  pushed.render({ ...BASE, mode: 'running', ...pause('running', 0), usage: { title: '今日用量', status: '1.2万 tokens · 2 次' } });
+  pushed.run(300);
+  pushed.render({ ...BASE, mode: 'running', ...pause('running', 0), usage: { title: '今日用量', status: '1.2万 tokens · 3 次' } });
+  pushed.run(3000);
+  const afterPush = timeline(pushed.draws);
+  assert(same(afterPush.offsets.slice(0, 6), [0, 120, 240, 360, 480, 600]) && same(afterPush.loopStarts, [720, 1440, 2160, 2880]), `第 60 和第 300 毫秒各收到一次状态推送：各帧还是 0.12 秒一轮接一轮（换帧时刻 ${JSON.stringify(afterPush.offsets.slice(0, 7))}）`);
+
+  // 动作切换后，新动作的第一帧从切换那一刻算满：空闲 0.5 倍速播到第 500 毫秒切到等待确认，之后 150 毫秒内等待确认这一行不换帧
+  const switched = createRenderer();
+  switched.render({ ...BASE, ...speed('idle', 0.5) });
+  switched.run(500);
+  switched.render({ ...BASE, ...speed('idle', 0.5), mode: 'waiting' });
+  switched.run(1400);
+  assert(switched.draws.filter((d) => d.row === 6 && d.t > 500 && d.t < 650).length === 0, '动作切换后第一帧从切换那一刻算满：切到等待确认后的 150 毫秒内不换帧');
+
+  // 主进程没下发停顿表（或表里没有运行中这一项）时，渲染层按自己的缺省值：运行中不停，一轮 0.72 秒
+  const noTiming = play({ mode: 'running', pauseByMode: null }, 3000);
+  assert(same(noTiming.loopStarts, [720, 1440, 2160, 2880]), `主进程没下发停顿表时运行中按缺省值不停（各轮开始的时刻 ${JSON.stringify(noTiming.loopStarts)}）`);
+  const noRunningKey = play({ mode: 'running', pauseByMode: { idle: 3, failed: 4 } }, 3000);
+  assert(same(noRunningKey.loopStarts, [720, 1440, 2160, 2880]), '停顿表里缺运行中这一项时同样按缺省值不停');
+
+  // 停顿中途改设置：空闲的最后一帧播完、停在这一帧上时（最后一帧从 780 毫秒播到 1100 毫秒）把停顿从 1 秒改成 0，
+  // 立刻换回第 0 帧，之后一轮接一轮
+  const toContinuous = createRenderer();
+  toContinuous.render({ ...BASE, ...pause('idle', 1) });
+  toContinuous.run(1500);
+  toContinuous.render({ ...BASE, ...pause('idle', 0) });
+  toContinuous.run(6500);
+  const toContinuousStarts = timeline(toContinuous.draws.filter((d) => d.t >= 1500));
+  const toContinuousFirst = toContinuous.draws.find((d) => d.t >= 1500);
+  assert(toContinuousFirst && toContinuousFirst.t === 1500 && toContinuousFirst.row === 0 && toContinuousFirst.col === 0 && same(toContinuousStarts.offsets.slice(0, 7), [0, 280, 390, 500, 640, 780, 1060]), `空闲停在最后一帧上时把停顿改成 0 秒：收到新状态的第 1500 毫秒当场换回第 0 帧，之后一轮接一轮（换帧时刻 ${JSON.stringify(toContinuousStarts.offsets.slice(0, 7))}）`);
+  // 正在播最后一帧时把停顿从 0 改成 1 秒：这一帧改按原表播满 0.32 秒，播完就开始停，之后每轮播完停 1 秒
+  const toPaused = createRenderer();
+  toPaused.render({ ...BASE, ...pause('idle', 0) });
+  toPaused.run(900);
+  toPaused.render({ ...BASE, ...pause('idle', 1) });
+  toPaused.run(7000);
+  const toPausedStarts = timeline(toPaused.draws);
+  assert(same(toPausedStarts.loopStarts, [2100, 4200, 6300]), `空闲播到最后一帧时把停顿改成 1 秒：这一帧播满就开始停，之后每轮停 1 秒（各轮开始的时刻 ${JSON.stringify(toPausedStarts.loopStarts)}）`);
+
+  // 正在播最后一帧、还没开始停的时候把停顿从 1 秒改成 0（第 800 毫秒，最后一帧从 780 毫秒播起）：
+  // 这一帧按不停顿的时长播完就接着下一轮，中间不停
+  const toNoPause = createRenderer();
+  toNoPause.render({ ...BASE, ...pause('idle', 1) });
+  toNoPause.run(800);
+  toNoPause.render({ ...BASE, ...pause('idle', 0) });
+  toNoPause.run(5000);
+  const toNoPauseStarts = timeline(toNoPause.draws.filter((d) => d.t >= 800));
+  assert(same(toNoPauseStarts.offsets.slice(0, 7), [0, 260, 540, 650, 760, 900, 1040]), `空闲播到最后一帧时把停顿改成 0 秒：这一帧播完就接着下一轮，中间不停（换帧时刻 ${JSON.stringify(toNoPauseStarts.offsets.slice(0, 7))}）`);
 
   const short = play(pause('idle', 1), 5000);
-  assert(same(short.loopStarts, [1780, 3560]), `空闲停顿 1 秒：空闲每轮的最后一帧停 1 秒（各轮开始的时刻 ${JSON.stringify(short.loopStarts)}）`);
+  assert(same(short.loopStarts, [2100, 4200]), `空闲停顿 1 秒：一轮 1.1 秒播完后停 1 秒（各轮开始的时刻 ${JSON.stringify(short.loopStarts)}）`);
 
   const running = play({ mode: 'running' }, 8000);
   assert(same(running.offsets.slice(0, 6), [0, 120, 240, 360, 480, 600]), '运行中一轮 0.82 秒');
-  assert(same(running.loopStarts, [3100, 6200]), `运行中停 2.5 秒时各轮隔 3.1 秒（各轮开始的时刻 ${JSON.stringify(running.loopStarts)}）`);
+  assert(same(running.loopStarts, [3320, 6640]), `运行中停 2.5 秒时各轮隔 3.32 秒（各轮开始的时刻 ${JSON.stringify(running.loopStarts)}）`);
 
   // 停顿也是按动作设的，空闲和运行中不再按比例绑在一起
   const runningShort = play({ mode: 'running', ...pause('running', 1) }, 4000);
-  assert(same(runningShort.loopStarts, [1600, 3200]), `运行中的停顿单独设 1 秒：一轮 1.6 秒，和空闲的停顿无关（各轮开始的时刻 ${JSON.stringify(runningShort.loopStarts)}）`);
+  assert(same(runningShort.loopStarts, [1820, 3640]), `运行中的停顿单独设 1 秒：一轮 0.82 秒播完后停 1 秒，和空闲的停顿无关（各轮开始的时刻 ${JSON.stringify(runningShort.loopStarts)}）`);
 
   const failed = play({ mode: 'failed', ...pause('failed', 2) }, 8000);
   assert(same(failed.offsets.slice(0, 3), [0, 140, 280]), '失败一轮 1.22 秒');
-  assert(same(failed.loopStarts, [2980, 5960]), `失败的停顿单独设 2 秒：一轮 2.98 秒（各轮开始的时刻 ${JSON.stringify(failed.loopStarts)}）`);
+  assert(same(failed.loopStarts, [3220, 6440]), `失败的停顿单独设 2 秒：一轮 1.22 秒播完后停 2 秒（各轮开始的时刻 ${JSON.stringify(failed.loopStarts)}）`);
 
   const waving = play({ mode: 'waving', ...speed('waving', 0.5) }, 5000);
   assert(same(waving.offsets.slice(0, 4), [0, 280, 560, 840]), '挥手在 0.5 倍速度下一轮 1.4 秒');
@@ -224,8 +309,8 @@ const same = (got, want, tol = 2) => got.length === want.length && got.every((v,
   assert(same(jumping.offsets.slice(0, 5), [0, 280, 560, 840, 1120]), '跳跃在 0.5 倍速度下一轮 1.68 秒');
 
   // 11 行 v2 精灵图：空闲 4 秒后播一段左右张望（动作行是第 9、10 行），持续时长随“左右张望”的速度变。
-  // 张望要等到当时的停顿结束才开始；时长到了之后画面不会立刻切回空闲，要等空闲动作换到下一帧，
-  // 所以量的是“第一次画第 9 行”到“第一次重新画第 0 行”：到期时间加最多一个张望帧，再加空闲第 0 帧剩下的时间
+  // 张望要等到当时的停顿结束才开始；量的是“第一次画第 9 行”到“第一次重新画第 0 行”：
+  // 到期时间，再加最多一个张望帧（到期那一刻要等到下一次检查才发现）
   const playLook = (lookSpeed) => {
     const h = createRenderer({ rows: 11, random: () => 0 });
     h.render({ ...BASE, ...speed('look-left-side', lookSpeed) });
@@ -237,8 +322,126 @@ const same = (got, want, tol = 2) => got.length === want.length && got.every((v,
   const look1 = playLook(1);
   const look2 = playLook(2);
   assert(look1.start !== null && look1.start >= 4000 && look1.start <= 4400, `空闲满 4 秒后播左右张望（实测 ${look1.start} 毫秒处开始，等当时的停顿结束）`);
-  assert(look1.span >= 850 && look1.span <= 850 + 125 + 280 + 2, `默认速度下张望 0.85 秒到期，再等到空闲的下一帧才切回（实测 ${look1.span} 毫秒）`);
-  assert(look2.span !== null && look2.span >= 425 + 280 - 62.5 && look2.span <= 425 + 62.5 + 280 + 2 && look2.span < look1.span - 350, `“左右张望”速度 2 倍时 0.43 秒到期，比默认速度短 0.44 秒（实测 ${look2.span} 毫秒，同样要等到空闲的下一帧）`);
+  assert(look1.span >= 850 && look1.span <= 850 + 125 + 2, `默认速度下张望 0.85 秒到期，到期后的第一次检查就切回空闲（实测 ${look1.span} 毫秒）`);
+  assert(look2.span !== null && look2.span >= 425 && look2.span <= 425 + 62.5 + 2 && look2.span < look1.span - 350, `“左右张望”速度 2 倍时 0.43 秒到期，比默认速度短 0.44 秒（实测 ${look2.span} 毫秒，同样到期就切回）`);
+
+  // 张望开始和结束的那一刻就换画面，两边都从第 0 帧画起：开始前那张空闲画面、结束时最后那张张望画面都只播自己的时长
+  const lookEdges = createRenderer({ rows: 11, random: () => 0 });
+  lookEdges.render({ ...BASE, ...pause('idle', 0) });
+  lookEdges.run(9000);
+  const lookDraws = lookEdges.draws;
+  const lookStartIdx = lookDraws.findIndex((d) => d.row === 9);
+  const lookEndIdx = lookDraws.findIndex((d, i) => i > lookStartIdx && d.row === 0);
+  const idleBeforeLook = lookDraws[lookStartIdx - 1];
+  const idleFrameMs = [280, 110, 110, 140, 140, 280];
+  assert(lookDraws[lookStartIdx].col === 0 && lookDraws[lookStartIdx].t - idleBeforeLook.t === idleFrameMs[idleBeforeLook.col], `左右张望开始的那一刻就画张望的第 0 帧，之前那张空闲画面只播它自己的时长（空闲第 ${idleBeforeLook.col} 帧显示了 ${lookDraws[lookStartIdx].t - idleBeforeLook.t} 毫秒）`);
+  const lookLast = lookDraws[lookEndIdx - 1];
+  assert(lookDraws[lookEndIdx].col === 0 && lookDraws[lookEndIdx].t - lookLast.t >= 125 - 2 && lookDraws[lookEndIdx].t - lookLast.t <= 125 * 2 + 2, `左右张望到期后的第一次检查就画回空闲的第 0 帧，最后那张张望画面最多多播一个张望帧（显示了 ${lookDraws[lookEndIdx].t - lookLast.t} 毫秒）`);
+
+  // 张望的到期时刻落在空闲最后一帧播放的那 0.32 秒里（第 5000 毫秒到期，最后一帧从 4880 毫秒播起）：
+  // 这时不开始，等这一帧播完、停顿结束才开始；到期那一刻正好来了状态推送也不会提前开始、不会把最后一帧截短
+  const lookDueOnLast = createRenderer({ rows: 11, random: () => 1 / 3 });
+  lookDueOnLast.render(BASE);
+  lookDueOnLast.run(5000);
+  lookDueOnLast.render({ ...BASE, usage: { title: '今日用量', status: '1.2万 tokens · 2 次' } });
+  lookDueOnLast.run(10000);
+  const lateLook = lookDueOnLast.draws.find((d) => d.row === 9);
+  const idleAround = lookDueOnLast.draws.filter((d) => d.row === 0 && d.t >= 4880 && d.t < 8480);
+  assert(lateLook && lateLook.t === 8480 && lateLook.col === 0 && same(idleAround.map((d) => d.t), [4880, 5000, 8200]) && idleAround.map((d) => d.col).join(',') === '5,5,0', `张望到期时空闲正播着最后一帧：等这一帧播完、停顿结束才开始，最后一帧照样播满（张望第一张 ${JSON.stringify(lateLook)}，这期间空闲的画面 ${JSON.stringify(idleAround)}）`);
+}
+
+// —— 1b. 换动作和等着重画的变化当场生效 ——
+{
+  // 空闲切到运行中是立即切换：切换那一刻就画运行中的第 0 帧，之前那张空闲画面只播它自己的时长
+  const both = { ...TIMING.pauseByMode, idle: 0, running: 0 };
+  const switchNow = createRenderer();
+  switchNow.render({ ...BASE, pauseByMode: both });
+  switchNow.run(100);
+  switchNow.render({ ...BASE, pauseByMode: both, mode: 'running' });
+  switchNow.run(500);
+  const runDraws = switchNow.draws.filter((d) => d.row === 7);
+  assert(runDraws.slice(0, 4).every((d, i) => d.t === 100 + i * 120 && d.col === i), `空闲切到运行中：第 100 毫秒收到新状态，当场画运行中的第 0 帧，之后每 0.12 秒一帧（实际 ${JSON.stringify(runDraws.slice(0, 4))}）`);
+  // 改宠物大小：画面要重画一次，不等下一次换帧
+  const resized = createRenderer();
+  resized.render({ ...BASE, ...pause('idle', 0) });
+  resized.run(100);
+  const drawsBefore = resized.draws.length;
+  resized.render({ ...BASE, ...pause('idle', 0), scale: 0.9 });
+  resized.run(100);
+  assert(resized.draws.length === drawsBefore + 1 && resized.draws[drawsBefore].t === 100, '改宠物大小时当场重画，不等下一次换帧');
+
+  // 单击挥手是立即切换：收到动作那一刻就画挥手的第 0 帧；动作收掉回到空闲时同样当场画空闲的第 0 帧
+  const waved = createRenderer();
+  waved.render({ ...BASE, ...pause('idle', 0) });
+  waved.run(600);
+  waved.render({ ...BASE, ...pause('idle', 0), mode: 'waving', actionSeq: 1 });
+  waved.run(2500);
+  waved.render({ ...BASE, ...pause('idle', 0), mode: 'idle', actionSeq: 0 });
+  waved.run(2800);
+  const waveDraws = waved.draws.filter((d) => d.row === 3);
+  const afterWave = waved.draws.filter((d) => d.t >= 2500);
+  assert(waveDraws.length > 0 && waveDraws[0].t === 600 && waveDraws[0].col === 0 && afterWave.length > 0 && afterWave[0].t === 2500 && afterWave[0].row === 0 && afterWave[0].col === 0, `单击挥手：第 600 毫秒收到动作，当场画挥手的第 0 帧；第 2500 毫秒动作收掉，当场画回空闲的第 0 帧（挥手第一张 ${JSON.stringify(waveDraws[0])}，收掉后第一张 ${JSON.stringify(afterWave[0])}）`);
+
+  // 动画预览：开始和结束都是立即切换，两处都当场画出新动作的第 0 帧
+  const previewed = createRenderer();
+  previewed.render({ ...BASE, ...pause('idle', 0) });
+  previewed.run(600);
+  previewed.render({ ...BASE, ...pause('idle', 0), mode: 'running', preview: true });
+  previewed.run(900);
+  previewed.render({ ...BASE, ...pause('idle', 0), mode: 'idle', preview: false });
+  previewed.run(1200);
+  const previewDraws = previewed.draws.filter((d) => d.t >= 600);
+  assert(previewDraws[0].t === 600 && previewDraws[0].row === 7 && previewDraws[0].col === 0 && previewDraws.filter((d) => d.t >= 900)[0].t === 900 && previewDraws.filter((d) => d.t >= 900)[0].row === 0 && previewDraws.filter((d) => d.t >= 900)[0].col === 0, `动画预览：第 600 毫秒开始，当场画运行中的第 0 帧；第 900 毫秒结束，当场画回空闲的第 0 帧（实际 ${JSON.stringify(previewDraws.slice(0, 5))}）`);
+
+  // 运行中第一轮还没播完时切到失败：不马上换，等这一轮播到最后一帧才换（原有行为：换在最后一帧开始的那一刻，
+  // 这一帧不显示；这里只要求不早于它开始、不晚于这一轮结束），换过去后失败的第一帧照样播满
+  const deferred = createRenderer();
+  deferred.render({ ...BASE, pauseByMode: both, mode: 'running' });
+  deferred.run(100);
+  deferred.render({ ...BASE, pauseByMode: both, mode: 'failed' });
+  deferred.run(1200);
+  const failedDraws = deferred.draws.filter((d) => d.row === 5);
+  assert(failedDraws.length > 2 && failedDraws[0].t >= 600 && failedDraws[0].t <= 720 && failedDraws[0].col === 0 && failedDraws[1].t - failedDraws[0].t === 140 && failedDraws[2].t - failedDraws[1].t === 140, `运行中第一轮播到一半切到失败：这一轮播到最后一帧才换，换过去当场画失败的第 0 帧，第一帧照常播 0.14 秒（实际 ${JSON.stringify(failedDraws.slice(0, 3))}）`);
+
+  // 精灵图：还没加载好时画的是占位表情；加载完或加载失败的那一刻当场重画。
+  // 换精灵图时新图加载完之前先留着旧图，不闪一下占位表情（占位表情按画文字的次数计）
+  const late = createRenderer({ holdSprite: true });
+  late.render({ ...BASE, ...pause('idle', 0) });
+  late.run(100);
+  assert(late.draws.length === 0 && late.texts.length > 0, '精灵图还没加载好：不画精灵，画占位表情');
+  late.releaseSprite();
+  late.run(100);
+  assert(late.draws.length === 1 && late.draws[0].t === 100 && late.draws[0].col === 0 && late.draws[0].src === 'file:///sprite.webp', '精灵图加载完的那一刻当场画出第 0 帧');
+  const placeholderDrawn = late.texts.length;
+  late.run(550);
+  late.render({ ...BASE, ...pause('idle', 0), spriteUrl: 'file:///sprite-2.webp' });
+  late.run(550);
+  const keptDraws = late.draws.filter((d) => d.t >= 550);
+  assert(keptDraws.length === 1 && keptDraws[0].t === 550 && keptDraws[0].col === 3 && keptDraws[0].src === 'file:///sprite.webp' && late.texts.length === placeholderDrawn, `换精灵图、新图还没加载好时重画的是旧图的当前这一帧，不画占位表情（实际 ${JSON.stringify(keptDraws)}）`);
+  late.run(600);
+  late.releaseSprite();
+  late.run(600);
+  const swappedDraws = late.draws.filter((d) => d.t >= 600);
+  assert(swappedDraws.length === 1 && swappedDraws[0].t === 600 && swappedDraws[0].src === 'file:///sprite-2.webp' && late.texts.length === placeholderDrawn, `新图加载完的那一刻当场换成新图（实际 ${JSON.stringify(swappedDraws)}）`);
+  late.run(700);
+  late.render({ ...BASE, ...pause('idle', 0), spriteUrl: 'file:///sprite-3.webp' });
+  late.run(700);
+  assert(late.texts.length === placeholderDrawn, '换成加载不出来的新图时，出错之前照样留着旧图');
+  late.failSprite();
+  late.run(700);
+  assert(late.texts.length === placeholderDrawn + 1, '新图加载失败的那一刻当场换成占位表情');
+  // 加载失败后地址又有了：新图加载完当场换回精灵。精灵图地址为空（选中的宠物找不到精灵图时主进程下发空串）时当场换成占位表情
+  late.render({ ...BASE, ...pause('idle', 0), spriteUrl: 'file:///sprite-4.webp' });
+  late.run(800);
+  late.releaseSprite();
+  late.run(800);
+  const restoredDraws = late.draws.filter((d) => d.t >= 800);
+  assert(restoredDraws.length === 1 && restoredDraws[0].t === 800 && restoredDraws[0].src === 'file:///sprite-4.webp', `加载失败后地址又有了：新图加载完当场换回精灵（实际 ${JSON.stringify(restoredDraws)}）`);
+  const drawsLoaded = late.draws.length;
+  const textsLoaded = late.texts.length;
+  late.render({ ...BASE, ...pause('idle', 0), spriteUrl: '' });
+  late.run(800);
+  assert(late.draws.length === drawsLoaded && late.texts.length === textsLoaded + 1, '精灵图地址为空：当场换成占位表情，不再画精灵');
 }
 
 // —— 2. 气泡画在气泡窗口里，每类气泡自己的显示时间 ——
@@ -468,7 +671,7 @@ const same = (got, want, tol = 2) => got.length === want.length && got.every((v,
   main.run(10);
   let p = main.last();
   assert(sent.length > 0 && p.speedByMode.idle === 2 && p.pauseByMode.idle === 1 && p.noticeMsByKind.done === 6000, '主进程下发给渲染层的状态带每种动作的速度、三种常驻动作的停顿和三类气泡的时长');
-  assert(p.speedByMode.running === 1 && p.pauseByMode.running === 0.8 && p.pauseByMode.failed === 4 && p.noticeMsByKind.error === 4000 && p.noticeMsByKind.info === 4000, '没改的动作和气泡还是默认值');
+  assert(p.speedByMode.running === 1 && p.pauseByMode.running === 0 && p.pauseByMode.failed === 4 && p.noticeMsByKind.error === 4000 && p.noticeMsByKind.info === 4000, '没改的动作和气泡还是默认值（运行中默认不停）');
   main.hostLine(configMsg(timingCfg({ idle: { speed: 0.5, pauseSec: 0.5 }, noticeDone: { staySec: 4 } })));
   main.run(10);
   p = main.last();

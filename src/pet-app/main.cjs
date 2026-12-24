@@ -51,6 +51,10 @@ let hostUsage = null;
 let previewMode = null;
 let dragging = false;
 let dragDir = null;
+// 拖动期间窗口该在的逻辑位置，带小数。拖动中不每次从 getBounds() 读：显示缩放不是整数倍时（比如 1.25），
+// setBounds 写进去的逻辑位置会舍去小数换成物理像素，getBounds 读出来再换算回逻辑位置又舍去小数，
+// 写 1003 读回来是 1002；每次移动都读一遍再加位移写回去，往左上拖宠物越跑越远，往右下拖越落越远
+let dragPos = null;
 let action = null;
 let actionSeq = 0;
 let actionTimer = null;
@@ -111,7 +115,7 @@ function scaleOf() {
 // 空闲、运行中、失败的停顿和三类气泡的显示时间按秒。这里是宿主没下发时的缺省值，和宿主 pet-config 的缺省值一致
 const ACTION_DEFAULTS = {
   idle: { speed: 1, pauseSec: 3 },
-  running: { speed: 1, pauseSec: 0.8 },
+  running: { speed: 1, pauseSec: 0 },
   failed: { speed: 1, pauseSec: 4 },
   waiting: { speed: 1 },
   review: { speed: 1 },
@@ -349,12 +353,22 @@ function moveTo(x, y) {
   // 气泡窗口显示着的时候跟着宠物走
   if (bubbleShown()) placeBubble();
   schedulePersist(toNormalPos({ x: cl.x, y: cl.y, width: w, height: h }));
+  return cl;
 }
 
 function moveBy(dx, dy) {
   if (!win || !caps.freePosition) return;
-  const b = win.getBounds();
-  moveTo(b.x + dx, b.y + dy);
+  // 只有刚开始拖的那一下从窗口读，之后按上次设的位置加位移算，舍去的小数留到下一次
+  const base = dragPos || win.getBounds();
+  const tx = base.x + dx;
+  const ty = base.y + dy;
+  const placed = moveTo(tx, ty);
+  if (!placed) return;
+  // 被屏幕边缘拦住的方向从边缘重新算，回头拖宠物马上跟过来
+  dragPos = {
+    x: placed.x === Math.round(tx) ? tx : placed.x,
+    y: placed.y === Math.round(ty) ? ty : placed.y,
+  };
 }
 
 function resetPosition() {
@@ -913,6 +927,7 @@ function handleRendererMessage(msg) {
     if (!caps.freePosition || dragging) return;
     dragging = true;
     dragDir = null;
+    dragPos = null;
     stopPatrol();
     queueRender();
     return;
@@ -933,6 +948,7 @@ function handleRendererMessage(msg) {
     if (!dragging) return;
     dragging = false;
     dragDir = null;
+    dragPos = null;
     if (eligiblePatrol()) startPatrol();
     queueRender();
     return;

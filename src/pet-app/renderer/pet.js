@@ -51,9 +51,9 @@
   };
   const DEFAULT_FPS = 12;
   const IDLE_FPS = 8;
-  // 只有空闲、运行中、失败三种常驻动作在每轮的最后一帧（收手站姿）后停顿，停多久由主进程按动作下发。
-  // running 的 6 帧一轮只有 0.82 秒，默认停 0.8 秒；这三个缺省值和宿主 pet-config 的缺省值一致
-  const DEFAULT_PAUSE_SEC = { idle: 3, failed: 4, running: 0.8 };
+  // 只有空闲、运行中、失败三种常驻动作有停顿：每轮的最后一帧（收手站姿）按表里的时长播完以后，停多久由主进程按动作下发。
+  // 运行中默认不停（0），一轮接一轮连着播；这三个缺省值和宿主 pet-config 的缺省值一致
+  const DEFAULT_PAUSE_SEC = { idle: 3, failed: 4, running: 0 };
   // 各动作的逐帧时长（毫秒），按 Petdex 桌面端的定义
   const MODE_FRAME_MS = {
     idle: [280, 110, 110, 140, 140, 320],
@@ -66,6 +66,17 @@
     running: [120, 120, 120, 120, 120, 220],
     review: [150, 150, 150, 150, 150, 280],
   };
+  // 不停顿的时候用的逐帧时长表：空闲、运行中、失败的最后一帧是收手站姿，原表里就比前面的帧长，
+  // 停顿设成 0 秒时它就成了每轮衔接处多出来的一下停顿，所以这时最后一帧按第一帧的时长播；
+  // 巡游走动的两行动画没有停顿、一直连着播，最后一帧同样按第一帧的时长播
+  const CONTINUOUS_FRAME_MS = {};
+  for (const mode of [...Object.keys(DEFAULT_PAUSE_SEC), 'running-left', 'running-right']) {
+    const source = MODE_FRAME_MS[mode];
+    if (!source) continue;
+    const table = source.slice();
+    if (table[table.length - 1] > table[0]) table[table.length - 1] = table[0];
+    CONTINUOUS_FRAME_MS[mode] = table;
+  }
   // 气泡每条显示多久由主进程按气泡类型随状态下发（设置页“更多”里按动作设置），这里只是没下发时的缺省值
   const DEFAULT_NOTICE_MS = 4000;
   const FADE_IN_MS = 250;
@@ -169,6 +180,16 @@
     modeLoops = 0;
     actionLoops = 0;
     actionHold = false;
+    // 动作从头播，第一帧的时长也从现在开始算
+    lastT = performance.now();
+  }
+
+  // 一个动作这一刻该用的逐帧时长表：停顿设成 0 秒的空闲、运行中、失败，以及一直连着播的巡游走动，用 CONTINUOUS_FRAME_MS 里那张，
+  // 其余用原表；没写表的动作（左右张望）返回 null，按固定帧长播
+  function loopFrameMs(mode, pauseMs) {
+    const table = MODE_FRAME_MS[mode] || null;
+    if (!table || pauseMs > 0 || !Object.hasOwn(CONTINUOUS_FRAME_MS, mode)) return table;
+    return CONTINUOUS_FRAME_MS[mode];
   }
 
   function clearLocalNotice() {
@@ -218,9 +239,13 @@
   }
 
   function loadSprite(url) {
-    spriteImg = null;
-    spriteReady = false;
-    if (!url) return;
+    // 换图那一刻就会重画：新图还没加载好就把旧图清掉的话，会先画一下占位表情。
+    // 所以新图加载完之前先留着旧图，没有地址或加载失败才清掉
+    if (!url) {
+      spriteImg = null;
+      spriteReady = false;
+      return;
+    }
     const img = new Image();
     img.onload = () => {
       if (current.spriteUrl !== url) return;
@@ -549,6 +574,9 @@
       && !notice
       && !localNotice
       && !paused
+      // 空闲正播着最后一帧、后面还设了停顿时同样不开始：等这一帧播完、停顿结束。
+      // 不然这时来了状态推送，张望会当场开始，最后一帧被截短
+      && !(nextCol === 0 && pauseSecOf(baseMode) > 0)
       && !pendingMode
       && nextAmbientAt > 0
       && now >= nextAmbientAt
@@ -565,12 +593,12 @@
     if (mode === 'look-left-side') fps = 8;
     else if (mode === 'idle') fps = IDLE_FPS;
     const frameMs = 1000 / fps;
-    const frameDurations = MODE_FRAME_MS[mode] || null;
+    // 动作之间的停顿：空闲、运行中、失败各有各的秒数，其余动作不停
+    const pauseMs = pauseSecOf(mode) * 1000;
+    const frameDurations = loopFrameMs(mode, pauseMs);
     // 动作速度：这个动作的逐帧时长除以它的倍数
     const frameMsAt = (col) => (frameDurations ? frameDurations[col] || frameMs : frameMs) / speed;
     const totalMs = (frameDurations ? frameDurations.reduce((sum, ms) => sum + ms, 0) : frameMs * frames) / speed;
-    // 动作之间的停顿：空闲、运行中、失败各有各的秒数，其余动作不停
-    const pauseMs = pauseSecOf(mode) * 1000;
     const delta = Math.max(0, now - lastT);
     lastT = now;
     let needDraw = false;
@@ -600,6 +628,12 @@
       if (frameAcc > totalMs) frameAcc = totalMs;
       const prevCol = frameCol;
       while (frameAcc >= frameMsAt(frameCol)) {
+        // 最后一帧播完了：设了停顿就停在这一帧上，停够了再换回第 0 帧
+        if (nextCol === 0 && pauseMs > 0) {
+          paused = true;
+          pauseAcc = 0;
+          break;
+        }
         frameAcc -= frameMsAt(frameCol);
         frameCol = nextCol;
         nextCol = (nextCol + 1) % frames;
@@ -620,15 +654,14 @@
             switchTo = pendingMode;
             break;
           }
-          if (pauseMs > 0) {
-            paused = true;
-            pauseAcc = 0;
-            break;
-          }
         }
       }
-      needDraw = frameCol !== prevCol;
-      nextDelay = actionHold ? 50 : Math.max(1, frameMsAt(frameCol) - frameAcc);
+      // 换了帧，或者进来时就有等着重画的改动（换了动作、精灵图或宠物大小），都要画。
+      // 换动作时帧号从 0 重新数，这一下不画的话，新动作的第 0 帧要等它播完才轮到第 1 帧，切换前的那张画面就多停一帧
+      if (frameCol !== prevCol) needDraw = true;
+      if (actionHold) nextDelay = 50;
+      else if (paused) nextDelay = Math.min(100, Math.max(1, pauseMs - pauseAcc));
+      else nextDelay = Math.max(1, frameMsAt(frameCol) - frameAcc);
     }
     if (switchTo) {
       shownMode = switchTo;
@@ -653,7 +686,7 @@
 
   function wake(delay = 0) {
     if (timer) clearTimeout(timer);
-    lastT = performance.now();
+    // 这里不改 lastT：上一帧已经播了的时间要接着算，不然每收到一次状态，正在播的这一帧都会被拉长
     timer = setTimeout(check, Math.max(0, delay));
   }
 

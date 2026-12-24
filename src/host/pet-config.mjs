@@ -3,11 +3,11 @@
 
 // 每个动作的动作节奏（设置页“更多”里按动作配）：速度是倍数，停顿和停留时间按秒。
 // 速度按动作种类共用，所以工具失败的停顿和速度在 failed 里；三类气泡各有一个显示时间。
-// 缺省值沿用原来写死的值，只有运行中的停顿按用户要求从 2.5 秒改成 0.8 秒
+// 缺省值沿用原来写死的值，只有运行中的停顿按用户要求一路改成 0 秒（一轮接一轮连着播）
 const frozen = (o) => Object.freeze(o);
 export const PET_ACTION_DEFAULTS = Object.freeze({
   idle: frozen({ speed: 1, pauseSec: 3 }),
-  running: frozen({ speed: 1, pauseSec: 0.8 }),
+  running: frozen({ speed: 1, pauseSec: 0 }),
   failed: frozen({ speed: 1, pauseSec: 4, staySec: 4 }),
   toolFailed: frozen({ staySec: 2.4 }),
   waiting: frozen({ speed: 1, staySec: 1.2 }),
@@ -97,7 +97,12 @@ export function mergePetConfig(input, base = PET_DEFAULTS) {
   };
 }
 
-// 合并动作节奏表：逐项逐字段合并，缺的沿用 base，非法值回退默认，数值收敛到允许范围；不认识的项和字段丢掉
+// 1.17.0–1.17.1 里运行中停顿的默认值。这两个版本把整张动作节奏表写进了配置文件，光改默认值管不到它们，
+// 所以按用户要求：读到运行中停顿是这个值时一律当成没设过，用默认值（以后特意填 0.8 也会被改掉）
+const LEGACY_RUNNING_PAUSE_SEC = 0.8;
+
+// 合并动作节奏表：逐项逐字段合并，缺的沿用 base，非法值回退默认，数值收敛到允许范围；不认识的项和字段丢掉。
+// 运行中的停顿读到 LEGACY_RUNNING_PAUSE_SEC 时当成没设过，用默认值
 export function mergeActionTiming(input, base) {
   const src = input && typeof input === 'object' && !Array.isArray(input) ? input : {};
   const b = base && typeof base === 'object' && !Array.isArray(base) ? base : {};
@@ -108,7 +113,10 @@ export function mergeActionTiming(input, base) {
       const { min, max, step } = PET_TIMING_RANGE[field];
       const srcEntry = src[id] && typeof src[id] === 'object' ? src[id] : {};
       const baseEntry = b[id] && typeof b[id] === 'object' ? b[id] : {};
-      out[id][field] = snapOr(srcEntry[field], numOr(baseEntry[field], fallback), min, max, step);
+      const value = snapOr(srcEntry[field], numOr(baseEntry[field], fallback), min, max, step);
+      const legacyRunningPause = id === 'running' && field === 'pauseSec'
+        && Math.abs(value - LEGACY_RUNNING_PAUSE_SEC) < 1e-9;
+      out[id][field] = legacyRunningPause ? fallback : value;
     }
   }
   return out;

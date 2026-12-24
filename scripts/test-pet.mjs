@@ -54,7 +54,7 @@ const savedEnv = {
   assert(d.toolEvents === true, '默认配置：工具级反馈开');
   // 动作节奏按动作配：空闲、运行中、失败各有各的停顿，短动作和过场各有各的停留时间，三类气泡各有各的显示时间
   const timing = d.actionTiming;
-  assert(timing.idle.speed === 1 && timing.idle.pauseSec === 3 && timing.running.pauseSec === 0.8 && timing.failed.pauseSec === 4, '默认动作节奏：空闲停 3 秒、运行中 0.8 秒、失败 4 秒');
+  assert(timing.idle.speed === 1 && timing.idle.pauseSec === 3 && timing.running.pauseSec === 0 && timing.failed.pauseSec === 4, '默认动作节奏：空闲停 3 秒、运行中不停、失败停 4 秒');
   assert(timing.failed.staySec === 4 && timing.toolFailed.staySec === 2.4 && timing.waiting.staySec === 1.2 && timing.waving.staySec === 1.2, '默认动作节奏：失败停留 4 秒、工具失败 2.4 秒、等待和挥手 1.2 秒');
   assert(timing.jumping.staySec === 1.5 && timing.review.staySec === 4 && timing.noticeDone.staySec === 4 && timing.noticeFail.staySec === 4 && timing.noticeUsage.staySec === 4, '默认动作节奏：跳跃 1.5 秒，复核和三类气泡 4 秒');
   assert(Object.keys(timing).length === 13 && timing.patrol.speed === 1 && timing.look.speed === 1, '动作节奏一共 13 项，巡游走动和左右张望只有速度，默认 1 倍');
@@ -62,12 +62,30 @@ const savedEnv = {
   const paced = mergePetConfig({ actionTiming: { idle: { speed: 99, pauseSec: -5 }, toolFailed: { staySec: 1.26 }, nope: { speed: 2 } } });
   const pt = paced.actionTiming;
   assert(pt.idle.speed === 2 && pt.idle.pauseSec === 0 && pt.toolFailed.staySec === 1.3, '动作节奏越界收回边界，停留时间按 0.1 秒取整');
-  assert(!('nope' in pt) && pt.running.pauseSec === 0.8 && pt.waving.staySec === 1.2, '不认识的项丢掉，没提到的项保持默认');
-  const snapped = mergePetConfig({ actionTiming: { idle: { speed: 1.26, pauseSec: 1.3 }, running: { pauseSec: 0.84 }, review: { staySec: 'x' } } }, paced).actionTiming;
-  assert(snapped.idle.speed === 1.3 && snapped.idle.pauseSec === 1.3 && snapped.running.pauseSec === 0.8 && snapped.review.staySec === 4, '速度和停顿都按 0.1 取整（0.84 秒记成 0.8 秒），非法的停留时间回退默认');
+  assert(!('nope' in pt) && pt.running.pauseSec === 0 && pt.waving.staySec === 1.2, '不认识的项丢掉，没提到的项保持默认');
+  const snapped = mergePetConfig({ actionTiming: { idle: { speed: 1.26, pauseSec: 1.3 }, running: { pauseSec: 1.24 }, review: { staySec: 'x' } } }, paced).actionTiming;
+  assert(snapped.idle.speed === 1.3 && snapped.idle.pauseSec === 1.3 && snapped.running.pauseSec === 1.2 && snapped.review.staySec === 4, '速度和停顿都按 0.1 取整（1.24 秒记成 1.2 秒），非法的停留时间回退默认');
   assert(snapped.toolFailed.staySec === 1.3 && mergePetConfig({ scale: 0.7 }, paced).actionTiming.idle.speed === 2, '局部更新保留已有的动作节奏');
   const thinned = mergePetConfig({}, { ...paced, actionTiming: { idle: { speed: 1.5 } } }).actionTiming;
-  assert(thinned.idle.speed === 1.5 && thinned.idle.pauseSec === 3 && thinned.running.pauseSec === 0.8, '动作节奏表里缺的项和字段回退默认');
+  assert(thinned.idle.speed === 1.5 && thinned.idle.pauseSec === 3 && thinned.running.pauseSec === 0, '动作节奏表里缺的项和字段回退默认');
+  // 运行中的停顿原来默认 0.8 秒，旧版存过的配置里写着 0.8：读到一律当成没设过，用新的默认值
+  const oldRunning = mergePetConfig({ actionTiming: { running: { speed: 1.1, pauseSec: 0.8 }, idle: { pauseSec: 0.8 }, failed: { pauseSec: 0.8 } } }).actionTiming;
+  assert(oldRunning.running.pauseSec === 0 && oldRunning.running.speed === 1.1, '运行中停顿写着 0.8 秒的配置读出来是 0 秒，同一项的速度不变');
+  assert(oldRunning.idle.pauseSec === 0.8 && oldRunning.failed.pauseSec === 0.8, '只处理运行中：空闲和失败的 0.8 秒照旧');
+  assert(mergePetConfig({ actionTiming: { running: { speed: 0.8 } } }).actionTiming.running.speed === 0.8, '只处理停顿：运行中的速度是 0.8 时照旧');
+  assert(mergePetConfig({ actionTiming: { running: { pauseSec: 0.84 } } }).actionTiming.running.pauseSec === 0 && mergePetConfig({ actionTiming: { running: { pauseSec: 0.75 } } }).actionTiming.running.pauseSec === 0, '取整后落在 0.8 秒的值（0.84、0.75）同样当成没设过');
+  const neighbours = mergePetConfig({ actionTiming: { running: { pauseSec: 0.7 } } }, mergePetConfig({ actionTiming: { running: { pauseSec: 0.9 } } })).actionTiming;
+  assert(neighbours.running.pauseSec === 0.7 && mergePetConfig({}, { actionTiming: { running: { pauseSec: 0.9 } } }).actionTiming.running.pauseSec === 0.9, '0.8 秒旁边的值照旧：填 0.7 就是 0.7，以 0.9 为底时还是 0.9');
+  const fromOldBase = mergePetConfig({ scale: 0.7 }, { ...paced, actionTiming: { running: { pauseSec: 0.8 } } }).actionTiming;
+  assert(fromOldBase.running.pauseSec === 0, '底表里运行中停顿是 0.8、这次没提这一项：也当成没设过');
+  // 取整后算 0.8 秒的区间是 0.75 到 0.85（不含 0.85）：两头外面的值照旧
+  assert(mergePetConfig({ actionTiming: { running: { pauseSec: 0.85 } } }).actionTiming.running.pauseSec === 0.9 && mergePetConfig({ actionTiming: { running: { pauseSec: 0.74 } } }).actionTiming.running.pauseSec === 0.7, '运行中停顿填 0.85 记成 0.9 秒、填 0.74 记成 0.7 秒，都不当成 0.8 秒');
+  assert(mergePetConfig({ actionTiming: { running: { pauseSec: '0.84' } } }).actionTiming.running.pauseSec === 0 && mergePetConfig({ actionTiming: { running: { pauseSec: '0.85' } } }).actionTiming.running.pauseSec === 0.9, '运行中停顿写成字符串时一样先取整再判断：0.84 当成没设过，0.85 是 0.9 秒');
+  // 底表里是 0.8 秒、这次填了别的值：看的是这次算出来的值，不是底表
+  const legacyBase = { actionTiming: { running: { pauseSec: 0.8 } } };
+  assert(mergePetConfig({ actionTiming: { running: { pauseSec: 0.7 } } }, legacyBase).actionTiming.running.pauseSec === 0.7 && mergePetConfig({ actionTiming: { running: { pauseSec: 0.9 } } }, legacyBase).actionTiming.running.pauseSec === 0.9, '底表里运行中停顿是 0.8 秒时，这次填 0.7 就是 0.7、填 0.9 就是 0.9');
+  // 这次填的不算数（null、布尔值）时沿用底表：底表是 0.8 秒照样当成没设过，是别的值就照旧
+  assert(mergePetConfig({ actionTiming: { running: { pauseSec: null } } }, legacyBase).actionTiming.running.pauseSec === 0 && mergePetConfig({ actionTiming: { running: { pauseSec: true } } }, { actionTiming: { running: { pauseSec: 0.7 } } }).actionTiming.running.pauseSec === 0.7, '运行中停顿填了 null 或布尔值时沿用底表：底表是 0.8 秒当成没设过，底表是 0.7 秒就是 0.7 秒');
   const legacyPace = mergePetConfig({ actionPauseSec: 1, actionSpeed: 2, actionDurationScale: 3, noticeSec: 9 });
   assert(!('actionPauseSec' in d) && !('noticeSec' in legacyPace) && legacyPace.actionTiming.idle.pauseSec === 3 && legacyPace.actionTiming.noticeDone.staySec === 4, '旧的四个总设置不再读写，也不往动作节奏表里折算');
   assert(!('marketProxyMode' in d) && !('marketProxyUrl' in d), '宠物配置里不再有市场代理模式和地址');
@@ -528,7 +546,8 @@ process.on('SIGTERM', () => process.exit(0));
   writeFileSync(join(catDir, 'pet.json'), JSON.stringify({ id: 'cat', displayName: 'Cat', spritesheetPath: 's.webp' }));
   writeFileSync(join(catDir, 's.webp'), Buffer.from('RIFFxxxxWEBP'));
 
-  let memConfig = { pet: { enabled: true, petId: 'ikunchick', scale: 0.3, alwaysOnTop: true, patrol: true, patrolPauseMin: 5, notifyDone: true, notifyFail: true } };
+  // 宿主内存里的配置带着旧版存的运行中停顿 0.8 秒：下发前同样被改回 0 秒
+  let memConfig = { pet: { enabled: true, petId: 'ikunchick', scale: 0.3, alwaysOnTop: true, patrol: true, patrolPauseMin: 5, notifyDone: true, notifyFail: true, actionTiming: { running: { speed: 1.1, pauseSec: 0.8 } } } };
   let focusCalls = 0;
   let marketFetches = 0;
   const configFile = join(root, 'host-zcodepro.json');
@@ -559,6 +578,8 @@ process.on('SIGTERM', () => process.exit(0));
   writeFileSync(join(root, 'fake-app', 'main.cjs'), '// fake app for test\n');
   await host.start(memConfig, { lang: 'zh-CN' });
   assert(await waitFor(() => host.getStatus().phase === 'running'), '宠物进程启动并收到 ready 后进入 running');
+  const statusTiming = host.getStatus().pet.actionTiming;
+  assert(statusTiming.running.speed === 1.1 && statusTiming.running.pauseSec === 0 && statusTiming.idle.pauseSec === 3, '宿主 getStatus 给出的动作节奏里，运行中的 0.8 秒同样是 0，速度和别的项照旧');
   assert(await waitFor(() => focusCalls === 1), '宠物请求聚焦时调用宿主唤起回调');
   assert(host.listPets().pets.filter((p) => p.source === 'builtin').map((p) => p.id).join(',') === 'ikunchick' && host.listPets().pets.some((p) => p.id === 'cat'), '宠物列表包含内置的 ikunchick 与安装的宠物');
   let deleteInUseBlocked = false;
@@ -584,7 +605,8 @@ process.on('SIGTERM', () => process.exit(0));
   assert(await waitFor(() => host._debug().hasChild === false), '关闭后宠物子进程已退出');
   const logText = readFileSync(fakeLog, 'utf8');
   assert(logText.includes('"type":"config"') && logText.includes('"spritesheetPath"'), '宠物进程收到配置与精灵图路径');
-  assert(logText.includes('"actionTiming":{"idle":{"speed":1,"pauseSec":3},"running":{"speed":1,"pauseSec":0.8}') && logText.includes('"toolFailed":{"staySec":2.4}'), '宠物进程收到的配置带按动作的动作节奏表');
+  assert(logText.includes('"actionTiming":{"idle":{"speed":1,"pauseSec":3},"running":{"speed":1.1,"pauseSec":0}') && logText.includes('"toolFailed":{"staySec":2.4}'), '宠物进程收到的配置带按动作的动作节奏表：运行中的 0.8 秒已改成 0，速度 1.1 照旧');
+  assert(!logText.includes('"running":{"speed":1.1,"pauseSec":0.8}'), '下发给宠物进程的配置里没有运行中停顿 0.8 秒');
   assert(logText.includes('"type":"state"') && logText.includes('"status":"已完成"'), '状态消息带本地化气泡文案');
   assert(logText.includes('"usage":{"title":"今日用量","status":"1.2万 · 3 次调用"}'), '状态消息带今日用量文案');
   assert(logText.includes('ENV_RUN_AS_NODE=\n'), '宠物子进程不继承 ELECTRON_RUN_AS_NODE');
@@ -646,7 +668,7 @@ process.on('SIGTERM', () => process.exit(0));
   const cfgRes = await req('/config');
   assert(cfgRes.ok && cfgRes.config.pet && cfgRes.config.pet.enabled === false && cfgRes.config.pet.scale === 0.5, 'GET /config 带宠物默认配置');
   const cfgTiming = cfgRes.config.pet.actionTiming;
-  assert(cfgTiming.idle.pauseSec === 3 && cfgTiming.running.pauseSec === 0.8 && cfgTiming.toolFailed.staySec === 2.4 && cfgTiming.jumping.staySec === 1.5 && Object.keys(cfgTiming).length === 13, 'GET /config 带动作节奏的默认值');
+  assert(cfgTiming.idle.pauseSec === 3 && cfgTiming.running.pauseSec === 0 && cfgTiming.toolFailed.staySec === 2.4 && cfgTiming.jumping.staySec === 1.5 && Object.keys(cfgTiming).length === 13, 'GET /config 带动作节奏的默认值');
   assert(cfgRes.config.proxyScopes.petMarket === true && cfgRes.config.proxyScopes.plugins === true && cfgRes.config.proxyScopes.sync === false, '“桌面宠物市场”代理开关默认开，其余三项默认值不变');
   const saveRes = await req('/config', 'POST', { pet: { scale: 5, patrolPauseMin: 0, alwaysOnTop: false } });
   assert(saveRes.ok && saveRes.config.pet.scale === 2 && saveRes.config.pet.patrolPauseMin === 1 && saveRes.config.pet.alwaysOnTop === false, 'POST /config 校验并保存宠物配置');
@@ -659,10 +681,22 @@ process.on('SIGTERM', () => process.exit(0));
   const pacePet = paceRes.config && paceRes.config.pet;
   const paceTiming = pacePet && pacePet.actionTiming;
   assert(paceRes.ok && paceTiming.idle.speed === 2 && paceTiming.idle.pauseSec === 1.3 && paceTiming.waiting.staySec === 1.3 && !('nope' in paceTiming), 'POST /config 校验动作节奏：越界收回边界、按步长取整，不认识的项丢掉');
-  assert(paceTiming.running.pauseSec === 0.8 && paceTiming.waiting.speed === 1 && paceTiming.toolFailed.staySec === 2.4, '只改了三项，动作节奏表里其他项保持原值');
+  assert(paceTiming.running.pauseSec === 0 && paceTiming.waiting.speed === 1 && paceTiming.toolFailed.staySec === 2.4, '只改了三项，动作节奏表里其他项保持原值');
   const paceOnDisk = JSON.parse(readFileSync(join(dataRoot, 'zcodepro.json'), 'utf8'));
   assert(paceOnDisk.pet.actionTiming.idle.speed === 2 && paceOnDisk.pet.actionTiming.waiting.staySec === 1.3 && paceOnDisk.pet.scale === 2, '动作节奏写进 zcodepro.json，其他宠物设置保留');
   assert(loadConfig(join(dataRoot, 'zcodepro.json')).pet.actionTiming.review.staySec === 4, 'loadConfig 读回动作节奏表并补齐默认值');
+  // 旧版存过的配置文件里运行中停顿写着 0.8 秒：接口读出来是 0 秒，再保存一次后文件里也写成 0；以后特意填 0.8 同样存成 0
+  const legacyDisk = JSON.parse(readFileSync(join(dataRoot, 'zcodepro.json'), 'utf8'));
+  writeFileSync(join(dataRoot, 'zcodepro.json'), JSON.stringify({ ...legacyDisk, pet: { ...legacyDisk.pet, actionTiming: { ...legacyDisk.pet.actionTiming, running: { speed: 1.1, pauseSec: 0.8 } } } }));
+  const legacyGet = await req('/config');
+  const legacyTiming = legacyGet.config && legacyGet.config.pet && legacyGet.config.pet.actionTiming;
+  assert(legacyGet.ok && legacyTiming.running.pauseSec === 0 && legacyTiming.running.speed === 1.1 && legacyTiming.idle.pauseSec === 1.3, 'GET /config：文件里运行中停顿写着 0.8 秒的旧配置读出来是 0 秒，速度和别的项照旧');
+  const againRes = await req('/config', 'POST', { pet: { scale: 0.6 } });
+  const againDisk = JSON.parse(readFileSync(join(dataRoot, 'zcodepro.json'), 'utf8'));
+  assert(againRes.ok && againDisk.pet.actionTiming.running.pauseSec === 0 && againDisk.pet.scale === 0.6, '存别的宠物设置时，文件里运行中停顿的 0.8 秒一并写成 0');
+  const typedRes = await req('/config', 'POST', { pet: { actionTiming: { running: { pauseSec: 0.8 } } } });
+  const typedDisk = JSON.parse(readFileSync(join(dataRoot, 'zcodepro.json'), 'utf8'));
+  assert(typedRes.ok && typedRes.config.pet.actionTiming.running.pauseSec === 0 && typedDisk.pet.actionTiming.running.pauseSec === 0, '特意把运行中停顿填成 0.8 秒：接口返回和文件里都是 0 秒');
   const statusRes = await req('/pet/status');
   assert(statusRes.ok && statusRes.phase === 'stopped' && statusRes.enabled === false && statusRes.pet, 'GET /pet/status 返回未启用状态');
   const petsRes = await req('/pet/pets');
