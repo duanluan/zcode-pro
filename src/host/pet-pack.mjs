@@ -11,7 +11,7 @@ const HOST_DIR = dirname(fileURLToPath(import.meta.url));
 
 export const BUILTIN_PETS_DIR = resolve(HOST_DIR, '..', '..', 'assets', 'pets');
 // 默认宠物：codex-pets.net 的 ikunchick。assets/pets 下每个子目录都是一只内置宠物，
-// 咕嘎（guga）和 deepseek酱也在里面（不是默认，可在设置里删除）
+// 目前只有 ikunchick 一只（可在设置里删除，删除只是隐藏）
 export const BUILTIN_PET_ID = 'ikunchick';
 
 const PET_ID_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/;

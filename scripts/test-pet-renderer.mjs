@@ -455,8 +455,8 @@ const same = (got, want, tol = 2) => got.length === want.length && got.every((v,
   };
   const configMsg = (extra) => ({
     type: 'config',
-    config: { petId: 'guga', scale: 0.6, alwaysOnTop: true, patrol: false, patrolPauseMin: 5, ...extra },
-    pack: { id: 'guga', displayName: '咕嘎', spritesheetPath: join(root, 'assets', 'pets', 'guga', 'spritesheet.webp') },
+    config: { petId: 'ikunchick', scale: 0.6, alwaysOnTop: true, patrol: false, patrolPauseMin: 5, ...extra },
+    pack: { id: 'ikunchick', displayName: 'ikunchick', spritesheetPath: join(root, 'assets', 'pets', 'ikunchick', 'spritesheet.webp') },
     packs: [],
     locale: 'zh-CN',
   });

@@ -124,13 +124,8 @@ const savedEnv = {
   assert(packs.find((p) => p.id === 'cat').description === 'meow', '保留宠物描述');
   const real = listPetPacks({ home: join(root, 'empty-home') });
   assert(real.some((p) => p.id === BUILTIN_PET_ID && p.source === 'builtin'), '仓库内置默认宠物可用');
-  assert(BUILTIN_PET_ID === 'ikunchick' && ['guga', 'deepseek', 'ikunchick'].every((id) => real.some((p) => p.id === id && p.source === 'builtin')), '内置宠物有三只：默认的 ikunchick，以及 guga 和 deepseek酱');
+  assert(BUILTIN_PET_ID === 'ikunchick' && real.filter((p) => p.source === 'builtin').map((p) => p.id).join(',') === 'ikunchick', '内置宠物只有 ikunchick 一只');
   assert(existsSync(join(BUILTIN_PETS_DIR, BUILTIN_PET_ID, 'spritesheet.webp')), '内置精灵图已放入 assets');
-  const gugaJson = JSON.parse(readFileSync(join(BUILTIN_PETS_DIR, 'guga', 'pet.json'), 'utf8'));
-  const gugaSprite = readFileSync(join(BUILTIN_PETS_DIR, 'guga', 'spritesheet.webp'));
-  const gugaSize = imageSize(gugaSprite);
-  assert(gugaJson.id === 'guga' && gugaJson.spritesheetPath === 'spritesheet.webp', '内置咕嘎的 pet.json 指向同目录精灵图');
-  assert(detectImage(gugaSprite) === 'webp' && gugaSize && gugaSize.width === 1536 && gugaSize.height === 1872, '内置咕嘎的精灵图是 1536×1872（8 列 9 行）的 WebP');
   const chickJson = JSON.parse(readFileSync(join(BUILTIN_PETS_DIR, 'ikunchick', 'pet.json'), 'utf8'));
   const chickSprite = readFileSync(join(BUILTIN_PETS_DIR, 'ikunchick', 'spritesheet.webp'));
   const chickSize = imageSize(chickSprite);
@@ -533,7 +528,7 @@ process.on('SIGTERM', () => process.exit(0));
   writeFileSync(join(catDir, 'pet.json'), JSON.stringify({ id: 'cat', displayName: 'Cat', spritesheetPath: 's.webp' }));
   writeFileSync(join(catDir, 's.webp'), Buffer.from('RIFFxxxxWEBP'));
 
-  let memConfig = { pet: { enabled: true, petId: 'deepseek', scale: 0.3, alwaysOnTop: true, patrol: true, patrolPauseMin: 5, notifyDone: true, notifyFail: true } };
+  let memConfig = { pet: { enabled: true, petId: 'ikunchick', scale: 0.3, alwaysOnTop: true, patrol: true, patrolPauseMin: 5, notifyDone: true, notifyFail: true } };
   let focusCalls = 0;
   let marketFetches = 0;
   const configFile = join(root, 'host-zcodepro.json');
@@ -565,9 +560,9 @@ process.on('SIGTERM', () => process.exit(0));
   await host.start(memConfig, { lang: 'zh-CN' });
   assert(await waitFor(() => host.getStatus().phase === 'running'), '宠物进程启动并收到 ready 后进入 running');
   assert(await waitFor(() => focusCalls === 1), '宠物请求聚焦时调用宿主唤起回调');
-  assert(['guga', 'deepseek', 'ikunchick'].every((id) => host.listPets().pets.some((p) => p.id === id && p.source === 'builtin')) && host.listPets().pets.some((p) => p.id === 'cat'), '宠物列表包含三只内置与安装的宠物');
+  assert(host.listPets().pets.filter((p) => p.source === 'builtin').map((p) => p.id).join(',') === 'ikunchick' && host.listPets().pets.some((p) => p.id === 'cat'), '宠物列表包含内置的 ikunchick 与安装的宠物');
   let deleteInUseBlocked = false;
-  try { await host.deletePet('deepseek'); } catch (err) { deleteInUseBlocked = err && err.code === 'pet-delete-in-use'; }
+  try { await host.deletePet('ikunchick'); } catch (err) { deleteInUseBlocked = err && err.code === 'pet-delete-in-use'; }
   assert(deleteInUseBlocked, '正在使用的宠物不能删除');
   host.report({ pageId: 'page-1', lang: 'zh-CN', running: ['sess_a'], waiting: [], titles: { sess_a: '任务A' } });
   assert((await waitFor(() => host._debug().petState.mode === 'running')), '上报运行中后状态变成 running');
@@ -594,19 +589,17 @@ process.on('SIGTERM', () => process.exit(0));
   assert(logText.includes('"usage":{"title":"今日用量","status":"1.2万 · 3 次调用"}'), '状态消息带今日用量文案');
   assert(logText.includes('ENV_RUN_AS_NODE=\n'), '宠物子进程不继承 ELECTRON_RUN_AS_NODE');
   assert(logText.includes('"type":"showMenu"') && logText.includes('"switchPet":"切换宠物"'), '右键菜单文案为中文');
-  const hidBuiltin = await host.deletePet('deepseek');
-  assert(hidBuiltin && hidBuiltin.pets && !hidBuiltin.pets.some((p) => p.id === 'deepseek') && memConfig.pet.deletedBuiltinPets.includes('deepseek'), '关闭宠物后可以删除内置宠物');
+  const hidBuiltin = await host.deletePet('ikunchick');
+  assert(hidBuiltin && hidBuiltin.pets && !hidBuiltin.pets.some((p) => p.id === 'ikunchick') && memConfig.pet.deletedBuiltinPets.includes('ikunchick') && host.listPets().builtinId === 'ikunchick', '关闭宠物后可以删除内置宠物，默认内置 id 不受影响');
   const deletedCat = await host.deletePet('cat');
   assert(deletedCat && deletedCat.pets && !deletedCat.pets.some((p) => p.id === 'cat'), '关闭宠物后可以删除正在选中的宠物');
-  const hidDefault = await host.deletePet('guga');
-  assert(hidDefault && !hidDefault.pets.some((p) => p.id === 'guga') && memConfig.pet.deletedBuiltinPets.includes('guga') && host.listPets().builtinId === 'ikunchick', '关闭宠物后可以删除内置宠物咕嘎，默认内置 id 不受影响');
-  const restoredPack = await host.downloadMarketPet('guga');
-  assert(restoredPack && restoredPack.id === 'guga' && restoredPack.source === 'builtin' && restoredPack.displayName === '咕嘎', '市场里重新下载被删除的内置宠物时直接恢复内置包');
+  const restoredPack = await host.downloadMarketPet('ikunchick');
+  assert(restoredPack && restoredPack.id === 'ikunchick' && restoredPack.source === 'builtin', '市场里重新下载被删除的内置宠物时直接恢复内置包');
   assert(marketFetches === 0, '恢复内置宠物不需要联网');
-  assert(!memConfig.pet.deletedBuiltinPets.includes('guga') && memConfig.pet.deletedBuiltinPets.includes('deepseek'), '恢复只动这一只，其他已删除的内置宠物保持删除');
-  assert(host.listPets().pets.some((p) => p.id === 'guga') && !host.listPets().pets.some((p) => p.id === 'deepseek'), '恢复后宠物列表重新出现这一只');
+  assert(!memConfig.pet.deletedBuiltinPets.includes('ikunchick') && !host.listPets().pets.some((p) => p.id === 'cat'), '恢复只动这一只，其他已删除的宠物保持删除');
+  assert(host.listPets().pets.some((p) => p.id === 'ikunchick'), '恢复后宠物列表重新出现这一只');
   let builtinOverwrite = false;
-  try { await host.downloadMarketPet('guga'); } catch { builtinOverwrite = true; }
+  try { await host.downloadMarketPet('ikunchick'); } catch { builtinOverwrite = true; }
   assert(builtinOverwrite && marketFetches === 0, '没有删除的内置宠物不能通过市场下载覆盖');
   host.dispose();
   delete process.env.ZCODEPRO_PET_ELECTRON_PATH;
@@ -673,7 +666,7 @@ process.on('SIGTERM', () => process.exit(0));
   const statusRes = await req('/pet/status');
   assert(statusRes.ok && statusRes.phase === 'stopped' && statusRes.enabled === false && statusRes.pet, 'GET /pet/status 返回未启用状态');
   const petsRes = await req('/pet/pets');
-  assert(petsRes.ok && petsRes.builtinId === 'ikunchick' && ['guga', 'deepseek', 'ikunchick', 'installed'].every((id) => petsRes.pets.some((p) => p.id === id)), 'GET /pet/pets 扫描内置和 ~/.petdex/pets，并带默认内置 id');
+  assert(petsRes.ok && petsRes.builtinId === 'ikunchick' && ['ikunchick', 'installed'].every((id) => petsRes.pets.some((p) => p.id === id)) && petsRes.pets.filter((p) => p.source === 'builtin').length === 1, 'GET /pet/pets 扫描内置和 ~/.petdex/pets，并带默认内置 id');
   const testRes = await req('/pet/test', 'POST', { kind: 'failed' });
   assert(testRes.ok === false && testRes.code === 'pet-not-running', '未启用时测试通知返回 pet-not-running');
   const previewRes = await req('/pet/preview', 'POST', { mode: 'waving' });
@@ -690,8 +683,8 @@ process.on('SIGTERM', () => process.exit(0));
   assert(hookRes.ok === true, 'POST /pet/hook 受理转发');
   const importRes = await req('/pet/import', 'POST', { fileName: 'x.png', dataBase64: '' });
   assert(importRes.ok === false && importRes.code === 'pet-import-failed', 'POST /pet/import 拒绝空内容');
-  const deleteRes = await req('/pet/delete', 'POST', { id: 'deepseek' });
-  assert(deleteRes.ok === true && deleteRes.pet && Array.isArray(deleteRes.pet.deletedBuiltinPets) && deleteRes.pet.deletedBuiltinPets.includes('deepseek') && Array.isArray(deleteRes.pets) && !deleteRes.pets.some((p) => p.id === 'deepseek'), 'POST /pet/delete 关闭宠物后可删除内置宠物');
+  const deleteRes = await req('/pet/delete', 'POST', { id: 'ikunchick' });
+  assert(deleteRes.ok === true && deleteRes.pet && Array.isArray(deleteRes.pet.deletedBuiltinPets) && deleteRes.pet.deletedBuiltinPets.includes('ikunchick') && Array.isArray(deleteRes.pets) && !deleteRes.pets.some((p) => p.id === 'ikunchick'), 'POST /pet/delete 关闭宠物后可删除内置宠物');
   const downloadRes = await req('/pet/market/download', 'POST', { id: '../bad' });
   assert(downloadRes.ok === false && downloadRes.code === 'pet-market-failed', 'POST /pet/market/download 拒绝非法 id');
   const badPosterRes = await req('/pet/market/image?url=' + encodeURIComponent('http://example.com/x.webp'));
@@ -866,7 +859,7 @@ process.on('SIGTERM', () => process.exit(0));
   assert(norm.author === '' && norm.likeCount === 0, 'codex-pets.net 的条目没给作者和喜欢数时是空串和 0');
   const withMeta = normalizeMarketPet({ id: 'cat2', displayName: 'Cat 2', ownerName: ' Ann ', likeCount: '7', viewCount: 1234, uploadedAt: '2026-05-03T10:00:00Z', spritesheetUrl: 'https://x/a.webp' });
   assert(withMeta.author === 'Ann' && withMeta.likeCount === 7 && withMeta.viewCount === 1234 && withMeta.uploadedAt === '2026-05-03T10:00:00Z', 'codex-pets.net 的条目带作者名、喜欢数、浏览数和上传时间（设置页卡片第二行显示）');
-  const realSprite = readFileSync(join(BUILTIN_PETS_DIR, 'deepseek', 'spritesheet.webp'));
+  const realSprite = readFileSync(join(BUILTIN_PETS_DIR, 'ikunchick', 'spritesheet.webp'));
   const size = imageSize(realSprite);
   assert(detectImage(realSprite) === 'webp' && size && size.width === 1536 && size.height === 1872, '读取内置 WebP 精灵图尺寸');
 
@@ -909,7 +902,7 @@ process.on('SIGTERM', () => process.exit(0));
   const dlMeta = JSON.parse(readFileSync(join(marketHome, '.petdex', 'pets', 'cat', 'pet.json'), 'utf8'));
   assert(dlMeta.displayName === 'Cat' && dlMeta.spritesheetPath === 'spritesheet.webp', '市场下载写入 pet.json');
   let builtinBlocked = false;
-  try { await downloadMarketPet({ id: 'deepseek', homeDir: marketHome, fetchImpl: dlFetch }); } catch { builtinBlocked = true; }
+  try { await downloadMarketPet({ id: 'ikunchick', homeDir: marketHome, fetchImpl: dlFetch }); } catch { builtinBlocked = true; }
   assert(builtinBlocked, '市场下载不允许覆盖内置宠物');
   const testRes = await testMarket({ fetchImpl: async () => new Response(JSON.stringify({ pets: [] }), { status: 200 }) });
   assert(testRes.ok === true && typeof testRes.latencyMs === 'number', '市场连通性测试');
@@ -936,10 +929,10 @@ process.on('SIGTERM', () => process.exit(0));
   assert(importedPack.displayName === 'My Pet' && importedPack.spritesheetPath.endsWith('spritesheet.png'), '导入图片保留文件名与精灵图');
   assert(deletePet({ id: imported.id, homeDir: marketHome }) === true && !listPetPacks({ home: marketHome }).some((p) => p.id === imported.id), '删除已安装宠物');
   let deleteBuiltin = false;
-  try { deletePet({ id: 'deepseek', homeDir: marketHome }); } catch { deleteBuiltin = true; }
+  try { deletePet({ id: 'ikunchick', homeDir: marketHome }); } catch { deleteBuiltin = true; }
   assert(deleteBuiltin, '底层删除函数不删除内置目录');
-  const hiddenPacks = listPetPacks({ home: marketHome, hiddenBuiltinIds: ['deepseek'] });
-  assert(!hiddenPacks.some((p) => p.id === 'deepseek'), '隐藏的内置宠物不再出现在列表');
+  const hiddenPacks = listPetPacks({ home: marketHome, hiddenBuiltinIds: ['ikunchick'] });
+  assert(!hiddenPacks.some((p) => p.id === 'ikunchick'), '隐藏的内置宠物不再出现在列表');
   let badImage = false;
   const badPng = Buffer.alloc(40);
   badPng.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a], 0);
