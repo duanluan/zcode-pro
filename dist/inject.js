@@ -23776,7 +23776,7 @@
   init_ui();
   var TIMING_DEFAULTS = {
     idle: { speed: 1, pauseSec: 3 },
-    running: { speed: 1, pauseSec: 0.8 },
+    running: { speed: 1, pauseSec: 0 },
     failed: { speed: 1, pauseSec: 4, staySec: 4 },
     toolFailed: { staySec: 2.4 },
     waiting: { speed: 1, staySec: 1.2 },
