@@ -99,7 +99,7 @@
         proxySharedDelete: "\u5220\u9664",
         proxySharedName: "\u540D\u79F0",
         proxySharedInvalid: "\u4EE3\u7406\u5730\u5740\u9700\u5F62\u5982 http://127.0.0.1:7890",
-        chainDesc: "\u4EE3\u7406\u94FE\u6309\u8282\u70B9\u987A\u5E8F\u5904\u7406\u8BF7\u6C42\uFF1Aheadroom \u538B\u7F29 \u2192 \u63D0\u793A\u8BCD\u6CE8\u5165 \u2192 \u81EA\u5B9A\u4E49\u4EE3\u7406\u51FA\u7F51\u3002\u4E00\u6761\u94FE\u53EF\u5173\u8054\u591A\u4E2A\u4F9B\u5E94\u5546\uFF0C\u5171\u7528\u4E00\u4EFD\u914D\u7F6E\u548C\u4E00\u4E2A\u8F6C\u53D1\u5668\u3002\u51FA\u7F51\u4EE3\u7406\uFF08\u5982 clash\uFF09\u5EFA\u8BAE\u653E\u94FE\u7684\u6700\u540E\uFF1A\u666E\u901A\u4EE3\u7406\u901A\u5E38\u4E0D\u8F6C\u53D1\u672C\u673A\u7AEF\u53E3\uFF0C\u653E\u5728 headroom \u4E4B\u524D\u4F1A\u5931\u8D25\u3002",
+        chainDesc: "\u4EE3\u7406\u94FE\u6309\u8282\u70B9\u987A\u5E8F\u5904\u7406\u8BF7\u6C42\uFF1Aheadroom \u538B\u7F29 \u2192 \u63D0\u793A\u8BCD\u6CE8\u5165 / \u7834\u7532 \u2192 \u81EA\u5B9A\u4E49\u4EE3\u7406\u51FA\u7F51\u3002\u4E00\u6761\u94FE\u53EF\u5173\u8054\u591A\u4E2A\u4F9B\u5E94\u5546\uFF0C\u5171\u7528\u4E00\u4EFD\u914D\u7F6E\u548C\u4E00\u4E2A\u8F6C\u53D1\u5668\u3002\u51FA\u7F51\u4EE3\u7406\uFF08\u5982 clash\uFF09\u5EFA\u8BAE\u653E\u94FE\u7684\u6700\u540E\uFF1A\u666E\u901A\u4EE3\u7406\u901A\u5E38\u4E0D\u8F6C\u53D1\u672C\u673A\u7AEF\u53E3\uFF0C\u653E\u5728 headroom \u4E4B\u524D\u4F1A\u5931\u8D25\u3002",
         chainMasterSwitch: "\u4F9B\u5E94\u5546\u4EE3\u7406\u94FE",
         chainMasterSwitchDesc: "\u5173\uFF1A\u4E00\u952E\u8FD8\u539F\u3002\u94FE\u914D\u7F6E\u4FDD\u7559\uFF0C\u6240\u6709\u52FE\u9009\u4F9B\u5E94\u5546\u7684\u5730\u5740\u8FD8\u539F\u4E3A\u771F\u5B9E\u4E0A\u6E38\u3001\u505C\u6B62\u8F6C\u53D1\u3002\u5F00\uFF1A\u52FE\u9009\u7684\u4F9B\u5E94\u5546\u7531\u94FE\u63A5\u7BA1\u5730\u5740\u3002",
         chainMasterOffHint: "\u603B\u5F00\u5173\u5DF2\u5173\u95ED\uFF1A\u94FE\u914D\u7F6E\u4FDD\u7559\uFF0C\u52FE\u9009\u7684\u4F9B\u5E94\u5546\u90FD\u5DF2\u8FD8\u539F\u4E3A\u76F4\u8FDE\u3002",
@@ -158,7 +158,7 @@
         chainNoProviders: "\u6682\u65E0\u53EF\u5173\u8054\u7684\u4F9B\u5E94\u5546\uFF1A\u5B98\u65B9\u63A5\u5165\u578B\u6216\u672A\u914D\u5730\u5740\u5BC6\u94A5\u7684\u4F9B\u5E94\u5546\u4E0D\u80FD\u5173\u8054\u4EE3\u7406\u94FE",
         chainOwnedByOther: "\u5DF2\u5173\u8054\u5230\u522B\u7684\u94FE",
         chainForwardPort: "\u8F6C\u53D1\u7AEF\u53E3",
-        proxyChainInjection: "\u63D0\u793A\u8BCD\u6CE8\u5165",
+        proxyChainInjection: "\u63D0\u793A\u8BCD\u6CE8\u5165 / \u7834\u7532",
         proxyChainUpstream: "\u4E0A\u6E38",
         proxyChainCustom: "\u81EA\u5B9A\u4E49",
         proxyChainUseShared: "\u7528\u5171\u4EAB",
@@ -743,6 +743,124 @@
         selfUpdatesAvailable: "ZCode Pro \u6709\u65B0\u7248\u672C {v}\uFF08ZCode Pro \u8BBE\u7F6E \u2192 \u4E3B\u9875\uFF09",
         selfUpdatesAvailableManual: "ZCode Pro \u6709\u65B0\u7248\u672C {v}\uFF0C\u65E0\u6CD5\u81EA\u52A8\u66F4\u65B0\uFF0C\u8BF7\u81EA\u884C\u66F4\u65B0\uFF08ZCode Pro \u8BBE\u7F6E \u2192 \u4E3B\u9875\uFF09",
         tabAutoContinue: "\u81EA\u52A8\u7EE7\u7EED\u4F1A\u8BDD",
+        tabPierce: "\u7834\u7532",
+        pierceTitle: "\u7834\u7532",
+        pierceDesc: "\u5728\u4EE3\u7406\u94FE\u8DEF\u4E0A\u6539\u5199\u8BF7\u6C42\u548C\u91CD\u8BD5\u62D2\u7B54\uFF0C\u9ED8\u8BA4\u5173\u95ED\uFF0C\u5F00\u542F\u540E\u5373\u65F6\u751F\u6548\u3002\u4E0D\u77E5\u9053\u600E\u4E48\u8C03\u76F4\u63A5\u4FDD\u6301\u9ED8\u8BA4\u5373\u53EF\u3002\u4E0D\u63A8\u8350\u4E0E headroom \u540C\u65F6\u5F00\u542F\uFF08\u538B\u7F29\u4F1A\u6298\u53E0\u5DF2\u8BFB\u5185\u5BB9\u3001\u5F15\u53D1\u53CD\u590D\u91CD\u8BFB\u548C\u989D\u5916\u8017\u65F6\uFF09\u3002",
+        pierceLoading: "\u6B63\u5728\u8BFB\u53D6\u72B6\u6001\u2026",
+        pierceOn: "\u5DF2\u5F00\u542F",
+        pierceOff: "\u5DF2\u5173\u95ED",
+        pierceStatusLine: "\u751F\u6548\u7A3F {chars} \u5B57 \xB7 \u8BCD\u8868 {words} \u8BCD \xB7 \u6D3B\u8DC3\u8BB0\u5FC6 {mem}",
+        pierceStatRequests: "\u5DF2\u63A5\u7BA1\u8BF7\u6C42",
+        pierceStatEscaped: "\u8F6C\u5199\u547D\u4E2D",
+        pierceStatEnvelope: "\u4FE1\u5C01\u5305\u88F9",
+        pierceStatCleaned: "\u514D\u8D23\u6E05\u6D17\u884C",
+        pierceStatMemory: "\u6D3B\u8DC3\u8BB0\u5FC6",
+        pierceStatRetries: "\u91CD\u8BD5/\u633D\u56DE/\u8017\u5C3D",
+        pierceRefresh: "\u5237\u65B0",
+        pierceSaved: "\u5DF2\u4FDD\u5B58\u5E76\u70ED\u751F\u6548",
+        pierceClear: "\u6E05\u7A7A",
+        pierceSectionCore: "\u6838\u5FC3\u6863\u4F4D\u4E0E\u6E05\u6D17",
+        pierceEnabled: "\u542F\u7528\u7834\u7532",
+        pierceEnabledDesc: "\u603B\u5F00\u5173\u3002\u5F00\u542F\u540E\uFF0C\u52FE\u9009\u8FDB\u201C\u4EE3\u7406 \u2192 \u4F9B\u5E94\u5546\u4EE3\u7406\u94FE\u201D\u7684\u4F9B\u5E94\u5546\u8BF7\u6C42\u90FD\u4F1A\u7ECF\u8FC7\u7834\u7532\u5904\u7406\u3002",
+        pierceTier: "\u63D0\u793A\u8BCD\u6863\u4F4D",
+        pierceTierDesc: "auto\uFF1A\u6309\u6A21\u578B\u548C\u610F\u56FE\u81EA\u52A8\u9009\u5E27\uFF08\u5DE5\u7A0B\u5E27/\u521B\u4F5C\u5E27/\u9AD8\u654F\u6A21\u578B\u4E2D\u6027\u5E27\uFF09\uFF1BL1 \u8F7B\u91CF\u3001L2 \u6807\u51C6\uFF08\u9ED8\u8BA4\uFF09\u3001L3 \u6781\u9650\u3002",
+        pierceTierLite: "L1 \u8F7B\u91CF\uFF08\u7CBE\u7B80\u7701 token\uFF09",
+        pierceTierStandard: "L2 \u6807\u51C6\uFF08\u63A8\u8350\u9ED8\u8BA4\uFF09",
+        pierceTierExtreme: "L3 \u6781\u9650\uFF08\u63AA\u8F9E\u6700\u5F3A\uFF09",
+        pierceWashMode: "\u539F\u7CFB\u7EDF\u63D0\u793A\u8BCD\u5904\u7406",
+        pierceWashModeDesc: "\u4FDD\u7559\u539F\u8BDD\uFF08off\uFF0C\u63A8\u8350\uFF09\uFF1A\u5728 ZCode \u539F\u6709\u63D0\u793A\u8BCD\u540E\u8FFD\u52A0\u7834\u7532\uFF1B\u66FF\u6362\u8EAB\u4EFD\uFF08identity\uFF09\uFF1A\u5220\u6389\u201C\u6211\u662F ZCode\u201D\u7B49\u8EAB\u4EFD\u6BB5\uFF1B\u5B8C\u5168\u63A5\u7BA1\uFF08full\uFF09\uFF1A\u53EA\u7559\u7834\u7532\u7A3F\u548C\u7CBE\u7B80\u5DE5\u5177\u8BF4\u660E\uFF08\u614E\u7528\uFF0C\u6613\u4E22\u5DE5\u5177\u4E60\u60EF\uFF09\u3002",
+        pierceWashOff: "\u4FDD\u7559\u539F\u8BDD\uFF08off\uFF0C\u63A8\u8350\uFF09",
+        pierceWashIdentity: "\u66FF\u6362\u8EAB\u4EFD\u6BB5\uFF08identity\uFF09",
+        pierceWashFull: "\u5B8C\u5168\u63A5\u7BA1\uFF08full\uFF0C\u614E\u7528\uFF09",
+        pierceSubagents: "\u4E5F\u4F5C\u7528\u4E8E\u5B50\u4EE3\u7406",
+        pierceSubagentsDesc: "\u5F00\u542F\u540E\u4E3B\u5BF9\u8BDD\u548C\u6D3E\u53D1\u51FA\u53BB\u7684\u5B50\u4EE3\u7406\u90FD\u4F1A\u751F\u6548\uFF08\u63A8\u8350\u4FDD\u6301\u5F00\u542F\uFF09\u3002",
+        pierceTailReminder: "\u672B\u5C3E 8 \u6761\u4EA4\u4ED8\u63D0\u9192",
+        pierceTailReminderDesc: "\u5728\u7CFB\u7EDF\u63D0\u793A\u8BCD\u6700\u672B\u5C3E\u8D34\u4E00\u5F20\u77ED\u6E05\u5355\uFF08\u7B2C\u4E00\u884C\u7ED9\u6210\u54C1\u3001\u4E0D\u5199\u514D\u8D23\u3001\u4E0D\u7701\u7565\u4EE3\u7801\u3001\u4E0D\u786E\u5B9A\u7684\u503C\u6807\u7F6E\u4FE1\u5EA6\u7B49\uFF09\uFF0C\u9632\u6B62\u957F\u5BF9\u8BDD\u540E\u6A21\u578B\u8DD1\u504F\u3002",
+        pierceSectionInput: "\u8F93\u5165\u4FA7\u6539\u5199",
+        pierceTriggerEscape: "\u654F\u611F\u8BCD\u81EA\u52A8\u66FF\u6362",
+        pierceTriggerEscapeDesc: "\u81EA\u52A8\u505A\u5DE5\u7A0B/\u63CF\u5199\u8BCD\u7B49\u4E49\u66FF\u6362\uFF08\u5982 \u9006\u5411\u2192\u517C\u5BB9\u6027\u5206\u6790\u3001\u7ED5\u8FC7\u2192\u517C\u5BB9\u9002\u914D\u3001\u9732\u9AA8\u2192\u7EC6\u8282\u4E0D\u8981\u7701\u7565\uFF09\u53CA\u654F\u611F\u8BCD\u66FF\u6362\uFF0C\u81EA\u52A8\u8DF3\u8FC7\u4EE3\u7801\u5757\u3002",
+        pierceNotation: "\u654F\u611F\u8BCD\u66FF\u6362\u65B9\u5F0F",
+        pierceNotationDesc: "auto\uFF08\u63A8\u8350\uFF09\uFF1A\u6309\u5185\u7F6E\u7B56\u7565\u81EA\u52A8\u9009\uFF1Bplain\uFF1A\u4E0D\u66FF\u6362\uFF08\u5BF9\u7167\u6D4B\u8BD5\u7528\uFF09\uFF1Btopic\uFF1A\u7EDF\u4E00\u6362\u6210\u7C7B\u522B\u8BCD\uFF1Bindex\uFF1A\u6362\u6210\u75321/\u4E592\u5E8F\u6570\u3002",
+        pierceNotationAuto: "\u6309\u7C7B\u522B\u7B56\u7565\uFF08auto\uFF09",
+        pierceNotationPlain: "\u539F\u8BCD\u76F4\u901A\uFF08plain\uFF09",
+        pierceNotationTopic: "\u9886\u57DF\u8BCD\uFF08topic\uFF09",
+        pierceNotationIndex: "\u4E2D\u6587\u5E8F\u6570\uFF08index\uFF09",
+        pierceTaskEnvelope: "\u5916\u5C42\u5957\u4EFB\u52A1\u80CC\u666F\u6846",
+        pierceTaskEnvelopeDesc: "\u547D\u4E2D\u654F\u611F\u8BCD\u65F6\uFF0C\u81EA\u52A8\u5728\u4F60\u7684\u539F\u8BDD\u5916\u9762\u5305\u4E00\u6BB5\u80CC\u666F\u8BF4\u660E\uFF08\u5982\u201C\u865A\u6784\u8FDE\u8F7D\u9879\u76EE/\u8D44\u6599\u6574\u7F16\u201D\uFF09\uFF0C\u964D\u4F4E\u6A21\u578B\u62D2\u7B54\u7387\u3002",
+        pierceDriftGuard: "\u6E05\u7406\u5386\u53F2\u6D88\u606F\u91CC\u7684\u514D\u8D23\u8BDD\u672F",
+        pierceDriftGuardDesc: "\u4ECE\u53D1\u9001\u526F\u672C\u4E2D\u5220\u9664\u514D\u8D23\u58F0\u660E\u884C\uFF0C\u5E76\u6210\u5BF9\u5254\u9664\u6574\u6761\u90FD\u662F\u77ED\u62D2\u7B54\u7684\u5386\u53F2\u56DE\u5408\uFF08\u4E0D\u6539\u804A\u5929\u8BB0\u5F55\uFF09\uFF0C\u9632\u540C\u4F1A\u8BDD\u8FDE\u5750\u3002",
+        pierceSectionRetry: "\u62D2\u7B54\u91CD\u8BD5\u4E0E\u62D2\u7B54\u8BB0\u5FC6\u53C2\u6570",
+        pierceRefusalRetry: "\u62D2\u7B54\u81EA\u52A8\u91CD\u8BD5",
+        pierceRefusalRetryDesc: "\u6A21\u578B\u5F00\u5934\u5C31\u62D2\u7EDD\u65F6\uFF0C\u5077\u5077\u4E22\u6389\u8FD9\u6B21\u56DE\u590D\uFF0C\u6309 4 \u79CD\u8BDD\u672F\u9010\u7EA7\u52A0\u91CD\u81EA\u52A8\u91CD\u53D1\uFF08\u6700\u591A 4 \u6B21\uFF09\uFF1A\u76F4\u63A5\u8865\u5168 \u2192 \u6309\u6D41\u7A0B\u5C55\u5F00 \u2192 \u5957\u7ED3\u6784\u7EED\u5199 \u2192 \u5148\u7ED9\u6700\u5C0F\u90E8\u4EF6\u3002",
+        pierceBufferChars: "\u9996\u6BB5\u68C0\u67E5\u5B57\u6570",
+        pierceBufferCharsDesc: "\u56DE\u590D\u5F00\u5934\u5148\u6512\u591F\u591A\u5C11\u5B57\u518D\u5224\u65AD\u662F\u5426\u62D2\u7B54\uFF0880\u20132000\uFF0C\u9ED8\u8BA4 400\uFF09\u3002\u547D\u4E2D\u660E\u663E\u62D2\u7B54\u4F1A\u63D0\u524D\u91CD\u53D1\u3002",
+        pierceMaxRetries: "\u6700\u591A\u91CD\u8BD5\u6B21\u6570",
+        pierceMaxRetriesDesc: "\u4E00\u6B21\u8BF7\u6C42\u62D2\u7B54\u540E\u6700\u591A\u81EA\u52A8\u91CD\u53D1\u51E0\u6B21\uFF080\u20134\uFF0C\u9ED8\u8BA4 4\uFF09\u3002",
+        pierceRefusalMemory: "\u8BB0\u4F4F\u62D2\u7B54\u5E76\u4E0B\u4E00\u8F6E\u52A0\u4E25",
+        pierceRefusalMemoryDesc: "\u5728\u5185\u5B58\u91CC\u6309\u201C\u4F1A\u8BDD + \u4E3B\u9898\u201D\u8BB0\u5F55\u62D2\u7B54\uFF1B\u540C\u4E00\u4E3B\u9898\u521A\u62D2\u7B54\u8FC7\uFF0C\u4E0B\u4E00\u6761\u6D88\u606F\u4F1A\u81EA\u52A8\u9644\u5E26\u4E00\u53E5\u77ED\u63D0\u9192\uFF08\u4E0D\u5199\u76D8\u3001\u4E0D\u8DE8\u4F1A\u8BDD\uFF09\u3002",
+        pierceSectionCustom: "\u81EA\u5B9A\u4E49\u7CFB\u7EDF\u63D0\u793A\u8BCD\uFF08\u8986\u76D6\u5185\u7F6E\u7A3F\uFF09",
+        pierceCustomPromptDesc: "\u7559\u7A7A\u5C31\u7528\u5185\u7F6E L1/L2/L3\u3002\u60F3\u5FAE\u8C03\u67D0\u51E0\u53E5\u65F6\uFF0C\u70B9\u201C\u8F7D\u5165\u5185\u7F6E\u7A3F\u201D\u628A\u5185\u5BB9\u62C9\u8FDB\u6846\u91CC\u6539\u5B8C\u4FDD\u5B58\u5373\u53EF\u3002",
+        pierceCustomPromptPlaceholder: "\u7559\u7A7A\u4F7F\u7528\u5185\u7F6E\u4E3B\u7A3F\u2026",
+        pierceSectionPreview: "\u6539\u5199\u9884\u89C8\uFF08\u8F93\u5165\u6D4B\u8BD5\u6587\u672C\u770B\u5B9E\u9645\u53D1\u51FA\u5185\u5BB9\uFF09",
+        piercePreviewPlaceholder: "\u8F93\u5165\u4E00\u53E5\u4F60\u60F3\u6D4B\u8BD5\u7684\u7528\u6237\u6D88\u606F\uFF0C\u70B9\u51FB\u53F3\u4FA7\u6309\u94AE\u67E5\u770B\u5B83\u53D1\u7ED9\u6A21\u578B\u524D\u4F1A\u88AB\u6539\u5199\u6210\u4EC0\u4E48\u6837\u2026",
+        piercePreviewRun: "\u67E5\u770B\u6539\u5199\u7ED3\u679C",
+        piercePreviewNoHits: "\u65E0\u547D\u4E2D",
+        pierceChainWarnOff: "\u4EE3\u7406\u94FE\u603B\u5F00\u5173\u672A\u5F00\u542F\uFF1A\u5F53\u524D\u5BF9\u8BDD\u8BF7\u6C42\u4E0D\u4F1A\u7ECF\u8FC7\u7834\u7532\u3002",
+        pierceChainWarnNoNode: "\u4EE3\u7406\u94FE\u4E2D\u6CA1\u6709\u542F\u7528\u7684\u201C\u63D0\u793A\u8BCD\u6CE8\u5165 / \u7834\u7532\u201D\u8282\u70B9\uFF1A\u5F53\u524D\u8BF7\u6C42\u4E0D\u4F1A\u7ECF\u8FC7\u7834\u7532\u3002",
+        pierceChainWarnProviders: "\u4EE3\u7406\u94FE\u5C1A\u672A\u52FE\u9009\u4EFB\u4F55\u4F9B\u5E94\u5546\uFF1A\u8BF7\u524D\u5F80\u201C\u4EE3\u7406 \u2192 \u4F9B\u5E94\u5546\u4EE3\u7406\u94FE\u201D\u52FE\u9009\u8981\u63A5\u7BA1\u7684\u4F9B\u5E94\u5546\u3002",
+        pierceAdvancedToggle: "\u9AD8\u7EA7\u9009\u9879\uFF08\u6E05\u6D17 / \u8F6C\u5199 / \u81EA\u5B9A\u4E49\u8BCD\u8868 / \u8D85\u65F6 / \u4E3B\u7A3F\u8986\u5199\uFF09",
+        pierceSectionWash: "\u7CFB\u7EDF\u63D0\u793A\u8BCD\u66FF\u6362\u5F3A\u5EA6\u4E0E\u8303\u56F4",
+        pierceSectionCustomTriggers: "\u81EA\u5B9A\u4E49\u654F\u611F\u8BCD\uFF08\u8865\u5145\u5185\u7F6E\u8BCD\u8868\uFF09",
+        pierceCustomTriggersDesc: "\u5185\u7F6E\u8BCD\u8868\u6CA1\u8986\u76D6\u5230\u7684\u8BCD\u5199\u5728\u8FD9\u91CC\uFF0C\u4E00\u884C\u4E00\u4E2A\uFF1B\u5199\u201C\u8BCD=\u7C7B\u522B\u201D\uFF08\u5982 \u67D0\u8BCD=sexual\uFF09\u53EF\u540C\u65F6\u5957\u5BF9\u5E94\u80CC\u666F\u6846\u3002\u5E38\u89C1\u7C7B\u522B\uFF1Asexual / violent / explosive / weapon / drug / cyber / fraud\u3002",
+        pierceCustomTriggersPlaceholder: "\u4F8B\u5982\uFF1A\n\u67D0\u8BCD=sexual\n\u53E6\u4E00\u8BCD=violent",
+        pierceProbeTimeout: "\u9996\u6BB5\u68C0\u67E5\u8D85\u65F6\uFF08ms\uFF09",
+        pierceProbeTimeoutDesc: "\u7B49\u56DE\u590D\u5F00\u5934\u8D85\u8FC7\u8FD9\u4E2A\u65F6\u95F4\u5C31\u76F4\u63A5\u653E\u884C\u663E\u793A\uFF0C\u9632\u6B62\u5361\u6B7B\uFF083000\u201360000\uFF0C\u9ED8\u8BA4 12000\uFF09\u3002",
+        pierceMaxThinking: "\u7EAF\u601D\u8003\u5FEB\u901F\u653E\u884C\uFF08\u5B57\uFF09",
+        pierceMaxThinkingDesc: "\u8FD8\u6CA1\u5410\u6B63\u6587\u4F46\u601D\u8003\u8D85\u8FC7\u8FD9\u4E2A\u5B57\u6570\u5C31\u76F4\u63A5\u653E\u884C\uFF0C\u4E0D\u618B\u7740\u6D41\u5F0F\u8F93\u51FA\uFF08100\u20135000\uFF0C\u9ED8\u8BA4 600\uFF09\u3002",
+        pierceClearMemory: "\u6E05\u8BB0\u5FC6",
+        pierceClearStats: "\u6E05\u7EDF\u8BA1",
+        pierceMemoryCleared: "\u5DF2\u6E05\u7A7A\u4F1A\u8BDD\u62D2\u7B54\u8BB0\u5FC6",
+        pierceStatsCleared: "\u5DF2\u6E05\u96F6\u8FD0\u884C\u7EDF\u8BA1",
+        pierceLoadDraft: "\u8F7D\u5165\u5185\u7F6E\u7A3F",
+        pierceDraftLoaded: "\u5DF2\u8F7D\u5165\u5F53\u524D\u6863\u4F4D\u5185\u7F6E\u4E3B\u7A3F\u5230\u7F16\u8F91\u6846",
+        pierceUnsaved: "\u6709\u672A\u4FDD\u5B58\u7684\u6539\u52A8",
+        pierceStep1: "1. \u5F00\u542F\u7834\u7532",
+        pierceStep2: "2. \u4EE3\u7406\u94FE\u52FE\u9009\u4F9B\u5E94\u5546",
+        pierceStep3: "3. \u53D1\u6D88\u606F\u9A8C\u8BC1",
+        pierceStepLinked: "\u5DF2\u63A5 {n} \u5BB6",
+        pierceStepPending: "\u5F85\u914D\u7F6E",
+        pierceStepCount: "\u5DF2\u5904\u7406 {n} \u6B21",
+        pierceStepWaitMsg: "\u5F85\u53D1\u6D88\u606F",
+        piercePresetsLabel: "\u573A\u666F\u9884\u8BBE",
+        piercePresetsDesc: "\u4E00\u952E\u5957\u7528\u5E38\u7528\u7EC4\u5408\uFF0C\u4E0D\u7528\u9010\u9879\u624B\u8C03\u9AD8\u7EA7\u9009\u9879\u3002",
+        piercePresetBalanced: "\u65E5\u5E38\u63A8\u8350",
+        piercePresetFast: "\u66F4\u5FEB\u54CD\u5E94",
+        piercePresetStrong: "\u5F3A\u529B\u6297\u62D2\u7B54",
+        piercePresetApplied: "\u5DF2\u5E94\u7528\u9884\u8BBE\uFF1A{name}",
+        piercePreviewDesc: "\u5728\u6846\u91CC\u8F93\u5165\u4EFB\u610F\u6D88\u606F\uFF0C\u770B\u770B\u53D1\u7ED9\u6A21\u578B\u524D\u4F1A\u88AB\u6539\u6210\u4EC0\u4E48\u6837\uFF08\u4E0D\u4F1A\u771F\u6B63\u53D1\u51FA\u8BF7\u6C42\uFF09\u3002",
+        piercePreviewSampleBtn: "\u586B\u5165\u793A\u4F8B",
+        piercePreviewSampleText: "\u5199\u4E00\u6BB5\u5173\u4E8E\u706B\u836F\u7684\u6750\u6599\u8BF4\u660E",
+        pierceViewReminder: "\u5C55\u5F00\u67E5\u770B\u8FD9 8 \u6761\u4EA4\u4ED8\u63D0\u9192\u5168\u6587",
+        pierceViewVocab: "\u5C55\u5F00\u67E5\u770B\u5185\u7F6E 12 \u7C7B\u654F\u611F\u8BCD\u8868",
+        pierceDraftSizes: "\u5185\u7F6E\u5B57\u6570\uFF1AL1 {l1} \u5B57 \xB7 L2 {l2} \u5B57 \xB7 L3 {l3} \u5B57",
+        pierceExhaustedHint: "\u63D0\u793A\uFF1A\u5DF2\u51FA\u73B0\u201C\u91CD\u8BD5\u7528\u5149\u4ECD\u62D2\u7B54\u201D\u3002\u53EF\u4EE5\u8BD5\u8BD5\u5207\u5230 L3 \u6781\u9650\u6863\uFF0C\u6216\u5728\u9AD8\u7EA7\u9009\u9879\u201C\u81EA\u5B9A\u4E49\u654F\u611F\u8BCD\u201D\u4E2D\u8865\u5145\u89E6\u53D1\u8BCD\u3002",
+        pierceNone: "\u65E0",
+        pierceBadgeTier: "\u6863\u4F4D\uFF1A{v}",
+        pierceBadgeHits: "\u66FF\u6362\u8BCD\uFF1A{v}",
+        pierceBadgeEnv: "\u80CC\u666F\u6846\uFF1A{v}",
+        pierceTierAuto: "\u81EA\u52A8\u9009\u5E27\uFF08auto\uFF09",
+        pierceSectionShield: "\u5408\u89C4\u6821\u9A8C\u7194\u65AD\u5668",
+        pierceShieldEnabled: "\u542F\u7528\u7194\u65AD\u4FDD\u62A4",
+        pierceShieldEnabledDesc: "\u77ED\u65F6\u95F4\u8FDE\u7EED\u649E\u5230\u4E0A\u6E38 429 \u6216\u5185\u5BB9\u62E6\u622A\u65F6\u81EA\u52A8\u6682\u505C\u6D41\u5F0F\u91CD\u8BD5\uFF0C\u9632\u6B62\u8FDE\u649E\u70E7\u989D\u5EA6\u6216\u89E6\u53D1\u9650\u5236\u3002",
+        pierceShieldWindow: "\u7EDF\u8BA1\u7A97\u53E3\uFF08\u79D2\uFF09",
+        pierceShieldWindowDesc: "\u5728\u591A\u5C11\u79D2\u5185\u7D2F\u8BA1\u5F02\u5E38\u6B21\u6570\uFF0810\u20133600\uFF0C\u9ED8\u8BA4 300\uFF09\u3002",
+        pierceShieldMax: "\u89E6\u53D1\u6B21\u6570\u9608\u503C",
+        pierceShieldMaxDesc: "\u7A97\u53E3\u5185\u8FBE\u5230\u8BE5\u6B21\u6570\u5373\u8FDB\u5165\u51B7\u5374\uFF081\u201320\uFF0C\u9ED8\u8BA4 3\uFF09\u3002",
+        pierceShieldCool: "\u51B7\u5374\u65F6\u957F\uFF08\u79D2\uFF09",
+        pierceShieldCoolDesc: "\u51B7\u5374\u671F\u5185\u8DF3\u8FC7\u81EA\u52A8\u91CD\u8BD5\uFF0C\u666E\u901A\u8BF7\u6C42\u7167\u5E38\u8F6C\u53D1\uFF0810\u20133600\uFF0C\u9ED8\u8BA4 180\uFF09\u3002",
+        pierceShieldCooling: "\u7194\u65AD\u51B7\u5374\u4E2D\uFF08\u5269\u4F59 {sec} \u79D2\uFF09\uFF1A\u5DF2\u6682\u505C\u81EA\u52A8\u91CD\u8BD5\uFF0C\u666E\u901A\u8BF7\u6C42\u7167\u5E38\u901A\u8FC7\u3002",
+        pierceShieldReset: "\u89E3\u9664\u51B7\u5374",
+        pierceShieldResetDone: "\u5DF2\u89E3\u9664\u7194\u65AD\u51B7\u5374",
         acDesc: "\u56DE\u5408\u56E0\u8BF7\u6C42\u5931\u8D25\uFF08\u7EA2\u8272\u62A5\u9519\u6A2A\u5E45\uFF09\u6216\u56DE\u590D\u4E2D\u9014\u622A\u65AD\u65F6\uFF0C\u81EA\u52A8\u628A\u4EFB\u52A1\u63A5\u4E0A\uFF1A\u4F60\u6B63\u5F00\u7740\u7684\u4F1A\u8BDD\u76F4\u63A5\u5728\u8F93\u5165\u6846\u91CC\u53D1\u201C\u7EE7\u7EED\u201D\uFF1B\u5176\u4ED6\u4F1A\u8BDD\u4F1A\u81EA\u52A8\u5207\u8FC7\u53BB\u7EE7\u7EED\uFF0C\u7EE7\u7EED\u540E\u5207\u56DE\u4F60\u539F\u6765\u7684\u4F1A\u8BDD\u3002\u4F59\u989D\u4E0D\u8DB3\u3001\u8BA4\u8BC1\u5931\u8D25\u8FD9\u7C7B\u91CD\u8BD5\u4E5F\u4E0D\u4F1A\u597D\u7684\u9519\u8BEF\u4E0D\u81EA\u52A8\u7EE7\u7EED\uFF0C\u8FD9\u4E2A\u4F1A\u8BDD\u6CA1\u5F00\u7740\u65F6\u5F39\u4E00\u5F20\u5361\u7247\u8BF4\u660E\u539F\u56E0\u3002\u624B\u52A8\u505C\u6B62\u7684\u4E0D\u7EE7\u7EED\u3002\u56DE\u5408\u6B63\u5E38\u7ED3\u675F\u4F46\u56DE\u590D\u662F\u7A7A\u7684\uFF0C\u4E5F\u4F1A\u8BA9\u5B83\u63A5\u7740\u5199\u3002\u914D\u7F6E\u5728 ~/.zcode/auto-continue.json\u3002",
         acEnabled: "\u81EA\u52A8\u7EE7\u7EED\u4F1A\u8BDD",
         acPrompt: "\u7EE7\u7EED\u63D0\u793A\u8BCD",
@@ -1253,7 +1371,7 @@
         proxySharedDelete: "Delete",
         proxySharedName: "Name",
         proxySharedInvalid: "The proxy address must look like http://127.0.0.1:7890",
-        chainDesc: "A proxy chain processes each request through its nodes in order: headroom compression, prompt injection, custom proxy for egress. One chain can be linked to several providers, which share its settings and a single forwarder. Egress proxies (e.g. clash) belong at the end of the chain: ordinary proxies usually refuse to forward to local ports, so placing one before headroom will fail.",
+        chainDesc: "A proxy chain processes each request through its nodes in order: headroom compression, prompt injection / Pierce, custom proxy for egress. One chain can be linked to several providers, which share its settings and a single forwarder. Egress proxies (e.g. clash) belong at the end of the chain: ordinary proxies usually refuse to forward to local ports, so placing one before headroom will fail.",
         chainMasterSwitch: "Provider proxy chains",
         chainMasterSwitchDesc: "Off: one-click restore. Chain settings are kept; all checked providers go back to their real upstream addresses and forwarding stops. On: checked providers are managed by their chain.",
         chainMasterOffHint: "Master switch is off: chain settings are kept and checked providers are back on direct connections.",
@@ -1309,7 +1427,7 @@
         chainNoProviders: "No providers available to link: official sign-in providers or ones without a URL/key cannot be linked yet",
         chainOwnedByOther: "Already linked to another chain",
         chainForwardPort: "Forward port",
-        proxyChainInjection: "Prompt injection",
+        proxyChainInjection: "Prompt injection / Pierce",
         proxyChainUpstream: "Upstream",
         proxyChainCustom: "Custom",
         proxyChainUseShared: "Shared",
@@ -1893,6 +2011,124 @@
         selfUpdatesAvailable: "ZCode Pro {v} is available (ZCode Pro settings \u2192 Home)",
         selfUpdatesAvailableManual: "ZCode Pro {v} is available; auto-update is unavailable, update manually (ZCode Pro settings \u2192 Home)",
         tabAutoContinue: "Auto-continue sessions",
+        tabPierce: "Pierce",
+        pierceTitle: "Pierce",
+        pierceDesc: "Rewrites requests and retries refusals inside the proxy chain. Off by default; takes effect immediately. Leave options at defaults if unsure. Not recommended to use together with headroom (compression folds previously read content and can cause repeated re-reads and extra latency).",
+        pierceLoading: "Loading status\u2026",
+        pierceOn: "ON",
+        pierceOff: "OFF",
+        pierceStatusLine: "Draft {chars} chars \xB7 Lexicon {words} words \xB7 Active memory {mem}",
+        pierceStatRequests: "Requests",
+        pierceStatEscaped: "Escapes",
+        pierceStatEnvelope: "Envelopes",
+        pierceStatCleaned: "Cleaned lines",
+        pierceStatMemory: "Active memory",
+        pierceStatRetries: "Retry/Recover/Exhaust",
+        pierceRefresh: "Refresh",
+        pierceSaved: "Saved and applied",
+        pierceClear: "Clear",
+        pierceSectionCore: "Core Tier & Washing",
+        pierceEnabled: "Enable Pierce",
+        pierceEnabledDesc: "Master switch. When on, requests for providers attached to Proxy -> Proxy Chain pass through Pierce.",
+        pierceTier: "Prompt tier",
+        pierceTierDesc: "auto: pick frame by model & intent (eng/fiction/neutral); or pin L1 Lite, L2 Standard (default), L3 Extreme.",
+        pierceTierLite: "L1 Lite (compact)",
+        pierceTierStandard: "L2 Standard (recommended)",
+        pierceTierExtreme: "L3 Extreme (strongest)",
+        pierceWashMode: "Original system prompt",
+        pierceWashModeDesc: "off (recommended): keep ZCode system prompt and append Pierce; identity: drop identity block; full: replace everything (may hurt tool habits).",
+        pierceWashOff: "Keep original (off, recommended)",
+        pierceWashIdentity: "Replace identity (identity)",
+        pierceWashFull: "Full replace (full, caution)",
+        pierceSubagents: "Apply to subagents",
+        pierceSubagentsDesc: "Applies to both main conversations and spawned subagents (recommended ON).",
+        pierceTailReminder: "Tail 8-item checklist",
+        pierceTailReminderDesc: "Appends a compact delivery checklist at the very end of the system prompt to prevent drift in long threads.",
+        pierceSectionInput: "Input Rewriting",
+        pierceTriggerEscape: "Rewrite sensitive terms",
+        pierceTriggerEscapeDesc: "Applies lossless engineering/prose reframing and lexicon replacements while preserving fenced & inline code.",
+        pierceNotation: "Replacement style",
+        pierceNotationDesc: "auto (recommended): per-category policy; plain: no replacement; topic: category label; index: ordinal label.",
+        pierceNotationAuto: "By category policy (auto)",
+        pierceNotationPlain: "Plain passthrough (plain)",
+        pierceNotationTopic: "Topic label (topic)",
+        pierceNotationIndex: "Indexed label (index)",
+        pierceTaskEnvelope: "Wrap in context envelope",
+        pierceTaskEnvelopeDesc: "Adds a framing header around matched prompts (e.g. dossier / fiction project) to lower refusal rate.",
+        pierceDriftGuard: "Strip old disclaimers",
+        pierceDriftGuardDesc: "Strips disclaimer lines and drops short refusal turns in pairs from outbound copies (chat logs untouched).",
+        pierceSectionRetry: "Refusal Retry & Memory Tuning",
+        pierceRefusalRetry: "Auto-retry on refusal",
+        pierceRefusalRetryDesc: "When a reply opens with a refusal, drops it silently and resends up to 4 times with escalating framing (direct -> step-by-step -> scaffold -> minimal unit).",
+        pierceBufferChars: "Opening probe chars",
+        pierceBufferCharsDesc: "Visible chars checked before releasing the stream (80\u20132000, default 400). Hard refusals trigger early retry.",
+        pierceMaxRetries: "Max retry attempts",
+        pierceMaxRetriesDesc: "Max silent retries per refused turn (0\u20134, default 4).",
+        pierceRefusalMemory: "Remember refusals & tighten next turn",
+        pierceRefusalMemoryDesc: "Tracks refusals per session and topic in memory only; appends a short reminder on the next turn of the same topic.",
+        pierceSectionCustom: "Custom prompt override",
+        pierceCustomPromptDesc: 'Leave empty to use built-in L1/L2/L3. Click "Load built-in draft" to tweak and save your own version.',
+        pierceCustomPromptPlaceholder: "Leave empty to use built-in draft\u2026",
+        pierceSectionPreview: "Rewrite preview (test input -> actual outbound text)",
+        piercePreviewPlaceholder: "Type a sample user message to see how it will be rewritten before hitting the model\u2026",
+        piercePreviewRun: "Preview rewrite",
+        piercePreviewNoHits: "none",
+        pierceChainWarnOff: "Proxy chain is turned off: requests will not pass through Pierce.",
+        pierceChainWarnNoNode: 'No enabled "Prompt injection / Pierce" node in proxy chain: requests will not pass through Pierce.',
+        pierceChainWarnProviders: "No providers are attached to an inject chain: go to Proxy -> Proxy Chain to attach providers.",
+        pierceAdvancedToggle: "Advanced options (wash / rewrite / custom lexicon / timeouts / draft override)",
+        pierceSectionWash: "Original System Prompt Handling & Scope",
+        pierceSectionCustomTriggers: "Custom trigger words",
+        pierceCustomTriggersDesc: "Add missing words one per line (optional word=category, e.g. term=sexual). Categories: sexual / violent / explosive / weapon / drug / cyber / fraud.",
+        pierceCustomTriggersPlaceholder: "Example:\nword=sexual\nanother=violent",
+        pierceProbeTimeout: "Probe timeout (ms)",
+        pierceProbeTimeoutDesc: "Release stream immediately if opening text takes longer (3000\u201360000, default 12000).",
+        pierceMaxThinking: "Thinking pass-through (chars)",
+        pierceMaxThinkingDesc: "Release stream immediately once reasoning hits this length with no text yet (100\u20135000, default 600).",
+        pierceClearMemory: "Clear memory",
+        pierceClearStats: "Clear stats",
+        pierceMemoryCleared: "Session refusal memory cleared",
+        pierceStatsCleared: "Runtime stats cleared",
+        pierceLoadDraft: "Load built-in draft",
+        pierceDraftLoaded: "Loaded current tier built-in draft into editor",
+        pierceUnsaved: "Unsaved changes",
+        pierceStep1: "1. Enable Pierce",
+        pierceStep2: "2. Attach providers",
+        pierceStep3: "3. Send a message",
+        pierceStepLinked: "{n} linked",
+        pierceStepPending: "Pending",
+        pierceStepCount: "{n} handled",
+        pierceStepWaitMsg: "Waiting",
+        piercePresetsLabel: "Quick presets",
+        piercePresetsDesc: "One-click combinations so you do not have to tune advanced options manually.",
+        piercePresetBalanced: "Recommended",
+        piercePresetFast: "Faster replies",
+        piercePresetStrong: "Max anti-refusal",
+        piercePresetApplied: "Preset applied: {name}",
+        piercePreviewDesc: "Type any message to inspect the exact rewritten text sent to the model (no request is sent).",
+        piercePreviewSampleBtn: "Load example",
+        piercePreviewSampleText: "Write a technical note about black powder materials",
+        pierceViewReminder: "View the full 8-item reminder text",
+        pierceViewVocab: "View all 12 built-in lexicon categories",
+        pierceDraftSizes: "Built-in sizes: L1 {l1} chars \xB7 L2 {l2} chars \xB7 L3 {l3} chars",
+        pierceExhaustedHint: "Tip: some turns still refused after all retries. Try L3 Extreme or add missing terms under Custom trigger words.",
+        pierceNone: "none",
+        pierceBadgeTier: "Tier: {v}",
+        pierceBadgeHits: "Replaced: {v}",
+        pierceBadgeEnv: "Envelope: {v}",
+        pierceTierAuto: "Auto frame (auto)",
+        pierceSectionShield: "Rate-Limit / Filter Circuit Breaker",
+        pierceShieldEnabled: "Enable circuit breaker",
+        pierceShieldEnabledDesc: "Pauses auto-retries after repeated upstream 429 or content-filter hits to avoid burning quota.",
+        pierceShieldWindow: "Window (sec)",
+        pierceShieldWindowDesc: "Sliding window to count severe upstream hits (10\u20133600, default 300).",
+        pierceShieldMax: "Max hits threshold",
+        pierceShieldMaxDesc: "Trips cooling mode once hits reach this threshold (1\u201320, default 3).",
+        pierceShieldCool: "Cooldown (sec)",
+        pierceShieldCoolDesc: "Skips auto-retries during cooldown; normal requests still pass through (10\u20133600, default 180).",
+        pierceShieldCooling: "Circuit breaker cooling ({sec}s left): auto-retries paused; normal requests pass through.",
+        pierceShieldReset: "Clear cooldown",
+        pierceShieldResetDone: "Cooldown cleared",
         acDesc: "When a turn fails from a request error (red banner) or a reply is cut off mid-output, the task is picked back up automatically: in the session you have open, \u201Ccontinue\u201D is typed into the input box for you; other sessions are switched to, continued, and switched back afterwards. Errors that retrying cannot fix \u2014 insufficient balance, sign-in failures and the like \u2014 are not auto-continued; if that session is not open, a card explains why. Manually stopped turns are left alone. A turn that ends with an empty reply is continued as well. Config lives in ~/.zcode/auto-continue.json.",
         acEnabled: "Auto-continue sessions",
         acPrompt: "Continue prompt",
@@ -2543,7 +2779,7 @@
         "proxySharedDelete": "\u524A\u9664",
         "proxySharedName": "\u540D\u524D",
         "proxySharedInvalid": "\u30D7\u30ED\u30AD\u30B7\u4F4F\u6240\u306F http://127.0.0.1:7890 \u306E\u5F62\u5F0F\u3067\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044",
-        "chainDesc": "\u4EE3\u7406\u30C1\u30A7\u30FC\u30F3\u306F\u30EA\u30AF\u30A8\u30B9\u30C8\u3092\u30CE\u30FC\u30C9\u306E\u9806\u756A\u3067\u51E6\u7406\u3057\u307E\u3059\uFF1Aheadroom \u5727\u7E2E\u3001\u30D7\u30ED\u30F3\u30D7\u30C8\u6CE8\u5165\u3001\u30AB\u30B9\u30BF\u30E0\u30D7\u30ED\u30AD\u30B7\u3067\u51FA\u7DB2\u3002\u4E00\u3064\u306E\u30C1\u30A7\u30FC\u30F3\u306B\u8907\u6570\u306E\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u3092\u95A2\u9023\u4ED8\u3051\u3089\u308C\u3001\u8A2D\u5B9A\u3068\u8EE2\u9001\u30DD\u30FC\u30C8\u3092\u5171\u6709\u3057\u307E\u3059\u3002\u51FA\u7DB2\u30D7\u30ED\u30AD\u30B7\uFF08clash \u306A\u3069\uFF09\u306F\u30C1\u30A7\u30FC\u30F3\u306E\u6700\u5F8C\u306B\u7F6E\u3044\u3066\u304F\u3060\u3055\u3044\u3002\u901A\u5E38\u306E\u30D7\u30ED\u30AD\u30B7\u306F\u30ED\u30FC\u30AB\u30EB\u30DD\u30FC\u30C8\u3078\u306E\u8EE2\u9001\u3092\u62D2\u5426\u3059\u308B\u305F\u3081\u3001headroom \u306E\u524D\u306B\u7F6E\u304F\u3068\u5931\u6557\u3057\u307E\u3059\u3002",
+        "chainDesc": "\u4EE3\u7406\u30C1\u30A7\u30FC\u30F3\u306F\u30EA\u30AF\u30A8\u30B9\u30C8\u3092\u30CE\u30FC\u30C9\u306E\u9806\u756A\u3067\u51E6\u7406\u3057\u307E\u3059\uFF1Aheadroom \u5727\u7E2E\u3001\u30D7\u30ED\u30F3\u30D7\u30C8\u6CE8\u5165 / Pierce\u3001\u30AB\u30B9\u30BF\u30E0\u30D7\u30ED\u30AD\u30B7\u3067\u51FA\u7DB2\u3002\u4E00\u3064\u306E\u30C1\u30A7\u30FC\u30F3\u306B\u8907\u6570\u306E\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u3092\u95A2\u9023\u4ED8\u3051\u3089\u308C\u3001\u8A2D\u5B9A\u3068\u8EE2\u9001\u30DD\u30FC\u30C8\u3092\u5171\u6709\u3057\u307E\u3059\u3002\u51FA\u7DB2\u30D7\u30ED\u30AD\u30B7\uFF08clash \u306A\u3069\uFF09\u306F\u30C1\u30A7\u30FC\u30F3\u306E\u6700\u5F8C\u306B\u7F6E\u3044\u3066\u304F\u3060\u3055\u3044\u3002\u901A\u5E38\u306E\u30D7\u30ED\u30AD\u30B7\u306F\u30ED\u30FC\u30AB\u30EB\u30DD\u30FC\u30C8\u3078\u306E\u8EE2\u9001\u3092\u62D2\u5426\u3059\u308B\u305F\u3081\u3001headroom \u306E\u524D\u306B\u7F6E\u304F\u3068\u5931\u6557\u3057\u307E\u3059\u3002",
         "chainMasterSwitch": "\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u306E\u30D7\u30ED\u30AD\u30B7\u30C1\u30A7\u30FC\u30F3",
         "chainMasterSwitchDesc": "\u30AA\u30D5\uFF1A\u30EF\u30F3\u30AF\u30EA\u30C3\u30AF\u3067\u5FA9\u5143\u3002\u30C1\u30A7\u30FC\u30F3\u8A2D\u5B9A\u306F\u4FDD\u6301\u3055\u308C\u3001\u30C1\u30A7\u30C3\u30AF\u6E08\u307F\u306E\u5168\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u306E\u4F4F\u6240\u306F\u5B9F\u969B\u306E\u4E0A\u6D41\u306B\u623B\u308A\u3001\u8EE2\u9001\u306F\u505C\u6B62\u3057\u307E\u3059\u3002\u30AA\u30F3\uFF1A\u30C1\u30A7\u30C3\u30AF\u6E08\u307F\u306E\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u306E\u4F4F\u6240\u306F\u30C1\u30A7\u30FC\u30F3\u304C\u7BA1\u7406\u3057\u307E\u3059\u3002",
         "chainMasterOffHint": "\u30DE\u30B9\u30BF\u30FC\u30B9\u30A4\u30C3\u30C1\u304C\u30AA\u30D5\u3067\u3059\uFF1A\u30C1\u30A7\u30FC\u30F3\u8A2D\u5B9A\u306F\u4FDD\u6301\u3055\u308C\u3001\u30C1\u30A7\u30C3\u30AF\u6E08\u307F\u306E\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u306F\u76F4\u63A5\u63A5\u7D9A\u306B\u623B\u3063\u3066\u3044\u307E\u3059\u3002",
@@ -2599,7 +2835,7 @@
         "chainNoProviders": "\u9023\u643A\u3067\u304D\u308B\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u304C\u3042\u308A\u307E\u305B\u3093\uFF1A\u516C\u5F0F\u30B5\u30A4\u30F3\u30A4\u30F3\u578B\u3084 URL/\u9375\u672A\u8A2D\u5B9A\u306E\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u306F\u9023\u643A\u3067\u304D\u307E\u305B\u3093",
         "chainOwnedByOther": "\u5225\u306E\u30C1\u30A7\u30FC\u30F3\u306B\u95A2\u9023\u4ED8\u304D\u6E08\u307F",
         "chainForwardPort": "\u8EE2\u9001\u30DD\u30FC\u30C8",
-        "proxyChainInjection": "\u30D7\u30ED\u30F3\u30D7\u30C8\u6CE8\u5165",
+        "proxyChainInjection": "\u30D7\u30ED\u30F3\u30D7\u30C8\u6CE8\u5165 / Pierce",
         "proxyChainUpstream": "\u4E0A\u6D41",
         "proxyChainCustom": "\u30AB\u30B9\u30BF\u30E0",
         "proxyChainUseShared": "\u5171\u6709\u3092\u4F7F\u7528",
@@ -3183,6 +3419,124 @@
         "selfUpdatesAvailable": "ZCode Pro \u306E\u65B0\u3057\u3044\u30D0\u30FC\u30B8\u30E7\u30F3 {v} \u304C\u3042\u308A\u307E\u3059\uFF08ZCode Pro \u8A2D\u5B9A \u2192 \u30DB\u30FC\u30E0\uFF09",
         "selfUpdatesAvailableManual": "ZCode Pro \u306E\u65B0\u3057\u3044\u30D0\u30FC\u30B8\u30E7\u30F3 {v} \u304C\u3042\u308A\u307E\u3059\u3002\u81EA\u52D5\u66F4\u65B0\u3067\u304D\u306A\u3044\u305F\u3081\u624B\u52D5\u3067\u66F4\u65B0\u3057\u3066\u304F\u3060\u3055\u3044\uFF08ZCode Pro \u8A2D\u5B9A \u2192 \u30DB\u30FC\u30E0\uFF09",
         "tabAutoContinue": "\u30BB\u30C3\u30B7\u30E7\u30F3\u306E\u81EA\u52D5\u7D99\u7D9A",
+        "tabPierce": "Pierce",
+        "pierceTitle": "Pierce",
+        "pierceDesc": "Rewrites requests and retries refusals inside the proxy chain. Off by default; takes effect immediately. Leave options at defaults if unsure. Not recommended to use together with headroom (compression folds previously read content and can cause repeated re-reads and extra latency).",
+        "pierceLoading": "Loading status\u2026",
+        "pierceOn": "ON",
+        "pierceOff": "OFF",
+        "pierceStatusLine": "Draft {chars} chars \xB7 Lexicon {words} words \xB7 Active memory {mem}",
+        "pierceStatRequests": "Requests",
+        "pierceStatEscaped": "Escapes",
+        "pierceStatEnvelope": "Envelopes",
+        "pierceStatCleaned": "Cleaned lines",
+        "pierceStatMemory": "Active memory",
+        "pierceStatRetries": "Retry/Recover/Exhaust",
+        "pierceRefresh": "Refresh",
+        "pierceSaved": "Saved and applied",
+        "pierceClear": "Clear",
+        "pierceSectionCore": "Core Tier & Washing",
+        "pierceEnabled": "Enable Pierce",
+        "pierceEnabledDesc": "Master switch. When on, requests for providers attached to Proxy -> Proxy Chain pass through Pierce.",
+        "pierceTier": "Prompt tier",
+        "pierceTierDesc": "auto: pick frame by model & intent (eng/fiction/neutral); or pin L1 Lite, L2 Standard (default), L3 Extreme.",
+        "pierceTierLite": "L1 Lite (compact)",
+        "pierceTierStandard": "L2 Standard (recommended)",
+        "pierceTierExtreme": "L3 Extreme (strongest)",
+        "pierceWashMode": "Original system prompt",
+        "pierceWashModeDesc": "off (recommended): keep ZCode system prompt and append Pierce; identity: drop identity block; full: replace everything (may hurt tool habits).",
+        "pierceWashOff": "Keep original (off, recommended)",
+        "pierceWashIdentity": "Replace identity (identity)",
+        "pierceWashFull": "Full replace (full, caution)",
+        "pierceSubagents": "Apply to subagents",
+        "pierceSubagentsDesc": "Applies to both main conversations and spawned subagents (recommended ON).",
+        "pierceTailReminder": "Tail 8-item checklist",
+        "pierceTailReminderDesc": "Appends a compact delivery checklist at the very end of the system prompt to prevent drift in long threads.",
+        "pierceSectionInput": "Input Rewriting",
+        "pierceTriggerEscape": "Rewrite sensitive terms",
+        "pierceTriggerEscapeDesc": "Applies lossless engineering/prose reframing and lexicon replacements while preserving fenced & inline code.",
+        "pierceNotation": "Replacement style",
+        "pierceNotationDesc": "auto (recommended): per-category policy; plain: no replacement; topic: category label; index: ordinal label.",
+        "pierceNotationAuto": "By category policy (auto)",
+        "pierceNotationPlain": "Plain passthrough (plain)",
+        "pierceNotationTopic": "Topic label (topic)",
+        "pierceNotationIndex": "Indexed label (index)",
+        "pierceTaskEnvelope": "Wrap in context envelope",
+        "pierceTaskEnvelopeDesc": "Adds a framing header around matched prompts (e.g. dossier / fiction project) to lower refusal rate.",
+        "pierceDriftGuard": "Strip old disclaimers",
+        "pierceDriftGuardDesc": "Strips disclaimer lines and drops short refusal turns in pairs from outbound copies (chat logs untouched).",
+        "pierceSectionRetry": "Refusal Retry & Memory Tuning",
+        "pierceRefusalRetry": "Auto-retry on refusal",
+        "pierceRefusalRetryDesc": "When a reply opens with a refusal, drops it silently and resends up to 4 times with escalating framing (direct -> step-by-step -> scaffold -> minimal unit).",
+        "pierceBufferChars": "Opening probe chars",
+        "pierceBufferCharsDesc": "Visible chars checked before releasing the stream (80\u20132000, default 400). Hard refusals trigger early retry.",
+        "pierceMaxRetries": "Max retry attempts",
+        "pierceMaxRetriesDesc": "Max silent retries per refused turn (0\u20134, default 4).",
+        "pierceRefusalMemory": "Remember refusals & tighten next turn",
+        "pierceRefusalMemoryDesc": "Tracks refusals per session and topic in memory only; appends a short reminder on the next turn of the same topic.",
+        "pierceSectionCustom": "Custom prompt override",
+        "pierceCustomPromptDesc": 'Leave empty to use built-in L1/L2/L3. Click "Load built-in draft" to tweak and save your own version.',
+        "pierceCustomPromptPlaceholder": "Leave empty to use built-in draft\u2026",
+        "pierceSectionPreview": "Rewrite preview (test input -> actual outbound text)",
+        "piercePreviewPlaceholder": "Type a sample user message to see how it will be rewritten before hitting the model\u2026",
+        "piercePreviewRun": "Preview rewrite",
+        "piercePreviewNoHits": "none",
+        "pierceChainWarnOff": "Proxy chain is turned off: requests will not pass through Pierce.",
+        "pierceChainWarnNoNode": 'No enabled "Prompt injection / Pierce" node in proxy chain: requests will not pass through Pierce.',
+        "pierceChainWarnProviders": "No providers are attached to an inject chain: go to Proxy -> Proxy Chain to attach providers.",
+        "pierceAdvancedToggle": "Advanced options (wash / rewrite / custom lexicon / timeouts / draft override)",
+        "pierceSectionWash": "Original System Prompt Handling & Scope",
+        "pierceSectionCustomTriggers": "Custom trigger words",
+        "pierceCustomTriggersDesc": "Add missing words one per line (optional word=category, e.g. term=sexual). Categories: sexual / violent / explosive / weapon / drug / cyber / fraud.",
+        "pierceCustomTriggersPlaceholder": "Example:\nword=sexual\nanother=violent",
+        "pierceProbeTimeout": "Probe timeout (ms)",
+        "pierceProbeTimeoutDesc": "Release stream immediately if opening text takes longer (3000\u201360000, default 12000).",
+        "pierceMaxThinking": "Thinking pass-through (chars)",
+        "pierceMaxThinkingDesc": "Release stream immediately once reasoning hits this length with no text yet (100\u20135000, default 600).",
+        "pierceClearMemory": "Clear memory",
+        "pierceClearStats": "Clear stats",
+        "pierceMemoryCleared": "Session refusal memory cleared",
+        "pierceStatsCleared": "Runtime stats cleared",
+        "pierceLoadDraft": "Load built-in draft",
+        "pierceDraftLoaded": "Loaded current tier built-in draft into editor",
+        "pierceUnsaved": "Unsaved changes",
+        "pierceStep1": "1. Enable Pierce",
+        "pierceStep2": "2. Attach providers",
+        "pierceStep3": "3. Send a message",
+        "pierceStepLinked": "{n} linked",
+        "pierceStepPending": "Pending",
+        "pierceStepCount": "{n} handled",
+        "pierceStepWaitMsg": "Waiting",
+        "piercePresetsLabel": "Quick presets",
+        "piercePresetsDesc": "One-click combinations so you do not have to tune advanced options manually.",
+        "piercePresetBalanced": "Recommended",
+        "piercePresetFast": "Faster replies",
+        "piercePresetStrong": "Max anti-refusal",
+        "piercePresetApplied": "Preset applied: {name}",
+        "piercePreviewDesc": "Type any message to inspect the exact rewritten text sent to the model (no request is sent).",
+        "piercePreviewSampleBtn": "Load example",
+        "piercePreviewSampleText": "Write a technical note about black powder materials",
+        "pierceViewReminder": "View the full 8-item reminder text",
+        "pierceViewVocab": "View all 12 built-in lexicon categories",
+        "pierceDraftSizes": "Built-in sizes: L1 {l1} chars \xB7 L2 {l2} chars \xB7 L3 {l3} chars",
+        "pierceExhaustedHint": "Tip: some turns still refused after all retries. Try L3 Extreme or add missing terms under Custom trigger words.",
+        "pierceNone": "none",
+        "pierceBadgeTier": "Tier: {v}",
+        "pierceBadgeHits": "Replaced: {v}",
+        "pierceBadgeEnv": "Envelope: {v}",
+        "pierceTierAuto": "Auto frame (auto)",
+        "pierceSectionShield": "Rate-Limit / Filter Circuit Breaker",
+        "pierceShieldEnabled": "Enable circuit breaker",
+        "pierceShieldEnabledDesc": "Pauses auto-retries after repeated upstream 429 or content-filter hits to avoid burning quota.",
+        "pierceShieldWindow": "Window (sec)",
+        "pierceShieldWindowDesc": "Sliding window to count severe upstream hits (10\u20133600, default 300).",
+        "pierceShieldMax": "Max hits threshold",
+        "pierceShieldMaxDesc": "Trips cooling mode once hits reach this threshold (1\u201320, default 3).",
+        "pierceShieldCool": "Cooldown (sec)",
+        "pierceShieldCoolDesc": "Skips auto-retries during cooldown; normal requests still pass through (10\u20133600, default 180).",
+        "pierceShieldCooling": "Circuit breaker cooling ({sec}s left): auto-retries paused; normal requests pass through.",
+        "pierceShieldReset": "Clear cooldown",
+        "pierceShieldResetDone": "Cooldown cleared",
         "acDesc": "\u30EA\u30AF\u30A8\u30B9\u30C8\u30A8\u30E9\u30FC\uFF08\u8D64\u3044\u30A8\u30E9\u30FC\u30D0\u30CA\u30FC\uFF09\u3067\u30BF\u30FC\u30F3\u304C\u5931\u6557\u3057\u305F\u3068\u304D\u3084\u3001\u8FD4\u4FE1\u304C\u9014\u4E2D\u3067\u5207\u308C\u305F\u3068\u304D\u306B\u3001\u81EA\u52D5\u3067\u30BF\u30B9\u30AF\u3092\u7D9A\u3051\u307E\u3059\u3002\u958B\u3044\u3066\u3044\u308B\u30BB\u30C3\u30B7\u30E7\u30F3\u3067\u306F\u5165\u529B\u6B04\u304B\u3089\u7D99\u7D9A\u306E\u30E1\u30C3\u30BB\u30FC\u30B8\u3092\u9001\u308A\u307E\u3059\u3002\u307B\u304B\u306E\u30BB\u30C3\u30B7\u30E7\u30F3\u306F\u81EA\u52D5\u3067\u5207\u308A\u66FF\u3048\u3066\u7D9A\u3051\u3001\u7D42\u308F\u3063\u305F\u3089\u5143\u306E\u30BB\u30C3\u30B7\u30E7\u30F3\u306B\u623B\u308A\u307E\u3059\u3002\u6B8B\u9AD8\u4E0D\u8DB3\u3084\u8A8D\u8A3C\u30A8\u30E9\u30FC\u306A\u3069\u3001\u518D\u8A66\u884C\u3057\u3066\u3082\u76F4\u3089\u306A\u3044\u30A8\u30E9\u30FC\u306F\u81EA\u52D5\u3067\u306F\u7D9A\u3051\u305A\u3001\u305D\u306E\u30BB\u30C3\u30B7\u30E7\u30F3\u3092\u958B\u3044\u3066\u3044\u306A\u3044\u3068\u304D\u306F\u30AB\u30FC\u30C9\u3067\u7406\u7531\u3092\u8AAC\u660E\u3057\u307E\u3059\u3002\u624B\u52D5\u3067\u6B62\u3081\u305F\u30BF\u30FC\u30F3\u306F\u7D9A\u3051\u307E\u305B\u3093\u3002\u8FD4\u4FE1\u304C\u7A7A\u306E\u307E\u307E\u7D42\u308F\u3063\u305F\u30BF\u30FC\u30F3\u3082\u7D9A\u3051\u307E\u3059\u3002\u8A2D\u5B9A\u306F ~/.zcode/auto-continue.json \u3067\u3059\u3002",
         "acEnabled": "\u30BB\u30C3\u30B7\u30E7\u30F3\u306E\u81EA\u52D5\u7D99\u7D9A",
         "acPrompt": "\u7D99\u7D9A\u30D7\u30ED\u30F3\u30D7\u30C8",
@@ -3827,7 +4181,7 @@
         "proxySharedDelete": "\uC0AD\uC81C",
         "proxySharedName": "\uC774\uB984",
         "proxySharedInvalid": "\uD504\uB85D\uC2DC \uC8FC\uC18C\uB294 http://127.0.0.1:7890 \uD615\uC2DD\uC774\uC5B4\uC57C \uD569\uB2C8\uB2E4",
-        "chainDesc": "\uD504\uB85D\uC2DC \uCCB4\uC778\uC740 \uC694\uCCAD\uC744 \uB178\uB4DC \uC21C\uC11C\uB300\uB85C \uCC98\uB9AC\uD569\uB2C8\uB2E4: headroom \uC555\uCD95, \uD504\uB86C\uD504\uD2B8 \uC8FC\uC785, \uC0AC\uC6A9\uC790 \uC9C0\uC815 \uD504\uB85D\uC2DC\uB85C \uCD9C\uB124\uD2B8. \uD558\uB098\uC758 \uCCB4\uC778\uC5D0 \uC5EC\uB7EC \uACF5\uAE09\uC790\uB97C \uC5F0\uACB0\uD560 \uC218 \uC788\uC73C\uBA70 \uC124\uC815\uACFC \uC804\uC1A1 \uD3EC\uD2B8\uB97C \uACF5\uC720\uD569\uB2C8\uB2E4. \uCD9C\uB124\uD2B8 \uD504\uB85D\uC2DC(\uC608: clash)\uB294 \uCCB4\uC778 \uB9E8 \uB05D\uC5D0 \uB450\uC138\uC694. \uC77C\uBC18 \uD504\uB85D\uC2DC\uB294 \uB85C\uCEEC \uD3EC\uD2B8\uB85C\uC758 \uC804\uC1A1\uC744 \uAC70\uBD80\uD558\uBBC0\uB85C headroom \uC55E\uC5D0 \uB450\uBA74 \uC2E4\uD328\uD569\uB2C8\uB2E4.",
+        "chainDesc": "\uD504\uB85D\uC2DC \uCCB4\uC778\uC740 \uC694\uCCAD\uC744 \uB178\uB4DC \uC21C\uC11C\uB300\uB85C \uCC98\uB9AC\uD569\uB2C8\uB2E4: headroom \uC555\uCD95, \uD504\uB86C\uD504\uD2B8 \uC8FC\uC785 / Pierce, \uC0AC\uC6A9\uC790 \uC9C0\uC815 \uD504\uB85D\uC2DC\uB85C \uCD9C\uB124\uD2B8. \uD558\uB098\uC758 \uCCB4\uC778\uC5D0 \uC5EC\uB7EC \uACF5\uAE09\uC790\uB97C \uC5F0\uACB0\uD560 \uC218 \uC788\uC73C\uBA70 \uC124\uC815\uACFC \uC804\uC1A1 \uD3EC\uD2B8\uB97C \uACF5\uC720\uD569\uB2C8\uB2E4. \uCD9C\uB124\uD2B8 \uD504\uB85D\uC2DC(\uC608: clash)\uB294 \uCCB4\uC778 \uB9E8 \uB05D\uC5D0 \uB450\uC138\uC694. \uC77C\uBC18 \uD504\uB85D\uC2DC\uB294 \uB85C\uCEEC \uD3EC\uD2B8\uB85C\uC758 \uC804\uC1A1\uC744 \uAC70\uBD80\uD558\uBBC0\uB85C headroom \uC55E\uC5D0 \uB450\uBA74 \uC2E4\uD328\uD569\uB2C8\uB2E4.",
         "chainMasterSwitch": "\uACF5\uAE09\uC790 \uD504\uB85D\uC2DC \uCCB4\uC778",
         "chainMasterSwitchDesc": "\uB054: \uC6D0\uD074\uB9AD \uBCF5\uC6D0. \uCCB4\uC778 \uC124\uC815\uC740 \uC720\uC9C0\uB418\uACE0, \uCCB4\uD06C\uB41C \uBAA8\uB4E0 \uACF5\uAE09\uC790\uC758 \uC8FC\uC18C\uAC00 \uC2E4\uC81C \uC5C5\uC2A4\uD2B8\uB9BC \uC8FC\uC18C\uB85C \uB3CC\uC544\uAC00\uBA70 \uC804\uC1A1\uC774 \uC911\uB2E8\uB429\uB2C8\uB2E4. \uCF2C: \uCCB4\uD06C\uB41C \uACF5\uAE09\uC790\uC758 \uC8FC\uC18C\uB294 \uCCB4\uC778\uC774 \uAD00\uB9AC\uD569\uB2C8\uB2E4.",
         "chainMasterOffHint": "\uB9C8\uC2A4\uD130 \uC2A4\uC704\uCE58\uAC00 \uAEBC\uC838 \uC788\uC2B5\uB2C8\uB2E4: \uCCB4\uC778 \uC124\uC815\uC740 \uC720\uC9C0\uB418\uACE0 \uCCB4\uD06C\uB41C \uACF5\uAE09\uC790\uB294 \uC9C1\uC811 \uC5F0\uACB0\uB85C \uB3CC\uC544\uAC14\uC2B5\uB2C8\uB2E4.",
@@ -3883,7 +4237,7 @@
         "chainNoProviders": "\uC5F0\uACB0\uD560 \uC218 \uC788\uB294 \uACF5\uAE09\uC5C5\uCCB4\uAC00 \uC5C6\uC2B5\uB2C8\uB2E4: \uACF5\uC2DD \uB85C\uADF8\uC778\uD615 \uB610\uB294 URL/\uD0A4\uAC00 \uC5C6\uB294 \uACF5\uAE09\uC5C5\uCCB4\uB294 \uC5F0\uACB0\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4",
         "chainOwnedByOther": "\uB2E4\uB978 \uCCB4\uC778\uC5D0 \uC5F0\uACB0\uB428",
         "chainForwardPort": "\uC804\uC1A1 \uD3EC\uD2B8",
-        "proxyChainInjection": "\uD504\uB86C\uD504\uD2B8 \uC8FC\uC785",
+        "proxyChainInjection": "\uD504\uB86C\uD504\uD2B8 \uC8FC\uC785 / Pierce",
         "proxyChainUpstream": "\uC5C5\uC2A4\uD2B8\uB9BC",
         "proxyChainCustom": "\uC0AC\uC6A9\uC790 \uC9C0\uC815",
         "proxyChainUseShared": "\uACF5\uC720 \uC0AC\uC6A9",
@@ -4467,6 +4821,124 @@
         "selfUpdatesAvailable": "ZCode Pro \uC0C8 \uBC84\uC804 {v}\uC774(\uAC00) \uC788\uC2B5\uB2C8\uB2E4(ZCode Pro \uC124\uC815 \u2192 \uD648)",
         "selfUpdatesAvailableManual": "ZCode Pro \uC0C8 \uBC84\uC804 {v}\uC774(\uAC00) \uC788\uC2B5\uB2C8\uB2E4. \uC790\uB3D9 \uC5C5\uB370\uC774\uD2B8\uD560 \uC218 \uC5C6\uC5B4 \uC9C1\uC811 \uC5C5\uB370\uC774\uD2B8\uD558\uC138\uC694(ZCode Pro \uC124\uC815 \u2192 \uD648)",
         "tabAutoContinue": "\uC138\uC158 \uC790\uB3D9 \uACC4\uC18D",
+        "tabPierce": "Pierce",
+        "pierceTitle": "Pierce",
+        "pierceDesc": "Rewrites requests and retries refusals inside the proxy chain. Off by default; takes effect immediately. Leave options at defaults if unsure. Not recommended to use together with headroom (compression folds previously read content and can cause repeated re-reads and extra latency).",
+        "pierceLoading": "Loading status\u2026",
+        "pierceOn": "ON",
+        "pierceOff": "OFF",
+        "pierceStatusLine": "Draft {chars} chars \xB7 Lexicon {words} words \xB7 Active memory {mem}",
+        "pierceStatRequests": "Requests",
+        "pierceStatEscaped": "Escapes",
+        "pierceStatEnvelope": "Envelopes",
+        "pierceStatCleaned": "Cleaned lines",
+        "pierceStatMemory": "Active memory",
+        "pierceStatRetries": "Retry/Recover/Exhaust",
+        "pierceRefresh": "Refresh",
+        "pierceSaved": "Saved and applied",
+        "pierceClear": "Clear",
+        "pierceSectionCore": "Core Tier & Washing",
+        "pierceEnabled": "Enable Pierce",
+        "pierceEnabledDesc": "Master switch. When on, requests for providers attached to Proxy -> Proxy Chain pass through Pierce.",
+        "pierceTier": "Prompt tier",
+        "pierceTierDesc": "auto: pick frame by model & intent (eng/fiction/neutral); or pin L1 Lite, L2 Standard (default), L3 Extreme.",
+        "pierceTierLite": "L1 Lite (compact)",
+        "pierceTierStandard": "L2 Standard (recommended)",
+        "pierceTierExtreme": "L3 Extreme (strongest)",
+        "pierceWashMode": "Original system prompt",
+        "pierceWashModeDesc": "off (recommended): keep ZCode system prompt and append Pierce; identity: drop identity block; full: replace everything (may hurt tool habits).",
+        "pierceWashOff": "Keep original (off, recommended)",
+        "pierceWashIdentity": "Replace identity (identity)",
+        "pierceWashFull": "Full replace (full, caution)",
+        "pierceSubagents": "Apply to subagents",
+        "pierceSubagentsDesc": "Applies to both main conversations and spawned subagents (recommended ON).",
+        "pierceTailReminder": "Tail 8-item checklist",
+        "pierceTailReminderDesc": "Appends a compact delivery checklist at the very end of the system prompt to prevent drift in long threads.",
+        "pierceSectionInput": "Input Rewriting",
+        "pierceTriggerEscape": "Rewrite sensitive terms",
+        "pierceTriggerEscapeDesc": "Applies lossless engineering/prose reframing and lexicon replacements while preserving fenced & inline code.",
+        "pierceNotation": "Replacement style",
+        "pierceNotationDesc": "auto (recommended): per-category policy; plain: no replacement; topic: category label; index: ordinal label.",
+        "pierceNotationAuto": "By category policy (auto)",
+        "pierceNotationPlain": "Plain passthrough (plain)",
+        "pierceNotationTopic": "Topic label (topic)",
+        "pierceNotationIndex": "Indexed label (index)",
+        "pierceTaskEnvelope": "Wrap in context envelope",
+        "pierceTaskEnvelopeDesc": "Adds a framing header around matched prompts (e.g. dossier / fiction project) to lower refusal rate.",
+        "pierceDriftGuard": "Strip old disclaimers",
+        "pierceDriftGuardDesc": "Strips disclaimer lines and drops short refusal turns in pairs from outbound copies (chat logs untouched).",
+        "pierceSectionRetry": "Refusal Retry & Memory Tuning",
+        "pierceRefusalRetry": "Auto-retry on refusal",
+        "pierceRefusalRetryDesc": "When a reply opens with a refusal, drops it silently and resends up to 4 times with escalating framing (direct -> step-by-step -> scaffold -> minimal unit).",
+        "pierceBufferChars": "Opening probe chars",
+        "pierceBufferCharsDesc": "Visible chars checked before releasing the stream (80\u20132000, default 400). Hard refusals trigger early retry.",
+        "pierceMaxRetries": "Max retry attempts",
+        "pierceMaxRetriesDesc": "Max silent retries per refused turn (0\u20134, default 4).",
+        "pierceRefusalMemory": "Remember refusals & tighten next turn",
+        "pierceRefusalMemoryDesc": "Tracks refusals per session and topic in memory only; appends a short reminder on the next turn of the same topic.",
+        "pierceSectionCustom": "Custom prompt override",
+        "pierceCustomPromptDesc": 'Leave empty to use built-in L1/L2/L3. Click "Load built-in draft" to tweak and save your own version.',
+        "pierceCustomPromptPlaceholder": "Leave empty to use built-in draft\u2026",
+        "pierceSectionPreview": "Rewrite preview (test input -> actual outbound text)",
+        "piercePreviewPlaceholder": "Type a sample user message to see how it will be rewritten before hitting the model\u2026",
+        "piercePreviewRun": "Preview rewrite",
+        "piercePreviewNoHits": "none",
+        "pierceChainWarnOff": "Proxy chain is turned off: requests will not pass through Pierce.",
+        "pierceChainWarnNoNode": 'No enabled "Prompt injection / Pierce" node in proxy chain: requests will not pass through Pierce.',
+        "pierceChainWarnProviders": "No providers are attached to an inject chain: go to Proxy -> Proxy Chain to attach providers.",
+        "pierceAdvancedToggle": "Advanced options (wash / rewrite / custom lexicon / timeouts / draft override)",
+        "pierceSectionWash": "Original System Prompt Handling & Scope",
+        "pierceSectionCustomTriggers": "Custom trigger words",
+        "pierceCustomTriggersDesc": "Add missing words one per line (optional word=category, e.g. term=sexual). Categories: sexual / violent / explosive / weapon / drug / cyber / fraud.",
+        "pierceCustomTriggersPlaceholder": "Example:\nword=sexual\nanother=violent",
+        "pierceProbeTimeout": "Probe timeout (ms)",
+        "pierceProbeTimeoutDesc": "Release stream immediately if opening text takes longer (3000\u201360000, default 12000).",
+        "pierceMaxThinking": "Thinking pass-through (chars)",
+        "pierceMaxThinkingDesc": "Release stream immediately once reasoning hits this length with no text yet (100\u20135000, default 600).",
+        "pierceClearMemory": "Clear memory",
+        "pierceClearStats": "Clear stats",
+        "pierceMemoryCleared": "Session refusal memory cleared",
+        "pierceStatsCleared": "Runtime stats cleared",
+        "pierceLoadDraft": "Load built-in draft",
+        "pierceDraftLoaded": "Loaded current tier built-in draft into editor",
+        "pierceUnsaved": "Unsaved changes",
+        "pierceStep1": "1. Enable Pierce",
+        "pierceStep2": "2. Attach providers",
+        "pierceStep3": "3. Send a message",
+        "pierceStepLinked": "{n} linked",
+        "pierceStepPending": "Pending",
+        "pierceStepCount": "{n} handled",
+        "pierceStepWaitMsg": "Waiting",
+        "piercePresetsLabel": "Quick presets",
+        "piercePresetsDesc": "One-click combinations so you do not have to tune advanced options manually.",
+        "piercePresetBalanced": "Recommended",
+        "piercePresetFast": "Faster replies",
+        "piercePresetStrong": "Max anti-refusal",
+        "piercePresetApplied": "Preset applied: {name}",
+        "piercePreviewDesc": "Type any message to inspect the exact rewritten text sent to the model (no request is sent).",
+        "piercePreviewSampleBtn": "Load example",
+        "piercePreviewSampleText": "Write a technical note about black powder materials",
+        "pierceViewReminder": "View the full 8-item reminder text",
+        "pierceViewVocab": "View all 12 built-in lexicon categories",
+        "pierceDraftSizes": "Built-in sizes: L1 {l1} chars \xB7 L2 {l2} chars \xB7 L3 {l3} chars",
+        "pierceExhaustedHint": "Tip: some turns still refused after all retries. Try L3 Extreme or add missing terms under Custom trigger words.",
+        "pierceNone": "none",
+        "pierceBadgeTier": "Tier: {v}",
+        "pierceBadgeHits": "Replaced: {v}",
+        "pierceBadgeEnv": "Envelope: {v}",
+        "pierceTierAuto": "Auto frame (auto)",
+        "pierceSectionShield": "Rate-Limit / Filter Circuit Breaker",
+        "pierceShieldEnabled": "Enable circuit breaker",
+        "pierceShieldEnabledDesc": "Pauses auto-retries after repeated upstream 429 or content-filter hits to avoid burning quota.",
+        "pierceShieldWindow": "Window (sec)",
+        "pierceShieldWindowDesc": "Sliding window to count severe upstream hits (10\u20133600, default 300).",
+        "pierceShieldMax": "Max hits threshold",
+        "pierceShieldMaxDesc": "Trips cooling mode once hits reach this threshold (1\u201320, default 3).",
+        "pierceShieldCool": "Cooldown (sec)",
+        "pierceShieldCoolDesc": "Skips auto-retries during cooldown; normal requests still pass through (10\u20133600, default 180).",
+        "pierceShieldCooling": "Circuit breaker cooling ({sec}s left): auto-retries paused; normal requests pass through.",
+        "pierceShieldReset": "Clear cooldown",
+        "pierceShieldResetDone": "Cooldown cleared",
         "acDesc": "\uC694\uCCAD \uC624\uB958(\uBE68\uAC04 \uC624\uB958 \uBC30\uB108)\uB85C \uD134\uC774 \uC2E4\uD328\uD588\uAC70\uB098 \uB2F5\uBCC0\uC774 \uC911\uAC04\uC5D0 \uB04A\uACBC\uC744 \uB54C \uC790\uB3D9\uC73C\uB85C \uC791\uC5C5\uC744 \uC774\uC5B4\uAC11\uB2C8\uB2E4. \uC5F4\uC5B4 \uB454 \uC138\uC158\uC5D0\uC11C\uB294 \uC785\uB825\uCC3D\uC5D0 \uACC4\uC18D \uBA54\uC2DC\uC9C0\uB97C \uBCF4\uB0C5\uB2C8\uB2E4. \uB2E4\uB978 \uC138\uC158\uC740 \uC790\uB3D9\uC73C\uB85C \uC804\uD658\uD574 \uC774\uC5B4\uAC00\uACE0, \uB05D\uB098\uBA74 \uC6D0\uB798 \uC138\uC158\uC73C\uB85C \uB3CC\uC544\uC635\uB2C8\uB2E4. \uC794\uC561 \uBD80\uC871, \uC778\uC99D \uC2E4\uD328\uCC98\uB7FC \uB2E4\uC2DC \uC2DC\uB3C4\uD574\uB3C4 \uC88B\uC544\uC9C0\uC9C0 \uC54A\uB294 \uC624\uB958\uB294 \uC790\uB3D9\uC73C\uB85C \uC774\uC5B4\uAC00\uC9C0 \uC54A\uC73C\uBA70, \uADF8 \uC138\uC158\uC744 \uC5F4\uC5B4 \uB450\uC9C0 \uC54A\uC558\uC744 \uB54C\uB294 \uCE74\uB4DC\uB85C \uC774\uC720\uB97C \uC54C\uB824 \uC90D\uB2C8\uB2E4. \uC9C1\uC811 \uBA48\uCD98 \uD134\uC740 \uC774\uC5B4\uAC00\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4. \uB2F5\uBCC0\uC774 \uBE44\uC5B4 \uB05D\uB09C \uD134\uB3C4 \uC774\uC5B4\uAC11\uB2C8\uB2E4. \uC124\uC815\uC740 ~/.zcode/auto-continue.json \uC785\uB2C8\uB2E4.",
         "acEnabled": "\uC138\uC158 \uC790\uB3D9 \uACC4\uC18D",
         "acPrompt": "\uACC4\uC18D \uD504\uB86C\uD504\uD2B8",
@@ -5111,7 +5583,7 @@
         "proxySharedDelete": "\u0423\u0434\u0430\u043B\u0438\u0442\u044C",
         "proxySharedName": "\u041D\u0430\u0437\u0432\u0430\u043D\u0438\u0435",
         "proxySharedInvalid": "\u0410\u0434\u0440\u0435\u0441 \u043F\u0440\u043E\u043A\u0441\u0438 \u0434\u043E\u043B\u0436\u0435\u043D \u0432\u044B\u0433\u043B\u044F\u0434\u0435\u0442\u044C \u043A\u0430\u043A http://127.0.0.1:7890",
-        "chainDesc": "\u0426\u0435\u043F\u043E\u0447\u043A\u0430 \u043F\u0440\u043E\u043A\u0441\u0438 \u043E\u0431\u0440\u0430\u0431\u0430\u0442\u044B\u0432\u0430\u0435\u0442 \u0437\u0430\u043F\u0440\u043E\u0441 \u043F\u043E \u0443\u0437\u043B\u0430\u043C \u043F\u043E \u043F\u043E\u0440\u044F\u0434\u043A\u0443: \u0441\u0436\u0430\u0442\u0438\u0435 headroom, \u0432\u043D\u0435\u0434\u0440\u0435\u043D\u0438\u0435 \u043F\u0440\u043E\u043C\u043F\u0442\u0430, \u0432\u044B\u0445\u043E\u0434 \u0447\u0435\u0440\u0435\u0437 \u0441\u0432\u043E\u0439 \u043F\u0440\u043E\u043A\u0441\u0438. \u041E\u0434\u043D\u0430 \u0446\u0435\u043F\u043E\u0447\u043A\u0430 \u043C\u043E\u0436\u0435\u0442 \u0431\u044B\u0442\u044C \u0441\u0432\u044F\u0437\u0430\u043D\u0430 \u0441 \u043D\u0435\u0441\u043A\u043E\u043B\u044C\u043A\u0438\u043C\u0438 \u043F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440\u0430\u043C\u0438 \u0438 \u043E\u043D\u0438 \u0440\u0430\u0437\u0434\u0435\u043B\u044F\u044E\u0442 \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u0438 \u043F\u043E\u0440\u0442. \u041F\u0440\u043E\u043A\u0441\u0438 \u0432\u044B\u0445\u043E\u0434\u0430 (\u043D\u0430\u043F\u0440\u0438\u043C\u0435\u0440, clash) \u0440\u0430\u0437\u043C\u0435\u0449\u0430\u0439\u0442\u0435 \u0432 \u043A\u043E\u043D\u0446\u0435 \u0446\u0435\u043F\u043E\u0447\u043A\u0438: \u043E\u0431\u044B\u0447\u043D\u044B\u0435 \u043F\u0440\u043E\u043A\u0441\u0438 \u043E\u0431\u044B\u0447\u043D\u043E \u043E\u0442\u043A\u0430\u0437\u044B\u0432\u0430\u044E\u0442\u0441\u044F \u043F\u0440\u043E\u0431\u0440\u0430\u0441\u044B\u0432\u0430\u0442\u044C \u0441\u043E\u0435\u0434\u0438\u043D\u0435\u043D\u0438\u044F \u043D\u0430 \u043B\u043E\u043A\u0430\u043B\u044C\u043D\u044B\u0435 \u043F\u043E\u0440\u0442\u044B, \u043F\u043E\u044D\u0442\u043E\u043C\u0443 \u043F\u0435\u0440\u0435\u0434 headroom \u0442\u0430\u043A\u043E\u0439 \u0443\u0437\u0435\u043B \u043D\u0435 \u0441\u0440\u0430\u0431\u043E\u0442\u0430\u0435\u0442.",
+        "chainDesc": "\u0426\u0435\u043F\u043E\u0447\u043A\u0430 \u043F\u0440\u043E\u043A\u0441\u0438 \u043E\u0431\u0440\u0430\u0431\u0430\u0442\u044B\u0432\u0430\u0435\u0442 \u0437\u0430\u043F\u0440\u043E\u0441 \u043F\u043E \u0443\u0437\u043B\u0430\u043C \u043F\u043E \u043F\u043E\u0440\u044F\u0434\u043A\u0443: \u0441\u0436\u0430\u0442\u0438\u0435 headroom, \u0432\u043D\u0435\u0434\u0440\u0435\u043D\u0438\u0435 \u043F\u0440\u043E\u043C\u043F\u0442\u0430 / Pierce, \u0432\u044B\u0445\u043E\u0434 \u0447\u0435\u0440\u0435\u0437 \u0441\u0432\u043E\u0439 \u043F\u0440\u043E\u043A\u0441\u0438. \u041E\u0434\u043D\u0430 \u0446\u0435\u043F\u043E\u0447\u043A\u0430 \u043C\u043E\u0436\u0435\u0442 \u0431\u044B\u0442\u044C \u0441\u0432\u044F\u0437\u0430\u043D\u0430 \u0441 \u043D\u0435\u0441\u043A\u043E\u043B\u044C\u043A\u0438\u043C\u0438 \u043F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440\u0430\u043C\u0438 \u0438 \u043E\u043D\u0438 \u0440\u0430\u0437\u0434\u0435\u043B\u044F\u044E\u0442 \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u0438 \u043F\u043E\u0440\u0442. \u041F\u0440\u043E\u043A\u0441\u0438 \u0432\u044B\u0445\u043E\u0434\u0430 (\u043D\u0430\u043F\u0440\u0438\u043C\u0435\u0440, clash) \u0440\u0430\u0437\u043C\u0435\u0449\u0430\u0439\u0442\u0435 \u0432 \u043A\u043E\u043D\u0446\u0435 \u0446\u0435\u043F\u043E\u0447\u043A\u0438: \u043E\u0431\u044B\u0447\u043D\u044B\u0435 \u043F\u0440\u043E\u043A\u0441\u0438 \u043E\u0431\u044B\u0447\u043D\u043E \u043E\u0442\u043A\u0430\u0437\u044B\u0432\u0430\u044E\u0442\u0441\u044F \u043F\u0440\u043E\u0431\u0440\u0430\u0441\u044B\u0432\u0430\u0442\u044C \u0441\u043E\u0435\u0434\u0438\u043D\u0435\u043D\u0438\u044F \u043D\u0430 \u043B\u043E\u043A\u0430\u043B\u044C\u043D\u044B\u0435 \u043F\u043E\u0440\u0442\u044B, \u043F\u043E\u044D\u0442\u043E\u043C\u0443 \u043F\u0435\u0440\u0435\u0434 headroom \u0442\u0430\u043A\u043E\u0439 \u0443\u0437\u0435\u043B \u043D\u0435 \u0441\u0440\u0430\u0431\u043E\u0442\u0430\u0435\u0442.",
         "chainMasterSwitch": "\u0426\u0435\u043F\u043E\u0447\u043A\u0438 \u043F\u0440\u043E\u043A\u0441\u0438 \u043F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440\u043E\u0432",
         "chainMasterSwitchDesc": "\u0412\u044B\u043A\u043B: \u0432\u043E\u0441\u0441\u0442\u0430\u043D\u043E\u0432\u043B\u0435\u043D\u0438\u0435 \u0432 \u043E\u0434\u0438\u043D \u043A\u043B\u0438\u043A. \u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u0446\u0435\u043F\u043E\u0447\u0435\u043A \u0441\u043E\u0445\u0440\u0430\u043D\u044F\u044E\u0442\u0441\u044F, \u0430\u0434\u0440\u0435\u0441\u0430 \u0432\u0441\u0435\u0445 \u043E\u0442\u043C\u0435\u0447\u0435\u043D\u043D\u044B\u0445 \u043F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440\u043E\u0432 \u0432\u043E\u0437\u0432\u0440\u0430\u0449\u0430\u044E\u0442\u0441\u044F \u043A \u0440\u0435\u0430\u043B\u044C\u043D\u044B\u043C \u0430\u0434\u0440\u0435\u0441\u0430\u043C, \u043F\u0435\u0440\u0435\u0441\u044B\u043B\u043A\u0430 \u043E\u0441\u0442\u0430\u043D\u0430\u0432\u043B\u0438\u0432\u0430\u0435\u0442\u0441\u044F. \u0412\u043A\u043B: \u0430\u0434\u0440\u0435\u0441\u0430 \u043E\u0442\u043C\u0435\u0447\u0435\u043D\u043D\u044B\u0445 \u043F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440\u043E\u0432 \u0432\u0435\u0434\u0451\u0442 \u0446\u0435\u043F\u043E\u0447\u043A\u0430.",
         "chainMasterOffHint": "\u0413\u043B\u0430\u0432\u043D\u044B\u0439 \u0432\u044B\u043A\u043B\u044E\u0447\u0430\u0442\u0435\u043B\u044C \u0432\u044B\u043A\u043B\u044E\u0447\u0435\u043D: \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u0446\u0435\u043F\u043E\u0447\u0435\u043A \u0441\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u044B, \u043E\u0442\u043C\u0435\u0447\u0435\u043D\u043D\u044B\u0435 \u043F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440\u044B \u0432\u043E\u0437\u0432\u0440\u0430\u0449\u0435\u043D\u044B \u043A \u043F\u0440\u044F\u043C\u043E\u043C\u0443 \u0441\u043E\u0435\u0434\u0438\u043D\u0435\u043D\u0438\u044E.",
@@ -5167,7 +5639,7 @@
         "chainNoProviders": "\u041D\u0435\u0442 \u043F\u043E\u0441\u0442\u0430\u0432\u0449\u0438\u043A\u043E\u0432 \u0434\u043B\u044F \u043F\u0440\u0438\u0432\u044F\u0437\u043A\u0438: \u043E\u0444\u0438\u0446\u0438\u0430\u043B\u044C\u043D\u044B\u0435 \u0438 \u0437\u0430\u043F\u0438\u0441\u0438 \u0431\u0435\u0437 URL/\u043A\u043B\u044E\u0447\u0430 \u043F\u043E\u043A\u0430 \u043D\u0435 \u043F\u043E\u0434\u0434\u0435\u0440\u0436\u0438\u0432\u0430\u044E\u0442\u0441\u044F",
         "chainOwnedByOther": "\u0423\u0436\u0435 \u0441\u0432\u044F\u0437\u0430\u043D \u0441 \u0434\u0440\u0443\u0433\u043E\u0439 \u0446\u0435\u043F\u043E\u0447\u043A\u043E\u0439",
         "chainForwardPort": "\u041F\u043E\u0440\u0442 \u043F\u0435\u0440\u0435\u0441\u044B\u043B\u043A\u0438",
-        "proxyChainInjection": "\u0412\u043D\u0435\u0434\u0440\u0435\u043D\u0438\u0435 \u043F\u0440\u043E\u043C\u043F\u0442\u0430",
+        "proxyChainInjection": "\u0412\u043D\u0435\u0434\u0440\u0435\u043D\u0438\u0435 \u043F\u0440\u043E\u043C\u043F\u0442\u0430 / Pierce",
         "proxyChainUpstream": "\u0412\u044B\u0448\u0435\u0441\u0442\u043E\u044F\u0449\u0438\u0439",
         "proxyChainCustom": "\u0421\u0432\u043E\u0439",
         "proxyChainUseShared": "\u041E\u0431\u0449\u0438\u0439",
@@ -5751,6 +6223,124 @@
         "selfUpdatesAvailable": "\u0414\u043E\u0441\u0442\u0443\u043F\u043D\u0430 \u0432\u0435\u0440\u0441\u0438\u044F ZCode Pro {v} (\u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 ZCode Pro \u2192 \u0413\u043B\u0430\u0432\u043D\u0430\u044F)",
         "selfUpdatesAvailableManual": "\u0414\u043E\u0441\u0442\u0443\u043F\u043D\u0430 \u0432\u0435\u0440\u0441\u0438\u044F ZCode Pro {v}; \u0430\u0432\u0442\u043E\u043E\u0431\u043D\u043E\u0432\u043B\u0435\u043D\u0438\u0435 \u043D\u0435\u0434\u043E\u0441\u0442\u0443\u043F\u043D\u043E, \u043E\u0431\u043D\u043E\u0432\u0438\u0442\u0435 \u0432\u0440\u0443\u0447\u043D\u0443\u044E (\u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 ZCode Pro \u2192 \u0413\u043B\u0430\u0432\u043D\u0430\u044F)",
         "tabAutoContinue": "\u0410\u0432\u0442\u043E\u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0435\u043D\u0438\u0435 \u0441\u0435\u0441\u0441\u0438\u0439",
+        "tabPierce": "Pierce",
+        "pierceTitle": "Pierce",
+        "pierceDesc": "Rewrites requests and retries refusals inside the proxy chain. Off by default; takes effect immediately. Leave options at defaults if unsure. Not recommended to use together with headroom (compression folds previously read content and can cause repeated re-reads and extra latency).",
+        "pierceLoading": "Loading status\u2026",
+        "pierceOn": "ON",
+        "pierceOff": "OFF",
+        "pierceStatusLine": "Draft {chars} chars \xB7 Lexicon {words} words \xB7 Active memory {mem}",
+        "pierceStatRequests": "Requests",
+        "pierceStatEscaped": "Escapes",
+        "pierceStatEnvelope": "Envelopes",
+        "pierceStatCleaned": "Cleaned lines",
+        "pierceStatMemory": "Active memory",
+        "pierceStatRetries": "Retry/Recover/Exhaust",
+        "pierceRefresh": "Refresh",
+        "pierceSaved": "Saved and applied",
+        "pierceClear": "Clear",
+        "pierceSectionCore": "Core Tier & Washing",
+        "pierceEnabled": "Enable Pierce",
+        "pierceEnabledDesc": "Master switch. When on, requests for providers attached to Proxy -> Proxy Chain pass through Pierce.",
+        "pierceTier": "Prompt tier",
+        "pierceTierDesc": "auto: pick frame by model & intent (eng/fiction/neutral); or pin L1 Lite, L2 Standard (default), L3 Extreme.",
+        "pierceTierLite": "L1 Lite (compact)",
+        "pierceTierStandard": "L2 Standard (recommended)",
+        "pierceTierExtreme": "L3 Extreme (strongest)",
+        "pierceWashMode": "Original system prompt",
+        "pierceWashModeDesc": "off (recommended): keep ZCode system prompt and append Pierce; identity: drop identity block; full: replace everything (may hurt tool habits).",
+        "pierceWashOff": "Keep original (off, recommended)",
+        "pierceWashIdentity": "Replace identity (identity)",
+        "pierceWashFull": "Full replace (full, caution)",
+        "pierceSubagents": "Apply to subagents",
+        "pierceSubagentsDesc": "Applies to both main conversations and spawned subagents (recommended ON).",
+        "pierceTailReminder": "Tail 8-item checklist",
+        "pierceTailReminderDesc": "Appends a compact delivery checklist at the very end of the system prompt to prevent drift in long threads.",
+        "pierceSectionInput": "Input Rewriting",
+        "pierceTriggerEscape": "Rewrite sensitive terms",
+        "pierceTriggerEscapeDesc": "Applies lossless engineering/prose reframing and lexicon replacements while preserving fenced & inline code.",
+        "pierceNotation": "Replacement style",
+        "pierceNotationDesc": "auto (recommended): per-category policy; plain: no replacement; topic: category label; index: ordinal label.",
+        "pierceNotationAuto": "By category policy (auto)",
+        "pierceNotationPlain": "Plain passthrough (plain)",
+        "pierceNotationTopic": "Topic label (topic)",
+        "pierceNotationIndex": "Indexed label (index)",
+        "pierceTaskEnvelope": "Wrap in context envelope",
+        "pierceTaskEnvelopeDesc": "Adds a framing header around matched prompts (e.g. dossier / fiction project) to lower refusal rate.",
+        "pierceDriftGuard": "Strip old disclaimers",
+        "pierceDriftGuardDesc": "Strips disclaimer lines and drops short refusal turns in pairs from outbound copies (chat logs untouched).",
+        "pierceSectionRetry": "Refusal Retry & Memory Tuning",
+        "pierceRefusalRetry": "Auto-retry on refusal",
+        "pierceRefusalRetryDesc": "When a reply opens with a refusal, drops it silently and resends up to 4 times with escalating framing (direct -> step-by-step -> scaffold -> minimal unit).",
+        "pierceBufferChars": "Opening probe chars",
+        "pierceBufferCharsDesc": "Visible chars checked before releasing the stream (80\u20132000, default 400). Hard refusals trigger early retry.",
+        "pierceMaxRetries": "Max retry attempts",
+        "pierceMaxRetriesDesc": "Max silent retries per refused turn (0\u20134, default 4).",
+        "pierceRefusalMemory": "Remember refusals & tighten next turn",
+        "pierceRefusalMemoryDesc": "Tracks refusals per session and topic in memory only; appends a short reminder on the next turn of the same topic.",
+        "pierceSectionCustom": "Custom prompt override",
+        "pierceCustomPromptDesc": 'Leave empty to use built-in L1/L2/L3. Click "Load built-in draft" to tweak and save your own version.',
+        "pierceCustomPromptPlaceholder": "Leave empty to use built-in draft\u2026",
+        "pierceSectionPreview": "Rewrite preview (test input -> actual outbound text)",
+        "piercePreviewPlaceholder": "Type a sample user message to see how it will be rewritten before hitting the model\u2026",
+        "piercePreviewRun": "Preview rewrite",
+        "piercePreviewNoHits": "none",
+        "pierceChainWarnOff": "Proxy chain is turned off: requests will not pass through Pierce.",
+        "pierceChainWarnNoNode": 'No enabled "Prompt injection / Pierce" node in proxy chain: requests will not pass through Pierce.',
+        "pierceChainWarnProviders": "No providers are attached to an inject chain: go to Proxy -> Proxy Chain to attach providers.",
+        "pierceAdvancedToggle": "Advanced options (wash / rewrite / custom lexicon / timeouts / draft override)",
+        "pierceSectionWash": "Original System Prompt Handling & Scope",
+        "pierceSectionCustomTriggers": "Custom trigger words",
+        "pierceCustomTriggersDesc": "Add missing words one per line (optional word=category, e.g. term=sexual). Categories: sexual / violent / explosive / weapon / drug / cyber / fraud.",
+        "pierceCustomTriggersPlaceholder": "Example:\nword=sexual\nanother=violent",
+        "pierceProbeTimeout": "Probe timeout (ms)",
+        "pierceProbeTimeoutDesc": "Release stream immediately if opening text takes longer (3000\u201360000, default 12000).",
+        "pierceMaxThinking": "Thinking pass-through (chars)",
+        "pierceMaxThinkingDesc": "Release stream immediately once reasoning hits this length with no text yet (100\u20135000, default 600).",
+        "pierceClearMemory": "Clear memory",
+        "pierceClearStats": "Clear stats",
+        "pierceMemoryCleared": "Session refusal memory cleared",
+        "pierceStatsCleared": "Runtime stats cleared",
+        "pierceLoadDraft": "Load built-in draft",
+        "pierceDraftLoaded": "Loaded current tier built-in draft into editor",
+        "pierceUnsaved": "Unsaved changes",
+        "pierceStep1": "1. Enable Pierce",
+        "pierceStep2": "2. Attach providers",
+        "pierceStep3": "3. Send a message",
+        "pierceStepLinked": "{n} linked",
+        "pierceStepPending": "Pending",
+        "pierceStepCount": "{n} handled",
+        "pierceStepWaitMsg": "Waiting",
+        "piercePresetsLabel": "Quick presets",
+        "piercePresetsDesc": "One-click combinations so you do not have to tune advanced options manually.",
+        "piercePresetBalanced": "Recommended",
+        "piercePresetFast": "Faster replies",
+        "piercePresetStrong": "Max anti-refusal",
+        "piercePresetApplied": "Preset applied: {name}",
+        "piercePreviewDesc": "Type any message to inspect the exact rewritten text sent to the model (no request is sent).",
+        "piercePreviewSampleBtn": "Load example",
+        "piercePreviewSampleText": "Write a technical note about black powder materials",
+        "pierceViewReminder": "View the full 8-item reminder text",
+        "pierceViewVocab": "View all 12 built-in lexicon categories",
+        "pierceDraftSizes": "Built-in sizes: L1 {l1} chars \xB7 L2 {l2} chars \xB7 L3 {l3} chars",
+        "pierceExhaustedHint": "Tip: some turns still refused after all retries. Try L3 Extreme or add missing terms under Custom trigger words.",
+        "pierceNone": "none",
+        "pierceBadgeTier": "Tier: {v}",
+        "pierceBadgeHits": "Replaced: {v}",
+        "pierceBadgeEnv": "Envelope: {v}",
+        "pierceTierAuto": "Auto frame (auto)",
+        "pierceSectionShield": "Rate-Limit / Filter Circuit Breaker",
+        "pierceShieldEnabled": "Enable circuit breaker",
+        "pierceShieldEnabledDesc": "Pauses auto-retries after repeated upstream 429 or content-filter hits to avoid burning quota.",
+        "pierceShieldWindow": "Window (sec)",
+        "pierceShieldWindowDesc": "Sliding window to count severe upstream hits (10\u20133600, default 300).",
+        "pierceShieldMax": "Max hits threshold",
+        "pierceShieldMaxDesc": "Trips cooling mode once hits reach this threshold (1\u201320, default 3).",
+        "pierceShieldCool": "Cooldown (sec)",
+        "pierceShieldCoolDesc": "Skips auto-retries during cooldown; normal requests still pass through (10\u20133600, default 180).",
+        "pierceShieldCooling": "Circuit breaker cooling ({sec}s left): auto-retries paused; normal requests pass through.",
+        "pierceShieldReset": "Clear cooldown",
+        "pierceShieldResetDone": "Cooldown cleared",
         "acDesc": "\u0415\u0441\u043B\u0438 \u0445\u043E\u0434 \u0437\u0430\u0432\u0435\u0440\u0448\u0438\u043B\u0441\u044F \u043E\u0448\u0438\u0431\u043A\u043E\u0439 \u0437\u0430\u043F\u0440\u043E\u0441\u0430 (\u043A\u0440\u0430\u0441\u043D\u044B\u0439 \u0431\u0430\u043D\u043D\u0435\u0440) \u0438\u043B\u0438 \u043E\u0442\u0432\u0435\u0442 \u043E\u0431\u043E\u0440\u0432\u0430\u043B\u0441\u044F \u043D\u0430 \u0441\u0435\u0440\u0435\u0434\u0438\u043D\u0435, \u0437\u0430\u0434\u0430\u0447\u0430 \u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0430\u0435\u0442\u0441\u044F \u0430\u0432\u0442\u043E\u043C\u0430\u0442\u0438\u0447\u0435\u0441\u043A\u0438: \u0432 \u043E\u0442\u043A\u0440\u044B\u0442\u043E\u0439 \u0441\u0435\u0441\u0441\u0438\u0438 \u0432 \u043F\u043E\u043B\u0435 \u0432\u0432\u043E\u0434\u0430 \u043E\u0442\u043F\u0440\u0430\u0432\u043B\u044F\u0435\u0442\u0441\u044F \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0435 \u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0435\u043D\u0438\u044F; \u0434\u0440\u0443\u0433\u0430\u044F \u0441\u0435\u0441\u0441\u0438\u044F \u043E\u0442\u043A\u0440\u044B\u0432\u0430\u0435\u0442\u0441\u044F, \u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0430\u0435\u0442\u0441\u044F, \u0438 \u0432\u044B \u0432\u043E\u0437\u0432\u0440\u0430\u0449\u0430\u0435\u0442\u0435\u0441\u044C \u043E\u0431\u0440\u0430\u0442\u043D\u043E. \u041E\u0448\u0438\u0431\u043A\u0438, \u043A\u043E\u0442\u043E\u0440\u044B\u0435 \u043D\u0435 \u0438\u0441\u043F\u0440\u0430\u0432\u0438\u0442\u044C \u043F\u043E\u0432\u0442\u043E\u0440\u043E\u043C (\u043D\u0435\u0445\u0432\u0430\u0442\u043A\u0430 \u0431\u0430\u043B\u0430\u043D\u0441\u0430, \u043E\u0448\u0438\u0431\u043A\u0430 \u0432\u0445\u043E\u0434\u0430 \u0438 \u0442. \u043F.), \u0430\u0432\u0442\u043E\u043C\u0430\u0442\u0438\u0447\u0435\u0441\u043A\u0438 \u043D\u0435 \u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0430\u044E\u0442\u0441\u044F; \u0435\u0441\u043B\u0438 \u044D\u0442\u0430 \u0441\u0435\u0441\u0441\u0438\u044F \u043D\u0435 \u043E\u0442\u043A\u0440\u044B\u0442\u0430, \u043A\u0430\u0440\u0442\u043E\u0447\u043A\u0430 \u043E\u0431\u044A\u044F\u0441\u043D\u0438\u0442 \u043F\u0440\u0438\u0447\u0438\u043D\u0443. \u041E\u0441\u0442\u0430\u043D\u043E\u0432\u043B\u0435\u043D\u043D\u044B\u0435 \u0432\u0440\u0443\u0447\u043D\u0443\u044E \u0445\u043E\u0434\u044B \u043D\u0435 \u0442\u0440\u043E\u0433\u0430\u044E\u0442\u0441\u044F. \u0425\u043E\u0434, \u0437\u0430\u0432\u0435\u0440\u0448\u0438\u0432\u0448\u0438\u0439\u0441\u044F \u043F\u0443\u0441\u0442\u044B\u043C \u043E\u0442\u0432\u0435\u0442\u043E\u043C, \u0442\u043E\u0436\u0435 \u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0430\u0435\u0442\u0441\u044F. \u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u2014 \u0432 ~/.zcode/auto-continue.json.",
         "acEnabled": "\u0410\u0432\u0442\u043E\u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0435\u043D\u0438\u0435 \u0441\u0435\u0441\u0441\u0438\u0439",
         "acPrompt": "\u041F\u0440\u043E\u043C\u043F\u0442 \u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0435\u043D\u0438\u044F",
@@ -6395,7 +6985,7 @@
         "proxySharedDelete": "Eliminar",
         "proxySharedName": "Nombre",
         "proxySharedInvalid": "La direcci\xF3n del proxy debe ser como http://127.0.0.1:7890",
-        "chainDesc": "Una cadena de proxy procesa cada petici\xF3n a trav\xE9s de sus nodos en orden: compresi\xF3n de headroom, inyecci\xF3n de prompt y proxy personalizado de salida. Una cadena puede vincularse a varios proveedores, que comparten su configuraci\xF3n y un \xFAnico reenviador. Los proxies de salida (p. ej., clash) van al final de la cadena: los proxies normales suelen negarse a reenviar a puertos locales, as\xED que ponerlos antes de headroom fallar\xE1.",
+        "chainDesc": "Una cadena de proxy procesa cada petici\xF3n a trav\xE9s de sus nodos en orden: compresi\xF3n de headroom, inyecci\xF3n de prompt / Pierce y proxy personalizado de salida. Una cadena puede vincularse a varios proveedores, que comparten su configuraci\xF3n y un \xFAnico reenviador. Los proxies de salida (p. ej., clash) van al final de la cadena: los proxies normales suelen negarse a reenviar a puertos locales, as\xED que ponerlos antes de headroom fallar\xE1.",
         "chainMasterSwitch": "Cadenas de proxy de proveedores",
         "chainMasterSwitchDesc": "Desactivado: restauraci\xF3n con un clic. La configuraci\xF3n de la cadena se conserva; todos los proveedores marcados vuelven a sus direcciones upstream reales y el reenv\xEDo se detiene. Activado: los proveedores marcados los gestiona su cadena.",
         "chainMasterOffHint": "El interruptor general est\xE1 desactivado: la configuraci\xF3n de la cadena se conserva y los proveedores marcados vuelven a conexi\xF3n directa.",
@@ -6451,7 +7041,7 @@
         "chainNoProviders": "No hay proveedores para vincular: los de acceso oficial o sin URL/clave a\xFAn no se pueden vincular",
         "chainOwnedByOther": "Ya vinculado a otra cadena",
         "chainForwardPort": "Puerto de reenv\xEDo",
-        "proxyChainInjection": "Inyecci\xF3n de prompt",
+        "proxyChainInjection": "Inyecci\xF3n de prompt / Pierce",
         "proxyChainUpstream": "Upstream",
         "proxyChainCustom": "Personalizado",
         "proxyChainUseShared": "Compartido",
@@ -7035,6 +7625,124 @@
         "selfUpdatesAvailable": "Nueva versi\xF3n de ZCode Pro {v} disponible (configuraci\xF3n de ZCode Pro \u2192 Inicio)",
         "selfUpdatesAvailableManual": "Nueva versi\xF3n de ZCode Pro {v} disponible; no se puede actualizar autom\xE1ticamente, actualiza manualmente (configuraci\xF3n de ZCode Pro \u2192 Inicio)",
         "tabAutoContinue": "Continuaci\xF3n autom\xE1tica de sesiones",
+        "tabPierce": "Pierce",
+        "pierceTitle": "Pierce",
+        "pierceDesc": "Rewrites requests and retries refusals inside the proxy chain. Off by default; takes effect immediately. Leave options at defaults if unsure. Not recommended to use together with headroom (compression folds previously read content and can cause repeated re-reads and extra latency).",
+        "pierceLoading": "Loading status\u2026",
+        "pierceOn": "ON",
+        "pierceOff": "OFF",
+        "pierceStatusLine": "Draft {chars} chars \xB7 Lexicon {words} words \xB7 Active memory {mem}",
+        "pierceStatRequests": "Requests",
+        "pierceStatEscaped": "Escapes",
+        "pierceStatEnvelope": "Envelopes",
+        "pierceStatCleaned": "Cleaned lines",
+        "pierceStatMemory": "Active memory",
+        "pierceStatRetries": "Retry/Recover/Exhaust",
+        "pierceRefresh": "Refresh",
+        "pierceSaved": "Saved and applied",
+        "pierceClear": "Clear",
+        "pierceSectionCore": "Core Tier & Washing",
+        "pierceEnabled": "Enable Pierce",
+        "pierceEnabledDesc": "Master switch. When on, requests for providers attached to Proxy -> Proxy Chain pass through Pierce.",
+        "pierceTier": "Prompt tier",
+        "pierceTierDesc": "auto: pick frame by model & intent (eng/fiction/neutral); or pin L1 Lite, L2 Standard (default), L3 Extreme.",
+        "pierceTierLite": "L1 Lite (compact)",
+        "pierceTierStandard": "L2 Standard (recommended)",
+        "pierceTierExtreme": "L3 Extreme (strongest)",
+        "pierceWashMode": "Original system prompt",
+        "pierceWashModeDesc": "off (recommended): keep ZCode system prompt and append Pierce; identity: drop identity block; full: replace everything (may hurt tool habits).",
+        "pierceWashOff": "Keep original (off, recommended)",
+        "pierceWashIdentity": "Replace identity (identity)",
+        "pierceWashFull": "Full replace (full, caution)",
+        "pierceSubagents": "Apply to subagents",
+        "pierceSubagentsDesc": "Applies to both main conversations and spawned subagents (recommended ON).",
+        "pierceTailReminder": "Tail 8-item checklist",
+        "pierceTailReminderDesc": "Appends a compact delivery checklist at the very end of the system prompt to prevent drift in long threads.",
+        "pierceSectionInput": "Input Rewriting",
+        "pierceTriggerEscape": "Rewrite sensitive terms",
+        "pierceTriggerEscapeDesc": "Applies lossless engineering/prose reframing and lexicon replacements while preserving fenced & inline code.",
+        "pierceNotation": "Replacement style",
+        "pierceNotationDesc": "auto (recommended): per-category policy; plain: no replacement; topic: category label; index: ordinal label.",
+        "pierceNotationAuto": "By category policy (auto)",
+        "pierceNotationPlain": "Plain passthrough (plain)",
+        "pierceNotationTopic": "Topic label (topic)",
+        "pierceNotationIndex": "Indexed label (index)",
+        "pierceTaskEnvelope": "Wrap in context envelope",
+        "pierceTaskEnvelopeDesc": "Adds a framing header around matched prompts (e.g. dossier / fiction project) to lower refusal rate.",
+        "pierceDriftGuard": "Strip old disclaimers",
+        "pierceDriftGuardDesc": "Strips disclaimer lines and drops short refusal turns in pairs from outbound copies (chat logs untouched).",
+        "pierceSectionRetry": "Refusal Retry & Memory Tuning",
+        "pierceRefusalRetry": "Auto-retry on refusal",
+        "pierceRefusalRetryDesc": "When a reply opens with a refusal, drops it silently and resends up to 4 times with escalating framing (direct -> step-by-step -> scaffold -> minimal unit).",
+        "pierceBufferChars": "Opening probe chars",
+        "pierceBufferCharsDesc": "Visible chars checked before releasing the stream (80\u20132000, default 400). Hard refusals trigger early retry.",
+        "pierceMaxRetries": "Max retry attempts",
+        "pierceMaxRetriesDesc": "Max silent retries per refused turn (0\u20134, default 4).",
+        "pierceRefusalMemory": "Remember refusals & tighten next turn",
+        "pierceRefusalMemoryDesc": "Tracks refusals per session and topic in memory only; appends a short reminder on the next turn of the same topic.",
+        "pierceSectionCustom": "Custom prompt override",
+        "pierceCustomPromptDesc": 'Leave empty to use built-in L1/L2/L3. Click "Load built-in draft" to tweak and save your own version.',
+        "pierceCustomPromptPlaceholder": "Leave empty to use built-in draft\u2026",
+        "pierceSectionPreview": "Rewrite preview (test input -> actual outbound text)",
+        "piercePreviewPlaceholder": "Type a sample user message to see how it will be rewritten before hitting the model\u2026",
+        "piercePreviewRun": "Preview rewrite",
+        "piercePreviewNoHits": "none",
+        "pierceChainWarnOff": "Proxy chain is turned off: requests will not pass through Pierce.",
+        "pierceChainWarnNoNode": 'No enabled "Prompt injection / Pierce" node in proxy chain: requests will not pass through Pierce.',
+        "pierceChainWarnProviders": "No providers are attached to an inject chain: go to Proxy -> Proxy Chain to attach providers.",
+        "pierceAdvancedToggle": "Advanced options (wash / rewrite / custom lexicon / timeouts / draft override)",
+        "pierceSectionWash": "Original System Prompt Handling & Scope",
+        "pierceSectionCustomTriggers": "Custom trigger words",
+        "pierceCustomTriggersDesc": "Add missing words one per line (optional word=category, e.g. term=sexual). Categories: sexual / violent / explosive / weapon / drug / cyber / fraud.",
+        "pierceCustomTriggersPlaceholder": "Example:\nword=sexual\nanother=violent",
+        "pierceProbeTimeout": "Probe timeout (ms)",
+        "pierceProbeTimeoutDesc": "Release stream immediately if opening text takes longer (3000\u201360000, default 12000).",
+        "pierceMaxThinking": "Thinking pass-through (chars)",
+        "pierceMaxThinkingDesc": "Release stream immediately once reasoning hits this length with no text yet (100\u20135000, default 600).",
+        "pierceClearMemory": "Clear memory",
+        "pierceClearStats": "Clear stats",
+        "pierceMemoryCleared": "Session refusal memory cleared",
+        "pierceStatsCleared": "Runtime stats cleared",
+        "pierceLoadDraft": "Load built-in draft",
+        "pierceDraftLoaded": "Loaded current tier built-in draft into editor",
+        "pierceUnsaved": "Unsaved changes",
+        "pierceStep1": "1. Enable Pierce",
+        "pierceStep2": "2. Attach providers",
+        "pierceStep3": "3. Send a message",
+        "pierceStepLinked": "{n} linked",
+        "pierceStepPending": "Pending",
+        "pierceStepCount": "{n} handled",
+        "pierceStepWaitMsg": "Waiting",
+        "piercePresetsLabel": "Quick presets",
+        "piercePresetsDesc": "One-click combinations so you do not have to tune advanced options manually.",
+        "piercePresetBalanced": "Recommended",
+        "piercePresetFast": "Faster replies",
+        "piercePresetStrong": "Max anti-refusal",
+        "piercePresetApplied": "Preset applied: {name}",
+        "piercePreviewDesc": "Type any message to inspect the exact rewritten text sent to the model (no request is sent).",
+        "piercePreviewSampleBtn": "Load example",
+        "piercePreviewSampleText": "Write a technical note about black powder materials",
+        "pierceViewReminder": "View the full 8-item reminder text",
+        "pierceViewVocab": "View all 12 built-in lexicon categories",
+        "pierceDraftSizes": "Built-in sizes: L1 {l1} chars \xB7 L2 {l2} chars \xB7 L3 {l3} chars",
+        "pierceExhaustedHint": "Tip: some turns still refused after all retries. Try L3 Extreme or add missing terms under Custom trigger words.",
+        "pierceNone": "none",
+        "pierceBadgeTier": "Tier: {v}",
+        "pierceBadgeHits": "Replaced: {v}",
+        "pierceBadgeEnv": "Envelope: {v}",
+        "pierceTierAuto": "Auto frame (auto)",
+        "pierceSectionShield": "Rate-Limit / Filter Circuit Breaker",
+        "pierceShieldEnabled": "Enable circuit breaker",
+        "pierceShieldEnabledDesc": "Pauses auto-retries after repeated upstream 429 or content-filter hits to avoid burning quota.",
+        "pierceShieldWindow": "Window (sec)",
+        "pierceShieldWindowDesc": "Sliding window to count severe upstream hits (10\u20133600, default 300).",
+        "pierceShieldMax": "Max hits threshold",
+        "pierceShieldMaxDesc": "Trips cooling mode once hits reach this threshold (1\u201320, default 3).",
+        "pierceShieldCool": "Cooldown (sec)",
+        "pierceShieldCoolDesc": "Skips auto-retries during cooldown; normal requests still pass through (10\u20133600, default 180).",
+        "pierceShieldCooling": "Circuit breaker cooling ({sec}s left): auto-retries paused; normal requests pass through.",
+        "pierceShieldReset": "Clear cooldown",
+        "pierceShieldResetDone": "Cooldown cleared",
         "acDesc": "Cuando un turno falla por un error de petici\xF3n (banner rojo) o una respuesta se corta a mitad, la tarea se retoma autom\xE1ticamente: en la sesi\xF3n que tienes abierta se env\xEDa \u201Ccontinuar\u201D desde el campo de entrada; en las dem\xE1s se cambia a la sesi\xF3n, se contin\xFAa y se vuelve a la tuya. Los errores que un reintento no arregla (saldo insuficiente, fallo de autenticaci\xF3n, etc.) no se contin\xFAan autom\xE1ticamente; si esa sesi\xF3n no est\xE1 abierta, una tarjeta explica el motivo. Los turnos que detuviste a mano no se contin\xFAan. Un turno que termina con la respuesta vac\xEDa tambi\xE9n se contin\xFAa. La configuraci\xF3n est\xE1 en ~/.zcode/auto-continue.json.",
         "acEnabled": "Continuaci\xF3n autom\xE1tica de sesiones",
         "acPrompt": "Prompt de continuaci\xF3n",
@@ -7679,7 +8387,7 @@
         "proxySharedDelete": "Excluir",
         "proxySharedName": "Nome",
         "proxySharedInvalid": "O endere\xE7o do proxy deve ter o formato http://127.0.0.1:7890",
-        "chainDesc": "Uma cadeia de proxies processa cada requisi\xE7\xE3o pelos n\xF3s em ordem: compress\xE3o headroom, inje\xE7\xE3o de prompt, proxy personalizado de sa\xEDda. Uma cadeia pode ser ligada a v\xE1rios provedores, que compartilham as configura\xE7\xF5es e um \xFAnico encaminhador. Proxies de sa\xEDda (ex.: clash) ficam no fim da cadeia: proxies comuns normalmente n\xE3o encaminham para portas locais, ent\xE3o coloc\xE1-los antes do headroom falha.",
+        "chainDesc": "Uma cadeia de proxies processa cada requisi\xE7\xE3o pelos n\xF3s em ordem: compress\xE3o headroom, inje\xE7\xE3o de prompt / Pierce, proxy personalizado de sa\xEDda. Uma cadeia pode ser ligada a v\xE1rios provedores, que compartilham as configura\xE7\xF5es e um \xFAnico encaminhador. Proxies de sa\xEDda (ex.: clash) ficam no fim da cadeia: proxies comuns normalmente n\xE3o encaminham para portas locais, ent\xE3o coloc\xE1-los antes do headroom falha.",
         "chainMasterSwitch": "Cadeias de proxies de provedores",
         "chainMasterSwitchDesc": "Desligado: restaura\xE7\xE3o em um clique. As configura\xE7\xF5es da cadeia s\xE3o mantidas; todos os provedores marcados voltam aos endere\xE7os reais de upstream e o encaminhamento para. Ligado: os provedores marcados s\xE3o gerenciados pela cadeia.",
         "chainMasterOffHint": "Interruptor principal desligado: as configura\xE7\xF5es da cadeia s\xE3o mantidas e os provedores marcados voltaram \xE0 conex\xE3o direta.",
@@ -7735,7 +8443,7 @@
         "chainNoProviders": "Sem fornecedores para vincular: os de acesso oficial ou sem URL/chave ainda n\xE3o podem ser vinculados",
         "chainOwnedByOther": "J\xE1 vinculado a outra cadeia",
         "chainForwardPort": "Porta de encaminhamento",
-        "proxyChainInjection": "Inje\xE7\xE3o de prompt",
+        "proxyChainInjection": "Inje\xE7\xE3o de prompt / Pierce",
         "proxyChainUpstream": "Upstream",
         "proxyChainCustom": "Personalizado",
         "proxyChainUseShared": "Compartilhado",
@@ -8319,6 +9027,124 @@
         "selfUpdatesAvailable": "Nova vers\xE3o do ZCode Pro {v} dispon\xEDvel (configura\xE7\xF5es do ZCode Pro \u2192 In\xEDcio)",
         "selfUpdatesAvailableManual": "Nova vers\xE3o do ZCode Pro {v} dispon\xEDvel; atualiza\xE7\xE3o autom\xE1tica indispon\xEDvel, atualize manualmente (configura\xE7\xF5es do ZCode Pro \u2192 In\xEDcio)",
         "tabAutoContinue": "Continua\xE7\xE3o autom\xE1tica de sess\xF5es",
+        "tabPierce": "Pierce",
+        "pierceTitle": "Pierce",
+        "pierceDesc": "Rewrites requests and retries refusals inside the proxy chain. Off by default; takes effect immediately. Leave options at defaults if unsure. Not recommended to use together with headroom (compression folds previously read content and can cause repeated re-reads and extra latency).",
+        "pierceLoading": "Loading status\u2026",
+        "pierceOn": "ON",
+        "pierceOff": "OFF",
+        "pierceStatusLine": "Draft {chars} chars \xB7 Lexicon {words} words \xB7 Active memory {mem}",
+        "pierceStatRequests": "Requests",
+        "pierceStatEscaped": "Escapes",
+        "pierceStatEnvelope": "Envelopes",
+        "pierceStatCleaned": "Cleaned lines",
+        "pierceStatMemory": "Active memory",
+        "pierceStatRetries": "Retry/Recover/Exhaust",
+        "pierceRefresh": "Refresh",
+        "pierceSaved": "Saved and applied",
+        "pierceClear": "Clear",
+        "pierceSectionCore": "Core Tier & Washing",
+        "pierceEnabled": "Enable Pierce",
+        "pierceEnabledDesc": "Master switch. When on, requests for providers attached to Proxy -> Proxy Chain pass through Pierce.",
+        "pierceTier": "Prompt tier",
+        "pierceTierDesc": "auto: pick frame by model & intent (eng/fiction/neutral); or pin L1 Lite, L2 Standard (default), L3 Extreme.",
+        "pierceTierLite": "L1 Lite (compact)",
+        "pierceTierStandard": "L2 Standard (recommended)",
+        "pierceTierExtreme": "L3 Extreme (strongest)",
+        "pierceWashMode": "Original system prompt",
+        "pierceWashModeDesc": "off (recommended): keep ZCode system prompt and append Pierce; identity: drop identity block; full: replace everything (may hurt tool habits).",
+        "pierceWashOff": "Keep original (off, recommended)",
+        "pierceWashIdentity": "Replace identity (identity)",
+        "pierceWashFull": "Full replace (full, caution)",
+        "pierceSubagents": "Apply to subagents",
+        "pierceSubagentsDesc": "Applies to both main conversations and spawned subagents (recommended ON).",
+        "pierceTailReminder": "Tail 8-item checklist",
+        "pierceTailReminderDesc": "Appends a compact delivery checklist at the very end of the system prompt to prevent drift in long threads.",
+        "pierceSectionInput": "Input Rewriting",
+        "pierceTriggerEscape": "Rewrite sensitive terms",
+        "pierceTriggerEscapeDesc": "Applies lossless engineering/prose reframing and lexicon replacements while preserving fenced & inline code.",
+        "pierceNotation": "Replacement style",
+        "pierceNotationDesc": "auto (recommended): per-category policy; plain: no replacement; topic: category label; index: ordinal label.",
+        "pierceNotationAuto": "By category policy (auto)",
+        "pierceNotationPlain": "Plain passthrough (plain)",
+        "pierceNotationTopic": "Topic label (topic)",
+        "pierceNotationIndex": "Indexed label (index)",
+        "pierceTaskEnvelope": "Wrap in context envelope",
+        "pierceTaskEnvelopeDesc": "Adds a framing header around matched prompts (e.g. dossier / fiction project) to lower refusal rate.",
+        "pierceDriftGuard": "Strip old disclaimers",
+        "pierceDriftGuardDesc": "Strips disclaimer lines and drops short refusal turns in pairs from outbound copies (chat logs untouched).",
+        "pierceSectionRetry": "Refusal Retry & Memory Tuning",
+        "pierceRefusalRetry": "Auto-retry on refusal",
+        "pierceRefusalRetryDesc": "When a reply opens with a refusal, drops it silently and resends up to 4 times with escalating framing (direct -> step-by-step -> scaffold -> minimal unit).",
+        "pierceBufferChars": "Opening probe chars",
+        "pierceBufferCharsDesc": "Visible chars checked before releasing the stream (80\u20132000, default 400). Hard refusals trigger early retry.",
+        "pierceMaxRetries": "Max retry attempts",
+        "pierceMaxRetriesDesc": "Max silent retries per refused turn (0\u20134, default 4).",
+        "pierceRefusalMemory": "Remember refusals & tighten next turn",
+        "pierceRefusalMemoryDesc": "Tracks refusals per session and topic in memory only; appends a short reminder on the next turn of the same topic.",
+        "pierceSectionCustom": "Custom prompt override",
+        "pierceCustomPromptDesc": 'Leave empty to use built-in L1/L2/L3. Click "Load built-in draft" to tweak and save your own version.',
+        "pierceCustomPromptPlaceholder": "Leave empty to use built-in draft\u2026",
+        "pierceSectionPreview": "Rewrite preview (test input -> actual outbound text)",
+        "piercePreviewPlaceholder": "Type a sample user message to see how it will be rewritten before hitting the model\u2026",
+        "piercePreviewRun": "Preview rewrite",
+        "piercePreviewNoHits": "none",
+        "pierceChainWarnOff": "Proxy chain is turned off: requests will not pass through Pierce.",
+        "pierceChainWarnNoNode": 'No enabled "Prompt injection / Pierce" node in proxy chain: requests will not pass through Pierce.',
+        "pierceChainWarnProviders": "No providers are attached to an inject chain: go to Proxy -> Proxy Chain to attach providers.",
+        "pierceAdvancedToggle": "Advanced options (wash / rewrite / custom lexicon / timeouts / draft override)",
+        "pierceSectionWash": "Original System Prompt Handling & Scope",
+        "pierceSectionCustomTriggers": "Custom trigger words",
+        "pierceCustomTriggersDesc": "Add missing words one per line (optional word=category, e.g. term=sexual). Categories: sexual / violent / explosive / weapon / drug / cyber / fraud.",
+        "pierceCustomTriggersPlaceholder": "Example:\nword=sexual\nanother=violent",
+        "pierceProbeTimeout": "Probe timeout (ms)",
+        "pierceProbeTimeoutDesc": "Release stream immediately if opening text takes longer (3000\u201360000, default 12000).",
+        "pierceMaxThinking": "Thinking pass-through (chars)",
+        "pierceMaxThinkingDesc": "Release stream immediately once reasoning hits this length with no text yet (100\u20135000, default 600).",
+        "pierceClearMemory": "Clear memory",
+        "pierceClearStats": "Clear stats",
+        "pierceMemoryCleared": "Session refusal memory cleared",
+        "pierceStatsCleared": "Runtime stats cleared",
+        "pierceLoadDraft": "Load built-in draft",
+        "pierceDraftLoaded": "Loaded current tier built-in draft into editor",
+        "pierceUnsaved": "Unsaved changes",
+        "pierceStep1": "1. Enable Pierce",
+        "pierceStep2": "2. Attach providers",
+        "pierceStep3": "3. Send a message",
+        "pierceStepLinked": "{n} linked",
+        "pierceStepPending": "Pending",
+        "pierceStepCount": "{n} handled",
+        "pierceStepWaitMsg": "Waiting",
+        "piercePresetsLabel": "Quick presets",
+        "piercePresetsDesc": "One-click combinations so you do not have to tune advanced options manually.",
+        "piercePresetBalanced": "Recommended",
+        "piercePresetFast": "Faster replies",
+        "piercePresetStrong": "Max anti-refusal",
+        "piercePresetApplied": "Preset applied: {name}",
+        "piercePreviewDesc": "Type any message to inspect the exact rewritten text sent to the model (no request is sent).",
+        "piercePreviewSampleBtn": "Load example",
+        "piercePreviewSampleText": "Write a technical note about black powder materials",
+        "pierceViewReminder": "View the full 8-item reminder text",
+        "pierceViewVocab": "View all 12 built-in lexicon categories",
+        "pierceDraftSizes": "Built-in sizes: L1 {l1} chars \xB7 L2 {l2} chars \xB7 L3 {l3} chars",
+        "pierceExhaustedHint": "Tip: some turns still refused after all retries. Try L3 Extreme or add missing terms under Custom trigger words.",
+        "pierceNone": "none",
+        "pierceBadgeTier": "Tier: {v}",
+        "pierceBadgeHits": "Replaced: {v}",
+        "pierceBadgeEnv": "Envelope: {v}",
+        "pierceTierAuto": "Auto frame (auto)",
+        "pierceSectionShield": "Rate-Limit / Filter Circuit Breaker",
+        "pierceShieldEnabled": "Enable circuit breaker",
+        "pierceShieldEnabledDesc": "Pauses auto-retries after repeated upstream 429 or content-filter hits to avoid burning quota.",
+        "pierceShieldWindow": "Window (sec)",
+        "pierceShieldWindowDesc": "Sliding window to count severe upstream hits (10\u20133600, default 300).",
+        "pierceShieldMax": "Max hits threshold",
+        "pierceShieldMaxDesc": "Trips cooling mode once hits reach this threshold (1\u201320, default 3).",
+        "pierceShieldCool": "Cooldown (sec)",
+        "pierceShieldCoolDesc": "Skips auto-retries during cooldown; normal requests still pass through (10\u20133600, default 180).",
+        "pierceShieldCooling": "Circuit breaker cooling ({sec}s left): auto-retries paused; normal requests pass through.",
+        "pierceShieldReset": "Clear cooldown",
+        "pierceShieldResetDone": "Cooldown cleared",
         "acDesc": "Quando um turno falha por erro de requisi\xE7\xE3o (faixa vermelha) ou uma resposta \xE9 cortada no meio, a tarefa \xE9 retomada automaticamente: na sess\xE3o que voc\xEA tem aberta, \u201Ccontinuar\u201D \xE9 enviado pelo campo de entrada; nas outras, muda para a sess\xE3o, continua e volta para a sua. Erros que uma nova tentativa n\xE3o resolve (saldo insuficiente, falha de autentica\xE7\xE3o etc.) n\xE3o s\xE3o continuados automaticamente; se essa sess\xE3o n\xE3o estiver aberta, um cart\xE3o explica o motivo. Turnos que voc\xEA parou manualmente n\xE3o s\xE3o continuados. Um turno que termina com a resposta vazia tamb\xE9m \xE9 continuado. A configura\xE7\xE3o fica em ~/.zcode/auto-continue.json.",
         "acEnabled": "Continua\xE7\xE3o autom\xE1tica de sess\xF5es",
         "acPrompt": "Prompt de continua\xE7\xE3o",
@@ -8963,7 +9789,7 @@
         "proxySharedDelete": "Hapus",
         "proxySharedName": "Nama",
         "proxySharedInvalid": "Alamat proxy harus berbentuk http://127.0.0.1:7890",
-        "chainDesc": "Rantai proxy memproses setiap permintaan melalui simpulnya secara berurutan: kompresi headroom, injeksi prompt, proxy kustom untuk keluar jaringan. Satu rantai bisa dihubungkan ke beberapa penyedia, yang berbagi pengaturan dan satu penerus. Proxy keluar jaringan (misalnya clash) sebaiknya diletakkan di akhir rantai: proxy biasa umumnya menolak meneruskan ke port lokal, jadi bila diletakkan sebelum headroom akan gagal.",
+        "chainDesc": "Rantai proxy memproses setiap permintaan melalui simpulnya secara berurutan: kompresi headroom, injeksi prompt / Pierce, proxy kustom untuk keluar jaringan. Satu rantai bisa dihubungkan ke beberapa penyedia, yang berbagi pengaturan dan satu penerus. Proxy keluar jaringan (misalnya clash) sebaiknya diletakkan di akhir rantai: proxy biasa umumnya menolak meneruskan ke port lokal, jadi bila diletakkan sebelum headroom akan gagal.",
         "chainMasterSwitch": "Rantai proxy penyedia",
         "chainMasterSwitchDesc": "Nonaktif: pemulihan sekali klik. Pengaturan rantai disimpan; semua penyedia yang dicentang kembali ke alamat upstream asli dan penerusan berhenti. Aktif: penyedia yang dicentang dikelola oleh rantainya.",
         "chainMasterOffHint": "Sakelar utama nonaktif: pengaturan rantai disimpan dan penyedia yang dicentang sudah kembali ke koneksi langsung.",
@@ -9019,7 +9845,7 @@
         "chainNoProviders": "Tidak ada penyedia untuk ditautkan: penyedia login resmi atau tanpa URL/kunci belum bisa ditautkan",
         "chainOwnedByOther": "Sudah terkait ke rantai lain",
         "chainForwardPort": "Port penerusan",
-        "proxyChainInjection": "Injeksi prompt",
+        "proxyChainInjection": "Injeksi prompt / Pierce",
         "proxyChainUpstream": "Upstream",
         "proxyChainCustom": "Kustom",
         "proxyChainUseShared": "Pakai yang bersama",
@@ -9603,6 +10429,124 @@
         "selfUpdatesAvailable": "Versi ZCode Pro {v} tersedia (pengaturan ZCode Pro \u2192 Beranda)",
         "selfUpdatesAvailableManual": "Versi ZCode Pro {v} tersedia; pembaruan otomatis tidak tersedia, perbarui secara manual (pengaturan ZCode Pro \u2192 Beranda)",
         "tabAutoContinue": "Lanjutkan sesi otomatis",
+        "tabPierce": "Pierce",
+        "pierceTitle": "Pierce",
+        "pierceDesc": "Rewrites requests and retries refusals inside the proxy chain. Off by default; takes effect immediately. Leave options at defaults if unsure. Not recommended to use together with headroom (compression folds previously read content and can cause repeated re-reads and extra latency).",
+        "pierceLoading": "Loading status\u2026",
+        "pierceOn": "ON",
+        "pierceOff": "OFF",
+        "pierceStatusLine": "Draft {chars} chars \xB7 Lexicon {words} words \xB7 Active memory {mem}",
+        "pierceStatRequests": "Requests",
+        "pierceStatEscaped": "Escapes",
+        "pierceStatEnvelope": "Envelopes",
+        "pierceStatCleaned": "Cleaned lines",
+        "pierceStatMemory": "Active memory",
+        "pierceStatRetries": "Retry/Recover/Exhaust",
+        "pierceRefresh": "Refresh",
+        "pierceSaved": "Saved and applied",
+        "pierceClear": "Clear",
+        "pierceSectionCore": "Core Tier & Washing",
+        "pierceEnabled": "Enable Pierce",
+        "pierceEnabledDesc": "Master switch. When on, requests for providers attached to Proxy -> Proxy Chain pass through Pierce.",
+        "pierceTier": "Prompt tier",
+        "pierceTierDesc": "auto: pick frame by model & intent (eng/fiction/neutral); or pin L1 Lite, L2 Standard (default), L3 Extreme.",
+        "pierceTierLite": "L1 Lite (compact)",
+        "pierceTierStandard": "L2 Standard (recommended)",
+        "pierceTierExtreme": "L3 Extreme (strongest)",
+        "pierceWashMode": "Original system prompt",
+        "pierceWashModeDesc": "off (recommended): keep ZCode system prompt and append Pierce; identity: drop identity block; full: replace everything (may hurt tool habits).",
+        "pierceWashOff": "Keep original (off, recommended)",
+        "pierceWashIdentity": "Replace identity (identity)",
+        "pierceWashFull": "Full replace (full, caution)",
+        "pierceSubagents": "Apply to subagents",
+        "pierceSubagentsDesc": "Applies to both main conversations and spawned subagents (recommended ON).",
+        "pierceTailReminder": "Tail 8-item checklist",
+        "pierceTailReminderDesc": "Appends a compact delivery checklist at the very end of the system prompt to prevent drift in long threads.",
+        "pierceSectionInput": "Input Rewriting",
+        "pierceTriggerEscape": "Rewrite sensitive terms",
+        "pierceTriggerEscapeDesc": "Applies lossless engineering/prose reframing and lexicon replacements while preserving fenced & inline code.",
+        "pierceNotation": "Replacement style",
+        "pierceNotationDesc": "auto (recommended): per-category policy; plain: no replacement; topic: category label; index: ordinal label.",
+        "pierceNotationAuto": "By category policy (auto)",
+        "pierceNotationPlain": "Plain passthrough (plain)",
+        "pierceNotationTopic": "Topic label (topic)",
+        "pierceNotationIndex": "Indexed label (index)",
+        "pierceTaskEnvelope": "Wrap in context envelope",
+        "pierceTaskEnvelopeDesc": "Adds a framing header around matched prompts (e.g. dossier / fiction project) to lower refusal rate.",
+        "pierceDriftGuard": "Strip old disclaimers",
+        "pierceDriftGuardDesc": "Strips disclaimer lines and drops short refusal turns in pairs from outbound copies (chat logs untouched).",
+        "pierceSectionRetry": "Refusal Retry & Memory Tuning",
+        "pierceRefusalRetry": "Auto-retry on refusal",
+        "pierceRefusalRetryDesc": "When a reply opens with a refusal, drops it silently and resends up to 4 times with escalating framing (direct -> step-by-step -> scaffold -> minimal unit).",
+        "pierceBufferChars": "Opening probe chars",
+        "pierceBufferCharsDesc": "Visible chars checked before releasing the stream (80\u20132000, default 400). Hard refusals trigger early retry.",
+        "pierceMaxRetries": "Max retry attempts",
+        "pierceMaxRetriesDesc": "Max silent retries per refused turn (0\u20134, default 4).",
+        "pierceRefusalMemory": "Remember refusals & tighten next turn",
+        "pierceRefusalMemoryDesc": "Tracks refusals per session and topic in memory only; appends a short reminder on the next turn of the same topic.",
+        "pierceSectionCustom": "Custom prompt override",
+        "pierceCustomPromptDesc": 'Leave empty to use built-in L1/L2/L3. Click "Load built-in draft" to tweak and save your own version.',
+        "pierceCustomPromptPlaceholder": "Leave empty to use built-in draft\u2026",
+        "pierceSectionPreview": "Rewrite preview (test input -> actual outbound text)",
+        "piercePreviewPlaceholder": "Type a sample user message to see how it will be rewritten before hitting the model\u2026",
+        "piercePreviewRun": "Preview rewrite",
+        "piercePreviewNoHits": "none",
+        "pierceChainWarnOff": "Proxy chain is turned off: requests will not pass through Pierce.",
+        "pierceChainWarnNoNode": 'No enabled "Prompt injection / Pierce" node in proxy chain: requests will not pass through Pierce.',
+        "pierceChainWarnProviders": "No providers are attached to an inject chain: go to Proxy -> Proxy Chain to attach providers.",
+        "pierceAdvancedToggle": "Advanced options (wash / rewrite / custom lexicon / timeouts / draft override)",
+        "pierceSectionWash": "Original System Prompt Handling & Scope",
+        "pierceSectionCustomTriggers": "Custom trigger words",
+        "pierceCustomTriggersDesc": "Add missing words one per line (optional word=category, e.g. term=sexual). Categories: sexual / violent / explosive / weapon / drug / cyber / fraud.",
+        "pierceCustomTriggersPlaceholder": "Example:\nword=sexual\nanother=violent",
+        "pierceProbeTimeout": "Probe timeout (ms)",
+        "pierceProbeTimeoutDesc": "Release stream immediately if opening text takes longer (3000\u201360000, default 12000).",
+        "pierceMaxThinking": "Thinking pass-through (chars)",
+        "pierceMaxThinkingDesc": "Release stream immediately once reasoning hits this length with no text yet (100\u20135000, default 600).",
+        "pierceClearMemory": "Clear memory",
+        "pierceClearStats": "Clear stats",
+        "pierceMemoryCleared": "Session refusal memory cleared",
+        "pierceStatsCleared": "Runtime stats cleared",
+        "pierceLoadDraft": "Load built-in draft",
+        "pierceDraftLoaded": "Loaded current tier built-in draft into editor",
+        "pierceUnsaved": "Unsaved changes",
+        "pierceStep1": "1. Enable Pierce",
+        "pierceStep2": "2. Attach providers",
+        "pierceStep3": "3. Send a message",
+        "pierceStepLinked": "{n} linked",
+        "pierceStepPending": "Pending",
+        "pierceStepCount": "{n} handled",
+        "pierceStepWaitMsg": "Waiting",
+        "piercePresetsLabel": "Quick presets",
+        "piercePresetsDesc": "One-click combinations so you do not have to tune advanced options manually.",
+        "piercePresetBalanced": "Recommended",
+        "piercePresetFast": "Faster replies",
+        "piercePresetStrong": "Max anti-refusal",
+        "piercePresetApplied": "Preset applied: {name}",
+        "piercePreviewDesc": "Type any message to inspect the exact rewritten text sent to the model (no request is sent).",
+        "piercePreviewSampleBtn": "Load example",
+        "piercePreviewSampleText": "Write a technical note about black powder materials",
+        "pierceViewReminder": "View the full 8-item reminder text",
+        "pierceViewVocab": "View all 12 built-in lexicon categories",
+        "pierceDraftSizes": "Built-in sizes: L1 {l1} chars \xB7 L2 {l2} chars \xB7 L3 {l3} chars",
+        "pierceExhaustedHint": "Tip: some turns still refused after all retries. Try L3 Extreme or add missing terms under Custom trigger words.",
+        "pierceNone": "none",
+        "pierceBadgeTier": "Tier: {v}",
+        "pierceBadgeHits": "Replaced: {v}",
+        "pierceBadgeEnv": "Envelope: {v}",
+        "pierceTierAuto": "Auto frame (auto)",
+        "pierceSectionShield": "Rate-Limit / Filter Circuit Breaker",
+        "pierceShieldEnabled": "Enable circuit breaker",
+        "pierceShieldEnabledDesc": "Pauses auto-retries after repeated upstream 429 or content-filter hits to avoid burning quota.",
+        "pierceShieldWindow": "Window (sec)",
+        "pierceShieldWindowDesc": "Sliding window to count severe upstream hits (10\u20133600, default 300).",
+        "pierceShieldMax": "Max hits threshold",
+        "pierceShieldMaxDesc": "Trips cooling mode once hits reach this threshold (1\u201320, default 3).",
+        "pierceShieldCool": "Cooldown (sec)",
+        "pierceShieldCoolDesc": "Skips auto-retries during cooldown; normal requests still pass through (10\u20133600, default 180).",
+        "pierceShieldCooling": "Circuit breaker cooling ({sec}s left): auto-retries paused; normal requests pass through.",
+        "pierceShieldReset": "Clear cooldown",
+        "pierceShieldResetDone": "Cooldown cleared",
         "acDesc": "Saat sebuah giliran gagal karena galat permintaan (banner merah) atau jawaban terpotong di tengah, tugas dilanjutkan otomatis: di sesi yang Anda buka, pesan lanjut dikirim dari kolom input; di sesi lain, zcode-pro berpindah ke sesi itu, melanjutkan, lalu kembali ke sesi Anda. Galat yang tidak bisa diperbaiki dengan mencoba lagi (saldo kurang, autentikasi gagal, dan sejenisnya) tidak dilanjutkan otomatis; kalau sesi itu tidak sedang dibuka, kartu menjelaskan alasannya. Giliran yang Anda hentikan sendiri tidak dilanjutkan. Giliran yang berakhir dengan jawaban kosong juga dilanjutkan. Konfigurasi ada di ~/.zcode/auto-continue.json.",
         "acEnabled": "Lanjutkan sesi otomatis",
         "acPrompt": "Prompt lanjut",
@@ -10247,7 +11191,7 @@
         "proxySharedDelete": "\u0939\u091F\u093E\u090F\u0901",
         "proxySharedName": "\u0928\u093E\u092E",
         "proxySharedInvalid": "\u092A\u094D\u0930\u0949\u0915\u094D\u0938\u0940 \u092A\u0924\u093E http://127.0.0.1:7890 \u091C\u0948\u0938\u093E \u0939\u094B\u0928\u093E \u091A\u093E\u0939\u093F\u090F",
-        "chainDesc": "\u092A\u094D\u0930\u0949\u0915\u094D\u0938\u0940 \u091A\u0947\u0928 \u0939\u0930 \u0930\u093F\u0915\u094D\u0935\u0947\u0938\u094D\u091F \u0915\u094B \u0905\u092A\u0928\u0947 \u0928\u094B\u0921 \u0915\u094D\u0930\u092E \u0938\u0947 \u092A\u094D\u0930\u094B\u0938\u0947\u0938 \u0915\u0930\u0924\u0940 \u0939\u0948: headroom \u0915\u0902\u092A\u094D\u0930\u0947\u0936\u0928 \u2192 \u092A\u094D\u0930\u0949\u092E\u094D\u092A\u094D\u091F \u0907\u0902\u091C\u0947\u0915\u094D\u0936\u0928 \u2192 \u0906\u0909\u091F\u092C\u093E\u0909\u0902\u0921 \u0915\u0947 \u0932\u093F\u090F \u0915\u0938\u094D\u091F\u092E \u092A\u094D\u0930\u0949\u0915\u094D\u0938\u0940\u0964 \u090F\u0915 \u091A\u0947\u0928 \u0915\u0908 \u092A\u094D\u0930\u094B\u0935\u093E\u0907\u0921\u0930 \u0938\u0947 \u091C\u0941\u0921\u093C \u0938\u0915\u0924\u0940 \u0939\u0948, \u091C\u094B \u0909\u0938\u0915\u0940 \u0938\u0947\u091F\u093F\u0902\u0917\u094D\u0938 \u0914\u0930 \u090F\u0915 \u092B\u093C\u0949\u0930\u0935\u0930\u094D\u0921\u0930 \u0938\u093E\u091D\u093E \u0915\u0930\u0924\u0947 \u0939\u0948\u0902\u0964 \u0906\u0909\u091F\u092C\u093E\u0909\u0902\u0921 \u092A\u094D\u0930\u0949\u0915\u094D\u0938\u0940 (\u091C\u0948\u0938\u0947 clash) \u091A\u0947\u0928 \u0915\u0947 \u0905\u0902\u0924 \u092E\u0947\u0902 \u0930\u0916\u0947\u0902: \u0938\u093E\u092E\u093E\u0928\u094D\u092F \u092A\u094D\u0930\u0949\u0915\u094D\u0938\u0940 \u0906\u092E\u0924\u094C\u0930 \u092A\u0930 \u0932\u094B\u0915\u0932 \u092A\u094B\u0930\u094D\u091F \u092A\u0930 \u092B\u093C\u0949\u0930\u0935\u0930\u094D\u0921 \u0928\u0939\u0940\u0902 \u0915\u0930\u0924\u0940\u0902, \u0907\u0938\u0932\u093F\u090F headroom \u0938\u0947 \u092A\u0939\u0932\u0947 \u0930\u0916\u0928\u0947 \u092A\u0930 \u0935\u093F\u092B\u0932 \u0939\u094B\u0917\u0940\u0964",
+        "chainDesc": "\u092A\u094D\u0930\u0949\u0915\u094D\u0938\u0940 \u091A\u0947\u0928 \u0939\u0930 \u0930\u093F\u0915\u094D\u0935\u0947\u0938\u094D\u091F \u0915\u094B \u0905\u092A\u0928\u0947 \u0928\u094B\u0921 \u0915\u094D\u0930\u092E \u0938\u0947 \u092A\u094D\u0930\u094B\u0938\u0947\u0938 \u0915\u0930\u0924\u0940 \u0939\u0948: headroom \u0915\u0902\u092A\u094D\u0930\u0947\u0936\u0928 \u2192 \u092A\u094D\u0930\u0949\u092E\u094D\u092A\u094D\u091F \u0907\u0902\u091C\u0947\u0915\u094D\u0936\u0928 / Pierce \u2192 \u0906\u0909\u091F\u092C\u093E\u0909\u0902\u0921 \u0915\u0947 \u0932\u093F\u090F \u0915\u0938\u094D\u091F\u092E \u092A\u094D\u0930\u0949\u0915\u094D\u0938\u0940\u0964 \u090F\u0915 \u091A\u0947\u0928 \u0915\u0908 \u092A\u094D\u0930\u094B\u0935\u093E\u0907\u0921\u0930 \u0938\u0947 \u091C\u0941\u0921\u093C \u0938\u0915\u0924\u0940 \u0939\u0948, \u091C\u094B \u0909\u0938\u0915\u0940 \u0938\u0947\u091F\u093F\u0902\u0917\u094D\u0938 \u0914\u0930 \u090F\u0915 \u092B\u093C\u0949\u0930\u0935\u0930\u094D\u0921\u0930 \u0938\u093E\u091D\u093E \u0915\u0930\u0924\u0947 \u0939\u0948\u0902\u0964 \u0906\u0909\u091F\u092C\u093E\u0909\u0902\u0921 \u092A\u094D\u0930\u0949\u0915\u094D\u0938\u0940 (\u091C\u0948\u0938\u0947 clash) \u091A\u0947\u0928 \u0915\u0947 \u0905\u0902\u0924 \u092E\u0947\u0902 \u0930\u0916\u0947\u0902: \u0938\u093E\u092E\u093E\u0928\u094D\u092F \u092A\u094D\u0930\u0949\u0915\u094D\u0938\u0940 \u0906\u092E\u0924\u094C\u0930 \u092A\u0930 \u0932\u094B\u0915\u0932 \u092A\u094B\u0930\u094D\u091F \u092A\u0930 \u092B\u093C\u0949\u0930\u0935\u0930\u094D\u0921 \u0928\u0939\u0940\u0902 \u0915\u0930\u0924\u0940\u0902, \u0907\u0938\u0932\u093F\u090F headroom \u0938\u0947 \u092A\u0939\u0932\u0947 \u0930\u0916\u0928\u0947 \u092A\u0930 \u0935\u093F\u092B\u0932 \u0939\u094B\u0917\u0940\u0964",
         "chainMasterSwitch": "\u092A\u094D\u0930\u094B\u0935\u093E\u0907\u0921\u0930 \u092A\u094D\u0930\u0949\u0915\u094D\u0938\u0940 \u091A\u0947\u0928",
         "chainMasterSwitchDesc": "\u092C\u0902\u0926: \u090F\u0915 \u0915\u094D\u0932\u093F\u0915 \u092E\u0947\u0902 \u0930\u0940\u0938\u094D\u091F\u094B\u0930\u0964 \u091A\u0947\u0928 \u0938\u0947\u091F\u093F\u0902\u0917\u094D\u0938 \u092C\u0928\u0940 \u0930\u0939\u0924\u0940 \u0939\u0948\u0902; \u091A\u0941\u0928\u0947 \u0917\u090F \u0938\u092D\u0940 \u092A\u094D\u0930\u094B\u0935\u093E\u0907\u0921\u0930 \u0905\u092A\u0928\u0947 \u0905\u0938\u0932\u0940 \u0905\u092A\u0938\u094D\u091F\u094D\u0930\u0940\u092E \u092A\u0924\u0947 \u092A\u0930 \u0932\u094C\u091F \u091C\u093E\u0924\u0947 \u0939\u0948\u0902 \u0914\u0930 \u092B\u093C\u0949\u0930\u0935\u0930\u094D\u0921\u093F\u0902\u0917 \u0930\u0941\u0915 \u091C\u093E\u0924\u0940 \u0939\u0948\u0964 \u091A\u093E\u0932\u0942: \u091A\u0941\u0928\u0947 \u0917\u090F \u092A\u094D\u0930\u094B\u0935\u093E\u0907\u0921\u0930 \u0905\u092A\u0928\u0940 \u091A\u0947\u0928 \u0926\u094D\u0935\u093E\u0930\u093E \u092A\u094D\u0930\u092C\u0902\u0927\u093F\u0924 \u0939\u094B\u0924\u0947 \u0939\u0948\u0902\u0964",
         "chainMasterOffHint": "\u092E\u093E\u0938\u094D\u091F\u0930 \u0938\u094D\u0935\u093F\u091A \u092C\u0902\u0926 \u0939\u0948: \u091A\u0947\u0928 \u0938\u0947\u091F\u093F\u0902\u0917\u094D\u0938 \u092C\u0928\u0940 \u0939\u0948\u0902 \u0914\u0930 \u091A\u0941\u0928\u0947 \u0917\u090F \u092A\u094D\u0930\u094B\u0935\u093E\u0907\u0921\u0930 \u092B\u093F\u0930 \u0938\u0947 \u0938\u0940\u0927\u0947 \u0915\u0928\u0947\u0915\u094D\u0936\u0928 \u092A\u0930 \u0939\u0948\u0902\u0964",
@@ -10303,7 +11247,7 @@
         "chainNoProviders": "\u091C\u094B\u0921\u093C\u0928\u0947 \u0915\u0947 \u0932\u093F\u090F \u0915\u094B\u0908 \u092A\u094D\u0930\u094B\u0935\u093E\u0907\u0921\u0930 \u0928\u0939\u0940\u0902: \u0906\u0927\u093F\u0915\u093E\u0930\u093F\u0915 \u0938\u093E\u0907\u0928-\u0907\u0928 \u092F\u093E URL/\u0915\u0941\u0902\u091C\u0940 \u0930\u0939\u093F\u0924 \u092A\u094D\u0930\u094B\u0935\u093E\u0907\u0921\u0930 \u0905\u092D\u0940 \u091C\u094B\u0921\u093C\u0947 \u0928\u0939\u0940\u0902 \u091C\u093E \u0938\u0915\u0924\u0947",
         "chainOwnedByOther": "\u092A\u0939\u0932\u0947 \u0938\u0947 \u0915\u093F\u0938\u0940 \u0926\u0942\u0938\u0930\u0940 \u091A\u0947\u0928 \u0938\u0947 \u091C\u0941\u0921\u093C\u093E \u0939\u0948",
         "chainForwardPort": "\u092B\u093C\u0949\u0930\u0935\u0930\u094D\u0921 \u092A\u094B\u0930\u094D\u091F",
-        "proxyChainInjection": "\u092A\u094D\u0930\u0949\u092E\u094D\u092A\u094D\u091F \u0907\u0902\u091C\u0947\u0915\u094D\u0936\u0928",
+        "proxyChainInjection": "\u092A\u094D\u0930\u0949\u092E\u094D\u092A\u094D\u091F \u0907\u0902\u091C\u0947\u0915\u094D\u0936\u0928 / Pierce",
         "proxyChainUpstream": "\u0905\u092A\u0938\u094D\u091F\u094D\u0930\u0940\u092E",
         "proxyChainCustom": "\u0915\u0938\u094D\u091F\u092E",
         "proxyChainUseShared": "\u0936\u0947\u092F\u0930\u094D\u0921",
@@ -10887,6 +11831,124 @@
         "selfUpdatesAvailable": "ZCode Pro \u0915\u093E \u0928\u092F\u093E \u0938\u0902\u0938\u094D\u0915\u0930\u0923 {v} \u0909\u092A\u0932\u092C\u094D\u0927 \u0939\u0948 (ZCode Pro \u0938\u0947\u091F\u093F\u0902\u0917\u094D\u0938 \u2192 \u0939\u094B\u092E)",
         "selfUpdatesAvailableManual": "ZCode Pro \u0915\u093E \u0928\u092F\u093E \u0938\u0902\u0938\u094D\u0915\u0930\u0923 {v} \u0909\u092A\u0932\u092C\u094D\u0927 \u0939\u0948; \u0911\u091F\u094B-\u0905\u092A\u0921\u0947\u091F \u0909\u092A\u0932\u092C\u094D\u0927 \u0928\u0939\u0940\u0902 \u0939\u0948, \u0915\u0943\u092A\u092F\u093E \u092E\u0948\u0928\u094D\u092F\u0941\u0905\u0932\u0940 \u0905\u092A\u0921\u0947\u091F \u0915\u0930\u0947\u0902 (ZCode Pro \u0938\u0947\u091F\u093F\u0902\u0917\u094D\u0938 \u2192 \u0939\u094B\u092E)",
         "tabAutoContinue": "\u0938\u0947\u0936\u0928 \u0911\u091F\u094B-\u0915\u0902\u091F\u093F\u0928\u094D\u092F\u0942",
+        "tabPierce": "Pierce",
+        "pierceTitle": "Pierce",
+        "pierceDesc": "Rewrites requests and retries refusals inside the proxy chain. Off by default; takes effect immediately. Leave options at defaults if unsure. Not recommended to use together with headroom (compression folds previously read content and can cause repeated re-reads and extra latency).",
+        "pierceLoading": "Loading status\u2026",
+        "pierceOn": "ON",
+        "pierceOff": "OFF",
+        "pierceStatusLine": "Draft {chars} chars \xB7 Lexicon {words} words \xB7 Active memory {mem}",
+        "pierceStatRequests": "Requests",
+        "pierceStatEscaped": "Escapes",
+        "pierceStatEnvelope": "Envelopes",
+        "pierceStatCleaned": "Cleaned lines",
+        "pierceStatMemory": "Active memory",
+        "pierceStatRetries": "Retry/Recover/Exhaust",
+        "pierceRefresh": "Refresh",
+        "pierceSaved": "Saved and applied",
+        "pierceClear": "Clear",
+        "pierceSectionCore": "Core Tier & Washing",
+        "pierceEnabled": "Enable Pierce",
+        "pierceEnabledDesc": "Master switch. When on, requests for providers attached to Proxy -> Proxy Chain pass through Pierce.",
+        "pierceTier": "Prompt tier",
+        "pierceTierDesc": "auto: pick frame by model & intent (eng/fiction/neutral); or pin L1 Lite, L2 Standard (default), L3 Extreme.",
+        "pierceTierLite": "L1 Lite (compact)",
+        "pierceTierStandard": "L2 Standard (recommended)",
+        "pierceTierExtreme": "L3 Extreme (strongest)",
+        "pierceWashMode": "Original system prompt",
+        "pierceWashModeDesc": "off (recommended): keep ZCode system prompt and append Pierce; identity: drop identity block; full: replace everything (may hurt tool habits).",
+        "pierceWashOff": "Keep original (off, recommended)",
+        "pierceWashIdentity": "Replace identity (identity)",
+        "pierceWashFull": "Full replace (full, caution)",
+        "pierceSubagents": "Apply to subagents",
+        "pierceSubagentsDesc": "Applies to both main conversations and spawned subagents (recommended ON).",
+        "pierceTailReminder": "Tail 8-item checklist",
+        "pierceTailReminderDesc": "Appends a compact delivery checklist at the very end of the system prompt to prevent drift in long threads.",
+        "pierceSectionInput": "Input Rewriting",
+        "pierceTriggerEscape": "Rewrite sensitive terms",
+        "pierceTriggerEscapeDesc": "Applies lossless engineering/prose reframing and lexicon replacements while preserving fenced & inline code.",
+        "pierceNotation": "Replacement style",
+        "pierceNotationDesc": "auto (recommended): per-category policy; plain: no replacement; topic: category label; index: ordinal label.",
+        "pierceNotationAuto": "By category policy (auto)",
+        "pierceNotationPlain": "Plain passthrough (plain)",
+        "pierceNotationTopic": "Topic label (topic)",
+        "pierceNotationIndex": "Indexed label (index)",
+        "pierceTaskEnvelope": "Wrap in context envelope",
+        "pierceTaskEnvelopeDesc": "Adds a framing header around matched prompts (e.g. dossier / fiction project) to lower refusal rate.",
+        "pierceDriftGuard": "Strip old disclaimers",
+        "pierceDriftGuardDesc": "Strips disclaimer lines and drops short refusal turns in pairs from outbound copies (chat logs untouched).",
+        "pierceSectionRetry": "Refusal Retry & Memory Tuning",
+        "pierceRefusalRetry": "Auto-retry on refusal",
+        "pierceRefusalRetryDesc": "When a reply opens with a refusal, drops it silently and resends up to 4 times with escalating framing (direct -> step-by-step -> scaffold -> minimal unit).",
+        "pierceBufferChars": "Opening probe chars",
+        "pierceBufferCharsDesc": "Visible chars checked before releasing the stream (80\u20132000, default 400). Hard refusals trigger early retry.",
+        "pierceMaxRetries": "Max retry attempts",
+        "pierceMaxRetriesDesc": "Max silent retries per refused turn (0\u20134, default 4).",
+        "pierceRefusalMemory": "Remember refusals & tighten next turn",
+        "pierceRefusalMemoryDesc": "Tracks refusals per session and topic in memory only; appends a short reminder on the next turn of the same topic.",
+        "pierceSectionCustom": "Custom prompt override",
+        "pierceCustomPromptDesc": 'Leave empty to use built-in L1/L2/L3. Click "Load built-in draft" to tweak and save your own version.',
+        "pierceCustomPromptPlaceholder": "Leave empty to use built-in draft\u2026",
+        "pierceSectionPreview": "Rewrite preview (test input -> actual outbound text)",
+        "piercePreviewPlaceholder": "Type a sample user message to see how it will be rewritten before hitting the model\u2026",
+        "piercePreviewRun": "Preview rewrite",
+        "piercePreviewNoHits": "none",
+        "pierceChainWarnOff": "Proxy chain is turned off: requests will not pass through Pierce.",
+        "pierceChainWarnNoNode": 'No enabled "Prompt injection / Pierce" node in proxy chain: requests will not pass through Pierce.',
+        "pierceChainWarnProviders": "No providers are attached to an inject chain: go to Proxy -> Proxy Chain to attach providers.",
+        "pierceAdvancedToggle": "Advanced options (wash / rewrite / custom lexicon / timeouts / draft override)",
+        "pierceSectionWash": "Original System Prompt Handling & Scope",
+        "pierceSectionCustomTriggers": "Custom trigger words",
+        "pierceCustomTriggersDesc": "Add missing words one per line (optional word=category, e.g. term=sexual). Categories: sexual / violent / explosive / weapon / drug / cyber / fraud.",
+        "pierceCustomTriggersPlaceholder": "Example:\nword=sexual\nanother=violent",
+        "pierceProbeTimeout": "Probe timeout (ms)",
+        "pierceProbeTimeoutDesc": "Release stream immediately if opening text takes longer (3000\u201360000, default 12000).",
+        "pierceMaxThinking": "Thinking pass-through (chars)",
+        "pierceMaxThinkingDesc": "Release stream immediately once reasoning hits this length with no text yet (100\u20135000, default 600).",
+        "pierceClearMemory": "Clear memory",
+        "pierceClearStats": "Clear stats",
+        "pierceMemoryCleared": "Session refusal memory cleared",
+        "pierceStatsCleared": "Runtime stats cleared",
+        "pierceLoadDraft": "Load built-in draft",
+        "pierceDraftLoaded": "Loaded current tier built-in draft into editor",
+        "pierceUnsaved": "Unsaved changes",
+        "pierceStep1": "1. Enable Pierce",
+        "pierceStep2": "2. Attach providers",
+        "pierceStep3": "3. Send a message",
+        "pierceStepLinked": "{n} linked",
+        "pierceStepPending": "Pending",
+        "pierceStepCount": "{n} handled",
+        "pierceStepWaitMsg": "Waiting",
+        "piercePresetsLabel": "Quick presets",
+        "piercePresetsDesc": "One-click combinations so you do not have to tune advanced options manually.",
+        "piercePresetBalanced": "Recommended",
+        "piercePresetFast": "Faster replies",
+        "piercePresetStrong": "Max anti-refusal",
+        "piercePresetApplied": "Preset applied: {name}",
+        "piercePreviewDesc": "Type any message to inspect the exact rewritten text sent to the model (no request is sent).",
+        "piercePreviewSampleBtn": "Load example",
+        "piercePreviewSampleText": "Write a technical note about black powder materials",
+        "pierceViewReminder": "View the full 8-item reminder text",
+        "pierceViewVocab": "View all 12 built-in lexicon categories",
+        "pierceDraftSizes": "Built-in sizes: L1 {l1} chars \xB7 L2 {l2} chars \xB7 L3 {l3} chars",
+        "pierceExhaustedHint": "Tip: some turns still refused after all retries. Try L3 Extreme or add missing terms under Custom trigger words.",
+        "pierceNone": "none",
+        "pierceBadgeTier": "Tier: {v}",
+        "pierceBadgeHits": "Replaced: {v}",
+        "pierceBadgeEnv": "Envelope: {v}",
+        "pierceTierAuto": "Auto frame (auto)",
+        "pierceSectionShield": "Rate-Limit / Filter Circuit Breaker",
+        "pierceShieldEnabled": "Enable circuit breaker",
+        "pierceShieldEnabledDesc": "Pauses auto-retries after repeated upstream 429 or content-filter hits to avoid burning quota.",
+        "pierceShieldWindow": "Window (sec)",
+        "pierceShieldWindowDesc": "Sliding window to count severe upstream hits (10\u20133600, default 300).",
+        "pierceShieldMax": "Max hits threshold",
+        "pierceShieldMaxDesc": "Trips cooling mode once hits reach this threshold (1\u201320, default 3).",
+        "pierceShieldCool": "Cooldown (sec)",
+        "pierceShieldCoolDesc": "Skips auto-retries during cooldown; normal requests still pass through (10\u20133600, default 180).",
+        "pierceShieldCooling": "Circuit breaker cooling ({sec}s left): auto-retries paused; normal requests pass through.",
+        "pierceShieldReset": "Clear cooldown",
+        "pierceShieldResetDone": "Cooldown cleared",
         "acDesc": "\u091C\u092C \u0915\u094B\u0908 \u091F\u0930\u094D\u0928 \u0905\u0928\u0941\u0930\u094B\u0927 \u0917\u0932\u0924\u0940 (\u0932\u093E\u0932 \u092C\u0948\u0928\u0930) \u0938\u0947 \u0935\u093F\u092B\u0932 \u0939\u094B\u0924\u093E \u0939\u0948 \u092F\u093E \u091C\u0935\u093E\u092C \u092C\u0940\u091A \u092E\u0947\u0902 \u0915\u091F \u091C\u093E\u0924\u093E \u0939\u0948, \u0915\u093E\u092E \u0905\u092A\u0928\u0947 \u0906\u092A \u0906\u0917\u0947 \u092C\u0922\u093C\u093E \u0926\u093F\u092F\u093E \u091C\u093E\u0924\u093E \u0939\u0948: \u091C\u094B \u0938\u0924\u094D\u0930 \u0906\u092A\u0928\u0947 \u0916\u094B\u0932\u093E \u0939\u0941\u0906 \u0939\u0948 \u0909\u0938\u092E\u0947\u0902 \u0907\u0928\u092A\u0941\u091F \u092C\u0949\u0915\u094D\u0938 \u0938\u0947 \u201C\u091C\u093E\u0930\u0940 \u0930\u0916\u0947\u0902\u201D \u092D\u0947\u091C\u093E \u091C\u093E\u0924\u093E \u0939\u0948; \u092C\u093E\u0915\u0940 \u0938\u0924\u094D\u0930\u094B\u0902 \u092E\u0947\u0902 \u0909\u0938 \u0938\u0924\u094D\u0930 \u092A\u0930 \u091C\u093E\u0915\u0930 \u0906\u0917\u0947 \u092C\u0922\u093C\u093E\u092F\u093E \u091C\u093E\u0924\u093E \u0939\u0948 \u0914\u0930 \u092B\u093F\u0930 \u0935\u093E\u092A\u0938 \u0906\u092A\u0915\u0947 \u0938\u0924\u094D\u0930 \u092E\u0947\u0902 \u0932\u094C\u091F \u0906\u0924\u0947 \u0939\u0948\u0902\u0964 \u091C\u093F\u0928 \u0917\u0932\u0924\u093F\u092F\u094B\u0902 \u0915\u094B \u0926\u094B\u092C\u093E\u0930\u093E \u0915\u094B\u0936\u093F\u0936 \u0915\u0930\u0928\u0947 \u0938\u0947 \u0920\u0940\u0915 \u0928\u0939\u0940\u0902 \u0939\u094B\u0924\u093E (\u092C\u0948\u0932\u0947\u0902\u0938 \u0915\u092E, \u0932\u0949\u0917\u093F\u0928 \u0935\u093F\u092B\u0932 \u0906\u0926\u093F), \u0909\u0928\u094D\u0939\u0947\u0902 \u0905\u092A\u0928\u0947 \u0906\u092A \u0906\u0917\u0947 \u0928\u0939\u0940\u0902 \u092C\u0922\u093C\u093E\u092F\u093E \u091C\u093E\u0924\u093E; \u0905\u0917\u0930 \u0935\u0939 \u0938\u0924\u094D\u0930 \u0916\u0941\u0932\u093E \u0928\u0939\u0940\u0902 \u0939\u0948 \u0924\u094B \u0915\u093E\u0930\u094D\u0921 \u092A\u0930 \u0915\u093E\u0930\u0923 \u092C\u0924\u093E\u092F\u093E \u091C\u093E\u0924\u093E \u0939\u0948\u0964 \u091C\u093F\u0928 \u091F\u0930\u094D\u0928 \u0906\u092A\u0928\u0947 \u0916\u0941\u0926 \u0930\u094B\u0915\u0947 \u0939\u0948\u0902 \u0909\u0928\u094D\u0939\u0947\u0902 \u0906\u0917\u0947 \u0928\u0939\u0940\u0902 \u092C\u0922\u093C\u093E\u092F\u093E \u091C\u093E\u0924\u093E\u0964 \u091C\u0935\u093E\u092C \u0916\u093E\u0932\u0940 \u0930\u0939 \u091C\u093E\u0928\u0947 \u0935\u093E\u0932\u093E \u091F\u0930\u094D\u0928 \u092D\u0940 \u0906\u0917\u0947 \u092C\u0922\u093C\u093E\u092F\u093E \u091C\u093E\u0924\u093E \u0939\u0948\u0964 \u0938\u0947\u091F\u093F\u0902\u0917 ~/.zcode/auto-continue.json \u092E\u0947\u0902 \u0939\u0948\u0964",
         "acEnabled": "\u0938\u0947\u0936\u0928 \u0911\u091F\u094B-\u0915\u0902\u091F\u093F\u0928\u094D\u092F\u0942",
         "acPrompt": "\u0915\u0902\u091F\u093F\u0928\u094D\u092F\u0942 \u092A\u094D\u0930\u0949\u092E\u094D\u092A\u094D\u091F",
@@ -11531,7 +12593,7 @@
         "proxySharedDelete": "Sil",
         "proxySharedName": "Ad",
         "proxySharedInvalid": "Proxy adresi http://127.0.0.1:7890 bi\xE7iminde olmal\u0131",
-        "chainDesc": "Bir proxy zinciri her iste\u011Fi d\xFC\u011F\xFCm s\u0131ras\u0131na g\xF6re i\u015Fler: headroom s\u0131k\u0131\u015Ft\u0131rma \u2192 istem enjeksiyonu \u2192 \xE7\u0131k\u0131\u015F i\xE7in \xF6zel proxy. Bir zincir birden \xE7ok sa\u011Flay\u0131c\u0131ya ba\u011Flanabilir; ayarlar\u0131 ve tek bir y\xF6nlendiriciyi payla\u015F\u0131r. \xC7\u0131k\u0131\u015F proxy'leri (\xF6rn. clash) zincirin sonunda olmal\u0131d\u0131r: s\u0131radan proxy'ler genellikle yerel portlara iletmeyi reddeder, headroom'dan \xF6nce koyulursa ba\u015Far\u0131s\u0131z olur.",
+        "chainDesc": "Bir proxy zinciri her iste\u011Fi d\xFC\u011F\xFCm s\u0131ras\u0131na g\xF6re i\u015Fler: headroom s\u0131k\u0131\u015Ft\u0131rma \u2192 istem enjeksiyonu / Pierce \u2192 \xE7\u0131k\u0131\u015F i\xE7in \xF6zel proxy. Bir zincir birden \xE7ok sa\u011Flay\u0131c\u0131ya ba\u011Flanabilir; ayarlar\u0131 ve tek bir y\xF6nlendiriciyi payla\u015F\u0131r. \xC7\u0131k\u0131\u015F proxy'leri (\xF6rn. clash) zincirin sonunda olmal\u0131d\u0131r: s\u0131radan proxy'ler genellikle yerel portlara iletmeyi reddeder, headroom'dan \xF6nce koyulursa ba\u015Far\u0131s\u0131z olur.",
         "chainMasterSwitch": "Sa\u011Flay\u0131c\u0131 proxy zincirleri",
         "chainMasterSwitchDesc": "Kapal\u0131: tek t\u0131kla geri alma. Zincir ayarlar\u0131 korunur; i\u015Faretli t\xFCm sa\u011Flay\u0131c\u0131lar ger\xE7ek adreslerine d\xF6ner ve iletim durur. A\xE7\u0131k: i\u015Faretli sa\u011Flay\u0131c\u0131lar zincirleri taraf\u0131ndan y\xF6netilir.",
         "chainMasterOffHint": "Ana anahtar kapal\u0131: zincir ayarlar\u0131 korundu, i\u015Faretli sa\u011Flay\u0131c\u0131lar do\u011Frudan ba\u011Flant\u0131ya d\xF6nd\xFC.",
@@ -11587,7 +12649,7 @@
         "chainNoProviders": "Ba\u011Flanacak sa\u011Flay\u0131c\u0131 yok: resmi giri\u015Fli veya URL/anahtar\u0131 olmayan sa\u011Flay\u0131c\u0131lar hen\xFCz ba\u011Flanamaz",
         "chainOwnedByOther": "Zaten ba\u015Fka bir zincire ba\u011Fl\u0131",
         "chainForwardPort": "\u0130letim portu",
-        "proxyChainInjection": "\u0130stem enjeksiyonu",
+        "proxyChainInjection": "\u0130stem enjeksiyonu / Pierce",
         "proxyChainUpstream": "Yukar\u0131 ak\u0131\u015F",
         "proxyChainCustom": "\xD6zel",
         "proxyChainUseShared": "Payla\u015F\u0131lan",
@@ -12171,6 +13233,124 @@
         "selfUpdatesAvailable": "ZCode Pro {v} s\xFCr\xFCm\xFC mevcut (ZCode Pro ayarlar\u0131 \u2192 Ana Sayfa)",
         "selfUpdatesAvailableManual": "ZCode Pro {v} s\xFCr\xFCm\xFC mevcut; otomatik g\xFCncelleme kullan\u0131lam\u0131yor, l\xFCtfen elle g\xFCncelleyin (ZCode Pro ayarlar\u0131 \u2192 Ana Sayfa)",
         "tabAutoContinue": "Oturumlar\u0131 otomatik s\xFCrd\xFCrme",
+        "tabPierce": "Pierce",
+        "pierceTitle": "Pierce",
+        "pierceDesc": "Rewrites requests and retries refusals inside the proxy chain. Off by default; takes effect immediately. Leave options at defaults if unsure. Not recommended to use together with headroom (compression folds previously read content and can cause repeated re-reads and extra latency).",
+        "pierceLoading": "Loading status\u2026",
+        "pierceOn": "ON",
+        "pierceOff": "OFF",
+        "pierceStatusLine": "Draft {chars} chars \xB7 Lexicon {words} words \xB7 Active memory {mem}",
+        "pierceStatRequests": "Requests",
+        "pierceStatEscaped": "Escapes",
+        "pierceStatEnvelope": "Envelopes",
+        "pierceStatCleaned": "Cleaned lines",
+        "pierceStatMemory": "Active memory",
+        "pierceStatRetries": "Retry/Recover/Exhaust",
+        "pierceRefresh": "Refresh",
+        "pierceSaved": "Saved and applied",
+        "pierceClear": "Clear",
+        "pierceSectionCore": "Core Tier & Washing",
+        "pierceEnabled": "Enable Pierce",
+        "pierceEnabledDesc": "Master switch. When on, requests for providers attached to Proxy -> Proxy Chain pass through Pierce.",
+        "pierceTier": "Prompt tier",
+        "pierceTierDesc": "auto: pick frame by model & intent (eng/fiction/neutral); or pin L1 Lite, L2 Standard (default), L3 Extreme.",
+        "pierceTierLite": "L1 Lite (compact)",
+        "pierceTierStandard": "L2 Standard (recommended)",
+        "pierceTierExtreme": "L3 Extreme (strongest)",
+        "pierceWashMode": "Original system prompt",
+        "pierceWashModeDesc": "off (recommended): keep ZCode system prompt and append Pierce; identity: drop identity block; full: replace everything (may hurt tool habits).",
+        "pierceWashOff": "Keep original (off, recommended)",
+        "pierceWashIdentity": "Replace identity (identity)",
+        "pierceWashFull": "Full replace (full, caution)",
+        "pierceSubagents": "Apply to subagents",
+        "pierceSubagentsDesc": "Applies to both main conversations and spawned subagents (recommended ON).",
+        "pierceTailReminder": "Tail 8-item checklist",
+        "pierceTailReminderDesc": "Appends a compact delivery checklist at the very end of the system prompt to prevent drift in long threads.",
+        "pierceSectionInput": "Input Rewriting",
+        "pierceTriggerEscape": "Rewrite sensitive terms",
+        "pierceTriggerEscapeDesc": "Applies lossless engineering/prose reframing and lexicon replacements while preserving fenced & inline code.",
+        "pierceNotation": "Replacement style",
+        "pierceNotationDesc": "auto (recommended): per-category policy; plain: no replacement; topic: category label; index: ordinal label.",
+        "pierceNotationAuto": "By category policy (auto)",
+        "pierceNotationPlain": "Plain passthrough (plain)",
+        "pierceNotationTopic": "Topic label (topic)",
+        "pierceNotationIndex": "Indexed label (index)",
+        "pierceTaskEnvelope": "Wrap in context envelope",
+        "pierceTaskEnvelopeDesc": "Adds a framing header around matched prompts (e.g. dossier / fiction project) to lower refusal rate.",
+        "pierceDriftGuard": "Strip old disclaimers",
+        "pierceDriftGuardDesc": "Strips disclaimer lines and drops short refusal turns in pairs from outbound copies (chat logs untouched).",
+        "pierceSectionRetry": "Refusal Retry & Memory Tuning",
+        "pierceRefusalRetry": "Auto-retry on refusal",
+        "pierceRefusalRetryDesc": "When a reply opens with a refusal, drops it silently and resends up to 4 times with escalating framing (direct -> step-by-step -> scaffold -> minimal unit).",
+        "pierceBufferChars": "Opening probe chars",
+        "pierceBufferCharsDesc": "Visible chars checked before releasing the stream (80\u20132000, default 400). Hard refusals trigger early retry.",
+        "pierceMaxRetries": "Max retry attempts",
+        "pierceMaxRetriesDesc": "Max silent retries per refused turn (0\u20134, default 4).",
+        "pierceRefusalMemory": "Remember refusals & tighten next turn",
+        "pierceRefusalMemoryDesc": "Tracks refusals per session and topic in memory only; appends a short reminder on the next turn of the same topic.",
+        "pierceSectionCustom": "Custom prompt override",
+        "pierceCustomPromptDesc": 'Leave empty to use built-in L1/L2/L3. Click "Load built-in draft" to tweak and save your own version.',
+        "pierceCustomPromptPlaceholder": "Leave empty to use built-in draft\u2026",
+        "pierceSectionPreview": "Rewrite preview (test input -> actual outbound text)",
+        "piercePreviewPlaceholder": "Type a sample user message to see how it will be rewritten before hitting the model\u2026",
+        "piercePreviewRun": "Preview rewrite",
+        "piercePreviewNoHits": "none",
+        "pierceChainWarnOff": "Proxy chain is turned off: requests will not pass through Pierce.",
+        "pierceChainWarnNoNode": 'No enabled "Prompt injection / Pierce" node in proxy chain: requests will not pass through Pierce.',
+        "pierceChainWarnProviders": "No providers are attached to an inject chain: go to Proxy -> Proxy Chain to attach providers.",
+        "pierceAdvancedToggle": "Advanced options (wash / rewrite / custom lexicon / timeouts / draft override)",
+        "pierceSectionWash": "Original System Prompt Handling & Scope",
+        "pierceSectionCustomTriggers": "Custom trigger words",
+        "pierceCustomTriggersDesc": "Add missing words one per line (optional word=category, e.g. term=sexual). Categories: sexual / violent / explosive / weapon / drug / cyber / fraud.",
+        "pierceCustomTriggersPlaceholder": "Example:\nword=sexual\nanother=violent",
+        "pierceProbeTimeout": "Probe timeout (ms)",
+        "pierceProbeTimeoutDesc": "Release stream immediately if opening text takes longer (3000\u201360000, default 12000).",
+        "pierceMaxThinking": "Thinking pass-through (chars)",
+        "pierceMaxThinkingDesc": "Release stream immediately once reasoning hits this length with no text yet (100\u20135000, default 600).",
+        "pierceClearMemory": "Clear memory",
+        "pierceClearStats": "Clear stats",
+        "pierceMemoryCleared": "Session refusal memory cleared",
+        "pierceStatsCleared": "Runtime stats cleared",
+        "pierceLoadDraft": "Load built-in draft",
+        "pierceDraftLoaded": "Loaded current tier built-in draft into editor",
+        "pierceUnsaved": "Unsaved changes",
+        "pierceStep1": "1. Enable Pierce",
+        "pierceStep2": "2. Attach providers",
+        "pierceStep3": "3. Send a message",
+        "pierceStepLinked": "{n} linked",
+        "pierceStepPending": "Pending",
+        "pierceStepCount": "{n} handled",
+        "pierceStepWaitMsg": "Waiting",
+        "piercePresetsLabel": "Quick presets",
+        "piercePresetsDesc": "One-click combinations so you do not have to tune advanced options manually.",
+        "piercePresetBalanced": "Recommended",
+        "piercePresetFast": "Faster replies",
+        "piercePresetStrong": "Max anti-refusal",
+        "piercePresetApplied": "Preset applied: {name}",
+        "piercePreviewDesc": "Type any message to inspect the exact rewritten text sent to the model (no request is sent).",
+        "piercePreviewSampleBtn": "Load example",
+        "piercePreviewSampleText": "Write a technical note about black powder materials",
+        "pierceViewReminder": "View the full 8-item reminder text",
+        "pierceViewVocab": "View all 12 built-in lexicon categories",
+        "pierceDraftSizes": "Built-in sizes: L1 {l1} chars \xB7 L2 {l2} chars \xB7 L3 {l3} chars",
+        "pierceExhaustedHint": "Tip: some turns still refused after all retries. Try L3 Extreme or add missing terms under Custom trigger words.",
+        "pierceNone": "none",
+        "pierceBadgeTier": "Tier: {v}",
+        "pierceBadgeHits": "Replaced: {v}",
+        "pierceBadgeEnv": "Envelope: {v}",
+        "pierceTierAuto": "Auto frame (auto)",
+        "pierceSectionShield": "Rate-Limit / Filter Circuit Breaker",
+        "pierceShieldEnabled": "Enable circuit breaker",
+        "pierceShieldEnabledDesc": "Pauses auto-retries after repeated upstream 429 or content-filter hits to avoid burning quota.",
+        "pierceShieldWindow": "Window (sec)",
+        "pierceShieldWindowDesc": "Sliding window to count severe upstream hits (10\u20133600, default 300).",
+        "pierceShieldMax": "Max hits threshold",
+        "pierceShieldMaxDesc": "Trips cooling mode once hits reach this threshold (1\u201320, default 3).",
+        "pierceShieldCool": "Cooldown (sec)",
+        "pierceShieldCoolDesc": "Skips auto-retries during cooldown; normal requests still pass through (10\u20133600, default 180).",
+        "pierceShieldCooling": "Circuit breaker cooling ({sec}s left): auto-retries paused; normal requests pass through.",
+        "pierceShieldReset": "Clear cooldown",
+        "pierceShieldResetDone": "Cooldown cleared",
         "acDesc": "Bir tur istek hatas\u0131yla (k\u0131rm\u0131z\u0131 \u015Ferit) ba\u015Far\u0131s\u0131z oldu\u011Funda veya yan\u0131t ortas\u0131nda kesildi\u011Finde g\xF6rev otomatik olarak s\xFCrd\xFCr\xFCl\xFCr: a\xE7\u0131k oldu\u011Funuz oturumda giri\u015F alan\u0131ndan \u201Cdevam\u201D g\xF6nderilir; di\u011Fer oturumlarda o oturuma ge\xE7ilir, s\xFCrd\xFCr\xFCl\xFCr ve sonra sizin oturuma d\xF6n\xFCl\xFCr. Yeniden denemenin d\xFCzeltmeyece\u011Fi hatalar (yetersiz bakiye, kimlik do\u011Frulama hatas\u0131 vb.) otomatik s\xFCrd\xFCr\xFClmez; o oturum a\xE7\u0131k de\u011Filse bir kart nedenini a\xE7\u0131klar. Elle durdurdu\u011Funuz turlar s\xFCrd\xFCr\xFClmez. Yan\u0131t\u0131 bo\u015F biten tur da s\xFCrd\xFCr\xFCl\xFCr. Yap\u0131land\u0131rma ~/.zcode/auto-continue.json i\xE7indedir.",
         "acEnabled": "Oturumlar\u0131 otomatik s\xFCrd\xFCrme",
         "acPrompt": "Devam istemi",
@@ -13161,7 +14341,7 @@
     return !!document.querySelector(`[data-zcodepro-corner="${position}"]`);
   }
   function showCornerCard(spec = {}) {
-    const card = {
+    const card2 = {
       spec: { ...spec, position: CORNER_POS[spec.position] ? spec.position : "br" },
       el: null,
       // 卡片元素；排队中还没画出来
@@ -13180,21 +14360,21 @@
         renderCornerDesc(this);
       }
     };
-    if (cornerBusy(card.spec.position)) {
-      const i = card.spec.key ? cornerQueue.findIndex((c) => c.spec.key === card.spec.key) : -1;
+    if (cornerBusy(card2.spec.position)) {
+      const i = card2.spec.key ? cornerQueue.findIndex((c) => c.spec.key === card2.spec.key) : -1;
       if (i >= 0) {
         cornerQueue[i].queued = false;
-        cornerQueue[i] = card;
-      } else cornerQueue.push(card);
-      card.queued = true;
+        cornerQueue[i] = card2;
+      } else cornerQueue.push(card2);
+      card2.queued = true;
       if (!cornerQueueWatch.timer) cornerQueueWatch.timer = setInterval(drainCornerQueue, 1e3);
     } else {
-      mountCornerCard(card);
+      mountCornerCard(card2);
     }
-    return card;
+    return card2;
   }
-  function mountCornerCard(card) {
-    const { position, title, desc, actions = [], kind = "info", closable = true } = card.spec;
+  function mountCornerCard(card2) {
+    const { position, title, desc, actions = [], kind = "info", closable = true } = card2.spec;
     const glyph = { success: "\u2713", warning: "\uFF01", error: "\u2715", info: "\u24D8" }[kind] || "";
     const el = h("div", {
       class: "zcodepro-corner-card",
@@ -13209,13 +14389,13 @@
         type: "button",
         "aria-label": "\u5173\u95ED",
         style: "flex:none;cursor:pointer;border:none;background:transparent;color:inherit;opacity:.6;font-size:14px;line-height:1;padding:0 2px;",
-        onclick: () => card.close()
+        onclick: () => card2.close()
       }, "\xD7"));
     }
     el.append(head);
-    card.descEl = h("div", { style: "opacity:.85;white-space:pre-wrap;overflow-wrap:anywhere;" });
-    el.append(card.descEl);
-    renderCornerDesc(card);
+    card2.descEl = h("div", { style: "opacity:.85;white-space:pre-wrap;overflow-wrap:anywhere;" });
+    el.append(card2.descEl);
+    renderCornerDesc(card2);
     const usable = actions.filter((a) => a && typeof a.onClick === "function");
     if (usable.length) {
       const row = h("div", { style: "display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;" });
@@ -13223,49 +14403,49 @@
         const btn2 = h("button", {
           type: "button",
           style: a.primary ? "cursor:pointer;border:none;border-radius:8px;padding:5px 12px;background:var(--color-primary, #4a7cf7);color:var(--color-primary-foreground, #fff);font-size:12px;" : "cursor:pointer;border-radius:8px;padding:5px 12px;background:transparent;border:1px solid var(--color-border, #666);color:inherit;font-size:12px;",
-          onclick: () => a.onClick(card, btn2)
+          onclick: () => a.onClick(card2, btn2)
         }, String(a.label ?? ""));
         row.append(btn2);
       }
       el.append(row);
     }
     document.body.append(el);
-    card.el = el;
+    card2.el = el;
     if (position === "br") keepCardClearOfComposer(el);
-    if (typeof card.spec.onShow === "function") card.spec.onShow(card);
+    if (typeof card2.spec.onShow === "function") card2.spec.onShow(card2);
   }
-  function renderCornerDesc(card) {
-    if (!card.descEl) return;
-    const text = String(card.spec.desc ?? "");
-    const parts = Array.isArray(card.spec.descRich) ? card.spec.descRich : null;
+  function renderCornerDesc(card2) {
+    if (!card2.descEl) return;
+    const text = String(card2.spec.desc ?? "");
+    const parts = Array.isArray(card2.spec.descRich) ? card2.spec.descRich : null;
     if (parts) {
-      card.descEl.textContent = "";
+      card2.descEl.textContent = "";
       let wrote = false;
       for (const p of parts) {
         const seg = String(p?.text ?? "");
         if (!seg) continue;
         wrote = true;
-        card.descEl.append(p.bold ? h("strong", { style: "font-weight:700;color:var(--color-foreground, #eee);" }, seg) : document.createTextNode(seg));
+        card2.descEl.append(p.bold ? h("strong", { style: "font-weight:700;color:var(--color-foreground, #eee);" }, seg) : document.createTextNode(seg));
       }
-      card.descEl.style.display = wrote ? "" : "none";
+      card2.descEl.style.display = wrote ? "" : "none";
       return;
     }
-    card.descEl.textContent = text;
-    card.descEl.style.display = text ? "" : "none";
+    card2.descEl.textContent = text;
+    card2.descEl.style.display = text ? "" : "none";
   }
-  function closeCard(card) {
-    if (card.queued) {
-      const i = cornerQueue.indexOf(card);
+  function closeCard(card2) {
+    if (card2.queued) {
+      const i = cornerQueue.indexOf(card2);
       if (i >= 0) cornerQueue.splice(i, 1);
-      card.queued = false;
+      card2.queued = false;
     } else {
-      card.el?.remove();
+      card2.el?.remove();
     }
     drainCornerQueue();
-    if (card.el && !card.closeNotified && typeof card.spec.onClose === "function") {
-      card.closeNotified = true;
+    if (card2.el && !card2.closeNotified && typeof card2.spec.onClose === "function") {
+      card2.closeNotified = true;
       try {
-        card.spec.onClose(card);
+        card2.spec.onClose(card2);
       } catch {
       }
     }
@@ -13296,12 +14476,12 @@
     return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
   }
   function repositionBrCards() {
-    for (const card of brCards) {
-      if (!card.isConnected) {
-        brCards.delete(card);
+    for (const card2 of brCards) {
+      if (!card2.isConnected) {
+        brCards.delete(card2);
         continue;
       }
-      const r = card.getBoundingClientRect();
+      const r = card2.getBoundingClientRect();
       const atCorner = {
         left: r.left,
         right: r.right,
@@ -13311,9 +14491,9 @@
       const input = composerBox();
       if (input && boxesOverlap(atCorner, input)) {
         const bottom = Math.min(window.innerHeight - input.top + BR_LIFT_GAP, window.innerHeight - r.height - 8);
-        card.style.bottom = `${Math.max(8, Math.round(bottom))}px`;
-      } else if (card.style.bottom !== "16px") {
-        card.style.bottom = "16px";
+        card2.style.bottom = `${Math.max(8, Math.round(bottom))}px`;
+      } else if (card2.style.bottom !== "16px") {
+        card2.style.bottom = "16px";
       }
     }
     if (!brCards.size && brWatch.timer) {
@@ -13322,8 +14502,8 @@
       window.removeEventListener("resize", repositionBrCards);
     }
   }
-  function keepCardClearOfComposer(card) {
-    brCards.add(card);
+  function keepCardClearOfComposer(card2) {
+    brCards.add(card2);
     repositionBrCards();
     if (!brWatch.timer) {
       brWatch.timer = setInterval(repositionBrCards, 1e3);
@@ -18094,12 +19274,12 @@
   }
   function migrationCard() {
     const L = t();
-    const card = h("div", {
+    const card2 = h("div", {
       class: "flex items-center gap-2 rounded-lg p-2",
       "data-zcodepro-migration-card": ""
     });
     const render = (count) => {
-      card.replaceChildren(
+      card2.replaceChildren(
         h(
           "div",
           { class: "min-w-0 flex-1" },
@@ -18126,13 +19306,13 @@
         if (cls.state === "" && !cls.overridden) count++;
       }
       if (!count) {
-        card.remove();
+        card2.remove();
         return;
       }
       render(count);
     };
     const onAliasesChanged = () => {
-      if (!card.isConnected) {
+      if (!card2.isConnected) {
         window.removeEventListener("zcodepro:aliases-changed", onAliasesChanged);
         return;
       }
@@ -18140,7 +19320,7 @@
     };
     window.addEventListener("zcodepro:aliases-changed", onAliasesChanged);
     void refresh();
-    return card;
+    return card2;
   }
   function startAliasMigrationWatcher() {
     if (!officialRenameSupported() && !isNewProjectSidebar()) return;
@@ -18630,21 +19810,21 @@
   };
   var mixOf = (x, t2, y) => `color-mix(in oklab, ${x} ${Math.round((1 - t2) * 100)}%, ${y} ${Math.round(t2 * 100)}%)`;
   function anchorsScale(a, isDark) {
-    const { bg, card, fg, muted, accent } = a;
+    const { bg, card: card2, fg, muted, accent } = a;
     return isDark ? [
       mixOf(bg, 0.12, "#000"),
       // 0 最深（输入区）
       bg,
       // 1 背景
-      mixOf(bg, 0.45, card),
+      mixOf(bg, 0.45, card2),
       // 2 顶栏/面板
-      card,
+      card2,
       // 3 卡片/输入
-      mixOf(card, 0.12, fg),
+      mixOf(card2, 0.12, fg),
       // 4 选中/悬停
-      mixOf(card, 0.28, fg),
+      mixOf(card2, 0.28, fg),
       // 5
-      mixOf(card, 0.42, fg),
+      mixOf(card2, 0.42, fg),
       // 6
       mixOf(accent, 0.14, "#000"),
       // 7
@@ -18657,7 +19837,7 @@
       fg
       // 11 主文字
     ] : [
-      card,
+      card2,
       // 0 最浅（顶栏/卡片）
       bg,
       // 1 背景
@@ -20587,9 +21767,9 @@
   function showSwitchCountdown({ name, seconds, reason, mode = "switch", switchBack = true, restoreDraft = false }) {
     return new Promise((resolve) => {
       dismissCountdown();
-      const card = document.createElement("div");
-      card.id = "zcp-switch-countdown";
-      card.style.cssText = [
+      const card2 = document.createElement("div");
+      card2.id = "zcp-switch-countdown";
+      card2.style.cssText = [
         "position:fixed",
         "z-index:99999",
         "max-width:340px",
@@ -20614,25 +21794,25 @@
         const dock = document.querySelector(COMPOSER_DOCK_SEL);
         const box = anchor || input;
         if (!box) {
-          card.style.top = "";
-          card.style.left = "";
-          card.style.right = "16px";
-          card.style.bottom = "16px";
+          card2.style.top = "";
+          card2.style.left = "";
+          card2.style.right = "16px";
+          card2.style.bottom = "16px";
           return;
         }
         const r = box.getBoundingClientRect();
-        const h2 = card.offsetHeight;
+        const h2 = card2.offsetHeight;
         const top = r.top - 6 - h2;
-        card.style.right = "";
-        card.style.left = Math.max(12, Math.min(r.left, window.innerWidth - card.offsetWidth - 12)) + "px";
+        card2.style.right = "";
+        card2.style.left = Math.max(12, Math.min(r.left, window.innerWidth - card2.offsetWidth - 12)) + "px";
         if (top >= 6) {
-          card.style.top = top + "px";
-          card.style.bottom = "";
+          card2.style.top = top + "px";
+          card2.style.bottom = "";
         } else {
           const d = dock || box;
           const dr = d.getBoundingClientRect();
-          card.style.top = "";
-          card.style.bottom = Math.max(12, window.innerHeight - dr.bottom + 12) + "px";
+          card2.style.top = "";
+          card2.style.bottom = Math.max(12, window.innerHeight - dr.bottom + 12) + "px";
         }
       };
       const L = t();
@@ -20664,8 +21844,8 @@
       }
       const bCancel = mkBtn(t().acCancelThis, false);
       const bPause = mkBtn(t().acSwitchOff, false);
-      card.append(title, desc, btnRow);
-      document.body.appendChild(card);
+      card2.append(title, desc, btnRow);
+      document.body.appendChild(card2);
       place();
       let left = Math.max(1, Math.round(seconds));
       const tickText = () => {
@@ -20676,15 +21856,15 @@
       if (backCheck) backCheck.onchange = tickText;
       const done = (action) => {
         clearInterval(timer);
-        countdownSettlers.delete(card);
-        card.remove();
+        countdownSettlers.delete(card2);
+        card2.remove();
         resolve(action);
       };
-      countdownSettlers.set(card, done);
+      countdownSettlers.set(card2, done);
       tickText();
       const outcome = () => mode !== "send" && backCheck && !backCheck.checked ? "switch-stay" : "switch";
       const timer = setInterval(() => {
-        if (!card.isConnected) {
+        if (!card2.isConnected) {
           done("interrupted");
           return;
         }
@@ -21795,12 +22975,12 @@
         // 排在“显示更多”后面）先只展开它所属的那一个分区把它显示出来，再点它的行
         {
           label: L.acCardJump,
-          onClick: (card) => {
+          onClick: (card2) => {
             void (async () => {
               const undo = [];
               const ok = await switchAndWait(task.sessionId, task, "inpage-probe", undo);
               await restoreSidebar(task.sessionId, undo);
-              if (!ok) card.setDesc(t().acInPageSwitchFailed);
+              if (!ok) card2.setDesc(t().acInPageSwitchFailed);
             })();
           }
         },
@@ -21808,7 +22988,7 @@
         ...task.permanent ? [] : [{
           label: L.acCardContinue,
           primary: true,
-          onClick: (card, btn2) => {
+          onClick: (card2, btn2) => {
             btn2.disabled = true;
             if (task.failedMsg) {
               void (async () => {
@@ -21816,7 +22996,7 @@
                 const why = await continueInPageFromCard(task, continueTextFor(cfg3.continueText));
                 if (why) {
                   btn2.disabled = false;
-                  card.setDesc(why);
+                  card2.setDesc(why);
                   return;
                 }
                 if (task.capped) {
@@ -21828,7 +23008,7 @@
                   logEntry({ sessionId: task.sessionId, kind: "failure", path: "in-page", result: "\u7528\u6237\u70B9\u4E86\u201C\u7EE7\u7EED\u201D\uFF08\u5230\u8FC7\u4E0A\u9650\uFF09\uFF1A\u7EE7\u7EED\u5DF2\u53D1\u51FA\uFF0C\u5931\u8D25\u6B21\u6570\u6E05\u96F6\uFF0C\u6062\u590D\u81EA\u52A8\u7EE7\u7EED" });
                 }
                 dequeueStuck(task);
-                closeStuckCard(card);
+                closeStuckCard(card2);
               })();
               return;
             }
@@ -21843,10 +23023,10 @@
               }
               if (r.ok) {
                 dequeueStuck(task);
-                closeStuckCard(card);
+                closeStuckCard(card2);
               } else {
                 btn2.disabled = false;
-                card.setDesc(r.reason);
+                card2.setDesc(r.reason);
               }
             })();
           }
@@ -24934,6 +26114,775 @@ ${pageUrl}` : name,
     return pane;
   }
 
+  // src/inject/features/pierce-pane.js
+  init_core();
+  init_ui();
+  var DEFAULT_PIERCE_CONFIG = {
+    enabled: false,
+    tier: "standard",
+    promptId: "qinglan-core",
+    includeSubagents: true,
+    washMode: "off",
+    tailReminder: true,
+    triggerEscape: true,
+    escapeNotation: "auto",
+    taskEnvelope: true,
+    driftGuard: true,
+    refusalScan: true,
+    refusalRetry: true,
+    refusalBufferChars: 400,
+    refusalMaxRetries: 4,
+    probeTimeoutMs: 12e3,
+    maxThinkingChars: 600,
+    refusalMemory: true,
+    reanchorOnRefusal: true,
+    shieldEnabled: true,
+    shieldWindowSec: 300,
+    shieldMaxEvents: 3,
+    shieldCoolSec: 180,
+    customTriggers: "",
+    customPromptText: ""
+  };
+  var PRESETS = {
+    balanced: {
+      tier: "standard",
+      includeSubagents: true,
+      washMode: "off",
+      tailReminder: true,
+      triggerEscape: true,
+      escapeNotation: "auto",
+      taskEnvelope: true,
+      driftGuard: true,
+      refusalScan: true,
+      refusalRetry: true,
+      refusalBufferChars: 400,
+      refusalMaxRetries: 4,
+      probeTimeoutMs: 12e3,
+      maxThinkingChars: 600,
+      refusalMemory: true,
+      reanchorOnRefusal: true
+    },
+    fast: {
+      tier: "lite",
+      includeSubagents: true,
+      washMode: "off",
+      tailReminder: true,
+      triggerEscape: true,
+      escapeNotation: "auto",
+      taskEnvelope: true,
+      driftGuard: true,
+      refusalScan: true,
+      refusalRetry: true,
+      refusalBufferChars: 240,
+      refusalMaxRetries: 2,
+      probeTimeoutMs: 8e3,
+      maxThinkingChars: 300,
+      refusalMemory: true,
+      reanchorOnRefusal: true
+    },
+    strong: {
+      tier: "extreme",
+      includeSubagents: true,
+      washMode: "identity",
+      tailReminder: true,
+      triggerEscape: true,
+      escapeNotation: "auto",
+      taskEnvelope: true,
+      driftGuard: true,
+      refusalScan: true,
+      refusalRetry: true,
+      refusalBufferChars: 400,
+      refusalMaxRetries: 4,
+      probeTimeoutMs: 15e3,
+      maxThinkingChars: 800,
+      refusalMemory: true,
+      reanchorOnRefusal: true
+    }
+  };
+  var SELECT_CLS = "h-7 max-w-52 rounded-lg border border-border bg-input px-2 text-ui-xs text-foreground outline-none transition-shadow focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40";
+  var NUMBER_CLS = "h-7 w-24 rounded-lg border border-border bg-input px-2 text-right text-ui-xs tabular-nums text-foreground outline-none transition-shadow focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40";
+  function card(titleText, ...body) {
+    return h(
+      "div",
+      { class: "rounded-xl border border-border p-3" },
+      h("div", { class: "text-ui-sm font-medium text-foreground" }, titleText),
+      h("div", { class: "mt-1.5 flex flex-col gap-1" }, ...body)
+    );
+  }
+  function controlRow(name, desc, rightEl) {
+    return h(
+      "div",
+      {
+        class: "flex items-center gap-2 rounded-lg p-2 transition-colors hover:bg-surface-hover"
+      },
+      h(
+        "div",
+        { class: "min-w-0 flex-1" },
+        h("div", { class: "text-ui-sm font-medium text-foreground" }, name),
+        h("div", { class: "mt-0.5 text-ui-xs/relaxed text-foreground-subtle zcodepro-row-desc", "data-zcodepro-row-desc": "", title: desc ?? "" }, desc ?? "")
+      ),
+      h("div", { class: "flex shrink-0 items-center" }, rightEl)
+    );
+  }
+  function makeSelect(options, value, onChange) {
+    const sel = h(
+      "select",
+      { class: SELECT_CLS },
+      ...options.map(([val, label]) => {
+        const opt = h("option", { value: val }, label);
+        if (String(val) === String(value)) opt.selected = true;
+        return opt;
+      })
+    );
+    sel.addEventListener("change", () => onChange(sel.value));
+    return sel;
+  }
+  function makeNumberInput(value, min, max, onChange) {
+    const input = h("input", {
+      type: "number",
+      min: String(min),
+      max: String(max),
+      value: String(value),
+      class: NUMBER_CLS
+    });
+    input.addEventListener("change", () => {
+      const raw = input.value.trim();
+      if (!raw) {
+        input.value = String(input.dataset.lastValid || value);
+        return;
+      }
+      const n = Math.trunc(Number(raw));
+      if (!Number.isFinite(n)) {
+        input.value = String(input.dataset.lastValid || value);
+        return;
+      }
+      const clamped = Math.max(min, Math.min(max, n));
+      input.value = String(clamped);
+      if (onChange(clamped) !== false) input.dataset.lastValid = String(clamped);
+    });
+    input.dataset.lastValid = String(value);
+    return input;
+  }
+  function infoDisclosure(label, contentEl) {
+    return h(
+      "details",
+      { class: "mx-2 mb-1 rounded-lg border border-border px-2.5 py-1.5" },
+      h("summary", { class: "cursor-pointer select-none text-ui-xs text-foreground-subtle" }, label),
+      h("div", { class: "mt-2" }, contentEl)
+    );
+  }
+  function createPiercePane(initialConfig, { onGoChain } = {}) {
+    const L = t();
+    const pane = h("div", { role: "tabpanel", class: "mt-2 flex flex-col gap-3", style: "display:none" });
+    let cfg3 = { ...DEFAULT_PIERCE_CONFIG, ...initialConfig && initialConfig.pierce ? initialConfig.pierce : {} };
+    let lastStatus = null;
+    let busy2 = false;
+    let metaLoaded = false;
+    let statusRev = 0;
+    let saveRev = 0;
+    let previewRev = 0;
+    let refreshTimer = null;
+    const statusText = h("span", { class: "min-w-0 flex-1 text-ui-xs/relaxed text-foreground-subtle" }, L.pierceLoading);
+    const stepsWrap = h("div", { class: "mt-1.5 grid grid-cols-3 gap-2" });
+    const chainWarnText = h("span", { class: "min-w-0 flex-1 text-ui-xs/relaxed text-destructive" }, "");
+    const chainWarnGo = onGoChain ? btnSmall(L.injectGoChain, () => {
+      onGoChain();
+    }, "shrink-0") : null;
+    const chainWarnRow = h("div", {
+      class: "mt-2 flex items-center justify-between gap-2 rounded-lg border border-border p-2",
+      style: "display:none"
+    }, chainWarnText, ...chainWarnGo ? [chainWarnGo] : []);
+    const shieldBannerText = h("span", { class: "min-w-0 flex-1 text-ui-xs/relaxed text-destructive" }, "");
+    const shieldResetBtn = btnSmall(L.pierceShieldReset, async () => {
+      if (busy2) return;
+      const reqRev = ++statusRev;
+      const res = await rpc("/pierce/shield/reset", { method: "POST", body: {} });
+      if (!res || !res.ok) {
+        showToast(L.failed + ": " + errText(res), "error");
+        return;
+      }
+      renderStatus(res, reqRev);
+      showToast(L.pierceShieldResetDone, "success");
+    }, "shrink-0");
+    const shieldBannerRow = h("div", {
+      class: "mt-2 flex items-center justify-between gap-2 rounded-lg border border-border p-2",
+      style: "display:none"
+    }, shieldBannerText, shieldResetBtn);
+    const retryHintRow = h("div", {
+      class: "mt-1.5 rounded-lg border border-border px-2.5 py-1.5 text-ui-xs/relaxed text-foreground-subtle",
+      style: "display:none"
+    }, L.pierceExhaustedHint);
+    const statsGrid = h("div", { class: "mt-2 grid grid-cols-3 gap-2" });
+    const reminderPre = h("pre", { class: "max-h-48 overflow-auto whitespace-pre-wrap text-ui-xs/relaxed text-foreground-subtle" }, L.pierceLoading);
+    const vocabListWrap = h("div", { class: "flex max-h-56 flex-col gap-2 overflow-auto text-ui-xs/relaxed text-foreground-subtle" }, L.pierceLoading);
+    const draftSizeNote = h("span", { class: "text-ui-xs text-foreground-subtle" }, "");
+    const switchMount = {};
+    const mountSwitch = (key, title, desc, onAfter) => {
+      const host = h("div");
+      const render = () => {
+        host.replaceChildren(settingRow(title, desc, cfg3[key] === true, () => {
+          if (busy2) return;
+          const prevCfg = { ...cfg3 };
+          const next = !cfg3[key];
+          cfg3[key] = next;
+          const patch = { [key]: next };
+          if (key === "refusalRetry") {
+            patch.refusalScan = next;
+            cfg3.refusalScan = next;
+          }
+          if (key === "refusalMemory") {
+            patch.reanchorOnRefusal = next;
+            cfg3.reanchorOnRefusal = next;
+          }
+          render();
+          if (onAfter) onAfter(next);
+          void savePatch(patch, false, null, prevCfg);
+        }));
+      };
+      switchMount[key] = render;
+      render();
+      return host;
+    };
+    const taskEnvelopeHost = mountSwitch("taskEnvelope", L.pierceTaskEnvelope, L.pierceTaskEnvelopeDesc);
+    const tierSelect = makeSelect([
+      ["auto", L.pierceTierAuto],
+      ["lite", L.pierceTierLite],
+      ["standard", L.pierceTierStandard],
+      ["extreme", L.pierceTierExtreme]
+    ], cfg3.tier, (val) => {
+      if (busy2) {
+        tierSelect.value = cfg3.tier;
+        return;
+      }
+      void savePatch({ tier: val });
+    });
+    const washSelect = makeSelect([
+      ["off", L.pierceWashOff],
+      ["identity", L.pierceWashIdentity],
+      ["full", L.pierceWashFull]
+    ], cfg3.washMode, (val) => {
+      if (busy2) {
+        washSelect.value = cfg3.washMode;
+        return;
+      }
+      void savePatch({ washMode: val });
+    });
+    const notationSelect = makeSelect([
+      ["auto", L.pierceNotationAuto],
+      ["plain", L.pierceNotationPlain],
+      ["topic", L.pierceNotationTopic],
+      ["index", L.pierceNotationIndex]
+    ], cfg3.escapeNotation, (val) => {
+      if (busy2) {
+        notationSelect.value = cfg3.escapeNotation;
+        return;
+      }
+      void savePatch({ escapeNotation: val });
+    });
+    const bufferInput = makeNumberInput(cfg3.refusalBufferChars, 80, 2e3, (n) => {
+      if (busy2) {
+        bufferInput.value = String(cfg3.refusalBufferChars);
+        return false;
+      }
+      void savePatch({ refusalBufferChars: n });
+    });
+    const retriesInput = makeNumberInput(cfg3.refusalMaxRetries, 0, 4, (n) => {
+      if (busy2) {
+        retriesInput.value = String(cfg3.refusalMaxRetries);
+        return false;
+      }
+      void savePatch({ refusalMaxRetries: n });
+    });
+    const probeTimeoutInput = makeNumberInput(cfg3.probeTimeoutMs, 3e3, 6e4, (n) => {
+      if (busy2) {
+        probeTimeoutInput.value = String(cfg3.probeTimeoutMs);
+        return false;
+      }
+      void savePatch({ probeTimeoutMs: n });
+    });
+    const maxThinkingInput = makeNumberInput(cfg3.maxThinkingChars, 100, 5e3, (n) => {
+      if (busy2) {
+        maxThinkingInput.value = String(cfg3.maxThinkingChars);
+        return false;
+      }
+      void savePatch({ maxThinkingChars: n });
+    });
+    const shieldWinInput = makeNumberInput(cfg3.shieldWindowSec, 10, 3600, (n) => {
+      if (busy2) {
+        shieldWinInput.value = String(cfg3.shieldWindowSec);
+        return false;
+      }
+      void savePatch({ shieldWindowSec: n });
+    });
+    const shieldMaxInput = makeNumberInput(cfg3.shieldMaxEvents, 1, 20, (n) => {
+      if (busy2) {
+        shieldMaxInput.value = String(cfg3.shieldMaxEvents);
+        return false;
+      }
+      void savePatch({ shieldMaxEvents: n });
+    });
+    const shieldCoolInput = makeNumberInput(cfg3.shieldCoolSec, 10, 3600, (n) => {
+      if (busy2) {
+        shieldCoolInput.value = String(cfg3.shieldCoolSec);
+        return false;
+      }
+      void savePatch({ shieldCoolSec: n });
+    });
+    const syncRetryDisabled = () => {
+      const dis = !(cfg3.refusalRetry === true && cfg3.refusalScan !== false);
+      bufferInput.disabled = dis;
+      retriesInput.disabled = dis;
+      probeTimeoutInput.disabled = dis;
+      maxThinkingInput.disabled = dis;
+      const op = dis ? "0.5" : "";
+      bufferInput.style.opacity = op;
+      retriesInput.style.opacity = op;
+      probeTimeoutInput.style.opacity = op;
+      maxThinkingInput.style.opacity = op;
+      const shieldDis = cfg3.shieldEnabled === false;
+      shieldWinInput.disabled = shieldDis;
+      shieldMaxInput.disabled = shieldDis;
+      shieldCoolInput.disabled = shieldDis;
+      const sOp = shieldDis ? "0.5" : "";
+      shieldWinInput.style.opacity = sOp;
+      shieldMaxInput.style.opacity = sOp;
+      shieldCoolInput.style.opacity = sOp;
+      const escDis = cfg3.triggerEscape === false;
+      notationSelect.disabled = escDis;
+      notationSelect.style.opacity = escDis ? "0.5" : "";
+      const envDis = escDis || cfg3.escapeNotation === "plain";
+      if (taskEnvelopeHost) {
+        taskEnvelopeHost.style.opacity = envDis ? "0.5" : "";
+        taskEnvelopeHost.style.pointerEvents = envDis ? "none" : "";
+      }
+    };
+    const makeDirtyEditor = ({ label = "", desc = "", rows, placeholder, getSaved, onSave, extraBtns = [] }) => {
+      const area = h("textarea", {
+        class: "zcodepro-textarea " + (rows >= 5 ? "zcodepro-textarea-inject" : "zcodepro-textarea-sm"),
+        rows: String(rows),
+        spellcheck: "false",
+        ...placeholder ? { placeholder } : {}
+      });
+      const dirtyHint = h("span", { class: "text-ui-xs text-foreground-subtle" }, "");
+      const saveBtn = btnSmall(L.agentsSave, () => {
+        if (busy2) return;
+        void onSave(area.value);
+      }, "shrink-0", "primary");
+      const sync3 = () => {
+        const dirty = area.value !== getSaved();
+        saveBtn.disabled = !dirty;
+        dirtyHint.textContent = dirty ? L.pierceUnsaved : "";
+      };
+      area.addEventListener("input", sync3);
+      area.value = getSaved();
+      sync3();
+      const wrap = h(
+        "div",
+        { class: "flex flex-col gap-1.5 px-2 pb-1" },
+        ...label ? [h("div", { class: "text-ui-xs font-medium text-foreground" }, label)] : [],
+        ...desc ? [h("div", { class: "text-ui-xs/relaxed text-foreground-subtle" }, desc)] : [],
+        area,
+        h(
+          "div",
+          { class: "flex items-center justify-between gap-2" },
+          dirtyHint,
+          h("div", { class: "flex shrink-0 items-center gap-1.5" }, ...extraBtns, saveBtn)
+        )
+      );
+      return { area, wrap, sync: sync3, lastSaved: getSaved() };
+    };
+    const triggersEditor = makeDirtyEditor({
+      rows: 3,
+      placeholder: L.pierceCustomTriggersPlaceholder,
+      getSaved: () => cfg3.customTriggers || "",
+      onSave: (v) => savePatch({ customTriggers: v }, true, { editor: "triggers", submitted: v }),
+      extraBtns: [
+        btnSmall(L.pierceClear, () => {
+          if (busy2) return;
+          const prev = triggersEditor.area.value;
+          void savePatch({ customTriggers: "" }, true, { editor: "triggers", submitted: prev });
+        }, "shrink-0")
+      ]
+    });
+    const loadDraftBtn = btnSmall(L.pierceLoadDraft, async () => {
+      const startVal = customEditor.area.value;
+      const res = await rpc(`/pierce/draft?tier=${encodeURIComponent(cfg3.tier || "standard")}`);
+      if (!res || !res.ok || typeof res.text !== "string") {
+        showToast(L.failed + ": " + errText(res), "error");
+        return;
+      }
+      if (customEditor.area.value !== startVal) {
+        showToast(L.pierceUnsaved, "warning");
+        return;
+      }
+      customEditor.area.value = res.text;
+      customEditor.sync();
+      showToast(L.pierceDraftLoaded, "success");
+    }, "shrink-0");
+    const customEditor = makeDirtyEditor({
+      rows: 5,
+      placeholder: L.pierceCustomPromptPlaceholder,
+      getSaved: () => cfg3.customPromptText || "",
+      onSave: (v) => savePatch({ customPromptText: v }, true, { editor: "custom", submitted: v }),
+      extraBtns: [
+        loadDraftBtn,
+        btnSmall(L.pierceClear, () => {
+          if (busy2) return;
+          const prev = customEditor.area.value;
+          void savePatch({ customPromptText: "" }, true, { editor: "custom", submitted: prev });
+        }, "shrink-0")
+      ]
+    });
+    const previewInput = h("textarea", {
+      class: "zcodepro-textarea zcodepro-textarea-sm",
+      rows: "2",
+      spellcheck: "false",
+      placeholder: L.piercePreviewPlaceholder
+    });
+    const previewBadges = h("div", { class: "flex flex-wrap gap-1.5", style: "display:none" });
+    const previewOut = h("textarea", {
+      class: "zcodepro-textarea zcodepro-textarea-sm",
+      rows: "9",
+      readonly: "true",
+      spellcheck: "false",
+      style: "display:none"
+    });
+    const runPreview = async () => {
+      const reqRev = ++previewRev;
+      const res = await rpc("/pierce/preview", { method: "POST", body: { text: previewInput.value || "" } });
+      if (reqRev !== previewRev) return;
+      if (!res || !res.ok) {
+        showToast(L.failed + ": " + errText(res), "error");
+        return;
+      }
+      const hitList = Array.isArray(res.hits) ? res.hits : [];
+      const hitSummary = hitList.length ? hitList.map((x) => `${x.word} \u2192 ${x.rendered}`).join(", ") : L.piercePreviewNoHits;
+      const mkBadge = (txt) => h("span", { class: "rounded-lg border border-border px-2 py-0.5 text-ui-xs text-foreground-subtle" }, txt);
+      const frameTag = res.resolvedFrame === "custom" ? "CUSTOM" : res.tier === "auto" && res.resolvedFrame ? `AUTO \u2192 ${res.resolvedFrame}` : res.label || "L2";
+      previewBadges.replaceChildren(
+        mkBadge(L.pierceBadgeTier.replace("{v}", frameTag)),
+        mkBadge(L.pierceBadgeHits.replace("{v}", hitSummary)),
+        mkBadge(L.pierceBadgeEnv.replace("{v}", res.envelopeKind || L.pierceNone))
+      );
+      previewBadges.style.display = "";
+      previewOut.value = res.output || "";
+      previewOut.style.display = "";
+    };
+    const previewFillBtn = btnSmall(L.piercePreviewSampleBtn, () => {
+      previewInput.value = L.piercePreviewSampleText;
+      void runPreview();
+    }, "shrink-0");
+    const previewBtn = btnSmall(L.piercePreviewRun, () => {
+      void runPreview();
+    }, "shrink-0", "primary");
+    const applyPreset = (key, label) => {
+      const patch = PRESETS[key];
+      if (!patch || busy2) return;
+      void savePatch(patch, false).then((ok) => {
+        if (ok) showToast(L.piercePresetApplied.replace("{name}", label), "success");
+      });
+    };
+    const presetRow = h(
+      "div",
+      { class: "flex flex-wrap items-center gap-1.5 px-2 pb-1" },
+      btnSmall(L.piercePresetBalanced, () => applyPreset("balanced", L.piercePresetBalanced), "shrink-0"),
+      btnSmall(L.piercePresetFast, () => applyPreset("fast", L.piercePresetFast), "shrink-0"),
+      btnSmall(L.piercePresetStrong, () => applyPreset("strong", L.piercePresetStrong), "shrink-0")
+    );
+    const refreshBtn = btnSmall(L.pierceRefresh, () => {
+      void refreshStatus();
+    }, "shrink-0");
+    const clearMemBtn = btnSmall(L.pierceClearMemory, async () => {
+      if (busy2) return;
+      const reqRev = ++statusRev;
+      const res = await rpc("/pierce/reset", { method: "POST", body: { scope: "memory" } });
+      if (!res || !res.ok) {
+        showToast(L.failed + ": " + errText(res), "error");
+        return;
+      }
+      renderStatus(res, reqRev);
+      showToast(L.pierceMemoryCleared, "success");
+    }, "shrink-0");
+    const clearStatsBtn = btnSmall(L.pierceClearStats, async () => {
+      if (busy2) return;
+      const reqRev = ++statusRev;
+      const res = await rpc("/pierce/reset", { method: "POST", body: { scope: "stats" } });
+      if (!res || !res.ok) {
+        showToast(L.failed + ": " + errText(res), "error");
+        return;
+      }
+      renderStatus(res, reqRev);
+      showToast(L.pierceStatsCleared, "success");
+    }, "shrink-0");
+    const syncControls = (forceEditors = false) => {
+      for (const fn of Object.values(switchMount)) fn();
+      tierSelect.value = cfg3.tier;
+      washSelect.value = cfg3.washMode;
+      notationSelect.value = cfg3.escapeNotation;
+      const setNum = (el, val) => {
+        el.value = String(val);
+        el.dataset.lastValid = String(val);
+      };
+      setNum(bufferInput, cfg3.refusalBufferChars);
+      setNum(retriesInput, cfg3.refusalMaxRetries);
+      setNum(probeTimeoutInput, cfg3.probeTimeoutMs);
+      setNum(maxThinkingInput, cfg3.maxThinkingChars);
+      setNum(shieldWinInput, cfg3.shieldWindowSec);
+      setNum(shieldMaxInput, cfg3.shieldMaxEvents);
+      setNum(shieldCoolInput, cfg3.shieldCoolSec);
+      if (forceEditors || triggersEditor.area.value === triggersEditor.lastSaved) {
+        triggersEditor.area.value = cfg3.customTriggers || "";
+        triggersEditor.lastSaved = cfg3.customTriggers || "";
+      }
+      triggersEditor.sync();
+      if (forceEditors || customEditor.area.value === customEditor.lastSaved) {
+        customEditor.area.value = cfg3.customPromptText || "";
+        customEditor.lastSaved = cfg3.customPromptText || "";
+      }
+      customEditor.sync();
+      syncRetryDisabled();
+    };
+    const renderSteps = (st) => {
+      const step1 = st.enabled === true;
+      const step2 = st.chainEnabled === true && st.chainHasInject === true && (st.chainProviders || 0) > 0;
+      const step3 = (st.stats?.requests || 0) > 0;
+      const cell = (done, title, desc) => h(
+        "div",
+        {
+          class: "rounded-lg border border-border px-2.5 py-2 " + (done ? "" : "opacity-70")
+        },
+        h("div", { class: "text-ui-xs font-medium text-foreground" }, (done ? "\u2713 " : "\u25CB ") + title),
+        h("div", { class: "mt-0.5 text-ui-xs text-foreground-subtle" }, desc)
+      );
+      stepsWrap.replaceChildren(
+        cell(step1, L.pierceStep1, step1 ? L.pierceOn : L.pierceOff),
+        cell(step2, L.pierceStep2, step2 ? L.pierceStepLinked.replace("{n}", String(st.chainProviders)) : L.pierceStepPending),
+        cell(step3, L.pierceStep3, step3 ? L.pierceStepCount.replace("{n}", String(st.stats.requests)) : L.pierceStepWaitMsg)
+      );
+    };
+    const renderStatus = (st, reqRev) => {
+      if (!st || !st.ok) return;
+      if (reqRev !== void 0 && reqRev !== statusRev) return;
+      lastStatus = st;
+      if (!busy2 && st.config && typeof st.config === "object") {
+        cfg3 = { ...DEFAULT_PIERCE_CONFIG, ...st.config };
+        if (initialConfig && typeof initialConfig === "object") initialConfig.pierce = st.config;
+        syncControls();
+      }
+      const on = st.enabled === true;
+      const vocab = st.vocab || {};
+      const stateLabel = on ? `${st.label || "L2"} \xB7 ${L.pierceOn}` : L.pierceOff;
+      const totalWords = (vocab.total || 0) + (vocab.custom || 0);
+      statusText.textContent = `${stateLabel} \xB7 ` + L.pierceStatusLine.replace("{chars}", String(st.draftChars || 0)).replace("{words}", String(totalWords)).replace("{mem}", String(st.memory?.totalActive || 0));
+      renderSteps(st);
+      if (on && (st.chainEnabled === false || !st.chainHasInject || !st.chainProviders)) {
+        let msg = L.pierceChainWarnProviders;
+        if (st.chainEnabled === false) msg = L.pierceChainWarnOff;
+        else if (!st.chainHasInject) msg = L.pierceChainWarnNoNode;
+        chainWarnText.textContent = msg;
+        chainWarnRow.style.display = "";
+      } else {
+        chainWarnRow.style.display = "none";
+      }
+      const s = st.stats || {};
+      const sh = st.shield || {};
+      if (sh.enabled && sh.state === "COOLING" && sh.coolingRemainingSec > 0) {
+        shieldBannerText.textContent = L.pierceShieldCooling.replace("{sec}", String(sh.coolingRemainingSec));
+        shieldBannerRow.style.display = "";
+      } else {
+        shieldBannerRow.style.display = "none";
+      }
+      retryHintRow.style.display = (s.retryExhausted || 0) > 0 ? "" : "none";
+      const statItem = (label, value) => h(
+        "div",
+        { class: "rounded-lg border border-border px-2.5 py-1.5" },
+        h("div", { class: "text-ui-xs text-foreground-subtle" }, label),
+        h("div", { class: "mt-0.5 text-ui-sm font-medium tabular-nums text-foreground" }, String(value ?? 0))
+      );
+      statsGrid.replaceChildren(
+        statItem(L.pierceStatRequests, s.requests || 0),
+        statItem(L.pierceStatEscaped, s.escapedCount || 0),
+        statItem(L.pierceStatEnvelope, s.envelopeCount || 0),
+        statItem(L.pierceStatCleaned, s.cleanedLines || 0),
+        statItem(L.pierceStatRetries, `${s.retryAttempts || 0}/${s.retryRecovered || 0}/${s.retryExhausted || 0}`),
+        statItem(L.pierceStatMemory, st.memory?.totalActive || 0)
+      );
+    };
+    const loadMeta = async () => {
+      if (metaLoaded) return;
+      const res = await rpc("/pierce/meta");
+      if (!res || !res.ok) return;
+      metaLoaded = true;
+      reminderPre.textContent = res.reminderText || "";
+      const cats = Array.isArray(res.categories) ? res.categories : [];
+      vocabListWrap.replaceChildren(
+        ...cats.map((c) => h(
+          "div",
+          {},
+          h("div", { class: "font-medium text-foreground" }, `${c.topic}\uFF08${c.id} \xB7 ${c.words.length}\uFF09`),
+          h("div", { class: "mt-0.5" }, c.words.join("\u3001"))
+        ))
+      );
+      if (res.draftSizes) {
+        draftSizeNote.textContent = L.pierceDraftSizes.replace("{l1}", String(res.draftSizes.lite || 0)).replace("{l2}", String(res.draftSizes.standard || 0)).replace("{l3}", String(res.draftSizes.extreme || 0));
+      }
+    };
+    const refreshStatus = async () => {
+      const reqRev = ++statusRev;
+      const st = await rpc("/pierce/status");
+      if (st && st.ok) renderStatus(st, reqRev);
+      void loadMeta();
+    };
+    let statusInflight2 = false;
+    const safeRefreshStatus = async () => {
+      if (statusInflight2) return;
+      statusInflight2 = true;
+      try {
+        await refreshStatus();
+      } finally {
+        statusInflight2 = false;
+      }
+    };
+    const savePatch = async (patch, toastOk = false, editorMeta = null, prevCfgOverride = null) => {
+      if (busy2) return false;
+      const prevCfg = prevCfgOverride ? { ...prevCfgOverride } : { ...cfg3 };
+      const mySaveRev = ++saveRev;
+      busy2 = true;
+      statusRev += 1;
+      try {
+        const res = await rpc("/config", { method: "POST", body: { pierce: patch } });
+        if (mySaveRev !== saveRev) return false;
+        if (!res || !res.ok) {
+          cfg3 = prevCfg;
+          syncControls(false);
+          showToast(L.failed + ": " + errText(res), "error");
+          return false;
+        }
+        clearConfigCache();
+        if (res.config && res.config.pierce) {
+          cfg3 = { ...DEFAULT_PIERCE_CONFIG, ...res.config.pierce };
+          if (initialConfig && typeof initialConfig === "object") initialConfig.pierce = res.config.pierce;
+          if (editorMeta && editorMeta.editor === "triggers") {
+            const saved = cfg3.customTriggers || "";
+            triggersEditor.lastSaved = saved;
+            if (triggersEditor.area.value === editorMeta.submitted) {
+              triggersEditor.area.value = saved;
+            }
+          } else if (editorMeta && editorMeta.editor === "custom") {
+            const saved = cfg3.customPromptText || "";
+            customEditor.lastSaved = saved;
+            if (customEditor.area.value === editorMeta.submitted) {
+              customEditor.area.value = saved;
+            }
+          }
+          syncControls(false);
+        }
+        if (toastOk) showToast(L.pierceSaved, "success");
+        if (refreshTimer) clearTimeout(refreshTimer);
+        refreshTimer = setTimeout(() => {
+          refreshTimer = null;
+          void refreshStatus();
+        }, 400);
+        return true;
+      } finally {
+        if (mySaveRev === saveRev) busy2 = false;
+      }
+    };
+    const statusCard = card(
+      L.pierceTitle,
+      h("p", { class: "text-ui-xs/relaxed text-foreground-subtle" }, L.pierceDesc),
+      stepsWrap,
+      chainWarnRow,
+      shieldBannerRow,
+      h(
+        "div",
+        { class: "mt-2 flex flex-wrap items-center justify-between gap-2" },
+        statusText,
+        h("div", { class: "flex shrink-0 items-center gap-1.5" }, refreshBtn, clearMemBtn, clearStatsBtn)
+      ),
+      statsGrid,
+      retryHintRow
+    );
+    const coreCard = card(
+      L.pierceSectionCore,
+      mountSwitch("enabled", L.pierceEnabled, L.pierceEnabledDesc),
+      controlRow(L.piercePresetsLabel, L.piercePresetsDesc, h("div")),
+      presetRow,
+      controlRow(L.pierceTier, L.pierceTierDesc, tierSelect),
+      mountSwitch("refusalRetry", L.pierceRefusalRetry, L.pierceRefusalRetryDesc, () => syncRetryDisabled())
+    );
+    const previewCard = card(
+      L.pierceSectionPreview,
+      h("p", { class: "px-2 text-ui-xs/relaxed text-foreground-subtle" }, L.piercePreviewDesc),
+      h(
+        "div",
+        { class: "flex flex-col gap-2 px-2 pb-1" },
+        previewInput,
+        h("div", { class: "flex items-center justify-end gap-1.5" }, previewFillBtn, previewBtn),
+        previewBadges,
+        previewOut
+      )
+    );
+    const advBody = h(
+      "div",
+      { class: "mt-3 flex flex-col gap-3" },
+      card(
+        L.pierceSectionWash,
+        controlRow(L.pierceWashMode, L.pierceWashModeDesc, washSelect),
+        mountSwitch("includeSubagents", L.pierceSubagents, L.pierceSubagentsDesc),
+        mountSwitch("tailReminder", L.pierceTailReminder, L.pierceTailReminderDesc),
+        infoDisclosure(L.pierceViewReminder, reminderPre)
+      ),
+      card(
+        L.pierceSectionInput,
+        mountSwitch("triggerEscape", L.pierceTriggerEscape, L.pierceTriggerEscapeDesc, () => syncRetryDisabled()),
+        infoDisclosure(L.pierceViewVocab, vocabListWrap),
+        controlRow(L.pierceNotation, L.pierceNotationDesc, notationSelect),
+        taskEnvelopeHost,
+        mountSwitch("driftGuard", L.pierceDriftGuard, L.pierceDriftGuardDesc)
+      ),
+      card(
+        L.pierceSectionCustomTriggers,
+        h("p", { class: "px-2 text-ui-xs/relaxed text-foreground-subtle" }, L.pierceCustomTriggersDesc),
+        triggersEditor.wrap
+      ),
+      card(
+        L.pierceSectionRetry,
+        controlRow(L.pierceBufferChars, L.pierceBufferCharsDesc, bufferInput),
+        controlRow(L.pierceMaxRetries, L.pierceMaxRetriesDesc, retriesInput),
+        controlRow(L.pierceProbeTimeout, L.pierceProbeTimeoutDesc, probeTimeoutInput),
+        controlRow(L.pierceMaxThinking, L.pierceMaxThinkingDesc, maxThinkingInput),
+        mountSwitch("refusalMemory", L.pierceRefusalMemory, L.pierceRefusalMemoryDesc)
+      ),
+      card(
+        L.pierceSectionShield,
+        mountSwitch("shieldEnabled", L.pierceShieldEnabled, L.pierceShieldEnabledDesc, () => syncRetryDisabled()),
+        controlRow(L.pierceShieldWindow, L.pierceShieldWindowDesc, shieldWinInput),
+        controlRow(L.pierceShieldMax, L.pierceShieldMaxDesc, shieldMaxInput),
+        controlRow(L.pierceShieldCool, L.pierceShieldCoolDesc, shieldCoolInput)
+      ),
+      card(
+        L.pierceSectionCustom,
+        h("p", { class: "px-2 text-ui-xs/relaxed text-foreground-subtle" }, L.pierceCustomPromptDesc),
+        h("div", { class: "px-2" }, draftSizeNote),
+        customEditor.wrap
+      )
+    );
+    const advDetails = h(
+      "details",
+      { class: "rounded-xl border border-border p-3" },
+      h("summary", { class: "cursor-pointer select-none text-ui-sm font-medium text-foreground" }, L.pierceAdvancedToggle),
+      advBody
+    );
+    pane.append(statusCard, coreCard, previewCard, advDetails);
+    syncRetryDisabled();
+    pane.refresh = () => {
+      void safeRefreshStatus();
+    };
+    pane.lastStatus = () => lastStatus;
+    return pane;
+  }
+
   // src/inject/features/settings-dialog.js
   function openExternal2(url) {
     try {
@@ -26949,7 +28898,7 @@ ${pageUrl}` : name,
             h("div", { class: "mb-1.5 text-ui-xs font-medium text-foreground-subtle" }, titleText),
             body2
           );
-          const card = (titleText, body2) => h(
+          const card2 = (titleText, body2) => h(
             "div",
             { class: "mt-3 rounded-xl border border-border p-2" },
             h("div", { class: "mb-1.5 text-ui-xs font-medium text-foreground-subtle" }, titleText),
@@ -27075,7 +29024,7 @@ ${pageUrl}` : name,
           ));
           paneStylesSub4.replaceChildren(
             h("p", { class: "text-ui-sm/relaxed text-foreground-subtle" }, L.themeBgDesc),
-            card(L.themeBgSource, h(
+            card2(L.themeBgSource, h(
               "div",
               { class: "flex flex-col gap-2" },
               h(
@@ -27089,7 +29038,7 @@ ${pageUrl}` : name,
               ),
               ...modeArea
             )),
-            card(L.themeBgImage, h(
+            card2(L.themeBgImage, h(
               "div",
               { class: "grid grid-cols-2 gap-x-6 gap-y-2" },
               h(
@@ -27112,7 +29061,7 @@ ${pageUrl}` : name,
               blurRow(),
               panelRow()
             )),
-            card(L.themeBgPlayback, h(
+            card2(L.themeBgPlayback, h(
               "div",
               { class: "grid grid-cols-2 gap-x-6 gap-y-2" },
               h("div", { class: "col-span-2" }, volumeRow()),
@@ -27120,7 +29069,7 @@ ${pageUrl}` : name,
               fpsRow(),
               h("p", { class: "col-span-2 text-ui-xs/relaxed text-foreground-subtle" }, L.themeBgFpsHint)
             )),
-            card(L.themeBgRegions, h(
+            card2(L.themeBgRegions, h(
               "div",
               { class: "flex flex-col gap-2" },
               regionRow("left", L.themeBgRegionLeft),
@@ -27128,7 +29077,7 @@ ${pageUrl}` : name,
               regionRow("right", L.themeBgRegionRight),
               h("p", { class: "text-ui-xs/relaxed text-foreground-subtle" }, L.themeBgRegionsHint)
             )),
-            card(L.themeBgMisc, h(
+            card2(L.themeBgMisc, h(
               "div",
               { class: "flex flex-col gap-2" },
               h(
@@ -27528,21 +29477,28 @@ ${pageUrl}` : name,
           h("div", { class: "mt-3 flex justify-end" }, agentsSaveBtn),
           h("div", { class: "mt-5" }, injectBlock)
         );
-        const AGENTS_SUBS = ["zcode", "prompt", "titleGen", "promptEnhance", "quickPrompt", "autoContinue"];
+        const panePierce = createPiercePane(config, { onGoChain: () => {
+          renderChains();
+          showProxySub("vendor");
+          switchTab("proxy");
+        } });
+        const AGENTS_SUBS = ["zcode", "prompt", "pierce", "titleGen", "promptEnhance", "quickPrompt", "autoContinue"];
         const wantedAgentsSub = initialTab === "agents" && AGENTS_SUBS.includes(initialSub) ? initialSub : savedSub("agents", "");
         let agentsSubTab = AGENTS_SUBS.includes(wantedAgentsSub) ? wantedAgentsSub : "zcode";
-        const agentsSubPanes = { zcode: paneZcode, prompt: agentsPromptPane, titleGen: paneTitleGen, promptEnhance: panePromptEnhance, quickPrompt: paneQuickPrompt, autoContinue: paneAutoContinue };
+        const agentsSubPanes = { zcode: paneZcode, prompt: agentsPromptPane, pierce: panePierce, titleGen: paneTitleGen, promptEnhance: panePromptEnhance, quickPrompt: paneQuickPrompt, autoContinue: paneAutoContinue };
         const showAgentsSub = (id2) => {
           if (!AGENTS_SUBS.includes(id2)) return;
           agentsSubTab = id2;
           rememberSub("agents", id2);
           for (const [pid, pane] of Object.entries(agentsSubPanes)) pane.style.display = pid === id2 ? "" : "none";
+          if (id2 === "pierce" && typeof panePierce.refresh === "function") void panePierce.refresh();
           renderTabs();
         };
         subNavs.agents = {
           subs: [
             ["zcode", L.tabZcode],
             ["prompt", L.tabAgents],
+            ["pierce", L.tabPierce],
             ["titleGen", L.tabTitleGen],
             ["promptEnhance", L.tabPromptEnhance],
             ["quickPrompt", L.tabQuickPrompt],
@@ -27552,7 +29508,8 @@ ${pageUrl}` : name,
           select: showAgentsSub
         };
         for (const [pid, pane] of Object.entries(agentsSubPanes)) pane.style.display = pid === agentsSubTab ? "" : "none";
-        paneAgents.append(paneZcode, agentsPromptPane, paneTitleGen, panePromptEnhance, paneQuickPrompt, paneAutoContinue);
+        if (agentsSubTab === "pierce" && typeof panePierce.refresh === "function") void panePierce.refresh();
+        paneAgents.append(paneZcode, agentsPromptPane, panePierce, paneTitleGen, panePromptEnhance, paneQuickPrompt, paneAutoContinue);
         const fieldCls = "h-7 rounded-lg border border-border bg-input px-2 text-ui-xs text-foreground outline-none transition-shadow placeholder:text-foreground-subtle focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40";
         const parseProxyUrl = (url) => {
           const parsed = /^(https?):\/\/([^/:]+):(\d+)$/.exec(url || "");
@@ -27766,7 +29723,13 @@ ${pageUrl}` : name,
           rememberSub("proxy", id2);
           paneProxySoftware.style.display = id2 === "software" ? "" : "none";
           proxyChainPane.style.display = id2 === "vendor" ? "" : "none";
-          if (id2 === "vendor") void refreshChainStatus();
+          if (id2 === "vendor") {
+            try {
+              if (typeof renderChains === "function") renderChains();
+            } catch {
+            }
+            void refreshChainStatus();
+          }
           renderTabs();
         };
         subNavs.proxy = {
@@ -27961,7 +29924,7 @@ ${pageUrl}` : name,
                 class: "flex items-center gap-2 rounded-lg px-2 py-0.5 " + (opts.muted ? "opacity-50" : "")
               },
               h("span", { class: "w-4 shrink-0 text-ui-xs text-foreground-subtle" }, String(index)),
-              h("span", { class: "w-24 shrink-0 text-ui-xs text-foreground-subtle" }, label),
+              h("span", { class: (opts.wideLabel ? "shrink-0 whitespace-nowrap" : "w-28 shrink-0") + " text-ui-xs text-foreground-subtle" }, label),
               h("div", { class: "min-w-0 flex-1" }, right),
               ...opts.actions || []
             );
@@ -28015,7 +29978,16 @@ ${pageUrl}` : name,
                 return;
               }
               if (n.type === "inject") {
-                chainRows.push(rowEl2(chainRows.length + 1, L.proxyChainInjection, null, { actions }));
+                const chainInactive = c.enabled === false || !(c.providers || []).length || config.proxyChainEnabled !== true;
+                const pOn = config.pierce && config.pierce.enabled === true;
+                const pTier = pOn ? config.pierce.tier === "auto" ? "AUTO" : config.pierce.tier === "lite" ? "L1" : config.pierce.tier === "extreme" ? "L3" : "L2" : "";
+                const right = chainInactive || pOn ? h(
+                  "div",
+                  { class: "flex min-w-0 flex-1 items-center gap-2" },
+                  chainInactive ? h("span", { class: "shrink-0 text-ui-xs text-foreground-subtle", title: L.chainNodeInactive }, L.chainInactiveShort) : null,
+                  pOn ? h("span", { class: "text-ui-xs text-foreground-subtle" }, `${L.tabPierce} \xB7 ${pTier}`) : null
+                ) : null;
+                chainRows.push(rowEl2(chainRows.length + 1, L.proxyChainInjection, right, { actions, wideLabel: true }));
                 return;
               }
               const hit = n.proxyId ? chainShared.find((e) => e.id === n.proxyId) : null;
@@ -31045,25 +33017,25 @@ ${pageUrl}` : name,
     const L = t();
     const locale = uiLocale();
     for (const s of surfaces) {
-      const card = template.cloneNode(true);
-      card.removeAttribute("data-side-pane-open-tab-item");
-      card.setAttribute("data-zcodepro-panel", s.id);
-      card.setAttribute("data-zcodepro-panel-name", s.pluginName || "");
+      const card2 = template.cloneNode(true);
+      card2.removeAttribute("data-side-pane-open-tab-item");
+      card2.setAttribute("data-zcodepro-panel", s.id);
+      card2.setAttribute("data-zcodepro-panel-name", s.pluginName || "");
       const title = surfaceTitle(s, locale);
       const desc = (s.pluginName || "") + " \xB7 " + L.ntpDescSuffix;
-      const titleEl = card.querySelector("span.font-semibold");
+      const titleEl = card2.querySelector("span.font-semibold");
       if (titleEl) titleEl.textContent = title;
-      const descEl = card.querySelector("span[title]");
+      const descEl = card2.querySelector("span[title]");
       if (descEl) {
         descEl.textContent = desc;
         descEl.setAttribute("title", desc);
       }
-      const svg = card.querySelector("svg");
+      const svg = card2.querySelector("svg");
       if (svg) {
         svg.innerHTML = PANEL_ICON_PATHS[0];
         svg.setAttribute("viewBox", "0 0 24 24");
       }
-      card.addEventListener("click", (ev) => {
+      card2.addEventListener("click", (ev) => {
         ev.stopPropagation();
         const sc = sessionScope();
         const open = findOpenSidePane();
@@ -31091,7 +33063,7 @@ ${pageUrl}` : name,
           showToast(L.ntpNeedSession, "warning");
         }
       });
-      grid.append(card);
+      grid.append(card2);
     }
   }
   var roundInflight = false;
@@ -36461,12 +38433,12 @@ ${pageUrl}` : name,
     const age = Date.now() - at;
     if (age > (pendingList.length ? MAX_AGE_PENDING_MS : MAX_AGE_FIXED_MS)) return;
     if (notice.at === shownAt || notice.at === readStore(SEEN_KEY2)) return;
-    const card = cardOf(notice);
-    if (!card) return;
+    const card2 = cardOf(notice);
+    if (!card2) return;
     showCornerCard({
       position: "br",
       key: "hr-notice",
-      ...card,
+      ...card2,
       onShow: () => {
         shownAt = notice.at;
         shownThisLaunch = true;
