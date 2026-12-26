@@ -29,6 +29,8 @@ package() {
   install -Dm644 src/host/*.mjs       -t "${pkgdir}/usr/lib/${pkgname}/src/host/"
   # helper.mjs 静态 import 这个子目录，缺了启动即报 ERR_MODULE_NOT_FOUND
   install -Dm644 src/host/session-import/*.mjs -t "${pkgdir}/usr/lib/${pkgname}/src/host/session-import/"
+  # Pierce 模块及内置提示词/模板（helper.mjs 静态 import src/host/pierce/*.mjs）
+  cp -R src/host/pierce "${pkgdir}/usr/lib/${pkgname}/src/host/pierce"
   # 桌面宠物：宠物应用文件与内置宠物包（helper 从 src/host/../../assets/pets 找）
   install -d "${pkgdir}/usr/lib/${pkgname}/src/pet-app" "${pkgdir}/usr/lib/${pkgname}/assets"
   cp -R src/pet-app/. "${pkgdir}/usr/lib/${pkgname}/src/pet-app/"
