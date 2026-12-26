@@ -16,6 +16,7 @@ import { defaultContinueText } from './auto-continue.js';
 import { promptSettingFromInput } from './prompt-enhance.js';
 import { createSessionImportPane } from './session-import.js';
 import { createPetPane } from './pet-settings.js';
+import { createPiercePane } from './pierce-pane.js';
 
 // 调宿主桥在系统浏览器打开外链；宿主没暴露该能力时静默忽略
 function openExternal(url) {
@@ -2316,23 +2317,26 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
         h('div', { class: 'mt-3 flex justify-end' }, agentsSaveBtn),
         h('div', { class: 'mt-5' }, injectBlock),
       );
-      const AGENTS_SUBS = ['zcode', 'prompt', 'titleGen', 'promptEnhance', 'quickPrompt', 'autoContinue'];
+      const panePierce = createPiercePane(config, { onGoChain: () => { renderChains(); showProxySub('vendor'); switchTab('proxy'); } });
+      const AGENTS_SUBS = ['zcode', 'prompt', 'pierce', 'titleGen', 'promptEnhance', 'quickPrompt', 'autoContinue'];
       // 从外面直达行为页时（右下角卡片的“去自动重命名设置”“去运行时设置”）用指定的
       // 二级页签，与代理页的规则一致；否则用记住的
       const wantedAgentsSub = (initialTab === 'agents' && AGENTS_SUBS.includes(initialSub)) ? initialSub : savedSub('agents', '');
       let agentsSubTab = AGENTS_SUBS.includes(wantedAgentsSub) ? wantedAgentsSub : 'zcode';
-      const agentsSubPanes = { zcode: paneZcode, prompt: agentsPromptPane, titleGen: paneTitleGen, promptEnhance: panePromptEnhance, quickPrompt: paneQuickPrompt, autoContinue: paneAutoContinue };
+      const agentsSubPanes = { zcode: paneZcode, prompt: agentsPromptPane, pierce: panePierce, titleGen: paneTitleGen, promptEnhance: panePromptEnhance, quickPrompt: paneQuickPrompt, autoContinue: paneAutoContinue };
       const showAgentsSub = (id) => {
         if (!AGENTS_SUBS.includes(id)) return;
         agentsSubTab = id;
         rememberSub('agents', id);
         for (const [pid, pane] of Object.entries(agentsSubPanes)) pane.style.display = pid === id ? '' : 'none';
+        if (id === 'pierce' && typeof panePierce.refresh === 'function') void panePierce.refresh();
         renderTabs();
       };
       subNavs.agents = {
         subs: [
           ['zcode', L.tabZcode],
           ['prompt', L.tabAgents],
+          ['pierce', L.tabPierce],
           ['titleGen', L.tabTitleGen],
           ['promptEnhance', L.tabPromptEnhance],
           ['quickPrompt', L.tabQuickPrompt],
@@ -2342,7 +2346,8 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
         select: showAgentsSub,
       };
       for (const [pid, pane] of Object.entries(agentsSubPanes)) pane.style.display = pid === agentsSubTab ? '' : 'none';
-      paneAgents.append(paneZcode, agentsPromptPane, paneTitleGen, panePromptEnhance, paneQuickPrompt, paneAutoContinue);
+      if (agentsSubTab === 'pierce' && typeof panePierce.refresh === 'function') void panePierce.refresh();
+      paneAgents.append(paneZcode, agentsPromptPane, panePierce, paneTitleGen, panePromptEnhance, paneQuickPrompt, paneAutoContinue);
 
       // 三段式代理编辑器（协议 + 地址 + 端口），软件代理、共享代理与自定义节点共用
       const fieldCls = 'h-7 rounded-lg border border-border bg-input px-2 text-ui-xs text-foreground outline-none transition-shadow placeholder:text-foreground-subtle focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40';
@@ -2553,7 +2558,10 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
         rememberSub('proxy', id);
         paneProxySoftware.style.display = id === 'software' ? '' : 'none';
         proxyChainPane.style.display = id === 'vendor' ? '' : 'none';
-        if (id === 'vendor') void refreshChainStatus();
+        if (id === 'vendor') {
+          try { if (typeof renderChains === 'function') renderChains(); } catch { /* TDZ safe */ }
+          void refreshChainStatus();
+        }
         renderTabs();
       };
       subNavs.proxy = {
@@ -2762,7 +2770,7 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
             class: 'flex items-center gap-2 rounded-lg px-2 py-0.5 ' + (opts.muted ? 'opacity-50' : ''),
           },
           h('span', { class: 'w-4 shrink-0 text-ui-xs text-foreground-subtle' }, String(index)),
-          h('span', { class: 'w-24 shrink-0 text-ui-xs text-foreground-subtle' }, label),
+          h('span', { class: (opts.wideLabel ? 'shrink-0 whitespace-nowrap' : 'w-28 shrink-0') + ' text-ui-xs text-foreground-subtle' }, label),
           h('div', { class: 'min-w-0 flex-1' }, right),
           ...(opts.actions || []));
 
@@ -2817,8 +2825,22 @@ export function openSettingsDialog(initialTab = '', initialSub = '') {
               return;
             }
             if (n.type === 'inject') {
-              // 注入功能没有启停开关（在链里勾选就是唯一开关），这一行不再显示启停状态
-              chainRows.push(rowEl(chainRows.length + 1, L.proxyChainInjection, null, { actions }));
+              const chainInactive = c.enabled === false || !(c.providers || []).length
+                || config.proxyChainEnabled !== true;
+              const pOn = config.pierce && config.pierce.enabled === true;
+              const pTier = pOn
+                ? (config.pierce.tier === 'auto' ? 'AUTO' : config.pierce.tier === 'lite' ? 'L1' : config.pierce.tier === 'extreme' ? 'L3' : 'L2')
+                : '';
+              const right = (chainInactive || pOn)
+                ? h('div', { class: 'flex min-w-0 flex-1 items-center gap-2' },
+                  chainInactive
+                    ? h('span', { class: 'shrink-0 text-ui-xs text-foreground-subtle', title: L.chainNodeInactive }, L.chainInactiveShort)
+                    : null,
+                  pOn
+                    ? h('span', { class: 'text-ui-xs text-foreground-subtle' }, `${L.tabPierce} · ${pTier}`)
+                    : null)
+                : null;
+              chainRows.push(rowEl(chainRows.length + 1, L.proxyChainInjection, right, { actions, wideLabel: true }));
               return;
             }
             // 自定义代理节点

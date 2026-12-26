@@ -18,7 +18,7 @@ export const MAX_BODY_BYTES = 64 * 1024 * 1024;
 const HARNESS_MARK = '# Harness';
 
 // 这些路径不是对话请求（计 token 等），即使形状像也不注入
-const SKIP_PATH_RE = /(^|\/)count_tokens(\/|$)/i;
+const SKIP_PATH_RE = /(^|\/)(?:count_tokens|input_tokens|embeddings|moderations|rerank)(?:\/|\?|#|$)/i;
 
 function decodeBody(raw, encoding) {
   const enc = String(encoding || '').trim().toLowerCase();
@@ -40,7 +40,7 @@ function textOfContent(content) {
   if (typeof content === 'string') return content;
   if (!Array.isArray(content)) return '';
   return content
-    .filter((b) => b && typeof b === 'object' && b.type === 'text' && typeof b.text === 'string')
+    .filter((b) => b && typeof b === 'object' && (b.type === 'text' || b.type === 'input_text' || b.type === 'output_text') && typeof b.text === 'string')
     .map((b) => b.text)
     .join('\n');
 }
@@ -58,7 +58,8 @@ export function detectProtocol(body) {
     const sys = body.messages.find((m) => m && (m.role === 'system' || m.role === 'developer'));
     return sys ? 'openai-chat' : null;
   }
-  if (Array.isArray(body.input) && body.input.length > 0) return 'openai-responses';
+  if (Array.isArray(body.input) && body.input.length > 0 && (typeof body.instructions === 'string' || body.input.some((it) => it && typeof it === 'object'))) return 'openai-responses';
+  if (typeof body.input === 'string' && body.input.trim() && (typeof body.model === 'string' || typeof body.instructions === 'string')) return 'openai-responses';
   if (typeof body.instructions === 'string' && body.instructions.trim()) return 'openai-responses';
   return null;
 }
@@ -84,10 +85,10 @@ function systemText(body, protocol) {
 }
 
 // 往 content（字符串或块数组）末尾追加文字；返回新的 content
-function appendToContent(content, text) {
+function appendToContent(content, text, blockType = 'text') {
   if (typeof content === 'string') return content ? `${content}\n\n${text}` : text;
   if (Array.isArray(content)) {
-    return [...content, { type: 'text', text: `\n\n${text}` }];
+    return [...content, { type: blockType, text: `\n\n${text}` }];
   }
   return text;
 }
@@ -125,12 +126,14 @@ function applyText(body, protocol, text) {
     if (input) {
       const idx = input.findIndex((m) => m && (m.role === 'system' || m.role === 'developer'));
       if (idx >= 0) {
-        input[idx] = { ...input[idx], content: appendToContent(input[idx].content, text) };
+        input[idx] = { ...input[idx], content: appendToContent(input[idx].content, text, 'input_text') };
         return true;
       }
       input.unshift({ role: 'system', content: text });
       return true;
     }
+    body.instructions = text;
+    return true;
   }
   return false;
 }

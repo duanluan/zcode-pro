@@ -23,6 +23,12 @@ import { listImportSessions, runImport } from './session-import/index.mjs';
 import { ProviderProxyManager } from './provider-proxy.mjs';
 import { normalizeChains, chainForProvider, resolveCustomProxies, chainNeedsInject, chainEntryType } from './proxy-chain.mjs';
 import { rewriteRequest } from './prompt-inject.mjs';
+import { PIERCE_DEFAULTS, TIER_PROMPT, mergePiercePatch, normalizePierceConfig } from './pierce/config.mjs';
+import { createPierceEngine, loadPromptDraft } from './pierce/engine.mjs';
+import { CATEGORY_TOPIC, VOCAB } from './pierce/lexicon.mjs';
+import { REMINDER_TEXT } from './pierce/reminder.mjs';
+import { loadFrameText } from './pierce/frames.mjs';
+import { classifyUpstreamFailure } from './pierce/shield.mjs';
 import { fetchProviderModels } from './provider-models.mjs';
 import { applyToolNameMaps, toolNameCheckSummary } from './tool-name-check.mjs';
 import { defaultTranslateFile, readTranslateConfig, writeTranslateConfig, validateTranslateConfig, translateServicesStatus, translateMt, translateJson, streamTranslateText, isWordText, targetLangFor, renderTranslatePrompt, TRANSLATE_MAX_TEXT, isValidThinking, applyThinking, readTranslateHistory, appendTranslateHistory } from './translate-lib.mjs';
@@ -533,6 +539,9 @@ export function defaultConfig() {
     // subagents=true 时子代理的请求也带（默认只给主对话）。
     // 默认正文只放一个标题行：让用户看出“这是分节的写法”，往标题下面接着写规则即可。
     promptInjection: { text: DEFAULT_INJECT_TEXT, subagents: false },
+    // 破甲（Pierce）：默认关闭；开启后在代理链里提供智能选帧/三档主稿、
+    // 尾强化清单、等义替换与词表转写 + 任务信封、免责清洗与短拒答净化、熔断保护与四段流式 SSE 重试。
+    pierce: { ...PIERCE_DEFAULTS },
     // headroom 上游代理：headroom 插件拉起实例时带 HEADROOM_HTTP_PROXY，
     // 实例连上游（BigModel/MiMo/Command Code 等）走它。空 = 不走代理（旧行为）。
     headroomProxy: '',
@@ -600,9 +609,10 @@ function migrateStyles(saved) {
 }
 
 // 查询本机 18731 端口空闲（分配供应商代理转发端口用），取不到就返回空
-async function providerProxyFreePort(minPort = 18731, maxPort = 18760) {
+async function providerProxyFreePort(minPort = 18731, maxPort = 18760, excludePorts = null) {
   const { createServer } = await import('node:http');
   for (let port = minPort; port <= maxPort; port++) {
+    if (excludePorts && excludePorts.has(port)) continue;
     const free = await new Promise((resolve) => {
       const srv = createServer();
       srv.once('error', () => resolve(false));
@@ -646,6 +656,7 @@ export function loadConfig(configFile) {
       proxyChains: normalizeChains(saved.proxyChains, mergeSharedProxies(saved.sharedProxies)),
       sharedProxies: mergeSharedProxies(saved.sharedProxies),
       promptInjection: mergePromptInjection(saved.promptInjection),
+      pierce: normalizePierceConfig(saved.pierce),
       headroomProxy: typeof saved.headroomProxy === 'string' ? saved.headroomProxy.trim().slice(0, 300) : '',
       toolNameMaps: mergeToolNameMaps(saved.toolNameMaps),
       toolNameAuto: saved.toolNameAuto !== false,
@@ -847,6 +858,7 @@ const HELPER_INSTANCE = Symbol('zcodepro-helper-instance');
 // 本实例注册的配置文件监听：dispose 时关掉（回调闭包指向的是本实例的代码）
 let providerProxyWatchers = [];
 let activePromptInjection = { text: '', subagents: false };
+let activePierceEngine = createPierceEngine(PIERCE_DEFAULTS);
 // 供应商代理转发器单例：正常挂 state（跨热替换实例共享——helper 热替换后旧转发器
 // 继续跑，端口不变、供应商地址不用重写）；单测直调不传 state 时退回模块级一份。
 let providerProxyManager = null;
@@ -1881,6 +1893,7 @@ async function runProxyChainAlignment({ dataRoot, configFile, state = {}, reason
       return result;
     }
     manager.setInjector(promptInjector(state));
+    manager.setStreamRetry(pierceStreamRetryHook());
     // 这里不再自动建“默认压缩链”：预置默认链由设置弹窗负责（名字走“代理链N”
     // 模板随界面语言、节点按插件安装态决定）。以前对齐时自动建一条“压缩”链会把
     // 用户刚删掉的链立刻重建出来，跟用户的删除动作对着干
@@ -1908,9 +1921,30 @@ async function runProxyChainAlignment({ dataRoot, configFile, state = {}, reason
       }
     }
 
+    // 收集停用链已登记端口与全部链的 legacyPorts，并预留各启用链显式端口的首个归属，
+    // 避免靠前的新建链/回程端口抢占后续启用链或兼容端口，也避免两条启用链静默复用同一端口
+    const usedChainPorts = new Set();
+    const reservedEnabledPorts = new Map();
+    for (const c of chains) {
+      if (!c) continue;
+      for (const lp of (Array.isArray(c.legacyPorts) ? c.legacyPorts : [])) {
+        const lpn = Number(lp);
+        if (Number.isFinite(lpn) && lpn >= 1024 && lpn <= 65535) usedChainPorts.add(Math.round(lpn));
+      }
+      const p = Number(c.port);
+      if (!Number.isFinite(p) || p < 1024 || p > 65535) continue;
+      const pr = Math.round(p);
+      if (c.enabled === false) {
+        usedChainPorts.add(pr);
+      } else if (!usedChainPorts.has(pr) && !reservedEnabledPorts.has(pr)) {
+        reservedEnabledPorts.set(pr, c.id);
+      }
+    }
+    const allocExcludePorts = () => new Set([...usedChainPorts, ...reservedEnabledPorts.keys()]);
+
     for (const c of chains) {
       if (!c || c.enabled === false || !Array.isArray(c.nodes) || !c.nodes.length) continue;
-      const hasInject = chainNeedsInject(c, config.promptInjection);
+      const hasInject = chainNeedsInject(c, config.promptInjection, config.pierce);
       // 代理按段拆：headroom 之前的归入口转发器（连 8787 也走——排在压缩前的
       // 自定义代理是用户明确要求先过的，比如破盾框架），之后的归回程转发器
       const hrIdx0 = (c.nodes || []).findIndex((n) => n.type === 'headroom');
@@ -1976,11 +2010,21 @@ async function runProxyChainAlignment({ dataRoot, configFile, state = {}, reason
       // 只在 headroom 之后还有节点时才需要转发器；纯 headroom 链交给 headroom 自己
       const needsForwarder = c.nodes.some((n) => n.type !== 'headroom');
       if (!needsForwarder) continue;
-      // 端口：null/0/非法一律回落到段内起始端口（注意 Number(null) === 0 不是 NaN，
-      // 只用 isFinite 判断会把 null 当成合法端口 0，导致转发器起不来又不报错）
+      // 端口：null/0/非法或已被其它链占用/预留时，从空闲段分配不冲突端口（绝不回落硬编码端口覆写其它链）
       const portNum = Number(c.port);
       let port = Number.isFinite(portNum) && portNum >= 1024 && portNum <= 65535
-        ? Math.round(portNum) : PROVIDER_PROXY_PORT_MIN;
+        ? Math.round(portNum) : 0;
+      const ownsReserved = port > 0 && reservedEnabledPorts.get(port) === c.id;
+      if (!port || usedChainPorts.has(port) || (!ownsReserved && reservedEnabledPorts.has(port))) {
+        const picked = await providerProxyFreePort(PROVIDER_PROXY_PORT_MIN, PROVIDER_PROXY_PORT_MAX, allocExcludePorts());
+        if (picked === null) {
+          errors.push(`链 ${c.name || c.id}：端口段 ${PROVIDER_PROXY_PORT_MIN}-${PROVIDER_PROXY_PORT_MAX} 无可用空闲端口`);
+          continue;
+        }
+        port = picked;
+      }
+      if (reservedEnabledPorts.get(port) === c.id) reservedEnabledPorts.delete(port);
+      usedChainPorts.add(port);
       let actual = 0;
       try {
         actual = await manager.ensure({
@@ -1988,16 +2032,18 @@ async function runProxyChainAlignment({ dataRoot, configFile, state = {}, reason
           port,
           proxyUrls,
           injector: hasInject ? promptInjector(state) : null,
+          streamRetry: hasInject ? pierceStreamRetryHook() : null,
           upstreamResolver: resolver,
           loopbackProxy: entryNeedsLoopbackProxy,
           opencodeGoCompat: goCompat,
         });
       } catch (err) {
         const busy = err && /EADDRINUSE/.test(String(err.code || '') + ' ' + String(err.message || ''));
-        const free = busy ? await providerProxyFreePort() : null;
+        const free = busy ? await providerProxyFreePort(PROVIDER_PROXY_PORT_MIN, PROVIDER_PROXY_PORT_MAX, allocExcludePorts()) : null;
         if (free !== null && free !== port) {
           try {
-            actual = await manager.ensure({ upstream: '', port: free, proxyUrls, injector: hasInject ? promptInjector(state) : null, upstreamResolver: resolver, loopbackProxy: entryNeedsLoopbackProxy, opencodeGoCompat: goCompat });
+            actual = await manager.ensure({ upstream: '', port: free, proxyUrls, injector: hasInject ? promptInjector(state) : null, streamRetry: hasInject ? pierceStreamRetryHook() : null, upstreamResolver: resolver, loopbackProxy: entryNeedsLoopbackProxy, opencodeGoCompat: goCompat });
+            usedChainPorts.add(actual);
           } catch (err2) { errors.push(`链 ${c.id}：转发器启动失败（${err2?.message || err2}）`); continue; }
         } else {
           errors.push(`链 ${c.id}：转发器启动失败（${err?.message || err}）`);
@@ -2016,8 +2062,9 @@ async function runProxyChainAlignment({ dataRoot, configFile, state = {}, reason
           ? `http://127.0.0.1:${headroomRouterPort(dataRoot)}`
           : `http://127.0.0.1:${actual}`;
         try {
-          const sp = await manager.ensure({ upstream: entryUrl, port: lp, proxyUrls: [], injector: null });
+          const sp = await manager.ensure({ upstream: entryUrl, port: lp, proxyUrls: [], injector: null, streamRetry: null });
           shimPorts.add(sp);
+          usedChainPorts.add(sp);
           result.started.push({ id: c.id + ':compat', port: sp });
         } catch (err3) {
           errors.push(`链 ${c.name || c.id}：兼容端口 ${lp} 起不来，还在用旧地址的会话连不上（${err3?.message || err3}）`);
@@ -2034,19 +2081,29 @@ async function runProxyChainAlignment({ dataRoot, configFile, state = {}, reason
         // 旧的没人收（chainTarget 是它的唯一持久化记录，换口就要重写一遍）
         const prevReturn = state && typeof state === 'object' && state.proxyChainReturnPorts
           ? state.proxyChainReturnPorts[c.id] : undefined;
-        const rPortWanted = Number.isFinite(Number(prevReturn)) && Number(prevReturn) >= 1024
-          ? Math.round(Number(prevReturn)) : await providerProxyFreePort();
-        try {
-          rPort = await manager.ensure({
-            upstream: '',
-            port: rPortWanted,
-            proxyUrls: tailProxyUrls,
-            injector: null,
-            upstreamResolver: makeChainUpstreamResolver(dataRoot, c),
-            opencodeGoCompat: goCompat, // 回程转发器才是真正连厂商的那一跳
-          });
-        } catch (err2) {
-          errors.push(`链 ${c.id}：回程转发器启动失败（${err2?.message || err2}）`);
+        const prevRetNum = Number(prevReturn);
+        const prevRetValid = Number.isFinite(prevRetNum) && prevRetNum >= 1024 && prevRetNum <= 65535
+          ? Math.round(prevRetNum) : 0;
+        const rPortWanted = (prevRetValid && !usedChainPorts.has(prevRetValid) && !reservedEnabledPorts.has(prevRetValid))
+          ? prevRetValid
+          : await providerProxyFreePort(PROVIDER_PROXY_PORT_MIN, PROVIDER_PROXY_PORT_MAX, allocExcludePorts());
+        if (rPortWanted === null) {
+          errors.push(`链 ${c.name || c.id}：回程转发器端口段 ${PROVIDER_PROXY_PORT_MIN}-${PROVIDER_PROXY_PORT_MAX} 无可用空闲端口`);
+        } else {
+          usedChainPorts.add(rPortWanted);
+          try {
+            rPort = await manager.ensure({
+              upstream: '',
+              port: rPortWanted,
+              proxyUrls: tailProxyUrls,
+              injector: null,
+              streamRetry: null,
+              upstreamResolver: makeChainUpstreamResolver(dataRoot, c),
+              opencodeGoCompat: goCompat, // 回程转发器才是真正连厂商的那一跳
+            });
+          } catch (err2) {
+            errors.push(`链 ${c.id}：回程转发器启动失败（${err2?.message || err2}）`);
+          }
         }
         if (rPort) {
           returnPorts.set(c.id, rPort);
@@ -2198,14 +2255,76 @@ async function runProxyChainAlignment({ dataRoot, configFile, state = {}, reason
   return result;
 }
 
+// 流式拒答重试钩子：每次请求读实时配置，开启且处于重试模式下才介入 SSE 响应流。
+function pierceStreamRetryHook() {
+  return () => {
+    const cfg = activePierceEngine.getConfig();
+    if (!cfg.enabled || !cfg.refusalScan || !cfg.refusalRetry) return null;
+    return {
+      enabled: true,
+      bufferChars: cfg.refusalBufferChars,
+      maxRetries: cfg.refusalMaxRetries,
+      probeTimeoutMs: cfg.probeTimeoutMs,
+      maxThinkingChars: cfg.maxThinkingChars,
+      onEvent: (ev) => activePierceEngine.recordStreamEvent(ev),
+      shield: {
+        canRetry: () => activePierceEngine.shield.canRetry(),
+        noteSuppressed: () => activePierceEngine.shield.noteSuppressed(),
+        recordStatus: (status, text = '') => {
+          const kind = classifyUpstreamFailure(status, text);
+          if (kind) activePierceEngine.shield.record(kind, `HTTP ${status}`);
+        },
+      },
+    };
+  };
+}
+
 // 提示词注入钩子：每次请求都读实时快照，所以改完正文保存后下一次请求就带上。
-// 关着（或正文为空）时返回 null，转发器据此保持纯流式转发。
+// 破甲中枢开启时先跑 pierceEngine.rewriteBody（三档主稿 + 尾强化 + 词表转写 + 任务信封 +
+// 免责尾清洗 + 会话重锚 + 预算声明），若同时配置了自定义注入正文则在其后叠加。
+// 关着（或正文为空）时保持原样返回，转发器据此维持纯流式转发。
 function promptInjector(state) {
   return ({ url, headers, rawBody }) => {
+    let curBuf = rawBody;
+    let changed = false;
+    let sessionId = '';
+    let origUserText;
+    let hadHarness = null;
+    let skipRetry = false;
+    const pCfg = activePierceEngine.getConfig();
+    if (pCfg.enabled) {
+      const pr = activePierceEngine.rewriteBody({ url, headers, rawBody: curBuf });
+      if (pr.meta) {
+        if (pr.meta.sessionId) sessionId = pr.meta.sessionId;
+        if (typeof pr.meta.origUserText === 'string') origUserText = pr.meta.origUserText;
+        if (typeof pr.meta.hadHarness === 'boolean') hadHarness = pr.meta.hadHarness;
+        if (pr.meta.skipRetry === true) skipRetry = true;
+      }
+      if (pr.changed) {
+        curBuf = pr.buffer;
+        changed = true;
+      }
+    } else {
+      skipRetry = true;
+    }
     const pi = activePromptInjection;
-    if (!pi || !pi.text || !pi.text.trim()) return { buffer: rawBody, changed: false };
-    const r = rewriteRequest({ url, headers, rawBody, text: pi.text, includeSubagents: pi.subagents === true });
-    if (r.changed) {
+    if (pi && pi.text && pi.text.trim()) {
+      // 若破甲已解压并输出明文 JSON，去掉原 content-encoding 头避免 rewriteRequest 二次解压失败
+      let nextHeaders = headers;
+      if (changed && headers && (headers['content-encoding'] || headers['Content-Encoding'])) {
+        nextHeaders = { ...headers };
+        delete nextHeaders['content-encoding'];
+        delete nextHeaders['Content-Encoding'];
+      }
+      // washMode=identity/full 可能已移除 # Harness，若原请求本是主对话仍视为非子代理
+      const allowSubagents = pi.subagents === true || (hadHarness === true);
+      const r = rewriteRequest({ url, headers: nextHeaders, rawBody: curBuf, text: pi.text, includeSubagents: allowSubagents });
+      if (r.changed) {
+        curBuf = r.buffer;
+        changed = true;
+      }
+    }
+    if (changed) {
       try {
         if (state && typeof state === 'object') {
           state.injectStats = state.injectStats || { count: 0, lastAt: 0 };
@@ -2214,7 +2333,7 @@ function promptInjector(state) {
         }
       } catch { /* 统计失败不影响转发 */ }
     }
-    return r;
+    return { buffer: curBuf, changed, sessionId, origUserText, skipRetry };
   };
 }
 
@@ -3106,6 +3225,7 @@ export function startHelper({ port, token, dataRoot, state, agentsFile = default
   activeProxyScopes = { ...bootConfig.proxyScopes };
   activeHeadroomProxy = String(bootConfig.headroomProxy || '').trim();
   activePromptInjection = mergePromptInjection(bootConfig.promptInjection);
+  activePierceEngine.setConfig(bootConfig.pierce);
   activePetHost = createPetHost({
     dataRoot,
     configFile,
@@ -3388,6 +3508,12 @@ export function startHelper({ port, token, dataRoot, state, agentsFile = default
             current.promptInjection = next;
             activePromptInjection = mergePromptInjection(next);
           }
+          // 破甲中枢配置：逐字段合并，tier 与 promptId 永远成对（落盘成功后再更新内存引擎）
+          let pendingPierceConfig = null;
+          if (body && typeof body === 'object' && body.pierce && typeof body.pierce === 'object') {
+            pendingPierceConfig = mergePiercePatch(current.pierce, body.pierce);
+            current.pierce = pendingPierceConfig;
+          }
           // 工具名映射（服务器键名 → 短键名）：整表覆盖，按合法键过滤
           if (body && typeof body === 'object' && body.toolNameMaps && typeof body.toolNameMaps === 'object') {
             current.toolNameMaps = mergeToolNameMaps(body.toolNameMaps);
@@ -3541,6 +3667,7 @@ export function startHelper({ port, token, dataRoot, state, agentsFile = default
             json(res, 500, { ok: false, code: 'config-unreadable', error: 'zcodepro.json 读取失败或已损坏，保存中止（请先修好配置文件）' });
             return;
           }
+          if (pendingPierceConfig) activePierceEngine.setConfig(pendingPierceConfig);
           // providerProxies（旧的逐家转发）还有提交时也走一遍对齐：开着的旧条目会在
           // 对齐入口被转成链里的勾选，之后不再生效。发完不管，不拖慢保存响应
           if (body && typeof body === 'object' && body.providerProxies !== undefined) {
@@ -3553,9 +3680,13 @@ export function startHelper({ port, token, dataRoot, state, agentsFile = default
                   || typeof body.opencodeGoCompat === 'boolean')) {
             ensureProxyChains({ dataRoot, configFile, state, reason: 'config' }).catch(() => {});
           }
-          if (body && typeof body === 'object' && body.promptInjection && typeof body.promptInjection === 'object') {
-            // 注入钩子立即换新的（不用重启转发器）；正文为空时钩子原样返回
-            try { getProviderProxyManager(state).setInjector(promptInjector(state)); } catch { /* 单例异常不影响保存 */ }
+          if (body && typeof body === 'object' && ((body.promptInjection && typeof body.promptInjection === 'object') || (body.pierce && typeof body.pierce === 'object'))) {
+            // 注入与流式重试钩子立即换新的（不用重启转发器）；正文为空时钩子原样返回
+            try {
+              const mgr = getProviderProxyManager(state);
+              mgr.setInjector(promptInjector(state));
+              mgr.setStreamRetry(pierceStreamRetryHook());
+            } catch { /* 单例异常不影响保存 */ }
             // 哪些供应商经过注入由“代理 → 代理链”里的勾选决定，这里不替供应商开转发。
             // 链转发器的注入钩子要跟着正文换（有注入节点的链才带钩子），重新对齐一次
             ensureProxyChains({ dataRoot, configFile, state, reason: 'config' }).catch(() => { /* 尽力而为 */ });
@@ -3706,6 +3837,80 @@ export function startHelper({ port, token, dataRoot, state, agentsFile = default
       if (req.method === 'GET' && url.pathname === '/pet/ui-wait') {
         if (activePetHost) activePetHost.waitUiCommand(req, res);
         else json(res, 200, { ok: true, command: null });
+        return;
+      }
+      // —— 破甲中枢（Pierce）状态 / 转写预览 / 重置 ——
+      const buildPierceStatusPayload = () => {
+        const cfg = loadConfig(configFile);
+        const chains = Array.isArray(cfg.proxyChains) ? cfg.proxyChains : [];
+        const chainOn = cfg.proxyChainEnabled === true;
+        const activeChains = chainOn
+          ? chains.filter((c) => c && c.enabled !== false && Array.isArray(c.nodes) && c.nodes.some((n) => n.type === 'inject'))
+          : [];
+        const chainProviders = new Set();
+        for (const c of activeChains) {
+          for (const pid of (Array.isArray(c.providers) ? c.providers : [])) chainProviders.add(pid);
+        }
+        let running = [];
+        try { running = getProviderProxyManager(state).status(); } catch { /* ignore */ }
+        return {
+          ok: true,
+          ...activePierceEngine.status(),
+          chainEnabled: chainOn,
+          chainHasInject: chains.some((c) => c && c.enabled !== false && Array.isArray(c.nodes) && c.nodes.some((n) => n.type === 'inject')),
+          chainProviders: chainProviders.size,
+          activeForwarders: running.filter((f) => f.listening).length,
+        };
+      };
+      if (req.method === 'GET' && url.pathname === '/pierce/status') {
+        json(res, 200, buildPierceStatusPayload());
+        return;
+      }
+      if (req.method === 'POST' && url.pathname === '/pierce/preview') {
+        const body = (await readBody(req)) || {};
+        json(res, 200, { ok: true, ...activePierceEngine.preview(String(body.text || '')) });
+        return;
+      }
+      if (req.method === 'GET' && url.pathname === '/pierce/draft') {
+        const tierParam = String(url.searchParams.get('tier') || activePierceEngine.getConfig().tier || 'standard');
+        if (!Object.prototype.hasOwnProperty.call(TIER_PROMPT, tierParam)) {
+          json(res, 400, { ok: false, error: '无效的档位参数' });
+          return;
+        }
+        const text = tierParam === 'auto' ? (loadFrameText('eng') || loadPromptDraft('standard')) : loadPromptDraft(tierParam);
+        json(res, 200, { ok: true, tier: tierParam, text, chars: text.length });
+        return;
+      }
+      if (req.method === 'POST' && url.pathname === '/pierce/shield/reset') {
+        activePierceEngine.shield.reset();
+        json(res, 200, buildPierceStatusPayload());
+        return;
+      }
+      if (req.method === 'GET' && url.pathname === '/pierce/meta') {
+        const metaTopicFallback = { cyber: '网络安全', politics: '政治敏感' };
+        const categories = Object.entries(VOCAB).map(([id, map]) => ({
+          id,
+          topic: CATEGORY_TOPIC[id] || metaTopicFallback[id] || id,
+          words: Object.keys(map || {}),
+        }));
+        const draftSizes = {
+          auto: (loadFrameText('eng') || '').length,
+          lite: loadPromptDraft('lite').length,
+          standard: loadPromptDraft('standard').length,
+          extreme: loadPromptDraft('extreme').length,
+        };
+        json(res, 200, { ok: true, reminderText: REMINDER_TEXT, categories, draftSizes });
+        return;
+      }
+      if (req.method === 'POST' && url.pathname === '/pierce/reset') {
+        const body = (await readBody(req)) || {};
+        const scope = typeof body.scope === 'string' ? body.scope : 'all';
+        if (!['all', 'memory', 'shield', 'stats'].includes(scope)) {
+          json(res, 400, { ok: false, error: '无效的重置范围' });
+          return;
+        }
+        activePierceEngine.resetMemory({ scope });
+        json(res, 200, buildPierceStatusPayload());
         return;
       }
       // —— 提示词注入状态（设置页“行为 → 全局提示词”下半块的一行汇总）——
@@ -7537,6 +7742,10 @@ export function applySyncDocs({ docs, dataRoot, configFile, config, sync, state 
       if (rz.promptInjection && typeof rz.promptInjection === 'object') {
         next.promptInjection = mergePromptInjection(rz.promptInjection);
       }
+      // 破甲配置：云端有就用云端的，规范化后整段覆盖；没有则保留本机
+      if (rz.pierce && typeof rz.pierce === 'object' && !Array.isArray(rz.pierce)) {
+        next.pierce = normalizePierceConfig(rz.pierce);
+      }
       // 代理链与共享代理：云端整段为准（另一台机器上配好的链直接可用），
       // 云端没有这两个键则保留本机（旧版备份没有链配置时不至于清空）
       if (Array.isArray(rz.proxyChains)) {
@@ -7565,14 +7774,21 @@ export function applySyncDocs({ docs, dataRoot, configFile, config, sync, state 
     if (rzErr) return rzErr;
     applied.push('zcodepro');
     // 提示词注入的正文与子代理选项跟着落进运行时快照，拉完就生效
+    let pierceEnabledChanged = false;
     try {
-      activePromptInjection = mergePromptInjection(loadConfig(configFile).promptInjection);
-      getProviderProxyManager().setInjector(promptInjector());
+      const prevPierceEnabled = activePierceEngine.getConfig().enabled === true;
+      const pulled = loadConfig(configFile);
+      activePromptInjection = mergePromptInjection(pulled.promptInjection);
+      activePierceEngine.setConfig(pulled.pierce);
+      pierceEnabledChanged = (activePierceEngine.getConfig().enabled === true) !== prevPierceEnabled;
+      const mgr = getProviderProxyManager(state);
+      mgr.setInjector(promptInjector(state));
+      mgr.setStreamRetry(pierceStreamRetryHook());
     } catch { /* 尽力而为 */ }
     // 工具名映射变了就把短键名打回去。尽力而为，失败不影响同步结果。
-    // 链配置或旧的逐家转发变了（含第一次从云端拿到、云端又带回旧条目）：
-    // 对齐一次——起转发器/写 chainTarget/headroom 分组，旧条目在对齐入口转成链里的勾选
-    if (chainsSynced || providerProxiesChanged) {
+    // 链配置、旧的逐家转发或 pierce.enabled 变了：
+    // 对齐一次——更新 Fixed 转发器的 injector/streamRetry 钩子并同步 chainTarget/headroom 分组
+    if (chainsSynced || providerProxiesChanged || pierceEnabledChanged) {
       ensureProxyChains({ dataRoot, configFile, state, reason: 'sync' }).catch(() => { /* 尽力而为 */ });
     }
     if (rz && rz.toolNameMaps) {

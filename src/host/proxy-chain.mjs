@@ -128,10 +128,10 @@ export function headroomRunsBefore(chain, nodeType) {
   return false;
 }
 
-// 链是否需要注入（链上有 inject 节点且有正文）。注入功能没有启停开关，
-// 勾选就是唯一开关
-export function chainNeedsInject(chain, promptInjection) {
+// 链是否需要注入（链上有 inject 节点，且自定义注入正文非空或破甲中枢已启用）。
+export function chainNeedsInject(chain, promptInjection, pierce) {
   if (!chain || !Array.isArray(chain.nodes)) return false;
   if (!chain.nodes.some((n) => n.type === 'inject')) return false;
+  if (pierce && pierce.enabled === true) return true;
   return !!(promptInjection && typeof promptInjection.text === 'string' && promptInjection.text.trim());
 }

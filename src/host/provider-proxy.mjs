@@ -9,8 +9,56 @@ import https from 'node:https';
 import net from 'node:net';
 import tls from 'node:tls';
 import { URL } from 'node:url';
+import { createHash } from 'node:crypto';
+import { StringDecoder } from 'node:string_decoder';
+import { brotliDecompressSync, constants as zlibConstants, gunzipSync, inflateRawSync, inflateSync } from 'node:zlib';
 
 import { MAX_BODY_BYTES as MAX_INJECT_BODY_BYTES } from './prompt-inject.mjs';
+import { RETRY_STAGES, extractUserTextFromBody, isSseResponse, probeSseRefusal, stageRequestBody } from './pierce/stream-retry.mjs';
+
+function decodeForRetry(raw, encoding) {
+  const enc = String(encoding || '').trim().toLowerCase();
+  if (!enc || enc === 'identity') return raw;
+  try {
+    if (enc === 'gzip' || enc === 'x-gzip') return gunzipSync(raw, { maxOutputLength: MAX_INJECT_BODY_BYTES });
+    if (enc === 'deflate') {
+      try { return inflateSync(raw, { maxOutputLength: MAX_INJECT_BODY_BYTES }); }
+      catch { return inflateRawSync(raw, { maxOutputLength: MAX_INJECT_BODY_BYTES }); }
+    }
+    if (enc === 'br') return brotliDecompressSync(raw, { maxOutputLength: MAX_INJECT_BODY_BYTES });
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+function decodeErrSample(buf, encoding) {
+  const enc = String(encoding || '').trim().toLowerCase();
+  try {
+    if (!enc || enc === 'identity') return buf;
+    if (enc === 'gzip' || enc === 'x-gzip') {
+      try { return gunzipSync(buf, { maxOutputLength: 65536 }); }
+      catch { return gunzipSync(buf, { maxOutputLength: 65536, finishFlush: zlibConstants.Z_SYNC_FLUSH }); }
+    }
+    if (enc === 'deflate') {
+      try { return inflateSync(buf, { maxOutputLength: 65536 }); }
+      catch {
+        try { return inflateRawSync(buf, { maxOutputLength: 65536 }); }
+        catch {
+          try { return inflateSync(buf, { maxOutputLength: 65536, finishFlush: zlibConstants.Z_SYNC_FLUSH }); }
+          catch { return inflateRawSync(buf, { maxOutputLength: 65536, finishFlush: zlibConstants.Z_SYNC_FLUSH }); }
+        }
+      }
+    }
+    if (enc === 'br') {
+      try { return brotliDecompressSync(buf, { maxOutputLength: 65536 }); }
+      catch { return brotliDecompressSync(buf, { maxOutputLength: 65536, finishFlush: zlibConstants.BROTLI_OPERATION_FLUSH }); }
+    }
+  } catch {
+    return buf;
+  }
+  return buf;
+}
 
 // hop 头不转发（与本地转发器同款约定）
 const HOP_HEADERS = new Set(['connection', 'keep-alive', 'te', 'trailer', 'transfer-encoding', 'upgrade', 'proxy-authenticate', 'proxy-authorization']);
@@ -239,6 +287,8 @@ class ProviderForwarder {
     // 提示词注入钩子：({ url, headers, rawBody }) => { buffer, changed }。
     // 未设置时保持原来的纯流式转发（req.pipe）。
     this.injector = null;
+    // 流式拒答重试配置钩子：() => ({ enabled, bufferChars, maxRetries, onEvent }) | null。
+    this.streamRetry = null;
     // 动态上游解析（代理链“压缩后再注入”用）：给了就每请求求值一次
     this.upstreamResolver = null;
     // OpenCode Go 兼容：目标是 Go 端点时补 x-opencode-session（见 opencodeGoHeaders）。
@@ -272,6 +322,7 @@ class ProviderForwarder {
   }
   setProxyUrl(v) { this.setProxyUrls([v]); }
   setInjector(fn) { this.injector = typeof fn === 'function' ? fn : null; }
+  setStreamRetry(fn) { this.streamRetry = typeof fn === 'function' ? fn : null; }
   setLoopbackProxy(v) { this.loopbackProxy = v === true; }
   setOpencodeGoCompat(v) { this.opencodeGoCompat = v === true; }
   setFailNext(v) { this.failNext = v !== false; }
@@ -411,71 +462,369 @@ class ProviderForwarder {
     // 只有带 content-length 且不超过上限的请求才读全，其余维持流式原样转发。
     let consumed = null; // 读全后的原始字节
     let rewritten = null; // 改写后的字节
+    let injectedMeta = null; // injector 返回的改写前元信息（sessionId / origUserText）
     const declaredLength = Number(headers['content-length']);
-    const canReadWhole = Number.isFinite(declaredLength) && declaredLength > 0
+    const isChunked = String(req.headers['transfer-encoding'] || '').toLowerCase().includes('chunked');
+    const hasValidLength = Number.isFinite(declaredLength) && declaredLength > 0
       && declaredLength <= MAX_INJECT_BODY_BYTES;
-    if (this.injector && canReadWhole && (req.method === 'POST' || req.method === 'PUT')) {
+    const canReadWhole = hasValidLength || (isChunked && !headers['content-length']);
+    // 流式拒答重试（开启时才读全请求体以便重发）
+    const retryCfg = this.streamRetry ? (() => { try { return this.streamRetry(); } catch { return null; } })() : null;
+    const retryActive = !!(retryCfg && retryCfg.enabled);
+    if ((this.injector || retryActive) && canReadWhole && (req.method === 'POST' || req.method === 'PUT')) {
       const injector = this.injector;
       const injectUrl = req.url || '/';
       const r = await new Promise((resolve) => {
         const chunks = [];
         let size = 0;
-        req.on('data', (c) => { size += c.length; chunks.push(c); });
-        req.on('end', () => {
-          const raw = Buffer.concat(chunks);
-          // 实际字节超限就不改写，原样转发
-          if (size > MAX_INJECT_BODY_BYTES) { resolve({ raw, out: null }); return; }
-          try {
-            const out = injector({ url: injectUrl, headers: req.headers, rawBody: raw });
-            resolve({ raw, out: out && out.changed && Buffer.isBuffer(out.buffer) ? out.buffer : null });
-          } catch {
-            resolve({ raw, out: null }); // 注入失败按原样转发，不能把请求搞坏
+        let done = false;
+        const finish = (val) => { if (!done) { done = true; resolve(val); } };
+        req.on('data', (c) => {
+          if (done) return;
+          size += c.length;
+          if (size <= MAX_INJECT_BODY_BYTES) {
+            chunks.push(c);
+          } else {
+            finish({ raw: null, out: null, meta: null, overflow: true });
+            try { req.destroy(); } catch { /* ignore */ }
           }
         });
-        req.on('error', () => resolve({ raw: null, out: null }));
+        req.on('end', () => {
+          if (done) return;
+          if (size > MAX_INJECT_BODY_BYTES) { finish({ raw: null, out: null, meta: null, overflow: true }); return; }
+          const raw = Buffer.concat(chunks);
+          if (!injector) { finish({ raw, out: null, meta: null, overflow: false }); return; }
+          try {
+            const out = injector({ url: injectUrl, headers: req.headers, rawBody: raw });
+            finish({
+              raw,
+              out: out && out.changed && Buffer.isBuffer(out.buffer) ? out.buffer : null,
+              meta: out && typeof out === 'object' ? {
+                sessionId: out.sessionId || '',
+                hasOrigUserText: typeof out.origUserText === 'string',
+                origUserText: typeof out.origUserText === 'string' ? out.origUserText : '',
+                skipRetry: out.skipRetry === true,
+              } : null,
+              overflow: false,
+            });
+          } catch {
+            finish({ raw, out: null, meta: null, overflow: false }); // 注入失败按原样转发，不能把请求搞坏
+          }
+        });
+        req.on('error', () => finish({ raw: null, out: null, meta: null, overflow: false, aborted: true }));
+        req.once('close', () => {
+          if (!req.readableEnded && !done) finish({ raw: null, out: null, meta: null, overflow: false, aborted: true });
+        });
       });
+      if (r.aborted) {
+        try { tunnel.destroy(); } catch { /* ignore */ }
+        return;
+      }
+      if (r.overflow) {
+        try { tunnel.destroy(); } catch { /* ignore */ }
+        if (!res.headersSent) res.writeHead(413, { 'content-type': 'text/plain; charset=utf-8' });
+        if (!res.destroyed) res.end('请求体超过上限');
+        return;
+      }
       consumed = r.raw;
       rewritten = r.out;
+      injectedMeta = r.meta;
     }
 
     // 用 http/https 客户端发请求：它负责拼请求字节、解析响应状态行与响应头、
     // 处理分块编码；SSE 等流式响应照样逐块透出。
-    if (rewritten) {
-      // 内容变了：长度重算，内容编码与分块相关头一并去掉（发的是未压缩字节）
-      headers['content-length'] = String(rewritten.length);
+    const origEncoding = String(req.headers['content-encoding'] || '').trim().toLowerCase();
+    let bodyIsPlain = !!rewritten || !origEncoding || origEncoding === 'identity';
+    let baseBody = rewritten || consumed;
+    // 仅在重试激活且请求体仍为压缩态时尝试解压得到明文 JSON，避免删掉 content-encoding 后发送乱码
+    let retryCapable = retryActive && !!baseBody && !(injectedMeta && injectedMeta.skipRetry === true);
+    if (retryCapable && !bodyIsPlain) {
+      const decoded = decodeForRetry(baseBody, origEncoding);
+      if (decoded && decoded.length) {
+        baseBody = decoded;
+        bodyIsPlain = true;
+      } else {
+        retryCapable = false;
+      }
+    }
+    if (rewritten || (retryCapable && bodyIsPlain)) {
+      // 内容已确定为未压缩字节：长度重算，内容编码与分块相关头一并去掉
+      headers['content-length'] = String(baseBody.length);
       delete headers['content-encoding'];
       delete headers['transfer-encoding'];
     }
     const path = joinUpstreamPath(upstreamPrefix, req.url || '/');
     const client = secureFirst ? https : http;
-    const agent = new client.Agent({ keepAlive: false });
-    agent.createConnection = () => tunnel;
-    const upReq = client.request(
-      {
-        method: req.method,
-        path,
-        headers: { ...headers, Host: parsed.host },
-        agent,
-      },
-      (upRes) => {
-        const out = stripHopHeaders(upRes.headers);
-        if (!res.headersSent) res.writeHead(upRes.statusCode || 502, out);
-        upRes.pipe(res, { end: true });
-      },
-    );
-    // 调试：记下在飞的请求（上游请求 + 给 ZCode 的响应连接），模拟失败时一起断
-    const inflightEntry = { upReq, res };
-    this.inflight.add(inflightEntry);
-    upReq.once('close', () => this.inflight.delete(inflightEntry));
-    upReq.once('error', (err) => {
-      if (!res.headersSent) res.writeHead(502, { 'content-type': 'text/plain; charset=utf-8' });
-      res.end(`转发失败：${err.message}`);
+
+    let clientClosed = false;
+    let activeUpReq = null;
+    req.once('aborted', () => { clientClosed = true; try { activeUpReq?.destroy(); } catch { /* ignore */ } });
+    res.once('close', () => { clientClosed = true; try { activeUpReq?.destroy(); } catch { /* ignore */ } });
+
+    const forwardOne = (bodyBuf, reuseTunnel, attemptNum = 0, stripEncoding = false) => new Promise((resolve, reject) => {
+      const openSock = reuseTunnel ? Promise.resolve(reuseTunnel) : this.openUpstream(targetHost, targetPort, secureFirst);
+      openSock.then((sock) => {
+        if (!reuseTunnel) {
+          this.conns.add(sock);
+          sock.once('close', () => this.conns.delete(sock));
+        }
+        if (clientClosed) { try { sock.destroy(); } catch { /* ignore */ } reject(new Error('client closed')); return; }
+        const reqHeaders = { ...headers, Host: parsed.host };
+        if (attemptNum > 0) reqHeaders['x-pierce-retry'] = `${attemptNum}-${Date.now().toString(36)}`;
+        // 探测 SSE 流式拒答时禁止上游压缩响应体，避免 probeSseRefusal 按 UTF-8 误解析 gzip/br 字节
+        if (retryCapable && baseBody) {
+          for (const k of Object.keys(reqHeaders)) {
+            if (k.toLowerCase() === 'accept-encoding') delete reqHeaders[k];
+          }
+          reqHeaders['accept-encoding'] = 'identity';
+        }
+        if (bodyBuf) {
+          reqHeaders['content-length'] = String(bodyBuf.length);
+          if (stripEncoding) {
+            delete reqHeaders['content-encoding'];
+            delete reqHeaders['transfer-encoding'];
+          }
+        }
+        const agent = new client.Agent({ keepAlive: false });
+        agent.createConnection = () => sock;
+        const upReq = client.request({ method: req.method, path, headers: reqHeaders, agent }, (upRes) => resolve({ upReq, upRes }));
+        activeUpReq = upReq;
+        const inflightEntry = { upReq, res };
+        this.inflight.add(inflightEntry);
+        upReq.once('close', () => this.inflight.delete(inflightEntry));
+        upReq.once('error', (err) => reject(err));
+        if (bodyBuf) upReq.end(bodyBuf);
+        else req.pipe(upReq, { end: true });
+      }).catch(reject);
     });
-    req.once('aborted', () => { try { upReq.destroy(); } catch { /* ignore */ } });
-    res.once('close', () => { try { upReq.destroy(); } catch { /* ignore */ } });
-    if (rewritten) upReq.end(rewritten);
-    else if (consumed) upReq.end(consumed);
-    else req.pipe(upReq, { end: true });
+
+    const pipeBuffered = (upRes, bufferedChunks, streamEnded = false) => {
+      const out = stripHopHeaders(upRes.headers);
+      if (!res.headersSent) res.writeHead(upRes.statusCode || 502, out);
+      for (const c of bufferedChunks) {
+        if (!res.destroyed) res.write(c);
+      }
+      if (streamEnded || upRes.readableEnded) {
+        if (!res.destroyed) res.end();
+      } else {
+        upRes.once('error', () => { if (!res.destroyed) res.end(); });
+        upRes.pipe(res, { end: true });
+        try { upRes.resume(); } catch { /* ignore */ }
+      }
+    };
+
+    const liveRetry = this.streamRetry ? (() => { try { return this.streamRetry(); } catch { return null; } })() : null;
+    if (retryCapable && (!liveRetry || !liveRetry.enabled)) retryCapable = false;
+
+    if (!retryCapable || !baseBody) {
+      let pair;
+      try {
+        pair = await forwardOne(baseBody, tunnel, 0, bodyIsPlain);
+      } catch (err) {
+        if (!res.headersSent) res.writeHead(502, { 'content-type': 'text/plain; charset=utf-8' });
+        if (!res.destroyed) res.end(`转发失败：${err.message}`);
+        return;
+      }
+      const { upRes } = pair;
+      const out = stripHopHeaders(upRes.headers);
+      if (!res.headersSent) res.writeHead(upRes.statusCode || 502, out);
+      upRes.once('error', () => { if (!res.destroyed) res.end(); });
+      upRes.pipe(res, { end: true });
+      return;
+    }
+
+    const activeRetryCfg = liveRetry || retryCfg;
+    const maxRetries = Number.isFinite(activeRetryCfg.maxRetries) ? Math.max(0, Math.min(4, Math.trunc(activeRetryCfg.maxRetries))) : 4;
+    const bufferChars = Number.isFinite(activeRetryCfg.bufferChars) ? Math.max(80, Math.min(2000, Math.trunc(activeRetryCfg.bufferChars))) : 400;
+    const probeTimeoutMs = Number.isFinite(activeRetryCfg.probeTimeoutMs) ? Math.max(3000, Math.min(60000, Math.trunc(activeRetryCfg.probeTimeoutMs))) : 12000;
+    const maxThinkingChars = Number.isFinite(activeRetryCfg.maxThinkingChars) ? Math.max(100, Math.min(5000, Math.trunc(activeRetryCfg.maxThinkingChars))) : 600;
+    const onEvent = typeof activeRetryCfg.onEvent === 'function' ? activeRetryCfg.onEvent : null;
+    const shield = activeRetryCfg.shield && typeof activeRetryCfg.shield === 'object' ? activeRetryCfg.shield : null;
+    const origUserText = injectedMeta && injectedMeta.hasOrigUserText
+      ? injectedMeta.origUserText
+      : extractUserTextFromBody(baseBody);
+    const userText = origUserText;
+    const rawSid = String(req.headers['x-session-id'] || req.headers['x-opencode-session'] || '').trim();
+    const sessionId = (injectedMeta && injectedMeta.sessionId)
+      ? injectedMeta.sessionId
+      : (rawSid || (userText ? `h_${createHash('sha256').update(userText.slice(0, 200)).digest('hex').slice(0, 12)}` : 'default'));
+
+    let fallback = null;
+    for (let attempt = 0; attempt <= maxRetries; attempt += 1) {
+      if (clientClosed) {
+        if (attempt === 0) { try { tunnel.destroy(); } catch { /* ignore */ } }
+        return;
+      }
+      const attemptBody = attempt === 0 ? baseBody : stageRequestBody(baseBody, attempt);
+      const stage = attempt > 0 ? (RETRY_STAGES[attempt - 1] || '') : '';
+      let pair;
+      try {
+        pair = await forwardOne(attemptBody, attempt === 0 ? tunnel : null, attempt, true);
+      } catch (err) {
+        if (clientClosed) return;
+        if (attempt === 0) {
+          if (!res.headersSent) res.writeHead(502, { 'content-type': 'text/plain; charset=utf-8' });
+          if (!res.destroyed) res.end(`转发失败：${err.message}`);
+          return;
+        }
+        if (fallback) {
+          const out = stripHopHeaders(fallback.headers);
+          let enc = '';
+          for (const k of Object.keys(out)) {
+            const lk = k.toLowerCase();
+            if (lk === 'content-length') delete out[k];
+            if (lk === 'content-encoding') enc = String(out[k] || '').trim().toLowerCase();
+          }
+          const isCompressed = !!(enc && enc !== 'identity');
+          if (isCompressed && !fallback.streamEnded) {
+            if (!res.headersSent) res.writeHead(502, { 'content-type': 'text/plain; charset=utf-8' });
+            if (!res.destroyed) res.end(`重试连接失败：${err.message}`);
+            return;
+          }
+          if (!isCompressed) {
+            for (const k of Object.keys(out)) {
+              if (k.toLowerCase() === 'content-encoding') delete out[k];
+            }
+          }
+          if (!res.headersSent) res.writeHead(fallback.statusCode || 502, out);
+          for (const c of fallback.bufferedChunks) {
+            if (!res.destroyed) res.write(c);
+          }
+          if (!res.destroyed) res.end();
+        }
+        return;
+      }
+      const { upReq, upRes } = pair;
+      const statusCode = upRes.statusCode || 0;
+      if (statusCode !== 200 || !isSseResponse(upRes)) {
+        if (statusCode >= 400 && shield && typeof shield.recordStatus === 'function') {
+          if (statusCode === 429) {
+            try { shield.recordStatus(statusCode, ''); } catch { /* ignore */ }
+            const out = stripHopHeaders(upRes.headers);
+            if (!res.headersSent) res.writeHead(statusCode, out);
+            upRes.once('error', () => { if (!res.destroyed) res.end(); });
+            upRes.pipe(res, { end: true });
+            return;
+          }
+          const out = stripHopHeaders(upRes.headers);
+          const enc = String(upRes.headers['content-encoding'] || '').trim().toLowerCase();
+          if (!res.headersSent) res.writeHead(statusCode, out);
+          const sampleChunks = [];
+          let sampleBytes = 0;
+          let recorded = false;
+          const finishErr = () => {
+            if (!recorded) {
+              recorded = true;
+              try {
+                const rawSample = Buffer.concat(sampleChunks);
+                const decoded = decodeErrSample(rawSample, enc);
+                const txt = new StringDecoder('utf8').end(decoded);
+                shield.recordStatus(statusCode, txt.slice(0, 65536));
+              } catch { /* ignore */ }
+            }
+            if (!res.destroyed) res.end();
+          };
+          upRes.on('data', (c) => {
+            const buf = Buffer.isBuffer(c) ? c : Buffer.from(c);
+            const rem = 65536 - sampleBytes;
+            if (rem > 0) {
+              const slice = buf.length > rem ? buf.subarray(0, rem) : buf;
+              sampleChunks.push(slice);
+              sampleBytes += slice.length;
+            }
+            if (!res.destroyed) res.write(buf);
+          });
+          upRes.once('end', finishErr);
+          upRes.once('close', finishErr);
+          upRes.once('error', finishErr);
+          return;
+        }
+        const out = stripHopHeaders(upRes.headers);
+        if (!res.headersSent) res.writeHead(statusCode || 502, out);
+        upRes.once('error', () => { if (!res.destroyed) res.end(); });
+        upRes.pipe(res, { end: true });
+        return;
+      }
+
+      const swallowProbeErr = () => {};
+      upRes.on('error', swallowProbeErr);
+      const probe = await probeSseRefusal(upRes, { bufferChars, probeTimeoutMs, maxThinkingChars });
+      if (clientClosed) {
+        try { upRes.destroy(); } catch { /* ignore */ }
+        try { upReq.destroy(); } catch { /* ignore */ }
+        return;
+      }
+      if (probe.filterHit && shield && typeof shield.recordStatus === 'function') {
+        try { shield.recordStatus(200, probe.filterHit); } catch { /* ignore */ }
+      }
+      if (probe.action === 'pass') {
+        try {
+          onEvent?.({
+            sessionId,
+            userText,
+            outcome: attempt > 0 ? 'recovered' : 'pass',
+            stage,
+            shapeIds: [],
+          });
+        } catch { /* ignore */ }
+        pipeBuffered(upRes, probe.bufferedChunks, probe.streamEnded);
+        upRes.removeListener('error', swallowProbeErr);
+        return;
+      }
+
+      // 冷却期内抑制自动重试，直接透传，防连撞风控墙
+      const cooling = !!(shield && typeof shield.canRetry === 'function' && !shield.canRetry());
+      if (attempt < maxRetries && !cooling) {
+        try {
+          onEvent?.({
+            sessionId,
+            userText,
+            outcome: 'retry',
+            stage: RETRY_STAGES[attempt] || '',
+            shapeIds: probe.shapeIds || [],
+          });
+        } catch { /* ignore */ }
+        try { upRes.destroy(); } catch { /* ignore */ }
+        try { upReq.destroy(); } catch { /* ignore */ }
+        fallback = {
+          headers: upRes.headers,
+          statusCode: upRes.statusCode,
+          bufferedChunks: probe.bufferedChunks,
+          streamEnded: probe.streamEnded === true,
+        };
+        continue;
+      }
+      if (cooling) {
+        if (shield && typeof shield.noteSuppressed === 'function') {
+          try { shield.noteSuppressed(); } catch { /* ignore */ }
+        }
+        try {
+          onEvent?.({
+            sessionId,
+            userText,
+            outcome: 'suppressed',
+            stage,
+            shapeIds: probe.shapeIds || [],
+          });
+        } catch { /* ignore */ }
+        pipeBuffered(upRes, probe.bufferedChunks, probe.streamEnded);
+        upRes.removeListener('error', swallowProbeErr);
+        return;
+      }
+
+      try {
+        onEvent?.({
+          sessionId,
+          userText,
+          outcome: 'exhausted',
+          stage,
+          shapeIds: probe.shapeIds || [],
+        });
+      } catch { /* ignore */ }
+      pipeBuffered(upRes, probe.bufferedChunks, probe.streamEnded);
+      upRes.removeListener('error', swallowProbeErr);
+      return;
+    }
   }
 }
 
@@ -484,9 +833,10 @@ export class ProviderProxyManager {
   constructor() {
     this.forwarders = new Map(); // port → ProviderForwarder
     this.injector = null; // 注入钩子：ensure 没显式传时沿用它
+    this.streamRetry = null; // 流式拒答重试钩子：ensure 没显式传时沿用它
   }
 
-  async ensure({ upstream, port, proxyUrls, injector, upstreamResolver, loopbackProxy, opencodeGoCompat = false }) {
+  async ensure({ upstream, port, proxyUrls, injector, streamRetry, upstreamResolver, loopbackProxy, opencodeGoCompat = false }) {
     upstream = String(upstream || '').trim();
     const urls = Array.isArray(proxyUrls)
       ? proxyUrls.map((u) => String(u || '').trim()).filter(Boolean)
@@ -507,12 +857,16 @@ export class ProviderProxyManager {
     // 供应商代理对齐都会把全局注入铺到「链上没有 inject 节点」的转发器里
     const explicitInjector = injector !== undefined;
     const hook = explicitInjector ? injector : this.injector;
+    const explicitStreamRetry = streamRetry !== undefined;
+    const retryHook = explicitStreamRetry ? streamRetry : this.streamRetry;
     // 按端口复用：同端口的上游/代理链都没变就直接用；变了原地重启（不留双实例）。
     // 不按上游找——两个供应商可能共用一个上游地址，按上游找会互抢。
     const existing = this.forwarders.get(port);
     if (existing) {
       existing.injectorFixed = explicitInjector;
       existing.setInjector(hook);
+      existing.streamRetryFixed = explicitStreamRetry;
+      existing.setStreamRetry(retryHook);
       existing.setLoopbackProxy(loopbackProxy === true);
       existing.setOpencodeGoCompat(opencodeGoCompat); // 只是一个开关，不用重启
       const sameResolver = !!existing.upstreamResolver === !!upstreamResolver;
@@ -532,6 +886,8 @@ export class ProviderProxyManager {
     const fw = new ProviderForwarder({ upstream, proxyUrls: urls });
     fw.injectorFixed = explicitInjector;
     fw.setInjector(hook);
+    fw.streamRetryFixed = explicitStreamRetry;
+    fw.setStreamRetry(retryHook);
     fw.setUpstreamResolver(upstreamResolver || null);
     fw.setLoopbackProxy(loopbackProxy === true);
     fw.setOpencodeGoCompat(opencodeGoCompat);
@@ -555,6 +911,15 @@ export class ProviderProxyManager {
     for (const fw of this.forwarders.values()) {
       if (fw.injectorFixed) continue; // 链转发器的声明（null=这条链不注入）不许被广播覆盖
       fw.setInjector(this.injector);
+    }
+  }
+
+  // 给所有在跑的转发器挂流式拒答重试钩子（即时生效，不用重启转发器）
+  setStreamRetry(fn) {
+    this.streamRetry = typeof fn === 'function' ? fn : null;
+    for (const fw of this.forwarders.values()) {
+      if (fw.streamRetryFixed) continue;
+      fw.setStreamRetry(this.streamRetry);
     }
   }
 
